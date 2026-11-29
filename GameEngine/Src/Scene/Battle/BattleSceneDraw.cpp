@@ -112,7 +112,7 @@ void BattleScene::DrawBackground2D()
 // 背景テーマ（層＋ボスで地面・装飾・マスの色を決める）。層やボスを足す時はここに1つ
 BattleScene::BattleTheme BattleScene::CurrentTheme() const
 {
-    int themeLayer = PlayerDataManager::GetData().layer;
+    int themeLayer = m_themeLayer;
     BattleTheme th;
     if (m_category == EncCategory::Boss && m_battleEnemyId == "l3boss")
     {
@@ -159,7 +159,6 @@ BattleUIContext BattleScene::MakeUIContext()
     ctx.hoveredCell = m_uiBlocked ? std::pair<int, int>(-1, -1) : m_hoveredCell;   // 窓の後ろでマスの説明を出さない
     ctx.highlightTimer = m_highlightTimer;
     ctx.battleResult = m_battleResult;
-    ctx.drops = &m_dropResult;
     ctx.showDrawPile = m_showDrawPile;
     ctx.cardSelecting = m_cardSelecting;
     ctx.showDiscardPile = m_showDiscardPile;
@@ -179,6 +178,5 @@ BattleUIContext BattleScene::MakeUIContext()
     ctx.discardSelected = &m_discardSelected;
     ctx.discardViewMode = m_discardViewMode;
     ctx.burnSelect = m_selectBurn;
-    ctx.rewardRelic = &m_rewardRelic;
     return ctx;
 }

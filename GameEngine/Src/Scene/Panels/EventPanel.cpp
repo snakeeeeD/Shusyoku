@@ -5,6 +5,7 @@
 #include "CardTooltip.h"
 #include "CardConfirm.h"
 #include "ForgeFx.h"
+#include "CardGainFx.h"
 #include "TransformFx.h"
 #include "ItemTooltip.h"
 #include "MaterialDataBase.h"
@@ -206,6 +207,7 @@ void EventPanel::Update(UiContext& ui, float deltaTime)
 				else if (m_animIdx < (int)deck.size())
 				{
 					deck[m_animIdx] = m_animTo;
+					CardGainFx::Start(m_animTo, m_sw / 2.0f, m_sh / 2.0f, 1.3f, false);   // デッキへ飛ぶ
 					PlayerDataManager::Save();
 					m_gains.push_back({ "card", m_animTo, 1 });   // 変化・強化した後のカードを結果に出す
 				}
@@ -306,6 +308,7 @@ void EventPanel::ApplyOutcomes(const EventChoice& c)
 				m_gains.push_back({ "card", cid, 1 });
 				if (const CardData* d = CardDataBase::Get(cid); d && d->type == CardType::Curse)
 					m_showCards.push_back(cid);   // 呪いは手に入る瞬間を見せる（HandleInput の戻り値で頼む）
+				else CardGainFx::Start(cid, m_sw / 2.0f, m_sh / 2.0f, 1.5f, true, 0.5f);   // 呪い以外：見せてからデッキへ飛ぶ
 			}
 		}
 		else if (o.type == "battle") { if (m_pending == Pending::None) { m_pending = Pending::Battle; m_battleParam = o.param; } }

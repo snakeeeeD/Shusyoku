@@ -154,9 +154,6 @@
     <Filter Include="ソース ファイル\03-Object関連\10-Player\10-PlayerData">
       <UniqueIdentifier>{483e1fda-3e19-4cfe-a87b-5495bd88bd04}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\02-Scene\30-CardSelectScene">
-      <UniqueIdentifier>{94ce6886-9d61-4d15-9223-00694f2846c5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ソース ファイル\03-Object関連\30-Card\30-Buff">
       <UniqueIdentifier>{7a2e3057-9058-4193-b6b2-0f8d211fb7a5}</UniqueIdentifier>
     </Filter>
@@ -670,12 +667,6 @@
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\40-CardBurn">
       <UniqueIdentifier>{92e8d46a-e014-470b-850f-546cdc8e40e6}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-ForgeFx">
-      <UniqueIdentifier>{bb95572d-1731-486c-b05e-9246de92f58b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="ソース ファイル\01-描画関連\20-Effect\42-TransformFx">
-      <UniqueIdentifier>{e4e21829-a169-4335-9451-49eac7e09a17}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\20-MoveFeel">
       <UniqueIdentifier>{dd824e83-b815-4fcc-9a75-34a295dd4f9a}</UniqueIdentifier>
     </Filter>
@@ -684,6 +675,33 @@
     </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\00-EffectPath">
       <UniqueIdentifier>{eca2b6f3-7eaa-493a-a63a-69f7bdd075e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬">
+      <UniqueIdentifier>{8ea2b983-6094-4f4e-9e10-f099c8814071}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る">
+      <UniqueIdentifier>{007aa7ae-c3fb-444f-b211-e2b143494673}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\00-ForgeFx">
+      <UniqueIdentifier>{2ec70461-4cc1-4e95-adad-46c3102e8a47}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\01-TransformFx">
+      <UniqueIdentifier>{77dbd1da-2aa6-449c-9d46-36bc7b3e339a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\02-CardGainFx">
+      <UniqueIdentifier>{d5faac35-1d62-48ed-b8a0-f75404761b86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\03-IconGainFx">
+      <UniqueIdentifier>{4ae2610d-db1b-413d-a92a-30fa25452c8e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬\00-RewardListPanel">
+      <UniqueIdentifier>{45741335-5e3e-4c62-9c4d-1cc00514dc1c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬\01-CardRewardPanel">
+      <UniqueIdentifier>{7fee78bd-b8e3-499e-824c-a6c468fd307d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬\02-CardChoices">
+      <UniqueIdentifier>{426a36aa-a1af-4c45-bc92-e9f098321e6a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -845,9 +863,6 @@
     </ClInclude>
     <ClInclude Include="Src\Object\Player\PlayerDataManager.h">
       <Filter>ソース ファイル\03-Object関連\10-Player\20-PlayerDataManager</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Scene\CardSelectScene.h">
-      <Filter>ソース ファイル\02-Scene\30-CardSelectScene</Filter>
     </ClInclude>
     <ClInclude Include="Src\Card\Buff\BuffType.h">
       <Filter>ソース ファイル\03-Object関連\30-Card\30-Buff\01-BuffType</Filter>
@@ -1080,12 +1095,6 @@
     <ClInclude Include="Src\Render\Effect\CardBurn.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\40-CardBurn</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Render\Effect\ForgeFx.h">
-      <Filter>ソース ファイル\01-描画関連\20-Effect\41-ForgeFx</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Render\Effect\TransformFx.h">
-      <Filter>ソース ファイル\01-描画関連\20-Effect\42-TransformFx</Filter>
-    </ClInclude>
     <ClInclude Include="Src\Render\Effect\Kinds\FlashSprite.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\10-種類\06-FlashSprite</Filter>
     </ClInclude>
@@ -1130,6 +1139,27 @@
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\EffectPart.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\00-EffectPath</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Panels\Reward\RewardListPanel.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\00-RewardListPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Panels\Reward\CardRewardPanel.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\01-CardRewardPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Panels\Reward\CardChoices.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\02-CardChoices</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\Gain\ForgeFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\00-ForgeFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\Gain\TransformFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\01-TransformFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\Gain\CardGainFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\02-CardGainFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\Gain\IconGainFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\03-IconGainFx</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1261,9 +1291,6 @@
     </ClCompile>
     <ClCompile Include="Src\Object\Player\PlayerDataManager.cpp">
       <Filter>ソース ファイル\03-Object関連\10-Player\20-PlayerDataManager</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Scene\CardSelectScene.cpp">
-      <Filter>ソース ファイル\02-Scene\30-CardSelectScene</Filter>
     </ClCompile>
     <ClCompile Include="Src\Card\Buff\BuffManager.cpp">
       <Filter>ソース ファイル\03-Object関連\30-Card\30-Buff\10-BuffManager</Filter>
@@ -1595,12 +1622,6 @@
     <ClCompile Include="Src\Render\Effect\CardBurn.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\40-CardBurn</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Render\Effect\ForgeFx.cpp">
-      <Filter>ソース ファイル\01-描画関連\20-Effect\41-ForgeFx</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Render\Effect\TransformFx.cpp">
-      <Filter>ソース ファイル\01-描画関連\20-Effect\42-TransformFx</Filter>
-    </ClCompile>
     <ClCompile Include="Src\Render\Effect\Kinds\FlashSprite.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\10-種類\06-FlashSprite</Filter>
     </ClCompile>
@@ -1642,6 +1663,27 @@
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\Kinds\EffectKinds.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\10-種類\00-EffectKinds</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Panels\Reward\RewardListPanel.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\00-RewardListPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Panels\Reward\CardRewardPanel.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\01-CardRewardPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Panels\Reward\CardChoices.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\02-CardChoices</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\Gain\ForgeFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\00-ForgeFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\Gain\TransformFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\01-TransformFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\Gain\CardGainFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\02-CardGainFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\Gain\IconGainFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\03-IconGainFx</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

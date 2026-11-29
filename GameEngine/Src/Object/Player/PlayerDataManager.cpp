@@ -76,7 +76,10 @@ void PlayerDataManager::Save()
 	j["tutorialShop"] = m_data.tutorialShop;
 	j["tutorialRest"] = m_data.tutorialRest;
 	j["seenHints"] = m_data.seenHints;
-	j["bossRelicChoices"] = m_data.bossRelicChoices;                                            // StartNewGame
+	j["bossRelicChoices"] = m_data.bossRelicChoices;
+	j["rewards"] = json::array();
+	for (auto& r : m_data.rewards)
+		j["rewards"].push_back({ {"kind", r.kind}, {"id", r.id}, {"count", r.count}, {"rare", r.rare}, {"choices", r.choices} });
 	j["startBlessing"] = m_data.startBlessing;
 
 	j["gold"] = m_data.gold;
@@ -142,8 +145,12 @@ void PlayerDataManager::Load()
 		m_data.tutorialShop = j.value("tutorialShop", false);
 		m_data.tutorialRest = j.value("tutorialRest", false);
 		m_data.seenHints = j.value("seenHints", std::set<std::string>{});
-		m_data.bossRelicChoices = j.value("bossRelicChoices", std::vector<std::string>{});   // Load
-		m_data.bossRelicChoices.clear();
+		m_data.bossRelicChoices = j.value("bossRelicChoices", std::vector<std::string>{});
+		m_data.rewards.clear();
+		if (j.contains("rewards"))
+			for (auto& e : j["rewards"])
+				m_data.rewards.push_back({ e.value("kind", ""), e.value("id", ""), e.value("count", 0), e.value("rare", false),
+					e.value("choices", std::vector<std::string>{}) });
 		m_data.startBlessing = j.value("startBlessing", false);
 		m_data.removeCount = j.value("removeCount", 0);
 		m_data.layer = j.value("layer", 1);
@@ -232,6 +239,8 @@ void PlayerDataManager::StartNewGame()
 	m_data.lastEliteEnemy.clear();
 	m_data.fieldNodeVisited.clear();
 	m_data.relics = { "travelers_charm" };   // 初期レリック（回復＋レリック導入）
+	m_data.bossRelicChoices.clear();         // 前のランの選び残しを持ち越さない
+	m_data.rewards.clear();
 	m_data.startBlessing = true;             // 最初のフィールドで「旅立ち」の4択を開く
 	Telemetry::Instance().BeginRun();
 	Telemetry::Instance().SetLocation(m_data.layer, 0);

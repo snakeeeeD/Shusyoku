@@ -58,36 +58,10 @@ void BattleScene::HandleInput()
     HandleTurnEndAndPanel();    // ターン終了ボタン、敵パネル
 }
 
-// 勝敗後：クリックで次へ（層を進める／報酬／結果画面）。勝敗が付いていたら true
+// 勝敗後：負けたらクリックで結果画面へ。勝敗が付いていたら true
 bool BattleScene::HandleBattleEndInput()
 {
-    // 勝敗後はターンに関係なくクリックで進める
-    if (m_battleResult == BattleResult::Win)
-    {
-        if (m_input.GetMouseButtonTrigger(0) && onChangeScene)
-        {
-            if (m_category == EncCategory::Boss)
-            {
-                auto& pd = PlayerDataManager::GetData();
-                if (pd.layer < 3)
-                {
-                    pd.layer++;                       // 次の層へ
-                    pd.fieldNodeTypes.clear();        // マップを作り直させる
-                    pd.fieldNodeEnemyIds.clear();
-                    pd.fieldNodeVisited.clear();
-                    PlayerDataManager::Save();
-                    onChangeScene(SceneType::Field);
-                }
-                else
-                {
-                    PlayerDataManager::DeleteSave();   // クリア＝セーブ削除
-                    onChangeScene(SceneType::Result);
-                }
-            }
-            else onChangeScene(SceneType::CardSelect);
-        }
-        return true;
-    }
+    if (m_battleResult == BattleResult::Win) return true;   // 勝った後は、報酬の一覧（RewardListPanel）が操作を受ける
     if (m_battleResult == BattleResult::Lose)
     {
         if (m_input.GetMouseButtonTrigger(0) && onChangeScene)
@@ -98,6 +72,18 @@ bool BattleScene::HandleBattleEndInput()
         return true;
     }
     return false;
+}
+
+// 報酬の一覧を終えた：フィールドへ（最後のボスなら結果画面へ。クリア＝セーブ削除）
+void BattleScene::LeaveAfterWin()
+{
+    if (!onChangeScene) return;
+    if (m_lastBoss)
+    {
+        PlayerDataManager::DeleteSave();
+        onChangeScene(SceneType::Result);
+    }
+    else onChangeScene(SceneType::Field);
 }
 
 // 盤面の敵をクリック → その敵の範囲を見る（もう一度で解除）

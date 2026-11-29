@@ -74,7 +74,6 @@ public:
         return m_battleUI ? m_battleUI->GetCardRect(i, x, y, w, h) : false;
     }
 
-    void DrawDropTooltipTop() { if (m_battleUI) m_battleUI->DrawDropTooltipTop(); }
     void DrawTopEffects();   // UI・帯より上の演出（まるのみの顎）と、その上の GAME OVER。SceneManager が帯の後に呼ぶ
 
     void GridToWorld(int col, int row, float& outX, float& outZ)
@@ -87,6 +86,8 @@ public:
     std::string GetEnemyId() const { return m_battleEnemyId; }
 
     std::function<void(SceneType)> onChangeScene;
+    std::function<void()> onRewards;   // 勝った：報酬の一覧（RewardListPanel）を開く
+    void LeaveAfterWin();              // 報酬の一覧を終えた：フィールド（最後のボスなら結果画面）へ
 
     int m_battleSeed = 0;
     int m_overflow = 0;
@@ -96,6 +97,7 @@ public:
     void SetCategory(EncCategory c) { m_category = c; }
 
     int m_battleTier = 1;
+    int m_themeLayer = 1;   // 戦闘を始めた時の層（背景用。ボスに勝つと pd.layer は先に次の層になるため）
     void SetTier(int t) { m_battleTier = t; }
 
     void SetHoveredCard(int i) { m_hoveredCardIndex = i; }
@@ -228,8 +230,6 @@ public:
     Card* AddToHand(const std::string& id, int costThisTurn = -1, float delay = 0.0f);   // 手札に加える（真ん中で見せてから右端へ）。costThisTurn>=0 ならこのターンだけそのコスト
     bool TryPhoenixRevive();                        // 不死鳥の尾羽：HPが0なら1度だけ復活（したら true）
 
-    std::vector<DropShown> m_dropResult;
-
     int m_prevHoveredCard = -1;
 
     void ApplyDiscardEffect(const CardEffectData& e);
@@ -286,6 +286,7 @@ private:
     TurnManager m_turnManager;
 
     BattleResult m_battleResult;
+    bool m_lastBoss = false;   // 最後の層のボスに勝った（結果画面へ）
 
     HWND m_hWnd;
     int m_screenWidth;

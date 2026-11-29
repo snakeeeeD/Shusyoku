@@ -73,7 +73,6 @@ void BattleUI::Draw(const BattleUIContext& ctx)
     DrawHandArea(ctx);                  // 手札まわり（BattleUIHand.cpp）
     DrawPlayerBuffList(ctx);            // バフの一覧（BattleUIHud.cpp）
     DrawTurnEndButton(ctx);             // ターン終了ボタン（BattleUIHud.cpp）
-    if (ctx.battleResult == BattleResult::Win) DrawVictory(ctx);   // 勝利画面（BattleUIResult.cpp）
     DrawBuffTooltip(ctx);               // 説明の窓（BattleUITooltip.cpp）
     DrawIntentTooltip(ctx);
     DrawCellTooltips(ctx);

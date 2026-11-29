@@ -23,15 +23,15 @@ namespace
     const float SHUFFLE_FLY = 0.4f;   // シャッフルの帯1本が飛ぶ秒数
     const float SHUFFLE_ARC = 170.0f; // 手札の上を越える弧の高さ
     const XMFLOAT4 SHUFFLE_COLOR = { 0.65f, 0.82f, 1.0f, 0.9f };
+}
 
-    // a→b の帯を1枚（帯の絵は横がやわらかく消える。長さ方向を a→b に向けて回す）
-    void DrawSeg(SpriteRenderer* sr, ID3D11ShaderResourceView* tex, XMFLOAT2 a, XMFLOAT2 b, float w, const XMFLOAT4& c)
-    {
-        float dx = b.x - a.x, dy = b.y - a.y;
-        float len = sqrtf(dx * dx + dy * dy) + 1.0f;   // 1ピクセル重ねて、つなぎ目のすき間を消す
-        float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
-        sr->DrawSprite(tex, cx - w * 0.5f, cy - len * 0.5f, w, len, atan2f(-dx, dy), c);
-    }
+// a→b の帯を1枚（帯の絵は横がやわらかく消える。長さ方向を a→b に向けて回す）
+void PileFx::DrawSeg(SpriteRenderer* sr, ID3D11ShaderResourceView* tex, XMFLOAT2 a, XMFLOAT2 b, float w, const XMFLOAT4& c)
+{
+    float dx = b.x - a.x, dy = b.y - a.y;
+    float len = sqrtf(dx * dx + dy * dy) + 1.0f;   // 1ピクセル重ねて、つなぎ目のすき間を消す
+    float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
+    sr->DrawSprite(tex, cx - w * 0.5f, cy - len * 0.5f, w, len, atan2f(-dx, dy), c);
 }
 
 void PileFx::AddStreak(XMFLOAT2 from, XMFLOAT2 to, float arc, float dur, float delay, XMFLOAT4 color, Pile toPile,

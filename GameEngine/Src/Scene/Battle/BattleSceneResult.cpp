@@ -1,5 +1,6 @@
 ﻿#include "CardEffect.h"
 #include "BattleScene.h"
+#include "CardChoices.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
 #include "EffectManager.h"
@@ -93,7 +94,7 @@ bool BattleScene::CheckBattleEnd()
     return false;
 }
 
-// 勝った：回復・報酬（ボスのレリック・素材・レア・ゴールド・エリート）を決めて保存
+// 勝った：回復し、報酬（ゴールド・素材・レリック・カード）を決めて保存し、一覧を開く。ボスなら次の層へ進める
 void BattleScene::OnVictory()
 {
     CancelDiscardSelect();   // 捨てる画面と勝利バナーを重ねない
@@ -101,21 +102,33 @@ void BattleScene::OnVictory()
     LogBattleEnd("win", m_player->GetHp());
     HealOnVictory();
     OfferBossRelics();
+    auto& pd = PlayerDataManager::GetData();
+    pd.rewards.clear();   // 報酬は一覧に積み、受け取った時に渡す（RewardListPanel）
+    pd.rewards.push_back({ "gold", "", 8 + rand() % 8 + (m_category == EncCategory::Elite ? 25 : 0) });   // 一番上（エリートの分もまとめる）
     int matDrops = DropMaterials();
     RollRewardRare();
 
-    auto& pd = PlayerDataManager::GetData();
     int nodeIdx = pd.fieldPlayerCol * 7 + pd.fieldPlayerRow;
     if (nodeIdx >= 0 && nodeIdx < (int)pd.fieldNodeVisited.size())
         pd.fieldNodeVisited[nodeIdx] = true;
-    PlayerDataManager::AddGold(8 + rand() % 8);
     GiveEliteRewards(matDrops);
-
-    for (auto& dr : m_dropResult)
-        Telemetry::Instance().Log("material_drop", {
-            {"id", dr.id}, {"n", dr.count}, {"rare", dr.rare}
+    if (!m_rewardRelic.empty()) pd.rewards.push_back({ "relic", m_rewardRelic });
+    for (auto& r : pd.rewards)
+        if (r.kind == "material") Telemetry::Instance().Log("material_drop", {
+            {"id", r.id}, {"n", r.count}, {"rare", r.rare}
             });
+    if (m_category != EncCategory::Boss) pd.rewards.push_back({ "card", "", 0, false, CardChoices::Make("") });
+
+    m_lastBoss = (m_category == EncCategory::Boss && pd.layer >= 3);
+    if (m_category == EncCategory::Boss && !m_lastBoss)   // 次の層へ（勝った瞬間に進める＝ここで閉じても、続きから次の層）
+    {
+        pd.layer++;
+        pd.fieldNodeTypes.clear();        // マップを作り直させる
+        pd.fieldNodeEnemyIds.clear();
+        pd.fieldNodeVisited.clear();
+    }
     PlayerDataManager::Save();
+    if (onRewards) onRewards();           // 報酬の一覧を開く
 }
 
 // 負けた
@@ -168,7 +181,7 @@ void BattleScene::OfferBossRelics()
         if (pd.bossRelicChoices.empty())
         {
             std::string br = RelicManager::RandomDrop();
-            if (!br.empty()) { PlayerDataManager::AddRelic(br); m_rewardRelic = br; }
+            if (!br.empty()) m_rewardRelic = br;
         }
     }
 }
@@ -178,12 +191,12 @@ int BattleScene::DropMaterials()
 {
     auto& pd = PlayerDataManager::GetData();
     // 初勝利：クラフト導入（コア＋素材を確定ドロップ。
-    // 勝利画面で行0=コア/行1=素材に固定し、チュートリアルのスポットライトを合わせる）
+    // 報酬の一覧で 行1=コア/行2=素材（行0はゴールド）に固定し、チュートリアルのスポットライトを合わせる）
     int matDrops = 0;   // コア込みのドロップ数（最大3）
     if (!pd.tutorialCraft)
     {
-        pd.materials["core_slash"] += 1;      m_dropResult.push_back({ "core_slash", 1, true });  matDrops++;
-        pd.materials["sword_fragment"] += 1;  m_dropResult.push_back({ "sword_fragment", 1, false }); matDrops++;
+        pd.rewards.push_back({ "material", "core_slash", 1, true });  matDrops++;
+        pd.rewards.push_back({ "material", "sword_fragment", 1, false }); matDrops++;
     }
 
     if (m_category == EncCategory::Elite)   // エリートはコアを1つ必ず落とす（今の層までのコアからランダム）
@@ -194,7 +207,7 @@ int BattleScene::DropMaterials()
         if (!cores.empty() && matDrops < 3)
         {
             std::string cid = cores[rand() % cores.size()];
-            pd.materials[cid] += 1; m_dropResult.push_back({ cid, 1, true }); matDrops++;
+            pd.rewards.push_back({ "material", cid, 1, true }); matDrops++;
         }
     }
 
@@ -212,8 +225,7 @@ int BattleScene::DropMaterials()
             if (rand() % 100 < d.chance)
             {
                 int n = d.min + (d.max > d.min ? rand() % (d.max - d.min + 1) : 0);
-                pd.materials[d.id] += n;
-                m_dropResult.push_back({ d.id, n, d.rare });
+                pd.rewards.push_back({ "material", d.id, n, d.rare });
                 matDrops++;                        // 加算
             }
         }
@@ -241,11 +253,10 @@ void BattleScene::GiveEliteRewards(int matDrops)
     auto& pd = PlayerDataManager::GetData();
     if (m_category == EncCategory::Elite)
     {
-        PlayerDataManager::AddGold(25);
         int em = RelicManager::SumValue("eliteMaterial");
         // エリート報酬：レリック
         std::string rr = RelicManager::RandomDrop();
-        if (!rr.empty()) { PlayerDataManager::AddRelic(rr); m_rewardRelic = rr; }
+        if (!rr.empty()) m_rewardRelic = rr;
         if (em > 0)
         {
             std::vector<std::string> mids;
@@ -253,8 +264,7 @@ void BattleScene::GiveEliteRewards(int matDrops)
             for (int k = 0; k < em && !mids.empty() && matDrops < 3; k++)
             {
                 std::string mid = mids[rand() % mids.size()];
-                pd.materials[mid] += 1;
-                m_dropResult.push_back({ mid, 1, false });
+                pd.rewards.push_back({ "material", mid, 1, false });
                 matDrops++;                        // 加算
             }
         }

@@ -83,13 +83,6 @@ struct PlayCardEffect {
     float offsetX = 0.0f;    // 真ん中から右へずらす（燃やしたカードを、使ったカードの横に並べる）
 };
 
-struct DropShown 
-{
-    std::string id;
-    int count;
-    bool rare; 
-};
-
 struct BattleUIContext
 {
     Player* player;
@@ -128,10 +121,6 @@ struct BattleUIContext
     const std::vector<int>* discardSelected = nullptr;
     bool discardViewMode = false;
     bool burnSelect = false;        // 選ぶ画面が「燃やす」用か（案内の文と、光らせるカードが変わる）
-
-    const std::vector<DropShown>* drops = nullptr;
-
-    const std::string* rewardRelic = nullptr;
 };
 
 struct UiEmber 
@@ -218,7 +207,6 @@ public:
     void DrawUnitStatusText(float footX, float footY, float scale, bool isBoss,
         const HPBarInfo& bar, BuffManager& bm);
 
-    void DrawDropTooltipTop();
     void DrawLoseBanner();   // 負けた時の GAME OVER（UI より上の演出の、さらに上）
 
     bool GetHitmarkRect(Enemy* enemy, Renderer3D* renderer3D, float& x, float& y, float& w, float& h) const;
@@ -275,7 +263,6 @@ private:
     void DrawPlayerBuffList(const BattleUIContext& ctx);     // Hud：バフの一覧
     void DrawTurnEndButton(const BattleUIContext& ctx);      // Hud：ターン終了ボタン
     void DrawTurnBanner();                                   // Hud：ターンのバナー
-    void DrawVictory(const BattleUIContext& ctx);            // Result：勝利画面
     void DrawBuffTooltip(const BattleUIContext& ctx);        // Tooltip
     void DrawIntentTooltip(const BattleUIContext& ctx);      // Tooltip
     void DrawCellTooltips(const BattleUIContext& ctx);       // Tooltip
@@ -349,9 +336,6 @@ private:
     bool m_intentHover = false;
     std::wstring m_intentTitle, m_intentBody;
     float m_intentX = 0.0f, m_intentY = 0.0f;
-
-    std::string m_hoverDropId;
-    float m_hoverDropX = 0.0f, m_hoverDropY = 0.0f;
 
     std::vector<UiEmber> m_exhaustEmbers;
     CardBurn m_cardBurn;   // 廃棄のカードを1枚の絵にまとめる別の絵

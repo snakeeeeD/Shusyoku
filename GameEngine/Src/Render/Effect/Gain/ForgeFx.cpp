@@ -44,12 +44,6 @@ namespace ForgeFx
         return y;
     }
 
-    float Fade(float el)
-    {
-        float left = DURATION - el;
-        return left >= 0.2f ? 1.0f : (left <= 0.0f ? 0.0f : left / 0.2f);
-    }
-
     void DrawLight(SpriteRenderer* sr, float w, float h, float el)
     {
         float a = 0.0f;

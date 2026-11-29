@@ -17,7 +17,6 @@
 
 #include "TitleScene.h"
 #include "BattleScene.h"
-#include "CardSelectScene.h"
 #include "FieldScene.h"
 #include "ShopScene.h"
 #include "ResultScene.h"
@@ -33,6 +32,8 @@
 #include "RestPanel.h"
 #include "MapPanel.h"
 #include "BossRelicPanel.h"
+#include "CardRewardPanel.h"
+#include "RewardListPanel.h"
 
 #include <functional>
 class SceneManager
@@ -45,7 +46,6 @@ public:
         switch (t) {
         case SceneType::Title:      return "title";
         case SceneType::Battle:     return "battle";
-        case SceneType::CardSelect: return "cardselect";
         case SceneType::Field:      return "field";
         case SceneType::Shop:       return "shop";
         case SceneType::Result:     return "result";
@@ -147,7 +147,6 @@ private:
     // ボスレリックの選択（候補があるフィールドで開くモーダル）
     bool BossRelicPickOpen() const;
     bool m_eatRelease = false;   // 確認の窓で押したクリックの「離す」を、閉じた後の画面に渡さない
-    std::string  m_cardSelectMode;   // 次のカード報酬のモード（イベントから） 
 
 
 
@@ -167,6 +166,9 @@ private:
     RestPanel m_rest;             // 休憩の窓
     MapPanel m_map;               // マップの窓
     BossRelicPanel m_bossRelic;   // ボスのレリックの3択
+    CardRewardPanel m_cardReward; // カード獲得の窓
+    RewardListPanel m_rewardList; // 勝った時の報酬の一覧
+    void OpenCardReward(const std::vector<std::string>& choices, bool canReturn);   // カード獲得の窓を開く（記録・曲・初回の説明も）
     // 窓のクラスに渡す描画と入力の道具
     UiContext Ui() { return { m_textRenderer, m_uiSprite, &m_uiInput, m_screenWidth, m_screenHeight, m_uiTime }; }
     bool AnyModalOpen() const;
@@ -177,6 +179,8 @@ private:
     void LogInputState();
     bool HandleOverlayInput(UiContext& ui);
     bool HandleTopBarInput(UiContext& ui);
+    bool HandleCardRewardInput(UiContext& ui);
+    bool HandleRewardListInput(UiContext& ui);
     bool HandleFieldPanelInput(UiContext& ui);
     void PassInputToScene();
     bool TooltipBlocked() const;          // カードの説明を残せない画面が開いているか

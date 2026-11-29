@@ -9,6 +9,7 @@
 #include "UiWindow.h"
 #include "Audio.h"
 #include "Se.h"
+#include "CardGainFx.h"
 #include "Telemetry.h"
 #include "URect.h"
 #include "HoverLift.h"
@@ -511,7 +512,12 @@ void ShopScene::HandleInput()
                 {"price", it.price},
                 });
             Se::Play(Se::Coin);
-            if (it.kind == ShopKind::Card)       PlayerDataManager::AddCard(it.id);
+            if (it.kind == ShopKind::Card)
+            {
+                PlayerDataManager::AddCard(it.id);
+                float bx, by; GetSlotBase(m_hoveredIndex, bx, by);
+                CardGainFx::Start(it.id, bx + CardVisual::CARD_W / 2.0f, by - 20.0f + CardVisual::CARD_H / 2.0f, SHOP_SCALE);   // ’I‚©‚çƒfƒbƒL‚Ö”ò‚Ô
+            }
             else if (it.kind == ShopKind::Relic) PlayerDataManager::AddRelic(it.id);
             else                                 PlayerDataManager::AddMaterial(it.id, 1); // Core / Material
             it.bought = true;

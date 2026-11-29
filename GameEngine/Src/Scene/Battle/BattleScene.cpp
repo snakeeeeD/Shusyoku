@@ -123,6 +123,7 @@ bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     m_battleResult = BattleResult::None;
 
     InitDeckAndHand();                                   // 手札：デッキ・最初の手札
+    m_themeLayer = PlayerDataManager::GetData().layer;
     if (!InitRenderers(device, context, screenWidth, screenHeight, swapChain)) return false;
     InitBoardAndPlayer();                                // 盤面・プレイヤーの位置とHP・カメラ
     ApplyStartRelics();                                  // レリック：戦闘開始時

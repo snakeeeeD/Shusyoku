@@ -25,6 +25,9 @@
 #include "GuideBox.h"
 #include "CardConfirm.h"
 #include "ForgeFx.h"
+#include "CardGainFx.h"
+#include "IconGainFx.h"
+#include "CardChoices.h"
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
 extern ID3D11Device* g_pd3dDevice;
@@ -98,6 +101,7 @@ bool SceneManager::Init(ID3D11Device* device, ID3D11DeviceContext* context, int 
 	m_uiSprite = new SpriteRenderer();
 	m_uiSprite->Init(device, context, screenWidth, screenHeight);
 	m_uiInput.SetWindowHandle(hWnd);
+	{ URect d = BarButtonRect(2); CardGainFx::SetDeckPos(d.x + d.w / 2.0f, d.y + d.h / 2.0f); }   // 手に入れたカードが飛ぶ先
 
 	DoChangeScene(SceneType::Title);
 	m_fadeState = Fade::In;
@@ -124,12 +128,14 @@ void SceneManager::ChangeScene(SceneType type, std::function<void()> onBlack)
 void SceneManager::DoChangeScene(SceneType type)
 {
 	Hint::Clear();
+	m_cardReward.Close();       // 戦闘から暗いまま移ってきた、報酬の一覧とカード獲得の窓
+	m_rewardList.Close();
 	CardTooltip::ClearHeld();   // 暗転中に前のシーンが覚え直した説明も、ここで消す（次のシーンに残さない）
 
 	if (type == SceneType::Title)
 	{
 		QuickPlay::End();   // タイトルへ戻る時は必ず終了（本編の状態に戻す）
-		m_map.Close(); m_deck.Close(); m_items.Close();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
+		m_map.Close(); m_deck.Close(); m_items.Close(); CardGainFx::Clear(); IconGainFx::Clear();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
 	}
 	if (QuickPlay::Active() && type == SceneType::Field)
 		type = QuickPlay::NextScene();                // 「フィールドへ戻る」を次の戦闘か結果画面に読み替える
@@ -220,16 +226,7 @@ void SceneManager::DoChangeScene(SceneType type)
 			scene->SetTier(battleTier);
 
 			scene->onChangeScene = [this](SceneType type) { ChangeScene(type); };
-			m_currentScene = scene;
-			break;
-		}
-		case SceneType::CardSelect:
-		{
-			auto scene = new CardSelectScene();
-			if (m_cardSelectMode == "rare")          scene->SetMode(CardSelectScene::RewardMode::Rare);
-			else if (m_cardSelectMode == "upgraded") scene->SetMode(CardSelectScene::RewardMode::Upgraded);
-			m_cardSelectMode.clear();   // 使い切り
-			scene->onChangeScene = [this](SceneType type) {ChangeScene(type); };
+			scene->onRewards = [this]() { m_rewardList.Open(true); };
 			m_currentScene = scene;
 			break;
 		}
@@ -287,7 +284,6 @@ void SceneManager::DoChangeScene(SceneType type)
 		break;
 	case SceneType::Field:
 	case SceneType::Shop:
-	case SceneType::CardSelect:
 	case SceneType::Result:
 		PlayGeneralBGM();
 		break;
@@ -297,7 +293,6 @@ void SceneManager::DoChangeScene(SceneType type)
 	// 初めての画面のチュートリアル（1回だけ。中身は Tutorials.h）
 	if (type == SceneType::Field)      ShowTutorialOnce(TutorialId::Field);
 	if (type == SceneType::Battle)     ShowTutorialOnce(TutorialId::Battle);
-	if (type == SceneType::CardSelect) ShowTutorialOnce(TutorialId::CardSelect);
 	if (type == SceneType::Shop)       ShowTutorialOnce(TutorialId::Shop);
 }
 
@@ -310,13 +305,15 @@ void SceneManager::Draw()
 	if (m_items.IsInventory()) m_items.Draw(ui, m_currentType != SceneType::Battle);
 	if (m_map.IsOpen()) m_map.Draw(ui);
 	bool fading = (m_fadeState != Fade::None);
-	if (HasTopBar() && !fading) DrawOverlay();
+	if (HasTopBar()) DrawOverlay();   // 暗転中も描く（消すと、暗くなる前に帯だけ消えて見える。暗幕は最後に上から掛かる）
 	if (m_event.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen()) m_event.Draw(ui);
+	if (m_rewardList.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_rewardList.Draw(ui);
+	if (m_cardReward.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_cardReward.Draw(ui);
 	if (m_items.IsCraft()) m_items.Draw(ui, true);
 	if (m_rest.IsShown() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_rest.Draw(ui, !m_tutorial.IsOpen());   // チュートリアル中は説明なし
 	if (m_deck.IsOpen() || m_map.IsOpen() || m_items.IsInventory() || m_rest.IsShown() || m_items.IsCraft()) DrawBackButton();
 	if (m_craftFxTimer > 0.0f) DrawCraftFx();  
-	if (HasTopBar() && !fading) { DrawRelicBar(); DrawBarTips(); }
+	if (HasTopBar()) { DrawRelicBar(); if (!fading) DrawBarTips(); }
 	if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->DrawTopEffects();   // UI・帯より上の演出（まるのみの顎）と、その上の GAME OVER
 	if (BossRelicPickOpen() && !fading) m_bossRelic.Draw(ui);
 	if (!m_tutorial.Active() && !fading && !CamDemoActive()) GuideBox::DrawHint(ui);
@@ -330,13 +327,13 @@ void SceneManager::Draw()
 
 	if (m_tutorial.IsOpen()) m_tutorial.Draw(ui, TutorialSpot(m_tutorial.Current()));
 
-	// ドロップ説明ウィンドウは暗幕の上に出す（勝利画面のホバー）
-	if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->DrawDropTooltipTop();
-
 	if (!TooltipBlocked()) CardTooltip::EndFrame(m_uiSprite, m_textRenderer, TextureManager::Get("white"));   // 説明を残す
 	else CardTooltip::ClearHeld();
 	CardConfirm::Draw(m_uiSprite, m_textRenderer, TextureManager::Get("white"), m_uiInput.GetMousePos(),
 		m_screenWidth, m_screenHeight);   // 強化・削除の確認（一番手前）
+
+	IconGainFx::Draw(m_uiSprite);                             // 帯へ飛ぶ報酬のアイコン
+	CardGainFx::Draw(m_uiSprite, m_textRenderer, m_uiTime);   // デッキへ飛ぶカード（帯・窓より上）
 
 	if (m_fadeAlpha > 0.0f)
 	{
@@ -351,9 +348,7 @@ void SceneManager::Draw()
 void SceneManager::DrawOverlay()
 {
 	ID3D11ShaderResourceView* white = TextureManager::Get("white");
-	int deckCount = (int)PlayerDataManager::GetData().deck.size();
-
-	float btnX = m_screenWidth - 220.0f;
+	int deckCount = (int)PlayerDataManager::GetData().deck.size() - CardGainFx::Pending();
 
 	// === スプライト ===
 	m_uiSprite->Begin();
@@ -384,6 +379,9 @@ void SceneManager::DrawOverlay()
 			}
 
 	URect ib = Lifted(BarButtonRect(1)), db = Lifted(BarButtonRect(2));
+	auto scaled = [](const URect& r, float s) { return URect{ r.x - r.w * (s - 1.0f) / 2.0f, r.y - r.h * (s - 1.0f) / 2.0f, r.w * s, r.h * s }; };
+	ib = scaled(ib, IconGainFx::Scale(IconGainFx::To::Items));   // 素材が入ると弾む
+	db = scaled(db, CardGainFx::DeckScale());                     // カードが入ると弾む
 	m_uiSprite->DrawSprite(TextureManager::Get("ui_items"), ib.x, ib.y, ib.w, ib.h, 0.0f, XMFLOAT4(1, 1, 1, 1));
 	m_uiSprite->DrawSprite(TextureManager::Get("ui_deck"), db.x, db.y, db.w, db.h, 0.0f, XMFLOAT4(1, 1, 1, 1));   // デッキボタン
 	m_uiSprite->DrawSprite(TextureManager::Get("particle"),
@@ -413,14 +411,8 @@ void SceneManager::DrawOverlay()
 			16.0f, c, D2D1::ColorF(0, 0, 0), 1.5f);
 		};
 	{
-		wchar_t t[16]; swprintf_s(t, L"%d", (int)PlayerDataManager::GetData().deck.size());
-		m_textRenderer->DrawOutlinedText(t, btnX + 100.0f - 18.0f, 5.0f + 30.0f - 20.0f, 17.0f,
-			D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 2.0f);
-	}
-
-	{
 		URect db2 = Lifted(BarButtonRect(2));
-		wchar_t t[16]; swprintf_s(t, L"%d", (int)PlayerDataManager::GetData().deck.size());
+		wchar_t t[16]; swprintf_s(t, L"%d", deckCount);
 		m_textRenderer->DrawOutlinedText(t, db2.x + db2.w - 18.0f, db2.y + db2.h - 20.0f, 17.0f,
 			D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 2.0f);
 	}
@@ -432,7 +424,7 @@ void SceneManager::DrawOverlay()
 
 	
 	wchar_t gbuf[32];
-	swprintf_s(gbuf, L"%d", PlayerDataManager::GetData().gold);
+	swprintf_s(gbuf, L"%d", PlayerDataManager::GetData().gold - IconGainFx::PendingGold());   // 飛んでいる間は増やさない
 	statText(3, gbuf, D2D1::ColorF(1, 0.9f, 0.3f));          // ゴールド
 
 	auto& pd = PlayerDataManager::GetData();
@@ -543,6 +535,8 @@ void SceneManager::HandleInput()
 	UiContext ui = Ui();
 	if (HandleOverlayInput(ui)) return;      // チュートリアル → 演出中 → ボスレリック → 用語集 → 設定
 	if (HandleTopBarInput(ui)) return;       // 帯のボタンと、帯から開く窓（マップ・持ち物・デッキ・合成）
+	if (HandleCardRewardInput(ui)) return;   // カード獲得（デッキ・マップなどは、この上に開ける）
+	if (HandleRewardListInput(ui)) return;   // 報酬の一覧
 	if (HandleFieldPanelInput(ui)) return;   // 休憩・イベント
 	PassInputToScene();                      // 閉じたクリックを渡さない／ホイールをシーンへ戻す
 }
@@ -629,7 +623,7 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 	if (m_craftFxTimer > 0.0f)                        // 演出中は入力停止（鍛冶は、最後の打撃の後ならクリックで早送り）
 	{
 		if (m_craftFxForge && ForgeFx::DURATION - m_craftFxTimer > ForgeFx::HITS[2] + 0.1f && m_uiInput.GetMouseButtonTrigger(0))
-			m_craftFxTimer = (std::min)(m_craftFxTimer, 0.2f);
+			m_craftFxTimer = (std::min)(m_craftFxTimer, 0.01f);
 		return true;
 	}
 
@@ -738,6 +732,45 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 	return false;
 }
 
+// カード獲得の窓を開く（報酬の一覧・イベントから）。canReturn＝一覧へ戻れる
+void SceneManager::OpenCardReward(const std::vector<std::string>& choices, bool canReturn)
+{
+	m_cardReward.Open(choices, canReturn);
+	Telemetry::Instance().SetScene("cardselect");   // 記録の画面名は、シーンだった時と同じ（前の記録とつながる）
+	Telemetry::Instance().Log("scene_enter", { {"hp", PlayerDataManager::GetData().hp} });
+	ShowTutorialOnce(TutorialId::CardSelect);
+}
+
+// カード獲得：選ぶ／スキップ・戻る → 後ろ（報酬の一覧・フィールド）へ戻る。受け取ったら true
+bool SceneManager::HandleCardRewardInput(UiContext& ui)
+{
+	if (!m_cardReward.IsOpen()) return false;
+	auto r = m_cardReward.HandleInput(ui);
+	if (r != CardRewardPanel::Result::None)
+	{
+		Telemetry::Instance().SetScene(SceneName(m_currentType));
+		if (r == CardRewardPanel::Result::Picked && m_rewardList.IsOpen()) m_rewardList.CardTaken();
+		m_cardReward.FadeOut();
+	}
+	return true;
+}
+
+// 報酬の一覧：カードの行 → カード獲得の窓／終わったら、戦闘なら次の画面へ、フィールドなら閉じるだけ。受け取ったら true
+bool SceneManager::HandleRewardListInput(UiContext& ui)
+{
+	if (!m_rewardList.IsOpen()) return false;
+	switch (m_rewardList.HandleInput(ui))
+	{
+	case RewardListPanel::Result::OpenCard: OpenCardReward(m_rewardList.CardOptions(), true); break;
+	case RewardListPanel::Result::Proceed:
+		if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->LeaveAfterWin();   // 一覧は暗いまま残し、画面が変わる時に閉じる
+		else m_rewardList.FadeOut();
+		break;
+	default: break;
+	}
+	return true;
+}
+
 // フィールドから開く窓：休憩・イベント。受け取ったら true
 bool SceneManager::HandleFieldPanelInput(UiContext& ui)
 {
@@ -772,7 +805,7 @@ bool SceneManager::HandleFieldPanelInput(UiContext& ui)
 			break;
 		}
 		case EventPanel::Request::Go::Shop:       ChangeScene(SceneType::Shop); break;
-		case EventPanel::Request::Go::CardSelect: m_cardSelectMode = rq.param; ChangeScene(SceneType::CardSelect); break;
+		case EventPanel::Request::Go::CardSelect: OpenCardReward(CardChoices::Make(rq.param), false); break;
 		default: break;
 		}
 		return true;
@@ -878,6 +911,15 @@ void SceneManager::DrawBarTips()
 void SceneManager::Update(float deltaTime)
 {
 	HoverLift::Tick(deltaTime);   // ホバーで浮く動きの時計
+	CardGainFx::Update(deltaTime);   // 暗転中も止めない（着いた所の輪と粒が固まらないように）
+	{   // 報酬のアイコンが飛ぶ先
+		URect g = BarStatRect(3), it = BarButtonRect(1);
+		IconGainFx::SetPos(IconGainFx::To::Gold, g.x + 19.0f, g.y + g.h / 2.0f);
+		IconGainFx::SetPos(IconGainFx::To::Items, it.x + it.w / 2.0f, it.y + it.h / 2.0f);
+		float x, y, w, h; GetRelicRect((int)PlayerDataManager::GetData().relics.size(), x, y, w, h);   // 次に入る枠
+		IconGainFx::SetPos(IconGainFx::To::Relic, x + w / 2.0f, y + h / 2.0f);
+		IconGainFx::Update(deltaTime);
+	}
 	if (m_fadeState == Fade::Out)
 	{
 		m_fadeAlpha += FADE_SPEED * deltaTime;
@@ -890,11 +932,12 @@ void SceneManager::Update(float deltaTime)
 		return;   // 暗転中はシーンを止める
 	}
 
-	// 初勝利で初コアを得た"瞬間"に合成の説明（勝利画面を少し見せてから。中身は Tutorials.h）
+	// 初勝利で初コアが報酬に出た時に、合成の説明（一覧を少し見せてから。中身は Tutorials.h）
 	{
 		auto& pd = PlayerDataManager::GetData();
-		if (!m_tutorial.IsOpen() && pd.materials.count("core_slash") && pd.materials["core_slash"] > 0)
-			ShowTutorialOnce(TutorialId::Craft);
+		if (!m_tutorial.IsOpen() && m_rewardList.IsOpen())   // 受け取ると行が消えるので、一覧に出ている間に説明する
+			for (auto& r : pd.rewards)
+				if (r.id == "core_slash") { ShowTutorialOnce(TutorialId::Craft); break; }
 	}
 
 	m_tutorial.Update(deltaTime);   // 遅れて出すチュートリアルの待ち時間
@@ -910,6 +953,11 @@ void SceneManager::Update(float deltaTime)
 		&& m_fadeState == Fade::None && dynamic_cast<FieldScene*>(m_currentScene))
 		m_event.Open("run_start");
 
+	// 報酬を受け取る途中でゲームを閉じていた：フィールドで続きを開く
+	if (!PlayerDataManager::GetData().rewards.empty() && !m_rewardList.IsOpen() && !m_event.IsOpen() && !m_tutorial.Active()
+		&& !BossRelicPickOpen() && m_fadeState == Fade::None && dynamic_cast<FieldScene*>(m_currentScene))
+		m_rewardList.Open(false);
+
 	m_uiTime += deltaTime;
 
 	if (!m_tutorial.IsOpen() && !CamDemoActive()) Hint::Update(deltaTime);   // ページ型の説明中・カメラのデモ中は止める
@@ -921,6 +969,7 @@ void SceneManager::Update(float deltaTime)
 		if (m_craftFxTimer <= 0.0f)
 		{
 			m_craftFxTimer = 0.0f;
+			CardGainFx::Start(m_craftFxCard, m_screenWidth / 2.0f, 280.0f, m_craftFxForge ? 1.3f : 1.2f, false);   // 演出の後、デッキへ飛ぶ
 			if (!m_craftFxQueue.empty()) PlayNextCardFx();   // 続きのカード
 			else if (m_rest.Active()) FinishRest();             // 休憩でのクラフトは演出後に終了
 		}
@@ -931,6 +980,8 @@ void SceneManager::Update(float deltaTime)
 	m_items.Update(ui, deltaTime, m_mDrag);   // 合成の下の一覧のスクロール（ドラッグ中ははみ出しを戻さない）
 
 	m_event.Update(ui, deltaTime);   // イベント：揺れ・表示HP・変わる演出・カード選択の一覧（デッキ閲覧の後でホイールを読む）
+	m_cardReward.Update(deltaTime);
+	m_rewardList.Update(deltaTime);
 
 
 	if (auto battle = dynamic_cast<BattleScene*>(m_currentScene))
@@ -987,22 +1038,21 @@ void SceneManager::DrawForgeFx(const CardData* card)
 	float el = ForgeFx::DURATION - m_craftFxTimer;
 	float cx = m_screenWidth / 2.0f, cy = 280.0f + ForgeFx::Jolt(el);   // プレビューと同じ中心（叩かれて少し下へ）
 	float pop = el < 0.06f ? 0.8f + 0.2f * (el / 0.06f) : 1.0f;           // 出る瞬間に少し大きく
-	float s = 1.3f * pop * ForgeFx::Punch(el), rot = ForgeFx::Tilt(el), a = ForgeFx::Fade(el);
+	float s = 1.3f * pop * ForgeFx::Punch(el), rot = ForgeFx::Tilt(el);
 	float bx = cx - CardVisual::CARD_W / 2.0f, by = cy - CardVisual::CARD_H / 2.0f;
 
 	m_uiSprite->Begin();
 	ForgeFx::DrawLight(m_uiSprite, (float)m_screenWidth, (float)m_screenHeight, el);
 	if (card)
 	{
-		XMFLOAT4 col = CardVisual::GetCardColor(card->type); col.w = a;
-		CardVisual::DrawBase(m_uiSprite, white, bx, by, s, rot, col, card, m_uiTime);
+		CardVisual::DrawBase(m_uiSprite, white, bx, by, s, rot, CardVisual::GetCardColor(card->type), card, m_uiTime);
 	}
 	m_uiSprite->End();
 
 	if (card)
 	{
 		m_textRenderer->Begin();
-		CardVisual::DrawTexts(m_textRenderer, card, nullptr, bx, by, s, rot, a);
+		CardVisual::DrawTexts(m_textRenderer, card, nullptr, bx, by, s, rot, 1.0f);
 		m_textRenderer->End();
 	}
 	m_uiSprite->Begin();
@@ -1108,6 +1158,7 @@ std::string SceneManager::HoveredRelic(POINT mp) const
 	auto& relics = PlayerDataManager::GetData().relics;
 	for (int i = 0; i < (int)relics.size(); i++)
 	{
+		if (IconGainFx::FlyingRelic(relics[i])) continue;   // 飛んでいる途中（まだ列に出さない）
 		float x, y, w, h; GetRelicRect(i, x, y, w, h);
 		if (mp.x >= x && mp.x <= x + w && mp.y >= y && mp.y <= y + h) return relics[i];
 	}
@@ -1128,6 +1179,7 @@ void SceneManager::DrawRelicBar()
 	m_uiSprite->Begin();
 	for (int i = 0; i < (int)relics.size(); i++)
 	{
+		if (IconGainFx::FlyingRelic(relics[i])) continue;   // 飛んでいる途中（まだ列に出さない）
 		float x, y, w, h; GetRelicRect(i, x, y, w, h);
 		auto rd = RelicManager::Get(relics[i]);
 		XMFLOAT4 frame = rd ? RelicManager::RarityColor(rd->rarity) : XMFLOAT4(0.55f, 0.55f, 0.55f, 1);
@@ -1173,6 +1225,7 @@ void SceneManager::DrawRelicBar()
 	m_textRenderer->Begin();
 	for (int i = 0; i < (int)relics.size(); i++)
 	{
+		if (IconGainFx::FlyingRelic(relics[i])) continue;   // 飛んでいる途中（まだ列に出さない）
 		float x, y, w, h; GetRelicRect(i, x, y, w, h);
 		auto d = RelicManager::Get(relics[i]);
 		std::wstring lb = d ? ToWString(d->name).substr(0, 2) : L"?";
@@ -1254,14 +1307,15 @@ bool SceneManager::TooltipBlocked() const
 // シーンの Update を止める窓（チュートリアル・設定などは止めない：戦闘はフリールックで動かす／タイトルは裏で動く）
 bool SceneManager::PanelPausesScene() const
 {
-	return m_deck.IsOpen() || m_items.IsOpen() || m_rest.IsShown() || m_map.IsOpen() || m_event.IsOpen() || m_craftFxTimer > 0.0f;
+	return m_deck.IsOpen() || m_items.IsOpen() || m_rest.IsShown() || m_map.IsOpen() || m_event.IsOpen() || m_craftFxTimer > 0.0f
+		|| ((m_cardReward.IsOpen() || m_rewardList.IsOpen()) && m_currentType == SceneType::Field);   // 報酬の一覧・カード獲得：フィールドは止める（戦闘は後ろで動いたまま）
 }
 
 bool SceneManager::AnyModalOpen() const
 {
 	return m_tutorial.IsOpen() || m_deck.IsOpen() || m_items.IsOpen()
 		|| m_map.IsOpen() || m_rest.IsShown() || m_event.IsOpen() || m_settings.IsOpen() || m_glossary.IsOpen() || CardConfirm::Active()
-		|| BossRelicPickOpen();
+		|| BossRelicPickOpen() || m_cardReward.IsOpen() || m_rewardList.IsOpen();
 }
 
 bool SceneManager::BossRelicPickOpen() const
