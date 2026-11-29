@@ -84,7 +84,9 @@ void Enemy::DecideHit(ActionRun& r)
 void Enemy::PlayActionFx(ActionRun& r)
 {
     // 命中したらエフェクトを命中点で再生（未指定ならスマッシュ）。hitVfx がある攻撃は、BattleScene が1発ごとに出す
-    if (r.hitPlayer && r.player && r.act.hitVfx.empty())
+    // ダメージの無い行動（召喚・デバフなど）は、vfx が書いてある時だけ出す（既定の打撃は、当たった感じを出すものなので）
+    if (r.hitPlayer && r.player && r.act.hitVfx.empty()
+        && (r.act.HasEffect(EffectKind::Damage) || !r.act.vfx.empty()))
     {
         std::string fx = r.act.vfx.empty() ? "smash" : r.act.vfx;
         EffectManager::Play(fx, r.player->worldX, r.player->worldY + 0.5f, r.player->worldZ);
@@ -94,6 +96,10 @@ void Enemy::PlayActionFx(ActionRun& r)
     // 絵と同じ位置に合わせる（絵は drawZ だけ手前に描いている／高さは体の真ん中）
     if (!r.act.selfVfx.empty())
         EffectManager::Play(r.act.selfVfx, worldX, worldY + height * 0.5f, worldZ + m_drawZ);
+
+    // 攻撃が外れた時だけ、自分の位置で出す演出。ブロックで防がれた時と、デコイに当たった時は「当たり」
+    if (!r.hitPlayer && !r.hitTarget && !r.act.missVfx.empty())
+        EffectManager::Play(r.act.missVfx, worldX, worldY + height * 0.5f, worldZ + m_drawZ);
 }
 
 // この行動がダメージ攻撃なら、命中したか(=避けられなかったか)を記録（外し続けた数）

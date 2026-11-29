@@ -37,6 +37,10 @@ public:
     void SetCardFade(float topY, float bottomY, float progress, float feather);
     void ClearCardFade();
 
+    // ここから ClearStretch まで、(cx, cy) を中心に縦横別に伸び縮みさせて描く（カードがつぶれる・伸びる演出）
+    void SetStretch(float cx, float cy, float sx, float sy) { m_stretch = XMFLOAT4(cx, cy, sx, sy); }
+    void ClearStretch() { m_stretch = XMFLOAT4(0, 0, 1, 1); }
+
     void Begin();
     void End();
 
@@ -64,6 +68,7 @@ private:
     ComPtr<ID3D11DepthStencilState> m_depthStencilState;
 
     XMFLOAT4 m_fade = XMFLOAT4(0, 0, 0, 0);
+    XMFLOAT4 m_stretch = XMFLOAT4(0, 0, 1, 1);   // 伸び縮み（中心x, 中心y, 横, 縦）
 };
 
 // 定数バッファ

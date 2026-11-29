@@ -18,6 +18,7 @@
 #include "RangeShape.h"
 #include "UiNotice.h"
 #include "Cursor.h"
+#include "Se.h"
 #include "Audio.h"
 #include "Hint.h"
 #include "Telemetry.h"
@@ -72,6 +73,13 @@ static const struct { BuffType type; const char* fx; const char* screen; bool po
     { BuffType::Poison, nullptr, "aura_debuff_poison" },   { BuffType::Burn, nullptr, "aura_debuff_burn" },
 };
 
+// 付いた／増えた時の音：毒は毒の音、ほかはバフかデバフかで分ける（同じ音が同じ瞬間に重なっても Se::Play が1回に間引く）
+static const char* BuffGainSe(BuffType t)
+{
+    if (t == BuffType::Poison) return Se::Poison;
+    return IsDebuff(t) ? Se::Debuff : Se::Buff;
+}
+
 // 毎フレーム、前のフレームのバフの値と比べて、付いた／増えたものにエフェクト（どこで付いても拾える）
 void BattleScene::UpdateBuffGainFx()
 {
@@ -104,7 +112,10 @@ void BattleScene::UpdateBuffGainFx()
                 playOnce(e.fx, x, y, z);
                 if (isPlayer) playOnce(e.screen, 0.0f, 0.0f, 0.0f);   // 画面の演出なので、場所は使わない
                 if (e.popup)   // 頭の上にアイコン。値のあるもの（毒・攻撃UPなど）は増えた数も
+                {
                     BuffPopupManager::Spawn(e.type, (more && bm.GetBuffValue(e.type) > 0) ? now.value - before.value : 0, x, headY, z);
+                    Se::Play(BuffGainSe(e.type));   // 付いた音（歩くたびに付いたり消えたりする聖地などは、アイコンと同じく鳴らさない）
+                }
             }
         }
         next[key] = std::move(cur);

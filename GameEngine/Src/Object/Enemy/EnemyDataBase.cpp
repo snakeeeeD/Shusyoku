@@ -76,6 +76,9 @@ static EnemyAction ParseAction(const json& a)
     act.aroundVfx = a.value("aroundVfx", std::string(""));
     act.allyVfx = a.value("allyVfx", std::string(""));
     act.summonVfx = a.value("summonVfx", std::string(""));
+    act.startVfx = a.value("startVfx", std::string(""));
+    act.startLead = a.value("startLead", 0.0f);
+    act.missVfx = a.value("missVfx", std::string(""));
     std::string wat = a.value("windupAt", std::string(""));
     act.windupAt = (wat == "mouth") ? WindupAt::Mouth : (wat == "line") ? WindupAt::Line : (wat == "self") ? WindupAt::Self : WindupAt::Target;
     act.waveTime = a.value("waveTime", 0.0f);

@@ -670,6 +670,12 @@
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\40-CardBurn">
       <UniqueIdentifier>{92e8d46a-e014-470b-850f-546cdc8e40e6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-ForgeFx">
+      <UniqueIdentifier>{bb95572d-1731-486c-b05e-9246de92f58b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\42-TransformFx">
+      <UniqueIdentifier>{e4e21829-a169-4335-9451-49eac7e09a17}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\20-MoveFeel">
       <UniqueIdentifier>{dd824e83-b815-4fcc-9a75-34a295dd4f9a}</UniqueIdentifier>
     </Filter>
@@ -1073,6 +1079,12 @@
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\CardBurn.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\40-CardBurn</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\ForgeFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-ForgeFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\TransformFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\42-TransformFx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\Kinds\FlashSprite.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\10-種類\06-FlashSprite</Filter>
@@ -1582,6 +1594,12 @@
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\CardBurn.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\40-CardBurn</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\ForgeFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-ForgeFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\TransformFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\42-TransformFx</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\Kinds\FlashSprite.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\10-種類\06-FlashSprite</Filter>

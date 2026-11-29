@@ -72,6 +72,9 @@ struct EnemyAction
     std::string  aroundVfx;               // 周り全体の攻撃で、衝撃波の代わりに1つだけ出す演出（なぎ払いなど。範囲の大きさに合わせて拡大）
     std::string  allyVfx;                 // 行動した時、自分から味方の1体ずつへ飛ばす演出（楔を強化する。PlayFrom）
     std::string  summonVfx;               // 召喚した敵が出たマスに出す演出（書かなければ summon）
+    std::string  startVfx;                // 行動が始まった瞬間に、敵の位置で出す演出（予備動作より前。咆哮など）
+    float        startLead = 0.0f;        // startVfx を出してから行動までに待つ秒数（0＝すぐ行動）
+    std::string  missVfx;                 // 攻撃が外れた時だけ、敵の位置で出す演出（悔しがる咆哮など）
     WindupAt     windupAt = WindupAt::Target;   // "windupAt": "mouth" / "line" / "self"（書かなければ狙った所）
     float        waveTime = 0.0f;         // aroundVfx の波が範囲の外の縁まで届く秒数。0より大きいと、ダメージは波がプレイヤーに届いた時に入る
 

@@ -4,6 +4,8 @@
 #include "CardVisual.h"
 #include "CardTooltip.h"
 #include "CardConfirm.h"
+#include "ForgeFx.h"
+#include "TransformFx.h"
 #include "ItemTooltip.h"
 #include "MaterialDataBase.h"
 #include "RelicManager.h"
@@ -81,7 +83,7 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 				{
 					Audio::PlaySE("Assets/Sound/se/click.mp3");
 					std::string to = RelicManager::RandomDrop();   // 別レリック（未所持）
-					if (!to.empty()) { m_animTo = to; m_animIdx = idx; m_animTimer = ANIM_DUR; }
+					if (!to.empty()) { m_animTo = to; m_animIdx = idx; m_animTimer = AnimDur(); m_fxSe = Se::Transform; }
 					else { m_pick = Pick::None; m_result = m_pickChoice; }
 				}
 			}
@@ -98,8 +100,8 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 						else if (m_pick == Pick::TransformCard) m_animTo = CardDataBase::RandomCard();
 						else if (m_pick == Pick::UpgradeCard) m_animTo = CardDataBase::CanUpgrade(cur) ? (cur + "+") : cur;
 						m_animIdx = idx;
-						m_animTimer = ANIM_DUR;
-						if (m_pick == Pick::UpgradeCard && m_animTo != cur) Se::Play(Se::Upgrade);   // イベントでの強化
+						m_animTimer = AnimDur();
+						m_fxSe = (m_pick == Pick::UpgradeCard) ? Se::Upgrade : (m_pick == Pick::TransformCard) ? Se::Transform : nullptr;   // 音は、カードが中央に来てから
 						};
 					if (m_pick == Pick::RemoveCard) CardConfirm::Open(ConfirmKind::Remove, cur, start);   // 確認してから
 					else if (m_pick == Pick::UpgradeCard && CardDataBase::CanUpgrade(cur)) CardConfirm::Open(ConfirmKind::Upgrade, cur, start);
@@ -183,6 +185,7 @@ void EventPanel::Update(UiContext& ui, float deltaTime)
 	if (m_animIdx >= 0)
 	{
 		m_animTimer -= deltaTime;
+		if (m_fxSe && FxEl() >= 0.0f) { Se::Play(m_fxSe); m_fxSe = nullptr; }   // ここから鍛冶・変化が始まる
 		if (m_animTimer <= 0.0f)
 		{
 			if (m_pick == Pick::TransformRelic)
@@ -563,9 +566,11 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 	bool anim = (m_animIdx >= 0);
 	int hov = anim ? -1 : CardAt(ui.input->GetMousePos());
 	ID3D11ShaderResourceView* white = TextureManager::Get("white");
-	float t = anim ? (1.0f - m_animTimer / ANIM_DUR) : 0.0f;
-	bool morph = anim && !m_animTo.empty();
+	float t = anim ? (1.0f - m_animTimer / AnimDur()) : 0.0f;
 
+	const bool forge  = anim && m_pick == Pick::UpgradeCard   && m_animIdx < (int)deck.size();   // 鍛冶（強化）
+	const bool change = anim && m_pick == Pick::TransformCard && m_animIdx < (int)deck.size();   // 変化
+	const float fel = anim ? FxEl() : 0.0f;   // 鍛冶・変化が始まってからの秒
 	const CardData* animCard = nullptr;
 	float animScale = 0.85f, animAlpha = 1.0f, animYoff = 0.0f, animBX = 0, animBY = 0;
 	float fxT = 0.0f; bool presenting = false;   // fxT=エフェクト段階の進行 / presenting=前に見せてる段階
@@ -574,7 +579,7 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 		float sbx, sby; CardSlot(m_animIdx, sbx, sby);
 		float pbx = m_sw / 2.0f - CardVisual::CARD_W / 2.0f;
 		float pby = m_sh / 2.0f - CardVisual::CARD_H / 2.0f;
-		const float P1 = 0.18f, P2 = 0.40f;   // 旧カードを見せる時間を短く
+		const float P1 = FX_AT / AnimDur(), P2 = 0.40f;   // 旧カードを見せる時間を短く
 		if (t < P1)
 		{
 			presenting = true;
@@ -582,6 +587,18 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 			animBX = sbx + (pbx - sbx) * e; animBY = sby + (pby - sby) * e;
 			animScale = 0.85f + (1.3f - 0.85f) * e; animAlpha = 1.0f;
 			if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);
+		}
+		else if (forge)    // 強化：叩かれて傾く（3回目の打撃で、強化後の姿に変わる。今までの白い光は出さない）
+		{
+			presenting = true;
+			animBX = pbx; animBY = pby + ForgeFx::Jolt(fel); animScale = 1.3f * ForgeFx::Punch(fel);
+			animCard = CardDataBase::Get(fel >= ForgeFx::HITS[2] ? m_animTo : deck[m_animIdx]);
+		}
+		else if (change)   // 変化：白くなって平たくつぶれ、新しいカードが飛び出す
+		{
+			presenting = true;
+			animBX = pbx; animBY = pby; animScale = 1.3f;
+			animCard = CardDataBase::Get(fel >= TransformFx::SWITCH ? m_animTo : deck[m_animIdx]);
 		}
 		else if (t < P2)   // ← ホールド（中央で拡大したまま見せる）
 		{
@@ -593,26 +610,8 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 		{
 			fxT = (t - P2) / (1.0f - P2);
 			animBX = pbx; animBY = pby; animScale = 1.3f;
-			if (!morph)
-			{
-				if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);
-				animScale = 1.3f * (1.0f - fxT * 0.4f); animAlpha = 1.0f - fxT; animYoff = -fxT * 40.0f;
-			}
-			else if (fxT < 0.2f)   // 旧カードが消える
-			{
-				if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);
-				animAlpha = 1.0f - fxT / 0.2f;
-			}
-			else if (fxT < 0.32f)   // 新カードが現れる
-			{
-				animCard = CardDataBase::Get(m_animTo);
-				animAlpha = (fxT - 0.2f) / 0.12f;
-			}
-			else                    // 変化後
-			{
-				animCard = CardDataBase::Get(m_animTo);
-				animAlpha = 1.0f;
-			}
+			if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);   // 削除：縮みながら消える
+			animScale = 1.3f * (1.0f - fxT * 0.4f); animAlpha = 1.0f - fxT; animYoff = -fxT * 40.0f;
 		}
 	}
 
@@ -673,13 +672,17 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 	{
 		ui.sprite->Begin();
 		XMFLOAT4 col = CardVisual::GetCardColor(animCard->type); col.w = animAlpha;
-		CardVisual::DrawBase(ui.sprite, white, animBX, animBY + animYoff, animScale, 0.0f, col, animCard, ui.time);
-		if (!presenting && morph)
+		const float rot = forge ? ForgeFx::Tilt(fel) : (change ? TransformFx::Rot(fel) : 0.0f);
+		const float fcx = animBX + CardVisual::CARD_W / 2.0f, fcy = animBY + CardVisual::CARD_H / 2.0f, fsize = CardVisual::CARD_H * 1.3f;   // 演出の中心と大きさ
+		if (change)
 		{
-			float flash = 1.0f - fabsf(fxT - 0.5f) * 4.0f;
-			if (flash > 0.0f) { float x, y, w, h; CardVisual::GetRect(animBX, animBY, animScale, x, y, w, h); ui.sprite->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(1, 1, 1, flash * 0.8f)); }
+			TransformFx::DrawBack(ui.sprite, fcx, fcy, fsize, fel);   // 渦はカードの後ろ
+			XMFLOAT2 st = TransformFx::Stretch(fel);                  // つぶれる・伸びる（絵も文字も）
+			ui.sprite->SetStretch(fcx, fcy, st.x, st.y); ui.text->SetStretch(fcx, fcy, st.x, st.y);
 		}
-		else if (!presenting)
+		if (forge) ForgeFx::DrawLight(ui.sprite, (float)m_sw, (float)m_sh, fel);
+		CardVisual::DrawBase(ui.sprite, white, animBX, animBY + animYoff, animScale, rot, col, animCard, ui.time);
+		if (!presenting)
 		{
 			float x, y, w, h; CardVisual::GetRect(animBX, animBY + animYoff, animScale, x, y, w, h);
 			ui.sprite->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(0.95f, 0.2f, 0.2f, animAlpha * 0.6f));
@@ -687,8 +690,22 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 		ui.sprite->End();
 
 		ui.text->Begin();
-		CardVisual::DrawTexts(ui.text, animCard, nullptr, animBX, animBY + animYoff, animScale, 0.0f, animAlpha);
+		CardVisual::DrawTexts(ui.text, animCard, nullptr, animBX, animBY + animYoff, animScale, rot, animAlpha);
 		ui.text->End();
+		if (forge || change)   // 火花・光は文字より上
+		{
+			ui.sprite->Begin();
+			if (forge) ForgeFx::DrawSparks(ui.sprite, fcx, fcy, animScale, fel);
+			else
+			{
+				float x, y, w, h; CardVisual::GetRect(animBX, animBY, animScale, x, y, w, h);
+				ui.sprite->DrawSprite(white, x, y, w, h, rot, XMFLOAT4(1, 1, 1, TransformFx::White(fel)));   // 真っ白にする（文字の上から）
+				TransformFx::DrawGloss(ui.sprite, x, y, w, h, fel);
+				ui.sprite->ClearStretch(); ui.text->ClearStretch();
+				TransformFx::DrawFront(ui.sprite, fcx, fcy, fsize, w, fel);
+			}
+			ui.sprite->End();
+		}
 	}
 
 	if (!anim && hov >= 0 && hov < (int)deck.size())
@@ -751,19 +768,12 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 	bool anim = (m_animIdx >= 0);
 	int hov = anim ? -1 : RelicAt(ui.input->GetMousePos());
 	ID3D11ShaderResourceView* white = TextureManager::Get("white");
-	float t = anim ? (1.0f - m_animTimer / ANIM_DUR) : 0.0f;
+	const float fel = anim ? FxEl() : 0.0f;   // 変化の演出が始まってからの秒
 	URect pn = RelicPanel();
 	const float bnW = 480.0f, bnH = 84.0f, bnX = m_sw / 2.0f - bnW / 2.0f, bnY = pn.y - 86.0f;
 
-	// 入れ替え中の枠：前半＝元のレリックが消える／後半＝新しいレリックが現れる
-	auto slotInfo = [&](int i, std::string& id, float& a) {
-		id = relics[i]; a = 1.0f;
-		if (i == m_animIdx)
-		{
-			if (t < 0.5f) a = 1.0f - t * 2.0f;
-			else { a = (t - 0.5f) * 2.0f; id = m_animTo; }
-		}
-		};
+	// 入れ替え中の枠は、はじけた瞬間に新しいレリックになる
+	auto slotId = [&](int i) -> const std::string& { return (i == m_animIdx && fel >= TransformFx::SWITCH) ? m_animTo : relics[i]; };
 
 	// ---- スプライト ----
 	ui.sprite->Begin();
@@ -774,7 +784,7 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 	for (int i = 0; i < n; i++)
 	{
 		URect r = RelicRect(i);
-		std::string id; float a; slotInfo(i, id, a);
+		const std::string& id = slotId(i);
 		float y = (i == hov) ? r.y - 6.0f : r.y;
 		UiWindow::Draw(ui.sprite, white, r.x, y, r.w, r.h);
 		if (i == hov) UiWindow::Frame(ui.sprite, white, r.x, y, r.w, r.h, XMFLOAT4(1.0f, 0.85f, 0.2f, 1.0f));
@@ -783,20 +793,21 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 		if (!d) continue;
 		auto tex = TextureManager::Get(d->icon);
 		if (!tex) continue;
-		const float is = 64.0f;
-		float ix = r.x + (r.w - is) / 2.0f, iy = y + 14.0f;
-		XMFLOAT4 c = RelicManager::RarityColor(d->rarity); c.w = a;
-		ui.sprite->DrawSprite(tex, ix + 2.0f, iy + 2.0f, is, is, 0.0f, XMFLOAT4(0, 0, 0, 0.65f * a));   // 影
-		ui.sprite->DrawSprite(tex, ix, iy, is, is, 0.0f, c);
-		if (i == m_animIdx)   // 入れ替わる瞬間に白く光って膨らむ
-		{
-			float flash = 1.0f - fabsf(t - 0.5f) * 4.0f;
-			if (flash > 0.0f)
-			{
-				float g = is * (1.0f + 0.4f * flash);
-				ui.sprite->DrawSprite(tex, ix + (is - g) / 2.0f, iy + (is - g) / 2.0f, g, g, 0.0f, XMFLOAT4(1, 1, 1, flash));
-			}
-		}
+		const bool fx = (i == m_animIdx);   // 変化の演出中：白くつぶれて、新しい物が飛び出す
+		const XMFLOAT2 st = fx ? TransformFx::Stretch(fel) : XMFLOAT2(1.0f, 1.0f);
+		const float iw = 64.0f * st.x, ih = 64.0f * st.y, rot = fx ? TransformFx::Rot(fel) : 0.0f;   // アイコンは1枚の絵なので、幅と高さを変えるだけ
+		const float cx = r.x + r.w / 2.0f, cy = y + 46.0f;
+		float ix = cx - iw / 2.0f, iy = cy - ih / 2.0f;
+		XMFLOAT4 c = RelicManager::RarityColor(d->rarity);
+		if (fx) { float wt = TransformFx::White(fel); c.x += (1.0f - c.x) * wt; c.y += (1.0f - c.y) * wt; c.z += (1.0f - c.z) * wt; }   // 白いアイコンになる
+		if (fx) TransformFx::DrawBack(ui.sprite, cx, cy, 100.0f, fel);
+		ui.sprite->DrawSprite(tex, ix + 2.0f, iy + 2.0f, iw, ih, rot, XMFLOAT4(0, 0, 0, 0.65f));   // 影
+		ui.sprite->DrawSprite(tex, ix, iy, iw, ih, rot, c);
+	}
+	if (anim)   // はじける光は、隣の枠より上
+	{
+		URect r = RelicRect(m_animIdx);
+		TransformFx::DrawFront(ui.sprite, r.x + r.w / 2.0f, r.y + 46.0f, 100.0f, 100.0f, fel);
 	}
 	ui.sprite->End();
 
@@ -808,11 +819,11 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 	for (int i = 0; i < n; i++)
 	{
 		URect r = RelicRect(i);
-		std::string id; float a; slotInfo(i, id, a);
+		const std::string& id = slotId(i);
 		const RelicDef* d = RelicManager::Get(id);
 		float y = (i == hov) ? r.y - 6.0f : r.y;
 		ui.text->DrawTextCentered((d ? ToWString(d->name) : L"?").c_str(), r.x + r.w / 2.0f, y + 86.0f,
-			r.w - 12.0f, 15.0f, D2D1::ColorF(1, 1, 1, a), 24.0f);
+			r.w - 12.0f, 15.0f, D2D1::ColorF(1, 1, 1), 24.0f);
 	}
 	ui.text->End();
 

@@ -132,8 +132,9 @@ void BattleScene::EnemyPhaseAct(float deltaTime)
     ChooseEnemyTarget(enemy, ai, tC, tR);
 
     const EnemyAction* wa = enemy->GetNextAction();
+    if (PlayEnemyStart(enemy, wa)) return;             // 行動の始めの演出（咆哮など）：少し待ってから
     if (StartEnemyWindup(enemy, wa, tC, tR)) return;   // 予備動作：着弾まで待つ
-    m_windupPlayed = false;
+    m_windupPlayed = false; m_startPlayed = false;
     int windupHandle = m_windupHandle; m_windupHandle = 0;   // この行動の予備動作の演出（引き寄せならこの後も使う）
 
     int preCol = enemy->gridCol, preRow = enemy->gridRow;   // 実行前の位置（予告の範囲の中心。移動する攻撃でも演出は予告どおりの所に出す）
@@ -190,7 +191,7 @@ Enemy* BattleScene::NextActingEnemy()
         && (m_enemies[m_currentEnemyIdx]->GetHp() <= 0
             || m_enemies[m_currentEnemyIdx]->TakeJustSummoned()))
     {
-        m_currentEnemyIdx++; m_windupPlayed = false;
+        m_currentEnemyIdx++; m_windupPlayed = false; m_startPlayed = false;
     }
 
     if (m_currentEnemyIdx >= (int)m_enemies.size())
@@ -221,6 +222,18 @@ void BattleScene::ChooseEnemyTarget(Enemy* enemy, int ai, int& tC, int& tR) cons
 }
 
 // 予備動作：落下・タメなどの演出を出して、着弾まで実行を待つ（口・列・自分・飛び道具）。始めたら true
+// 行動の始めの演出（startVfx）：1回だけ出し、startLead 秒待つ（待つ間は true。その間は行動を始めない）
+bool BattleScene::PlayEnemyStart(Enemy* enemy, const EnemyAction* wa)
+{
+    if (!wa || wa->startVfx.empty() || m_startPlayed) return false;
+    XMFLOAT3 p = enemy->SpritePoint(0.0f, 0.5f);   // 体の真ん中
+    EffectManager::Play(wa->startVfx, p.x, p.y, p.z);
+    m_startPlayed = true;
+    if (wa->startLead <= 0.0f) return false;       // 待たずに、そのまま行動へ
+    m_windupTimer = wa->startLead;                 // 待ち時間は、予備動作と同じタイマーを使う
+    return true;
+}
+
 bool BattleScene::StartEnemyWindup(Enemy* enemy, const EnemyAction* wa, int tC, int tR)
 {
     if (wa && (!wa->windupVfx.empty() || wa->windupShake > 0.0f) && wa->windup > 0.0f && !m_windupPlayed   // 演出か震えがあればタメる

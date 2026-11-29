@@ -232,7 +232,9 @@ void SpriteRenderer::DrawSprite(ID3D11ShaderResourceView* texture,
     XMMATRIX scale = XMMatrixScaling(width, height, 1.0f);
     XMMATRIX rotationMat = XMMatrixRotationZ(rotation);
     XMMATRIX translation = XMMatrixTranslation(x + width / 2, y + height / 2, 0.0f);
-    XMMATRIX world = scale * rotationMat * translation;
+    XMMATRIX world = scale * rotationMat * translation
+        * XMMatrixTranslation(-m_stretch.x, -m_stretch.y, 0.0f) * XMMatrixScaling(m_stretch.z, m_stretch.w, 1.0f)
+        * XMMatrixTranslation(m_stretch.x, m_stretch.y, 0.0f);   // 伸び縮み（SetStretch）
 
     // 定数バッファ更新
     ConstantBuffer cb;

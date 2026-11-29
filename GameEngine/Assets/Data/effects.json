@@ -60,6 +60,7 @@
     },
     {
       "id": "enemy_shock",
+      "se": "shock.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.35, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 3.0,
           "color": [ 1.0, 1.0, 1.0, 0.6 ], "additive": true },
@@ -212,6 +213,7 @@
     },
     {
       "id": "roar",
+      "se": "roar.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.42, "sizeStart": 0.3, "sizeEnd": 2.2, "ease": 3.0, "fadeFrom": 0.25,
           "color": [ 1.0, 0.86, 0.7, 0.9 ], "additive": true },
@@ -228,6 +230,7 @@
     },
     {
       "id": "shriek",
+      "se": "roar.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.3, "sizeStart": 0.2, "sizeEnd": 1.6, "ease": 2.0, "fadeFrom": 0.2,
           "color": [ 0.75, 0.95, 1.0, 0.8 ], "additive": true },
@@ -248,6 +251,7 @@
     },
     {
       "id": "breath_fire",
+      "se": "fire_breath.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_muzzle", "life": 0.45, "sizeStart": 0.5, "sizeEnd": 0.7, "ease": 3.0, "fadeFrom": 0.65,
           "color": [ 1.0, 0.6, 0.2, 1.0 ], "additive": true }
@@ -271,6 +275,7 @@
     },
     {
       "id": "spit_web",
+      "se": "web.mp3",
       "bursts": [
         { "count": 8, "speed": 11.0, "life": 0.35, "scale": 0.05, "gravity": 0.0, "drag": 0.0,
           "colorStart": [ 1.0, 1.0, 1.0, 0.95 ], "colorEnd": [ 0.9, 0.9, 0.95, 0.0 ],
@@ -305,6 +310,7 @@
     },
     {
       "id": "breath_poison",
+      "se": "gas.mp3",
       "bursts": [
         { "count": 40, "speed": 6.0, "life": 0.6, "scale": 0.6, "gravity": -0.5, "drag": 0.0,
           "colorStart": [ 0.75, 0.45, 1.0, 0.8 ], "colorEnd": [ 0.45, 0.15, 0.7, 0.0 ],
@@ -313,6 +319,7 @@
     },
     {
       "id": "nova_poison",
+      "se": "gas.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.5, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 1.0,
           "color": [ 0.75, 0.45, 1.0, 0.8 ], "additive": true },
@@ -437,6 +444,7 @@
     },
     {
       "id": "charge_fire",
+      "se": "fire_breath.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.45, "sizeStart": 3.0, "sizeEnd": 0.2, "ease": 2.0, "fadeFrom": 0.6,
           "color": [ 1.0, 0.55, 0.18, 0.9 ], "additive": true },
@@ -452,6 +460,7 @@
     },
     {
       "id": "nova_fire",
+      "se": "fire_breath.mp3",
       "shake": 1.2,
       "parts": [
         { "type": "screenImage", "texture": "white", "life": 0.35, "fadeOut": 0.35, "color": [ 1.0, 0.6, 0.25, 0.55 ] },
@@ -471,6 +480,7 @@
     },
     {
       "id": "breath_nova",
+      "se": "fire_breath.mp3",
       "bursts": [
         { "count": 46, "speed": 9.0, "life": 0.6, "scale": 0.8, "gravity": -1.0, "drag": 0.0,
           "colorStart": [ 1.0, 0.6, 0.2, 1.0 ], "colorEnd": [ 0.6, 0.1, 0.0, 0.0 ],
@@ -651,6 +661,7 @@
     },
     {
       "id": "rock_hit",
+      "se": "rock_hit.mp3",
       "shake": 0.45,
       "bursts": [
         { "count": 1, "speed": 0.0, "life": 0.09, "scale": 0.18, "gravity": 0.0, "drag": 0.0,
@@ -1024,6 +1035,7 @@
     },
     {
       "id": "slash",
+      "se": [ "sword_1.mp3", "sword_2.mp3", "sword_3.mp3", "sword_4.mp3" ],
       "bursts": [],
       "sheets": [
         {
@@ -1535,6 +1547,7 @@
     },
     {
       "id": "atk_slash",
+      "se": [ "sword_1.mp3", "sword_2.mp3", "sword_3.mp3", "sword_4.mp3" ],
       "bursts": [],
       "sheets": [
         {
@@ -1785,6 +1798,7 @@
     },
     {
       "id": "atk_web",
+      "se": "web.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_web", "life": 0.7, "sizeStart": 0.45, "sizeEnd": 1.05, "ease": 8.0, "y": 0.03,
           "color": [ 0.95, 0.95, 0.9, 1.0 ], "additive": false }
@@ -1800,6 +1814,7 @@
     },
     {
       "id": "atk_crystal",
+      "se": "crystal_spike.mp3",
       "then": "atk_crystal_break", "thenDelay": 0.22,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.2, "sizeStart": 0.3, "sizeEnd": 0.9, "ease": 3.0,
@@ -1822,6 +1837,7 @@
     },
     {
       "id": "spore_burst",
+      "se": "gas.mp3",
       "parts": [
         { "type": "flash", "texture": "smoke", "offsetY": 0.25, "life": 0.45, "sizeStart": 0.5, "sizeEnd": 1.5, "ease": 2.0,
           "fadeFrom": 0.3, "color": [ 0.75, 0.5, 1.0, 0.85 ] },
@@ -1849,6 +1865,7 @@
     },
     {
       "id": "claw",
+      "se": "claw.mp3",
       "randomSide": true,
       "parts": [
         { "type": "flash", "texture": "fx_streak", "roll": 35, "offsetX": -0.15, "offsetY": 0.05,
@@ -1869,6 +1886,7 @@
     },
     {
       "id": "quake",
+      "se": "quake.mp3",
       "shake": 0.5,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.6, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 2.0,
@@ -1893,6 +1911,7 @@
     },
     {
       "id": "crystal_ring",
+      "se": "crystal.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.4, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 2.0,
           "color": [ 0.6, 0.9, 1.0, 0.8 ], "additive": true }
@@ -1905,6 +1924,7 @@
     },
     {
       "id": "slime_splat",
+      "se": "slime.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_splat", "life": 0.7, "sizeStart": 0.6, "sizeEnd": 1.1, "ease": 8.0, "y": 0.03,
           "color": [ 0.45, 0.6, 0.15, 0.75 ], "additive": false },
@@ -1922,6 +1942,7 @@
     },
     {
       "id": "slime_splat_dark",
+      "se": "slime.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_splat", "life": 0.7, "sizeStart": 0.6, "sizeEnd": 1.1, "ease": 8.0, "y": 0.03,
           "color": [ 0.22, 0.18, 0.26, 0.75 ], "additive": false },
@@ -1939,6 +1960,7 @@
     },
     {
       "id": "slime_splat_poison",
+      "se": "slime.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_splat", "life": 0.7, "sizeStart": 0.6, "sizeEnd": 1.1, "ease": 8.0, "y": 0.03,
           "color": [ 0.35, 0.12, 0.5, 0.75 ], "additive": false },
@@ -1956,6 +1978,7 @@
     },
     {
       "id": "overdose",
+      "se": "gas.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_burst", "life": 0.12, "sizeStart": 0.6, "sizeEnd": 1.0, "fadeFrom": 0.2,
           "color": [ 0.85, 0.6, 1.0, 0.9 ], "additive": true },
@@ -1978,6 +2001,7 @@
     },
     {
       "id": "egg_hatch",
+      "se": "egg_hatch.mp3",
       "parts": [
         { "type": "flash", "texture": "deco_egg", "life": 0.18, "sizeStart": 0.65, "sizeEnd": 0.8, "aspect": 0.62, "fadeFrom": 0.3,
           "color": [ 1.0, 1.0, 1.0, 1.0 ], "additive": false },
@@ -1997,6 +2021,14 @@
       ]
     },
     {
+      "id": "egg_wobble",
+      "se": "egg_wobble.mp3"
+    },
+    {
+      "id": "dragon_roar",
+      "se": "dragon_roar.mp3"
+    },
+    {
       "id": "egg_lay",
       "bursts": [
         { "count": 6, "speed": 1.5, "life": 0.6, "scale": 0.02, "gravity": 0.4, "drag": 0.0,
@@ -2009,6 +2041,7 @@
     },
     {
       "id": "drone_deploy",
+      "se": "warp.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.35, "sizeStart": 0.2, "sizeEnd": 1.2, "ease": 3.0,
           "color": [ 0.6, 1.0, 0.75, 0.9 ], "additive": true },
@@ -2028,6 +2061,7 @@
     },
     {
       "id": "bite",
+      "se": "bite.mp3",
       "sheets": [
         { "texture": "fx_bite", "cols": 3, "rows": 2, "frames": 6, "fps": 30, "scale": 1.4, "rollJitter": 18 }
       ],
@@ -2039,6 +2073,7 @@
     },
     {
       "id": "bite_poison",
+      "se": "bite.mp3",
       "sheets": [
         { "texture": "fx_bite", "cols": 3, "rows": 2, "frames": 6, "fps": 30, "scale": 1.4, "rollJitter": 18, "color": [ 0.75, 0.5, 1.0, 1.0 ] }
       ],

@@ -1,4 +1,5 @@
 #include "EffectDataBase.h"
+#include <cstdlib>
 #include "EffectKinds.h"
 #include "Se.h"
 #include <fstream>
@@ -25,9 +26,13 @@ void EffectDataBase::Load(const std::string& path)
         def.thenDelay = e.value("thenDelay", 0.0f);
         def.shake = e.value("shake", 0.0f);
         def.randomSide = e.value("randomSide", false);
-        def.se = e.value("se", "");                     // sound effect file in Assets/Sound/se/
         def.seVol = e.value("seVol", 1.0f);
+        if (e.contains("se") && e["se"].is_array())     // 複数：出すたびにランダム
+            for (auto& s : e["se"]) def.seList.push_back(s.get<std::string>());
+        else
+            def.se = e.value("se", "");                 // sound effect file in Assets/Sound/se/
         if (!def.se.empty()) Audio::SetSeVolume(Se::Path(def.se), def.seVol);
+        for (auto& s : def.seList) Audio::SetSeVolume(Se::Path(s), def.seVol);
         // 部品：今までの "bursts" "sheets" は、それぞれ "burst" "sheet" の種類の並び。新しい種類は "parts" に "type" を付けて書く
         auto addParts = [&](const char* key, const std::string& fixedType)
         {
@@ -57,6 +62,17 @@ void EffectDataBase::Load(const std::string& path)
             fm.appear = m.value("appear", 0.0f);
             s_materials[id] = fm;
         }
+}
+
+// 鳴らす音を選ぶ：複数あればランダム（直前と同じものは避ける）、1つならそれ
+const std::string& EffectDef::PickSe() const
+{
+    if (seList.empty()) return se;
+    int n = (int)seList.size();
+    int k = rand() % n;
+    if (n > 1 && k == lastSe) k = (k + 1 + rand() % (n - 1)) % n;
+    lastSe = k;
+    return seList[k];
 }
 
 const EffectDef* EffectDataBase::Get(const std::string& id)

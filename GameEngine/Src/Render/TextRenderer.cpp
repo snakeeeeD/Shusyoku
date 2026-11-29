@@ -180,7 +180,7 @@ void TextRenderer::DrawLayout(const wchar_t* text, IDWriteTextFormat* format, co
 
     float sx = (float)g_renderWidth / (float)LOGICAL_WIDTH;
     float sy = (float)g_renderHeight / (float)LOGICAL_HEIGHT;
-    D2D1::Matrix3x2F xf = D2D1::Matrix3x2F::Scale(sx, sy);   // 論理座標 → 実解像度
+    D2D1::Matrix3x2F xf = m_stretch * D2D1::Matrix3x2F::Scale(sx, sy);   // 論理座標 → 実解像度
     if (rotation != 0.0f)
         xf = D2D1::Matrix3x2F::Rotation(rotation * 180.0f / 3.14159f, D2D1::Point2F(pivotX, pivotY)) * xf;   // 論理で回転→拡大
     m_d2dRenderTarget->SetTransform(xf);

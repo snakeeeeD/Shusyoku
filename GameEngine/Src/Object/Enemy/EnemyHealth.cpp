@@ -10,6 +10,7 @@
 #include "FloatingText.h"
 #include "ScreenShake.h"
 #include "HitStop.h"
+#include "Se.h"
 #include "Audio.h"
 #include "EffectDataBase.h"   // 溶ける見た目の材質（fx_dissolve）
 #include "CardExecutor.h"     // 床の効果（TriggerTerrain）
@@ -67,7 +68,7 @@ void Enemy::TakeDamage(int damage, DamageFeel feel)
         return;
     }
 
-    Audio::PlaySE("Assets/Sound/se/hit.mp3");
+    Se::Play("hit.mp3", 0.03f);   // 同じ瞬間に何体に当たっても1回（同じ音が重なると、音量が足されて割れる）
 
     if (m_isSnake && m_hitPart == HitPart::Head) damage *= 2;                   // 頭は弱点（2倍）
     if (m_isSnake && m_hitPart == HitPart::Body) damage = max(1, damage / 2);   // 体は硬い（カードの攻撃だけ半分）
@@ -138,6 +139,7 @@ void Enemy::StartDeath()
     m_emberTimer = 0.0f;
     m_deathSeed = (float)rand() / RAND_MAX * 10.0f;
     HitStop::Add(0.1f);   // とどめは、ふつうの命中（0.05秒）より長く止める
+    Se::Play(Se::EnemyDie, 0.1f);   // 倒れて焼け落ちる音（同時に何体倒れても1回）
 }
 
 void Enemy::UpdateDeath(float deltaTime)

@@ -1,5 +1,6 @@
 ﻿#include "CardEffect.h"
 #include "BattleScene.h"
+#include "Se.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
 #include "EffectManager.h"
@@ -70,6 +71,7 @@ void BattleScene::OnCardBurned(const CardData* dd, int slot)
 {
     m_burnedThisCombat++;
     m_burnedThisTurn++;
+    Se::Play(Se::CardBurn, 0.1f);   // 廃棄の音（何枚も続けて廃棄しても、重なる分は1回に間引く）
     if (dd && dd->onBurnEffect.hasEffect) ApplyDiscardEffect(dd->onBurnEffect);   // 効果の中身は「捨てた時」と同じ物を使う
 
     // パワー：炉心（ランダムな敵へ火の玉）・残り火の盾（ブロック）

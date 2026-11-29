@@ -1,4 +1,6 @@
 #include "Audio.h"
+#include <algorithm>
+#include <cmath>
 #include <unordered_map>
 
 #pragma warning(push, 0)   // 外部ライブラリの警告は出さない（中身は触らない）
@@ -19,9 +21,32 @@ static std::string g_bgmPath;
 static float g_bgmVol = 0.5f;
 static float g_seMaster = 1.0f;
 
+// 出口のリミッター：上限を超えそうな時だけ、全体の音量をすばやく下げて、波形がつぶれる（ちりちりする）のを防ぐ。
+// 超えない時は何もしない（音はそのまま）。オーディオのスレッドから呼ばれるので、メモリの確保やロックはしない
+static void LimitOutput(void* user, float* frames, ma_uint64 frameCount)
+{
+    static float s_gain = 1.0f;
+    const float CEIL = 0.92f;                 // ここを超えさせない
+    ma_engine* engine = (ma_engine*)user;
+    const ma_uint32 ch = ma_engine_get_channels(engine);
+    const float release = 1.0f / (0.25f * (float)ma_engine_get_sample_rate(engine));   // 0.25秒かけて元の音量へ戻す
+    for (ma_uint64 i = 0; i < frameCount; i++, frames += ch)
+    {
+        float pk = 0.0f;
+        for (ma_uint32 c = 0; c < ch; c++) pk = (std::max)(pk, fabsf(frames[c]));
+        s_gain = (std::min)(1.0f, s_gain + release);
+        if (pk * s_gain > CEIL) s_gain = CEIL / pk;
+        for (ma_uint32 c = 0; c < ch; c++) frames[c] *= s_gain;
+    }
+}
+
 bool Audio::Init()
 {
-    if (ma_engine_init(NULL, &g_engine) != MA_SUCCESS) return false;
+    ma_engine_config cfg = ma_engine_config_init();
+    cfg.sampleRate = 48000;                    // 音のファイルと同じ周波数（変換のざらつきを出さない）
+    cfg.onProcess = LimitOutput;               // 出口のリミッター
+    cfg.pProcessUserData = &g_engine;
+    if (ma_engine_init(&cfg, &g_engine) != MA_SUCCESS) return false;
     g_inited = true; return true;
 }
 
@@ -50,8 +75,14 @@ void Audio::PlaySE(const std::string& path, float volume)
         }
         if (pool.voices.empty()) return;
     }
-    ma_sound* s = pool.voices[pool.next];
-    pool.next = (pool.next + 1) % (int)pool.voices.size();
+    const int n = (int)pool.voices.size();
+    ma_sound* s = nullptr;
+    for (int k = 0; k < n && !s; k++)   // 空いている声を探す
+    {
+        ma_sound* c = pool.voices[(pool.next + k) % n];
+        if (!ma_sound_is_playing(c) || ma_sound_at_end(c)) { s = c; pool.next = (pool.next + k + 1) % n; }
+    }
+    if (!s) return;   // 全部鳴っている：途中の音を切って鳴らし直すと「ぷつっ」となるので、今回は鳴らさない
 
     float v = (g_seVol.count(path) ? g_seVol[path] : 1.0f) * g_seMaster * volume;
     ma_sound_set_volume(s, v);

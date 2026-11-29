@@ -24,11 +24,13 @@
 #include "Tutorials.h"
 #include "GuideBox.h"
 #include "CardConfirm.h"
+#include "ForgeFx.h"
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
 extern ID3D11Device* g_pd3dDevice;
 extern ID3D11DeviceContext* g_pImmediateContext;
 
+#include <algorithm>
 #include <cmath>
 
 #include "External/imgui/imgui.h"
@@ -624,7 +626,12 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 
 	if (m_tutorial.Waiting()) return true;   // チュートリアル表示待ち中は入力を止める（勝利連打で飛ぶのを防ぐ）
 
-	if (m_craftFxTimer > 0.0f) return true;           // 演出中は入力停止
+	if (m_craftFxTimer > 0.0f)                        // 演出中は入力停止（鍛冶は、最後の打撃の後ならクリックで早送り）
+	{
+		if (m_craftFxForge && ForgeFx::DURATION - m_craftFxTimer > ForgeFx::HITS[2] + 0.1f && m_uiInput.GetMouseButtonTrigger(0))
+			m_craftFxTimer = (std::min)(m_craftFxTimer, 0.2f);
+		return true;
+	}
 
 	if (BossRelicPickOpen())   // ボスレリックの選択（選ぶか「受け取らない」まで他の操作はしない）
 	{
@@ -723,7 +730,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 			{
 				if (BackBtnHit(m)) m_items.BackToInventory();   // 戻る＝持ち物へ
 				else if (std::string made = m_items.HandleClick(ui, m, true); !made.empty())
-				{ m_craftFxCard = made; m_craftFxTimer = CRAFT_FX_DURATION; }   // 作ったカードの出現演出（休憩の強化・イベントと共通）
+				{ StartCardFx(made, true); Se::Play(Se::Upgrade); }   // 合成の音は、強化と同じ（打音に合わせて叩く）   // 作ったカードの出現演出（休憩の強化・イベントと共通）
 			}
 			return true;
 		}
@@ -907,7 +914,7 @@ void SceneManager::Update(float deltaTime)
 
 	if (!m_tutorial.IsOpen() && !CamDemoActive()) Hint::Update(deltaTime);   // ページ型の説明中・カメラのデモ中は止める
 
-	if (std::string up = m_deck.TakeUpgraded(); !up.empty()) { m_craftFxCard = up; m_craftFxTimer = CRAFT_FX_DURATION; }   // デッキで強化したカードの出現演出
+	if (std::string up = m_deck.TakeUpgraded(); !up.empty()) StartCardFx(up, true);   // デッキで強化したカードの出現演出
 	if (m_craftFxTimer > 0.0f)
 	{
 		m_craftFxTimer -= deltaTime;
@@ -965,8 +972,47 @@ void SceneManager::FinishRest()
 	PlayerDataManager::Save();
 }
 
+// カードの出現演出を始める。forge＝鍛冶（強化・合成）／それ以外（呪いをもらう時など）は今までの演出
+void SceneManager::StartCardFx(const std::string& id, bool forge)
+{
+	m_craftFxCard = id;
+	m_craftFxForge = forge;
+	m_craftFxTimer = forge ? ForgeFx::DURATION : CRAFT_FX_DURATION;
+}
+
+// 鍛冶の演出（ForgeFx）：カードが叩かれて傾き、火花が飛ぶ
+void SceneManager::DrawForgeFx(const CardData* card)
+{
+	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	float el = ForgeFx::DURATION - m_craftFxTimer;
+	float cx = m_screenWidth / 2.0f, cy = 280.0f + ForgeFx::Jolt(el);   // プレビューと同じ中心（叩かれて少し下へ）
+	float pop = el < 0.06f ? 0.8f + 0.2f * (el / 0.06f) : 1.0f;           // 出る瞬間に少し大きく
+	float s = 1.3f * pop * ForgeFx::Punch(el), rot = ForgeFx::Tilt(el), a = ForgeFx::Fade(el);
+	float bx = cx - CardVisual::CARD_W / 2.0f, by = cy - CardVisual::CARD_H / 2.0f;
+
+	m_uiSprite->Begin();
+	ForgeFx::DrawLight(m_uiSprite, (float)m_screenWidth, (float)m_screenHeight, el);
+	if (card)
+	{
+		XMFLOAT4 col = CardVisual::GetCardColor(card->type); col.w = a;
+		CardVisual::DrawBase(m_uiSprite, white, bx, by, s, rot, col, card, m_uiTime);
+	}
+	m_uiSprite->End();
+
+	if (card)
+	{
+		m_textRenderer->Begin();
+		CardVisual::DrawTexts(m_textRenderer, card, nullptr, bx, by, s, rot, a);
+		m_textRenderer->End();
+	}
+	m_uiSprite->Begin();
+	ForgeFx::DrawSparks(m_uiSprite, cx, cy, s, el);   // 火花は文字より上
+	m_uiSprite->End();
+}
+
 void SceneManager::DrawCraftFx()
 {
+	if (m_craftFxForge) { DrawForgeFx(CardDataBase::Get(m_craftFxCard)); return; }   // 強化・合成
 	ID3D11ShaderResourceView* white = TextureManager::Get("white");
 	const CardData* card = CardDataBase::Get(m_craftFxCard);
 	float t = 1.0f - m_craftFxTimer / CRAFT_FX_DURATION;   // 0→1
@@ -1176,7 +1222,7 @@ void SceneManager::PlayNextCardFx()
 {
 	m_craftFxCard = m_craftFxQueue.front();
 	m_craftFxQueue.erase(m_craftFxQueue.begin());
-	m_craftFxTimer = CRAFT_FX_DURATION;
+	StartCardFx(m_craftFxCard, false);   // 呪いなどは今までの演出
 	Se::Play("debuff.wav");
 }
 

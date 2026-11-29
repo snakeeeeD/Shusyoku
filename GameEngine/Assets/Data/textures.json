@@ -17,6 +17,7 @@
       { "key": "fx_shape_flame", "path": "Assets/Particles/fx_shape_flame.png" },
       { "key": "fx_ramp_smoke", "path": "Assets/Particles/fx_ramp_smoke.png" },
       { "key": "fx_streak", "path": "Assets/Particles/fx_streak.png" },
+      { "key": "fx_gloss", "path": "Assets/Particles/fx_gloss.png" },
       { "key": "fx_burst", "path": "Assets/Particles/fx_burst.png" },
       { "key": "fx_ring", "path": "Assets/Particles/fx_ring.png" },
       { "key": "fx_wall", "path": "Assets/Particles/fx_wall.png" },

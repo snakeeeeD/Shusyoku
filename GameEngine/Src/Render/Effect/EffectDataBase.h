@@ -27,6 +27,9 @@ struct EffectDef
     float thenDelay = 0.0f;           // その遅延(秒)
     float shake = 0.0f;               // 再生時の画面振動の強さ(0~1)
     std::string se;                   // 再生時に鳴らすSE（Assets/Sound/se/ のファイル名）
+    std::vector<std::string> seList;  // 複数書いた時（"se": [..]）。出すたびにどれか1つをランダムで鳴らす
+    mutable int lastSe = -1;          // 直前に選んだもの（続けて同じ音にしない）
+    const std::string& PickSe() const;
     float seVol = 1.0f;               // そのSEの音量
     bool randomSide = false;          // 出すたびに、左右を逆にするかをランダムで決める（全部の部品が同じ側にそろう）
 };

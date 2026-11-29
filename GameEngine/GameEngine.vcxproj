@@ -197,6 +197,8 @@
     <ClInclude Include="Src\Render\Effect\Kinds\Projectile.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\Tether.h" />
     <ClInclude Include="Src\Render\Effect\CardBurn.h" />
+    <ClInclude Include="Src\Render\Effect\ForgeFx.h" />
+    <ClInclude Include="Src\Render\Effect\TransformFx.h" />
     <ClInclude Include="Src\Render\Effect\EffectPart.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\EffectKinds.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\ParticleBurst.h" />
@@ -377,6 +379,8 @@
     <ClCompile Include="Src\Render\Effect\Kinds\Projectile.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\Tether.cpp" />
     <ClCompile Include="Src\Render\Effect\CardBurn.cpp" />
+    <ClCompile Include="Src\Render\Effect\ForgeFx.cpp" />
+    <ClCompile Include="Src\Render\Effect\TransformFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\EffectKinds.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\ParticleBurst.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\SpriteSheet.cpp" />

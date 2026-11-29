@@ -85,6 +85,10 @@ private:
     float m_animTimer = 0.0f;
     std::string m_animTo;           // 変化・強化・入れ替え先（空=削除の塵化）
     static constexpr float ANIM_DUR = 2.0f;
+    static constexpr float FX_AT = 0.36f;      // カードが中央に来る時刻（ANIM_DUR の18%）。ここから鍛冶（強化）・変化が始まる
+    const char* m_fxSe = nullptr;              // 始まる時に鳴らす音（鳴らしたら nullptr）
+    float AnimDur() const { return (m_pick == Pick::TransformCard || m_pick == Pick::TransformRelic) ? 2.4f : ANIM_DUR; }   // 変化は、変わった後も見せるので長め
+    float FxEl() const { return (AnimDur() - m_animTimer) - (m_pick == Pick::TransformRelic ? 0.0f : FX_AT); }   // 始まってからの秒（レリックはその場なので、すぐ）
 
     enum class Pending { None, Battle, Shop, Treasure, CardSelect };   // 結果画面のクリックで進む先
     Pending m_pending = Pending::None;

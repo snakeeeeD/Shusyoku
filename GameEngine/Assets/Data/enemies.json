@@ -490,6 +490,7 @@
       "actions": [
         {
           "description": "噛みつき、{0}ダメージ、弱体{1}付与",
+          "missVfx": "dragon_roar",
           "areaVfx": "atk_smash",
           "hitVfx": "bite",
           "target": {
@@ -514,6 +515,8 @@
         },
         {
           "description": "炎ブレス、{0}ダメージ、火傷{1}付与",
+          "startVfx": "dragon_roar",
+          "startLead": 0.5,
           "originVfx": "breath_fire",
           "areaVfx": "atk_fire",
           "target": {
@@ -539,6 +542,7 @@
         },
         {
           "description": "尾なぎ払い、{0}ダメージ、ノックバック",
+          "missVfx": "dragon_roar",
           "aroundVfx": "sweep",
           "areaVfx": "atk_slash",
           "target": {
@@ -561,6 +565,8 @@
         },
         {
           "description": "灼熱のブレス、{0}ダメージ、火傷{1}付与、床設置",
+          "startVfx": "dragon_roar",
+          "startLead": 0.5,
           "originVfx": "breath_fire",
           "areaVfx": "atk_fire",
           "target": {
@@ -593,6 +599,7 @@
         },
         {
           "description": "メテオ、{0}ダメージ、火傷{1}付与",
+          "startVfx": "dragon_roar",
           "areaVfx": "atk_fire",
           "windupVfx": "meteor_fall",
           "windup": 0.6,
@@ -620,6 +627,7 @@
         },
         {
           "description": "噛み砕き、{0}ダメージ",
+          "missVfx": "dragon_roar",
           "areaVfx": "atk_smash",
           "hitVfx": "bite",
           "target": {
@@ -640,6 +648,7 @@
         },
         {
           "description": "滅びの息吹、{0}ダメージ、火傷{1}付与",
+          "startVfx": "dragon_roar",
           "originVfx": "breath_nova",
           "windupVfx": "charge_fire",
           "windup": 1.0,
@@ -2091,6 +2100,7 @@
       "actions": [
         {
           "description": "孵化、子グモになる",
+          "windupVfx": "egg_wobble",
           "windup": 0.7,
           "windupShake": 0.06,
           "summonVfx": "egg_hatch",

@@ -131,8 +131,11 @@ private:
 
     float m_craftFxTimer = 0.0f;         // >0の間 演出再生
     std::string m_craftFxCard;           // 完成カードID
+    bool m_craftFxForge = false;         // この演出が鍛冶（強化・合成）か。呪いなどを見せる時は今までの演出
     static constexpr float CRAFT_FX_DURATION = 0.9f;
     void DrawCraftFx();
+    void StartCardFx(const std::string& id, bool forge);   // カードの出現演出を始める
+    void DrawForgeFx(const CardData* card);                // 鍛冶の演出（ForgeFx）
     std::vector<std::string> m_craftFxQueue;   // 続けて見せるカード（呪いを2枚もらう時など）
     void PlayNextCardFx();                     // 列の先頭のカードを出現演出で見せる
 

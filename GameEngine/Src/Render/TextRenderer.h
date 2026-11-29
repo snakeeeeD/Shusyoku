@@ -92,6 +92,10 @@ public:
     // 縁取りの自動付与（既定ON）。付けたくない画面だけ一時的にOFFにする
     void SetAutoOutline(bool on) { m_autoOutline = on; }
 
+    // ここから ClearStretch まで、(cx, cy) を中心に縦横別に伸び縮みさせて描く（SpriteRenderer と同じ）
+    void SetStretch(float cx, float cy, float sx, float sy) { m_stretch = D2D1::Matrix3x2F::Scale(sx, sy, D2D1::Point2F(cx, cy)); }
+    void ClearStretch() { m_stretch = D2D1::Matrix3x2F::Identity(); }
+
     void Begin();
     void End();
 
@@ -117,6 +121,7 @@ private:
     ComPtr<ID2D1SolidColorBrush> m_brush;
     ComPtr<ID2D1SolidColorBrush> m_outlineBrush;   // 縁取り用
     bool m_autoOutline = true;
+    D2D1::Matrix3x2F m_stretch = D2D1::Matrix3x2F::Identity();   // 伸び縮み
     ComPtr<IDWriteFontCollection1> m_fonts;          // 同梱フォント（読めなければ空）
     FontRole m_role = FontRole::Body;
 };

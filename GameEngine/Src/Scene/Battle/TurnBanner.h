@@ -1,4 +1,5 @@
 #pragma once
+#include "Se.h"
 
 enum class TurnBannerType { None, Player, Enemy, BattleStart };
 
@@ -8,6 +9,8 @@ public:
     static void Show(TurnBannerType type, float duration = 1.1f)
     {
         m_type = type; m_timer = duration; m_total = duration; m_next = TurnBannerType::None;
+        if (type == TurnBannerType::Player) Se::Play(Se::TurnPlayer);   // 帯が出た瞬間。戦闘開始の帯は鳴らさない
+        if (type == TurnBannerType::Enemy)  Se::Play(Se::TurnEnemy);
     }
     static void ShowThen(TurnBannerType first, TurnBannerType then, float duration = 1.1f)
     {

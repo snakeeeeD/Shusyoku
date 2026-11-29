@@ -69,3 +69,23 @@ UIのクリック・ホバー・カード使用・ドローは今の音（click 
 - 効果音ラボ 利用規約 https://soundeffect-lab.info/agreement/
 - 魔王魂 利用規約 https://maou.audio/rule/
 - Pixabay ライセンス概要 https://pixabay.com/service/license-summary/
+
+## 2026-11 追加：バフ・デバフと、新しい敵の演出
+バフ・デバフが付いた音は組み込み済み（BattleSceneFx.cpp の UpdateBuffGainFx。プレイヤーも敵も）。
+デバフ＝debuff.wav、毒＝poison.wav（今ある音）。バフ＝buff.wav（まだ無い。置けばすぐ鳴る）。
+下の音は、置いてもらえれば effects.json の各演出に "se" で付ける。似た演出は1つの音を使い回す。
+
+| | ファイル名 | 付ける演出 | 探すキーワード |
+|---|---|---|---|
+| ★ | buff | バフが付いた（プレイヤー・敵） | パワーアップ、ステータスアップ |
+| ★ | bite | 噛みつき（bite / bite_poison） | 噛みつく、ガブッ |
+| ★ | claw | 爪の跡（claw：巣母・暗翼・キメラ） | 引っかく、斬撃（短い） |
+| ★ | quake | 地震の波・岩振り（quake / rock_hit） | 地響き、ドーン（低い） |
+| ★ | slime | ねばねば（slime_splat 3色・スライムキングの分裂） | ベチャッ、粘液、スライム |
+| ★ | gas | 胞子・過剰投与・毒の息（spore_burst / overdose / breath_poison / nova_poison） | ボフッ、ガス噴出 |
+| ○ | crystal | 水晶（atk_crystal / crystal_ring） | ガラスが割れる、キラーン |
+| ○ | egg | 卵がはじける（egg_hatch） | 卵が割れる、パキッ |
+| ○ | warp | ドローンの転送（drone_deploy） | ワープ、転送、電子音 |
+| ○ | roar | 咆哮・超音波（roar / shriek） | 咆哮、雄叫び／超音波、キーン |
+| ○ | fire_breath | 炎の息（breath_fire / breath_nova） | 火炎放射、ゴォー |
+| ○ | web | 糸を吐く・糸縛り（spit_web / atk_web） | シュッ、粘着 |

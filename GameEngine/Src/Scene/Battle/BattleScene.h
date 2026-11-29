@@ -189,6 +189,7 @@ public:
     Enemy* NextActingEnemy();
     void ChooseEnemyTarget(Enemy* enemy, int ai, int& tC, int& tR) const;
     bool StartEnemyWindup(Enemy* enemy, const EnemyAction* wa, int tC, int tR);
+    bool PlayEnemyStart(Enemy* enemy, const EnemyAction* wa);   // 行動の始めの演出（startVfx）。待つ間は true
     std::vector<std::pair<int, int>> ThreatCellsBeforeAct(Enemy* enemy, const EnemyAction* wa);
     bool ApplyEnemyDamage(Enemy* enemy, const EnemyAction* wa, int damage, int tC, int tR, int preCol, int preRow, bool& fullyBlocked);
     void BreakDecoy();
@@ -494,6 +495,7 @@ private:
 
     float m_windupTimer = 0.0f;     // メテオ落下待ち
     bool  m_windupPlayed = false;   // この行動の落下演出を出したか
+    bool  m_startPlayed = false;    // この行動の startVfx を出したか
     int    m_windupHandle = 0;        // 予備動作の演出の番号（引き寄せの「つなぐ物」を、実行後も動かすため）
     int    m_tetherHandle = 0;        // 引っぱっている間の「つなぐ物」の番号（0＝無し）
     Enemy* m_tetherEnemy = nullptr;   // その根元の敵

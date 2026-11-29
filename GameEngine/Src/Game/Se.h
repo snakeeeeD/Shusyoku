@@ -17,10 +17,18 @@ namespace Se
     inline constexpr const char* TrapSet    = "trap_set.wav";      // 罠を置いた
     inline constexpr const char* Coin       = "coin.wav";          // ショップで購入
     inline constexpr const char* Upgrade    = "upgrade.wav";       // カード強化
+    inline constexpr const char* Transform  = "transform.mp3";     // カード・レリックの変化（頭に0.16秒の無音。0.80秒で「ポン」＝はじける）
     inline constexpr const char* Engrave    = "faith_engrave.wav"; // 信仰を刻んだ
     inline constexpr const char* CoinGet    = "coin_get.wav";      // ゴールドを手に入れた
     inline constexpr const char* Heartbeat  = "heartbeat.wav";     // HPが低くなった瞬間の鼓動（ドクドク1組。0.1秒と0.3秒あたりに音がある）
     inline constexpr const char* FuseBeep   = "fuse_beep.wav";     // 罠の導火線が進んだ（点滅に合わせて数回だけ）
+    inline constexpr const char* Buff       = "buff.mp3";          // バフが付いた・増えた（プレイヤーも敵も）
+    inline constexpr const char* Debuff     = "debuff.wav";        // デバフが付いた・増えた
+    inline constexpr const char* Poison     = "poison.wav";        // 毒が付いた・増えた（毒の泡の演出と同じ音）
+    inline constexpr const char* TurnPlayer = "turn_player.mp3";   // プレイヤーのターン開始
+    inline constexpr const char* TurnEnemy  = "turn_enemy.mp3";    // 敵のターン開始（プレイヤーより少し低い）
+    inline constexpr const char* EnemyDie   = "enemy_die.mp3";     // 敵が倒れて焼け落ちる
+    inline constexpr const char* CardBurn   = "card_burn.mp3";     // カードが廃棄された（使って廃棄も、手札から廃棄も）
 
     // 足音は層ごとに違う（シーンの開始時に SetFloor で層を入れる）
     inline int g_floorLayer = 1;

@@ -47,7 +47,7 @@ void EffectManager::SpawnParts(const std::string& id, SpawnAt at, int handle)
 {
     const EffectDef* def = EffectDataBase::Get(id);
     if (!def) return;
-    Se::Play(def->se);   // effects.json の "se"（時間差のときは、出るときに鳴る＝見た目と同時）
+    Se::Play(def->PickSe());   // effects.json の "se"（時間差のときは、出るときに鳴る＝見た目と同時）
     if (def->shake > 0.0f) ScreenShake::Add(def->shake);
 
     at.mirror = def->randomSide && (rand() & 1);   // 左右は1回だけ決めて、全部の部品に同じ向きを渡す

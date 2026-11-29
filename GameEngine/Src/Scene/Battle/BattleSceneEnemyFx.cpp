@@ -116,6 +116,11 @@ bool BattleScene::EnemyMouth(Enemy* enemy, const EnemyAction& a, int tC, int tR,
     float ux, uz;
     if (a.target.rangeType == RangeType::Cone) { ux = (float)enemy->GetAimDx(); uz = (float)enemy->GetAimDy(); }
     else { ux = CellWX(tC) - pos.x; uz = CellWZ(tR) - pos.z; }
+    if (a.target.rangeType == RangeType::Cross)   // 十字の攻撃：当たるのは縦と横だけ。斜めへ避けたプレイヤーの方へは飛ばさない
+    {
+        if (fabsf(ux) >= fabsf(uz)) uz = 0.0f;
+        else                        ux = 0.0f;
+    }
     if (ux * ux + uz * uz < 0.000001f) return false;   // 向きが無い
     rot = atan2f(ux, uz);
     return true;
