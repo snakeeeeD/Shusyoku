@@ -200,6 +200,7 @@
     <ClInclude Include="Src\Render\Effect\Gain\TransformFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\CardGainFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\IconGainFx.h" />
+    <ClInclude Include="Src\Render\Effect\Gain\RemoveFx.h" />
     <ClInclude Include="Src\Render\Effect\EffectPart.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\EffectKinds.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\ParticleBurst.h" />
@@ -266,7 +267,7 @@
     <ClInclude Include="Src\Scene\Scene.h" />
     <ClInclude Include="Src\Scene\Panels\GlossaryPanel.h" />
     <ClInclude Include="Src\Scene\Panels\UiContext.h" />
-    <ClInclude Include="Src\Scene\Panels\BossRelicPanel.h" />
+    <ClInclude Include="Src\Scene\Panels\Reward\BossRelicPanel.h" />
     <ClInclude Include="Src\Scene\Panels\Reward\CardRewardPanel.h" />
     <ClInclude Include="Src\Scene\Panels\Reward\CardChoices.h" />
     <ClInclude Include="Src\Scene\Panels\Reward\RewardListPanel.h" />
@@ -386,6 +387,7 @@
     <ClCompile Include="Src\Render\Effect\Gain\TransformFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\CardGainFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\IconGainFx.cpp" />
+    <ClCompile Include="Src\Render\Effect\Gain\RemoveFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\EffectKinds.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\ParticleBurst.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\SpriteSheet.cpp" />
@@ -452,7 +454,7 @@
     <ClCompile Include="Src\Scene\ResultScene.cpp" />
     <ClCompile Include="Src\Game\RunSetup.cpp" />
     <ClCompile Include="Src\Scene\Panels\GlossaryPanel.cpp" />
-    <ClCompile Include="Src\Scene\Panels\BossRelicPanel.cpp" />
+    <ClCompile Include="Src\Scene\Panels\Reward\BossRelicPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\Reward\CardRewardPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\Reward\CardChoices.cpp" />
     <ClCompile Include="Src\Scene\Panels\Reward\RewardListPanel.cpp" />

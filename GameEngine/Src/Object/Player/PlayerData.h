@@ -7,11 +7,12 @@
 // 勝った時の報酬1つ。受け取るまでセーブデータに残る（RewardListPanel が見せて、受け取った時に渡す）
 struct Reward
 {
-    std::string kind;                    // gold / material / relic / card
+    std::string kind;                    // gold / material / relic / card / bossRelic
     std::string id;                      // 素材・レリックの id
     int  count = 0;                      // 数（ゴールド・素材）
     bool rare = false;                   // 目立たせる（コア・レア素材）
-    std::vector<std::string> choices;    // card：候補のカード（開き直しても変わらない）
+    std::vector<std::string> choices;    // card：候補のカード、bossRelic：候補のレリック（開き直しても変わらない）
+    int rerolls = 0;                     // card：引き直した回数
 };
 
 struct PlayerData
@@ -55,7 +56,6 @@ struct PlayerData
     bool tutorialShop = false;
     bool tutorialRest = false;
     std::set<std::string> seenHints;   // 表示済みのその場ヒントid
-    std::vector<std::string> bossRelicChoices;   // ボス撃破後に選ぶレリックの候補（空＝選択なし）
     std::vector<Reward> rewards;   // まだ受け取っていない報酬（戦闘の勝利）
     bool startBlessing = false;   // ランの始めの「旅立ち」をまだ選んでいない（セーブに入れる＝選ぶ前にやめても次に開く）
 

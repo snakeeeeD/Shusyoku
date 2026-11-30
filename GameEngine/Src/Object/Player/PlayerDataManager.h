@@ -31,6 +31,7 @@ public:
     static int  MaterialCount(const std::string& id);
 
     static void AddRelic(const std::string& id);
+    static std::vector<std::string> TakeRelicUpgrades();   // レリック（磨き石）で強化したカード。受け取ると空になる
     static void RemoveRelic(const std::string& id);
 
     static bool IsRunOver() { return s_runOver; }

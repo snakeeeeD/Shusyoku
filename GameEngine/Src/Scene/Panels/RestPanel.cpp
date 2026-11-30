@@ -12,6 +12,8 @@ int RestPanel::HealAmount()
 	return REST_HEAL + RelicManager::SumValue("restHeal");
 }
 
+bool RestPanel::UpgradeDone() { m_used[1] = true; return !RelicManager::HasKind("restBoth") || m_used[0]; }
+
 URect RestPanel::BtnRect(int i) const
 {
 	const float w = 260.0f, h = 60.0f;
@@ -29,7 +31,7 @@ RestPanel::Action RestPanel::HandleInput(UiContext& ui, bool backHit)
 	POINT m = ui.input->GetMousePos();
 	for (int i = 0; i < 2; i++)
 	{
-		if (!BtnRect(i).has(m)) continue;
+		if (m_used[i] || !BtnRect(i).has(m)) continue;
 		Audio::PlaySE("Assets/Sound/se/click.mp3");
 		Telemetry::Instance().Log("rest_choice", { {"choice", i == 0 ? "heal" : "upgrade"} });
 		if (i == 0)   // 回復
@@ -37,7 +39,9 @@ RestPanel::Action RestPanel::HandleInput(UiContext& ui, bool backHit)
 			auto& pd = PlayerDataManager::GetData();
 			pd.hp += HealAmount();
 			if (pd.hp > pd.maxHp) pd.hp = pd.maxHp;
-			return Action::Finish;
+			m_used[0] = true;
+			PlayerDataManager::Save();
+			return (RelicManager::HasKind("restBoth") && !m_used[1]) ? Action::None : Action::Finish;   // 鍛冶の寝袋：続けて強化もできる
 		}
 		return Action::Upgrade;   // 強化（デッキの強化モードを流用）
 	}
@@ -62,11 +66,11 @@ void RestPanel::Draw(UiContext& ui, bool showTips)
 	for (int i = 0; i < 2; i++)
 	{
 		URect r = BtnRect(i);
-		bool hov = r.has(mp);
+		bool hov = !m_used[i] && r.has(mp);
 		UiWindow::Draw(ui.sprite, white, r.x, r.y, r.w, r.h);
 		const XMFLOAT4& c = base[i];
 		ui.sprite->DrawSprite(white, r.x + 6, r.y + 6, r.w - 12, r.h - 12, 0.0f,
-			XMFLOAT4(c.x, c.y, c.z, hov ? 0.6f : 0.4f));   // 種類色を中に薄く
+			m_used[i] ? XMFLOAT4(0.1f, 0.1f, 0.12f, 0.8f) : XMFLOAT4(c.x, c.y, c.z, hov ? 0.6f : 0.4f));   // 種類色を中に薄く
 	}
 	ui.sprite->End();
 
@@ -75,7 +79,8 @@ void RestPanel::Draw(UiContext& ui, bool showTips)
 	for (int i = 0; i < 2; i++)
 	{
 		URect r = BtnRect(i);
-		ui.text->DrawText(labels[i].c_str(), r.x + 20.0f, r.y + 18.0f, 22.0f, D2D1::ColorF(1, 1, 1));
+		ui.text->DrawText((m_used[i] ? labels[i] + L"（済み）" : labels[i]).c_str(), r.x + 20.0f, r.y + 18.0f, 22.0f,
+			m_used[i] ? D2D1::ColorF(0.5f, 0.5f, 0.5f) : D2D1::ColorF(1, 1, 1));
 	}
 	ui.text->End();
 

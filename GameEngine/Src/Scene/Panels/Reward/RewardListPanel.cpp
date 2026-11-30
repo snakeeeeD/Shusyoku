@@ -22,20 +22,23 @@ namespace
         if (r.kind == "gold") return "icon_gold";
         if (r.kind == "card") return "ui_card";
         if (r.kind == "relic") { auto d = RelicManager::Get(r.id); return d ? d->icon : ""; }
+        if (r.kind == "bossRelic") { auto d = RelicManager::Get("boss_ash_crown"); return d ? d->icon : ""; }   // 王冠（行の目印）
         return IsCore(r.id) ? "mat_core" : "mat_material";
     }
     XMFLOAT4 ColorOf(const Reward& r)
     {
         if (r.kind == "gold") return { 1.0f, 0.9f, 0.3f, 1.0f };
-        if (r.kind == "card") return { 0.95f, 0.55f, 0.5f, 1.0f };
+        if (r.kind == "card") return r.rare ? XMFLOAT4(1.0f, 0.82f, 0.3f, 1.0f) : XMFLOAT4(0.95f, 0.55f, 0.5f, 1.0f);   // レアは金色
         if (r.kind == "relic") if (auto d = RelicManager::Get(r.id)) return RelicManager::RarityColor(d->rarity);
+        if (r.kind == "bossRelic") return RelicManager::RarityColor("boss");
         return { 1, 1, 1, 1 };
     }
     std::wstring TextOf(const Reward& r)
     {
-        if (r.kind == "gold") return L"ゴールド  " + std::to_wstring(r.count);
-        if (r.kind == "card") return L"カードを1枚選ぶ";
+        if (r.kind == "gold") return (r.id == "steps" ? L"残り歩数のゴールド  " : L"ゴールド  ") + std::to_wstring(r.count);
+        if (r.kind == "card") return r.rare ? L"レアカードを1枚選ぶ" : L"カードを1枚選ぶ";
         if (r.kind == "relic") { auto d = RelicManager::Get(r.id); return d ? ToWString(d->name) : L"?"; }
+        if (r.kind == "bossRelic") return L"ボスのレリックを1つ選ぶ";
         std::wstring n = ToWString(r.id);
         if (auto m = MaterialDataBase::GetMaterial(r.id)) n = ToWString(m->name);
         else if (auto b = MaterialDataBase::GetBase(r.id)) n = ToWString(b->name);
@@ -54,18 +57,43 @@ void RewardListPanel::Open(bool victory)
     for (int i = 0; i < (int)PlayerDataManager::GetData().rewards.size(); i++) m_rowY.push_back(TOP + i * (ROW_H + GAP));
 }
 
-int RewardListPanel::CardRow() const
+int RewardListPanel::FindRow(const char* kind) const
 {
     auto& rs = PlayerDataManager::GetData().rewards;
-    for (int i = 0; i < (int)rs.size(); i++) if (rs[i].kind == "card") return i;
+    for (int i = 0; i < (int)rs.size(); i++) if (rs[i].kind == kind) return i;
     return -1;
 }
 
-const std::vector<std::string>& RewardListPanel::CardOptions() const
+const std::vector<std::string>& RewardListPanel::OptionsOf(int row) const
 {
     static const std::vector<std::string> none;
+    return row >= 0 ? PlayerDataManager::GetData().rewards[row].choices : none;
+}
+
+const std::vector<std::string>& RewardListPanel::CardOptions() const  { return OptionsOf(CardRow()); }
+const std::vector<std::string>& RewardListPanel::RelicOptions() const { return OptionsOf(FindRow("bossRelic")); }
+
+void RewardListPanel::TakeRow(int row)
+{
+    if (row < 0) return;
+    Remove(row);
+    PlayerDataManager::Save();
+}
+
+void RewardListPanel::CardTaken()  { TakeRow(CardRow()); }
+void RewardListPanel::RelicTaken() { TakeRow(FindRow("bossRelic")); }
+
+bool RewardListPanel::CardIsRare() const { int i = CardRow(); return i >= 0 && PlayerDataManager::GetData().rewards[i].rare; }
+int  RewardListPanel::CardRerolls() const { int i = CardRow(); return i >= 0 ? PlayerDataManager::GetData().rewards[i].rerolls : 0; }
+
+void RewardListPanel::SetCardOptions(const std::vector<std::string>& choices)
+{
     int i = CardRow();
-    return i >= 0 ? PlayerDataManager::GetData().rewards[i].choices : none;
+    if (i < 0) return;
+    Reward& r = PlayerDataManager::GetData().rewards[i];
+    r.choices = choices;
+    r.rerolls++;
+    PlayerDataManager::Save();
 }
 
 void RewardListPanel::Remove(int i)
@@ -74,11 +102,6 @@ void RewardListPanel::Remove(int i)
     m_gone.push_back({ rs[i], m_rowY[i], 0.0f });
     rs.erase(rs.begin() + i);
     m_rowY.erase(m_rowY.begin() + i);
-}
-
-void RewardListPanel::CardTaken()
-{
-    if (int i = CardRow(); i >= 0) { Remove(i); PlayerDataManager::Save(); }
 }
 
 // 受け取る：先に一覧から外してから渡す（渡す関数がセーブするので、二重にもらえない）
@@ -124,10 +147,11 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
         if (!RowRect(i).has(mp)) continue;
         Audio::PlaySE("Assets/Sound/se/click.mp3");
         if (rs[i].kind == "card") return Result::OpenCard;
+        if (rs[i].kind == "bossRelic") return Result::OpenRelic;
         Take(i, 0.0f);
         return Result::None;
     }
-    if (NextRect().has(mp))   // 残りを受け取って進む（カードは取らない）
+    if (NextRect().has(mp))   // 残りを受け取って進む（カード・ボスのレリックは取らない）
     {
         Audio::PlaySE("Assets/Sound/se/click.mp3");
         bool any = false;
@@ -136,7 +160,19 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
             std::string offered;
             for (auto& id : rs[c].choices) { if (!offered.empty()) offered += ","; offered += id; }
             Telemetry::Instance().Log("card_pick", { {"chosen", "(skip)"}, {"offered", offered} });
+            if (int v = RelicManager::SumValue("skipGold"); v > 0)   // 潔い旅の鈴
+            {
+                IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), (m_sw - ROW_W) / 2.0f + 12.0f + ICON / 2.0f, m_rowY[c] + ROW_H / 2.0f,
+                    24.0f, IconGainFx::To::Gold, 4, v);
+                PlayerDataManager::AddGold(v);
+                any = true;   // 飛び終わるまで待つ
+            }
             Remove(c);
+        }
+        if (int b = FindRow("bossRelic"); b >= 0)
+        {
+            Telemetry::Instance().Log("boss_relic_pick", { {"chosen", "(skip)"} });
+            Remove(b);
         }
         for (float d = 0.0f; !rs.empty(); d += 0.08f) { Take(0, d); any = true; }
         PlayerDataManager::Save();
@@ -181,7 +217,7 @@ void RewardListPanel::DrawRow(UiContext& ui, const Reward& r, float x, float y, 
         }
         return;
     }
-    D2D1_COLOR_F col = r.rare ? D2D1::ColorF(1.0f, 0.86f, 0.38f, a) : r.kind == "relic" ? D2D1::ColorF(0.95f, 0.8f, 1.0f, a)
+    D2D1_COLOR_F col = r.rare ? D2D1::ColorF(1.0f, 0.86f, 0.38f, a) : r.kind == "bossRelic" ? D2D1::ColorF(1.0f, 0.75f, 0.7f, a) : r.kind == "relic" ? D2D1::ColorF(0.95f, 0.8f, 1.0f, a)
         : r.kind == "gold" ? D2D1::ColorF(1.0f, 0.92f, 0.6f, a) : D2D1::ColorF(0.96f, 0.96f, 0.96f, a);
     std::wstring t = TextOf(r);
     float th = ui.text->Measure(t.c_str(), 20.0f).height;
@@ -205,7 +241,9 @@ void RewardListPanel::Draw(UiContext& ui)
     const float na = Clamp01((m_time - 0.8f) / 0.2f) * all * (m_state == State::Open || m_state == State::FadeOut ? 1.0f : 0.0f);
     const bool nHov = active && UiHover(nx.x, nx.y, nx.w, nx.h, mp, "rewardNext", m_lastHoverKey);
     const URect nl = active ? ui.Lifted(nx) : nx;
-    const bool cardLeft = (CardRow() >= 0);
+    const bool cardLeft = (CardRow() >= 0), relicLeft = (FindRow("bossRelic") >= 0);
+    const int skip = RelicManager::SumValue("skipGold");
+    const std::wstring nextLabel = relicLeft ? (cardLeft ? L"残りを取らずに進む" : L"レリックを取らずに進む") : !cardLeft ? L"進む" : skip > 0 ? L"取らずに進む（+" + std::to_wstring(skip) + L"）" : L"カードを取らずに進む";
 
     int hov = -1;
     auto rowPose = [&](int i, float& x, float& y, float& a) {
@@ -235,7 +273,7 @@ void RewardListPanel::Draw(UiContext& ui)
     rows(false);
     if (na > 0.0f)
     {
-        XMFLOAT4 c = cardLeft ? XMFLOAT4(0.25f, 0.28f, 0.4f, na) : XMFLOAT4(0.27f, 0.43f, 0.27f, na);
+        XMFLOAT4 c = relicLeft ? XMFLOAT4(0.45f, 0.18f, 0.18f, na) : cardLeft ? XMFLOAT4(0.25f, 0.28f, 0.4f, na) : XMFLOAT4(0.27f, 0.43f, 0.27f, na);
         if (nHov) { c.x += 0.12f; c.y += 0.12f; c.z += 0.12f; }
         UiWindow::Button(ui.sprite, white, nl.x, nl.y, nl.w, nl.h, c);
     }
@@ -245,7 +283,7 @@ void RewardListPanel::Draw(UiContext& ui)
     ui.text->DrawOutlinedTextInRect(m_victory ? L"VICTORY!" : L"報酬", bx, by, bw, bh, 44.0f,
         D2D1::ColorF(1.0f, 0.92f, 0.45f, ba), D2D1::ColorF(0.35f, 0.16f, 0.0f, ba), 3.0f);
     rows(true);
-    if (na > 0.0f) ui.text->DrawTextInRect(cardLeft ? L"カードを取らずに進む" : L"進む", nl.x, nl.y, nl.w, nl.h, 18.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, na));
+    if (na > 0.0f) ui.text->DrawTextInRect(nextLabel.c_str(), nl.x, nl.y, nl.w, nl.h, 18.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, na));
     ui.text->End();
 
     if (hov >= 0 && (rs[hov].kind == "material" || rs[hov].kind == "relic"))   // 説明

@@ -10,7 +10,7 @@
 class RewardListPanel
 {
 public:
-    enum class Result { None, OpenCard, Proceed };
+    enum class Result { None, OpenCard, OpenRelic, Proceed };
 
     void Open(bool victory);              // victory＝見出しが「VICTORY!」（続きから開いた時は「報酬」）
     void Close() { m_open = false; }
@@ -21,6 +21,11 @@ public:
     void Draw(UiContext& ui);
     const std::vector<std::string>& CardOptions() const;   // カードの行の候補
     void CardTaken();                                      // カードを選んだ：その行を消す
+    const std::vector<std::string>& RelicOptions() const;  // ボスのレリックの行の候補
+    void RelicTaken();                                     // ボスのレリックを選んだ：その行を消す
+    bool CardIsRare() const;                               // カードの行が、レアだけか
+    int  CardRerolls() const;                              // 引き直した回数
+    void SetCardOptions(const std::vector<std::string>& choices);   // 引き直した候補に替えて、回数を増やして保存
 
 private:
     static constexpr float ROW_W = 340.0f, ROW_H = 46.0f, GAP = 10.0f, TOP = 250.0f, ICON = 34.0f;
@@ -32,7 +37,10 @@ private:
     enum class State { Open, Leaving, Done, FadeOut };
     struct Gone { Reward r; float y, t; };        // 受け取った行（消える動き）
 
-    int   CardRow() const;                        // カードの行の番号（-1＝無い）
+    int   FindRow(const char* kind) const;        // その種類の行の番号（-1＝無い）
+    int   CardRow() const { return FindRow("card"); }
+    const std::vector<std::string>& OptionsOf(int row) const;
+    void  TakeRow(int row);                       // 外で渡した行を消して保存
     URect RowRect(int i) const { return { (m_sw - ROW_W) / 2.0f, m_rowY[i], ROW_W, ROW_H }; }
     URect NextRect() const { return { m_sw - 260.0f, m_sh - 94.0f, 230.0f, 48.0f }; }
     void  Take(int i, float delay);               // 受け取る（カード以外）

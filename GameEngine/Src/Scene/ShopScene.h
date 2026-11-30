@@ -40,6 +40,8 @@ private:
     void GenerateStock();
     void GetSlotBase(int i, float& cardX, float& baseY) const;
     int  PriceFor(const CardData* data) const;
+    int  PriceOf(const ShopItem& it) const;   // 今の値段（常連の割符：最初に買う物は割引）
+    bool m_firstBuy = true;                   // このショップで、まだ何も買っていない
 
     // 値札（カードの下端からぶら下げる）。描画と文字で同じ矩形を使う
     URect PriceTagRect(float cardX, float drawY) const
@@ -102,9 +104,7 @@ private:
 
     int m_prevHovered = -1;
 
-    int   m_removeAnimIdx = -1;
-    float m_removeAnimTimer = 0.0f;
+    bool  m_removing = false;                          // 削除の演出中（終わったら一覧を閉じる）
     float m_removeMsgTimer = 0.0f;                     // 「削除できない」の表示時間
     static constexpr float REMOVE_MSG_DUR = 1.6f;
-    static constexpr float REMOVE_ANIM_DUR = 1.4f;
 };

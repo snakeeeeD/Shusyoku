@@ -36,6 +36,7 @@ public:
     EncCategory m_currentBattleCategory = EncCategory::Normal;
     int GetCurrentBattleSeed() const { return m_currentBattleSeed; }
     int GetCurrentBattleOverflow() const { return m_currentBattleOverflow; }
+    int OverflowNow() const;   // •à”Ø‚ê‚Å“G‚ª‹­‚­‚È‚é’iŠKi”E‚Ñ‘«‚ÌŠO“…‚Ì•ª‚Íˆø‚­j
     EncCategory GetCurrentBattleCategory() const { return m_currentBattleCategory; }
 
     std::function<void(const std::string&)> onEvent;

@@ -4,15 +4,19 @@
 #include "PlayerDataManager.h"
 #include "HoverLift.h"
 #include "CardGainFx.h"
+#include "IconGainFx.h"
+#include "RelicManager.h"
 #include "Se.h"
 #include "UiWindow.h"
 #include "Audio.h"
 #include "Telemetry.h"
 
-void CardRewardPanel::Open(const std::vector<std::string>& choices, bool canReturn)
+void CardRewardPanel::Open(const std::vector<std::string>& choices, bool canReturn, int rerolls)
 {
     m_choices = choices;
     m_canReturn = canReturn;
+    m_rerolls = rerolls;
+    m_dealBase = 0.0f;
     m_open = true;
     m_time = m_stateTime = 0.0f;
     m_state = State::Choosing;
@@ -21,12 +25,20 @@ void CardRewardPanel::Open(const std::vector<std::string>& choices, bool canRetu
     m_lastHoverKey.clear();
 }
 
+void CardRewardPanel::Reroll(const std::vector<std::string>& choices)
+{
+    m_choices = choices;
+    m_rerolls--;
+    m_dealBase = m_time;   // 暗さはそのまま、カードだけ配り直す
+    m_dealt = 0;
+}
+
 void CardRewardPanel::Update(float deltaTime)
 {
     if (!m_open) return;
     m_time += deltaTime;
     m_stateTime += deltaTime;
-    while (m_dealt < (int)m_choices.size() && m_time >= DEAL_AT + DEAL_GAP * m_dealt)   // 配る音
+    while (m_dealt < (int)m_choices.size() && DealTime() >= DEAL_AT + DEAL_GAP * m_dealt)   // 配る音
     {
         m_dealt++;
         Se::Play(Se::CardFly, 0.06f, 0.5f);
@@ -39,9 +51,9 @@ CardRewardPanel::Pose CardRewardPanel::CardPose(int i) const
     auto clamp01 = [](float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); };
     float bx, by; CardBase(i, bx, by);
     const float tx = bx + CardVisual::CARD_W / 2.0f, ty = by + CardVisual::CARD_H / 2.0f, mid = m_sw / 2.0f;
-    float u = clamp01((m_time - DEAL_AT - DEAL_GAP * i) / DEAL_DUR);
+    float u = clamp01((DealTime() - DEAL_AT - DEAL_GAP * i) / DEAL_DUR);
     float v = u - 1.0f, e = v * v * (2.4f * v + 1.4f) + 1.0f;   // 真ん中から広がる（少し行きすぎて戻る）
-    Pose p{ mid + (tx - mid) * e, ty + 120.0f * (1.0f - e), 1.2f + (SEL_SCALE - 1.2f) * e, (i - 1) * 0.22f * (1.0f - e), clamp01(u * 3.0f) };
+    Pose p{ mid + (tx - mid) * e, ty + 120.0f * (1.0f - e), 1.2f + (SEL_SCALE - 1.2f) * e, (i - ((int)m_choices.size() - 1) / 2.0f) * 0.22f * (1.0f - e), clamp01(u * 3.0f) };
     if (m_state != State::Choosing)   // 選ばなかったカード：下がりながら消える
     {
         float k = (m_state == State::Closing) ? clamp01(m_stateTime / CLOSE) : 1.0f;
@@ -55,7 +67,8 @@ CardRewardPanel::Pose CardRewardPanel::CardPose(int i) const
 void CardRewardPanel::CardBase(int i, float& bx, float& by) const
 {
     const float cw = CardVisual::CARD_W * SEL_SCALE, ch = CardVisual::CARD_H * SEL_SCALE;
-    const float totalW = CHOICE_COUNT * cw + (CHOICE_COUNT - 1) * SEL_GAP;
+    const int n = (int)m_choices.size();   // 3枚（四つ葉の栞で4枚）
+    const float totalW = n * cw + (n - 1) * SEL_GAP;
     float rx = (m_sw - totalW) / 2.0f + i * (cw + SEL_GAP);   // 拡大したカードの左上
     float ry = (m_sh - ch) / 2.0f;
     // CardVisual は「1倍のカードの左上」を基準に、中心のまわりで拡大する（GetRect）。拡大後の左上が rx, ry になるよう基準に直す
@@ -93,7 +106,7 @@ CardRewardPanel::Result CardRewardPanel::HandleInput(UiContext& ui)
         m_stateTime = 0.0f;
         return m_picked >= 0 ? Result::Picked : Result::Skipped;
     }
-    if (m_state != State::Choosing || m_time < INPUT_AT || !ui.input->GetMouseButtonTrigger(0)) return Result::None;
+    if (m_state != State::Choosing || DealTime() < INPUT_AT || !ui.input->GetMouseButtonTrigger(0)) return Result::None;
     POINT mp = ui.input->GetMousePos();
     if (int i = CardAt(mp); i >= 0)
     {
@@ -107,10 +120,20 @@ CardRewardPanel::Result CardRewardPanel::HandleInput(UiContext& ui)
         m_stateTime = 0.0f;
         return Result::None;
     }
+    if (m_rerolls > 0 && RerollRect().has(mp))
+    {
+        Audio::PlaySE("Assets/Sound/se/click.mp3");
+        return Result::Reroll;
+    }
     if (SkipRect().has(mp))
     {
         Audio::PlaySE("Assets/Sound/se/click.mp3");
         if (!m_canReturn) LogPick("(skip)");   // 戻るだけなら記録しない（取らずに進んだ時に RewardListPanel が記録）
+        if (int v = RelicManager::SumValue("skipGold"); v > 0 && !m_canReturn)   // 潔い旅の鈴
+        {
+            IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), (float)mp.x, (float)mp.y, 24.0f, IconGainFx::To::Gold, 4, v);
+            PlayerDataManager::AddGold(v);
+        }
         m_picked = -1;
         m_state = State::Closing;
         m_stateTime = 0.0f;
@@ -131,11 +154,14 @@ void CardRewardPanel::Draw(UiContext& ui)
 
     const float bnW = 480.0f, bnH = 96.0f, bnX = (m_sw - bnW) / 2.0f, bnY = 52.0f;   // 布バナー（文字もこの四角の真ん中に置く）
     POINT mp = ui.input->GetMousePos();
-    const bool choosing = (m_state == State::Choosing && m_time >= INPUT_AT);
+    const bool choosing = (m_state == State::Choosing && DealTime() >= INPUT_AT);
     const int hov = choosing ? CardAt(mp) : -1;
     const URect sk = SkipRect();
     const bool skHov = choosing && UiHover(sk.x, sk.y, sk.w, sk.h, mp, "rewardSkip", m_lastHoverKey);
     const URect skl = choosing ? ui.Lifted(sk) : sk;
+    const URect rr = RerollRect();   // 引き直す（レリックがある時だけ）
+    const bool rrHov = choosing && m_rerolls > 0 && UiHover(rr.x, rr.y, rr.w, rr.h, mp, "rewardReroll", m_lastHoverKey);
+    const URect rrl = choosing ? ui.Lifted(rr) : rr;
 
     // カード（本体と文字で同じ姿）。選んだカードは CardGainFx が描く
     auto eachCard = [&](auto&& draw) {
@@ -162,6 +188,9 @@ void CardRewardPanel::Draw(UiContext& ui)
     {
         UiWindow::Button(ui.sprite, white, skl.x, skl.y, skl.w, skl.h,
             skHov ? XMFLOAT4(0.5f, 0.3f, 0.3f, a) : XMFLOAT4(0.3f, 0.2f, 0.2f, 0.9f * a));
+        if (m_rerolls > 0)
+            UiWindow::Button(ui.sprite, white, rrl.x, rrl.y, rrl.w, rrl.h,
+                rrHov ? XMFLOAT4(0.3f, 0.4f, 0.55f, a) : XMFLOAT4(0.2f, 0.28f, 0.42f, 0.9f * a));
         ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), bnX, bnY, bnW, bnH, 0.0f, XMFLOAT4(1, 1, 1, a));
     }
     ui.sprite->End();
@@ -172,6 +201,7 @@ void CardRewardPanel::Draw(UiContext& ui)
         ui.text->DrawOutlinedTextInRect(L"カードを1枚選んでください", bnX, bnY, bnW, bnH, 28.0f,
             D2D1::ColorF(1.0f, 0.95f, 0.8f, a), D2D1::ColorF(0.25f, 0.04f, 0.06f, a), 3.0f);
         ui.text->DrawTextInRect(m_canReturn ? L"戻る" : L"スキップ", skl.x, skl.y, skl.w, skl.h, 20.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, a));
+        if (m_rerolls > 0) ui.text->DrawTextInRect(L"引き直す", rrl.x, rrl.y, rrl.w, rrl.h, 20.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, a));
     }
     eachCard([&](const CardData* d, const Pose& p, float bx, float by) {
         CardVisual::DrawTexts(ui.text, d, nullptr, bx, by, p.scale, p.rot, p.alpha);

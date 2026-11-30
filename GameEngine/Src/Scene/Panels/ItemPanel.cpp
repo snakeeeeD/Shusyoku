@@ -539,6 +539,12 @@ std::string ItemPanel::DoCraft()
 	for (auto& kv : need)
 		for (int k = 0; k < kv.second; k++) { if (!mats.empty()) mats += ","; mats += kv.first; }
 	Telemetry::Instance().Log("craft", { {"id", rid}, {"mats", mats} });
+	if (int v = RelicManager::SumValue("craftHeal"); v > 0)   // 調合師の小鍋
+	{
+		auto& pd = PlayerDataManager::GetData();
+		pd.hp = (std::min)(pd.maxHp, pd.hp + v);
+		for (auto* r : RelicManager::OwnedByKind("craftHeal")) RelicManager::NotifyFired(r->id);
+	}
 	PlayerDataManager::Save();
 
 	m_base.clear(); m_mods.clear(); m_editIdx = -1; m_locked = 0;

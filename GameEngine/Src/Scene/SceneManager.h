@@ -136,7 +136,8 @@ private:
     void DrawCraftFx();
     void StartCardFx(const std::string& id, bool forge);   // カードの出現演出を始める
     void DrawForgeFx(const CardData* card);                // 鍛冶の演出（ForgeFx）
-    std::vector<std::string> m_craftFxQueue;   // 続けて見せるカード（呪いを2枚もらう時など）
+    struct CardFx { std::string id; bool forge; };
+    std::vector<CardFx> m_craftFxQueue;        // 続けて見せるカード（呪いを2枚もらう時・磨き石で強化した時など）。forge＝鍛冶の演出
     void PlayNextCardFx();                     // 列の先頭のカードを出現演出で見せる
 
     void DrawRelicBar();
@@ -144,8 +145,6 @@ private:
     std::string HoveredRelic(POINT mp) const;
 
 
-    // ボスレリックの選択（候補があるフィールドで開くモーダル）
-    bool BossRelicPickOpen() const;
     bool m_eatRelease = false;   // 確認の窓で押したクリックの「離す」を、閉じた後の画面に渡さない
 
 
@@ -169,6 +168,7 @@ private:
     CardRewardPanel m_cardReward; // カード獲得の窓
     RewardListPanel m_rewardList; // 勝った時の報酬の一覧
     void OpenCardReward(const std::vector<std::string>& choices, bool canReturn);   // カード獲得の窓を開く（記録・曲・初回の説明も）
+    std::string m_cardMode;       // 今のカード獲得の種類（引き直しで、同じ種類を作る）
     // 窓のクラスに渡す描画と入力の道具
     UiContext Ui() { return { m_textRenderer, m_uiSprite, &m_uiInput, m_screenWidth, m_screenHeight, m_uiTime }; }
     bool AnyModalOpen() const;
@@ -179,6 +179,7 @@ private:
     void LogInputState();
     bool HandleOverlayInput(UiContext& ui);
     bool HandleTopBarInput(UiContext& ui);
+    bool HandleBossRelicInput(UiContext& ui);
     bool HandleCardRewardInput(UiContext& ui);
     bool HandleRewardListInput(UiContext& ui);
     bool HandleFieldPanelInput(UiContext& ui);

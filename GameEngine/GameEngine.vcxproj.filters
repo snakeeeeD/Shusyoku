@@ -694,6 +694,9 @@
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\03-IconGainFx">
       <UniqueIdentifier>{4ae2610d-db1b-413d-a92a-30fa25452c8e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx">
+      <UniqueIdentifier>{59448fe1-fc38-4554-a6d0-ad873351f586}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬\00-RewardListPanel">
       <UniqueIdentifier>{45741335-5e3e-4c62-9c4d-1cc00514dc1c}</UniqueIdentifier>
     </Filter>
@@ -702,6 +705,69 @@
     </Filter>
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬\02-CardChoices">
       <UniqueIdentifier>{426a36aa-a1af-4c45-bc92-e9f098321e6a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\10-報酬\03-BossRelicPanel">
+      <UniqueIdentifier>{5d89c0d0-34f3-4320-9dcf-6a338dec366e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\00-SceneManager">
+      <UniqueIdentifier>{4be4217f-9dfc-4e70-8904-e052ceb32c7c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\01-窓の共通">
+      <UniqueIdentifier>{5a752847-6e2c-4303-81e3-abf2514b11c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\00-UiContext">
+      <UniqueIdentifier>{900264ab-c7ee-4f8c-9dd9-3a2e2687ec21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\01-CardConfirm">
+      <UniqueIdentifier>{97757747-ac34-47d6-96de-80fb3dfd8e6b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓">
+      <UniqueIdentifier>{30070a14-0a3c-4080-bc73-ded9440afbac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\00-MapPanel">
+      <UniqueIdentifier>{189390f0-eaa0-4424-b354-9961d4b9baf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\01-ItemPanel">
+      <UniqueIdentifier>{87cefcbb-6be2-40ea-a5a9-8124f578dc66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\02-DeckPanel">
+      <UniqueIdentifier>{efc01b8c-bf20-4728-82ac-58df15d01cae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\03-SettingsPanel">
+      <UniqueIdentifier>{9d122286-4b41-42ca-883d-8bf46f2216e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓">
+      <UniqueIdentifier>{6035907f-d950-4408-83b6-65c29fd3d009}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\00-RestPanel">
+      <UniqueIdentifier>{7a82be62-35e0-4a00-9aa9-e0a33eda96c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\01-EventPanel">
+      <UniqueIdentifier>{3cf3fe8b-94fc-49b5-8198-77dede66f2df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\40-用語集">
+      <UniqueIdentifier>{df624112-42d1-4c21-a5d3-66242c2b634f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\40-用語集\00-GlossaryPanel">
+      <UniqueIdentifier>{102439b4-908a-49ea-8d20-ecf78fa2f2bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\40-用語集\01-Glossary">
+      <UniqueIdentifier>{c18d7788-3c50-41a5-9901-309f8bb2b7f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\40-用語集\02-GlossaryLink">
+      <UniqueIdentifier>{88780634-a1a0-422f-b087-327f0ae579cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明">
+      <UniqueIdentifier>{9149465a-8eed-434c-9e1b-1f5fec4ffad9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\00-TutorialPanel">
+      <UniqueIdentifier>{0db2eb60-da93-4867-aaf8-bafac1b6a3ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\01-Tutorials">
+      <UniqueIdentifier>{9fccbef9-fd63-4c54-be34-284f2064d8c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox">
+      <UniqueIdentifier>{d0eeaf45-a41f-474e-93b0-d866d732c929}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -715,13 +781,13 @@
       <Filter>ソース ファイル\01-描画関連</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\CardConfirm.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\01-CardConfirm</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\Glossary.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\40-用語集\01-Glossary</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\GlossaryLink.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\40-用語集\02-GlossaryLink</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Battle\TimedQueue.h">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\00-BattleScene\01-ターン\04-TimedQueue</Filter>
@@ -763,43 +829,43 @@
       <Filter>ソース ファイル\02-Scene\00-Scene</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\GlossaryPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\40-用語集\00-GlossaryPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\UiContext.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\00-UiContext</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\EventPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\01-EventPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\ItemPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\01-ItemPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\DeckPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\02-DeckPanel</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Scene\Panels\BossRelicPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+    <ClInclude Include="Src\Scene\Panels\Reward\BossRelicPanel.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\03-BossRelicPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\MapPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\00-MapPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\RestPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\00-RestPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\GuideBox.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\TutorialPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\00-TutorialPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\Tutorials.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\01-Tutorials</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\SceneManager.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\00-SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\SettingsPanel.h">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\03-SettingsPanel</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\TitleScene.h">
       <Filter>ソース ファイル\02-Scene\10-TitleScene</Filter>
@@ -1161,6 +1227,9 @@
     <ClInclude Include="Src\Render\Effect\Gain\IconGainFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\03-IconGainFx</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Render\Effect\Gain\RemoveFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Src\Render\SpriteRenderer.cpp">
@@ -1182,37 +1251,37 @@
       <Filter>ソース ファイル\03-Object関連\01-GameObject</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\GlossaryPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\40-用語集\00-GlossaryPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\EventPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\01-EventPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\ItemPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\01-ItemPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\DeckPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\02-DeckPanel</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Scene\Panels\BossRelicPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+    <ClCompile Include="Src\Scene\Panels\Reward\BossRelicPanel.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\03-BossRelicPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\MapPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\00-MapPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\RestPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\00-RestPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\GuideBox.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\TutorialPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\00-TutorialPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\SceneManager.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\00-SceneManager</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\SettingsPanel.cpp">
-      <Filter>ソース ファイル\02-Scene\01-SceneManager</Filter>
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\03-SettingsPanel</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\TitleScene.cpp">
       <Filter>ソース ファイル\02-Scene\10-TitleScene</Filter>
@@ -1684,6 +1753,9 @@
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\Gain\IconGainFx.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\03-IconGainFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\Gain\RemoveFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

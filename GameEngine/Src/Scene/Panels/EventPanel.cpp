@@ -6,6 +6,7 @@
 #include "CardConfirm.h"
 #include "ForgeFx.h"
 #include "CardGainFx.h"
+#include "RemoveFx.h"
 #include "TransformFx.h"
 #include "ItemTooltip.h"
 #include "MaterialDataBase.h"
@@ -102,6 +103,11 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 						else if (m_pick == Pick::UpgradeCard) m_animTo = CardDataBase::CanUpgrade(cur) ? (cur + "+") : cur;
 						m_animIdx = idx;
 						m_animTimer = AnimDur();
+						if (m_pick == Pick::RemoveCard)   // 削除：RemoveFx が描く
+						{
+							float bx, by; CardSlot(idx, bx, by);
+							RemoveFx::Start(cur, bx + CardVisual::CARD_W / 2.0f, by + CardVisual::CARD_H / 2.0f, 0.85f);
+						}
 						m_fxSe = (m_pick == Pick::UpgradeCard) ? Se::Upgrade : (m_pick == Pick::TransformCard) ? Se::Transform : nullptr;   // 音は、カードが中央に来てから
 						};
 					if (m_pick == Pick::RemoveCard) CardConfirm::Open(ConfirmKind::Remove, cur, start);   // 確認してから
@@ -170,6 +176,13 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 			}
 		}
 	}
+}
+
+float EventPanel::AnimDur() const
+{
+	if (m_pick == Pick::TransformCard || m_pick == Pick::TransformRelic) return 2.4f;
+	if (m_pick == Pick::RemoveCard) return RemoveFx::DUR;
+	return ANIM_DUR;
 }
 
 // 毎フレーム：揺れ・表示HP・変わる演出・一覧のスクロール
@@ -575,46 +588,29 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 	const bool change = anim && m_pick == Pick::TransformCard && m_animIdx < (int)deck.size();   // 変化
 	const float fel = anim ? FxEl() : 0.0f;   // 鍛冶・変化が始まってからの秒
 	const CardData* animCard = nullptr;
-	float animScale = 0.85f, animAlpha = 1.0f, animYoff = 0.0f, animBX = 0, animBY = 0;
-	float fxT = 0.0f; bool presenting = false;   // fxT=エフェクト段階の進行 / presenting=前に見せてる段階
-	if (anim)
+	float animScale = 0.85f, animBX = 0, animBY = 0;
+	if (anim && m_pick != Pick::RemoveCard)   // 削除は RemoveFx が描く
 	{
 		float sbx, sby; CardSlot(m_animIdx, sbx, sby);
 		float pbx = m_sw / 2.0f - CardVisual::CARD_W / 2.0f;
 		float pby = m_sh / 2.0f - CardVisual::CARD_H / 2.0f;
-		const float P1 = FX_AT / AnimDur(), P2 = 0.40f;   // 旧カードを見せる時間を短く
+		const float P1 = FX_AT / AnimDur();   // ここまでで、カードが真ん中へ来る
 		if (t < P1)
 		{
-			presenting = true;
 			float u = t / P1, e = u * u * (3.0f - 2.0f * u);
 			animBX = sbx + (pbx - sbx) * e; animBY = sby + (pby - sby) * e;
-			animScale = 0.85f + (1.3f - 0.85f) * e; animAlpha = 1.0f;
+			animScale = 0.85f + (1.3f - 0.85f) * e;
 			if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);
 		}
 		else if (forge)    // 強化：叩かれて傾く（3回目の打撃で、強化後の姿に変わる。今までの白い光は出さない）
 		{
-			presenting = true;
 			animBX = pbx; animBY = pby + ForgeFx::Jolt(fel); animScale = 1.3f * ForgeFx::Punch(fel);
 			animCard = CardDataBase::Get(fel >= ForgeFx::HITS[2] ? m_animTo : deck[m_animIdx]);
 		}
 		else if (change)   // 変化：白くなって平たくつぶれ、新しいカードが飛び出す
 		{
-			presenting = true;
 			animBX = pbx; animBY = pby; animScale = 1.3f;
 			animCard = CardDataBase::Get(fel >= TransformFx::SWITCH ? m_animTo : deck[m_animIdx]);
-		}
-		else if (t < P2)   // ← ホールド（中央で拡大したまま見せる）
-		{
-			presenting = true;
-			animBX = pbx; animBY = pby; animScale = 1.3f; animAlpha = 1.0f;
-			if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);
-		}
-		else
-		{
-			fxT = (t - P2) / (1.0f - P2);
-			animBX = pbx; animBY = pby; animScale = 1.3f;
-			if (m_animIdx < (int)deck.size()) animCard = CardDataBase::Get(deck[m_animIdx]);   // 削除：縮みながら消える
-			animScale = 1.3f * (1.0f - fxT * 0.4f); animAlpha = 1.0f - fxT; animYoff = -fxT * 40.0f;
 		}
 	}
 
@@ -674,7 +670,7 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 	if (anim && animCard)
 	{
 		ui.sprite->Begin();
-		XMFLOAT4 col = CardVisual::GetCardColor(animCard->type); col.w = animAlpha;
+		XMFLOAT4 col = CardVisual::GetCardColor(animCard->type);
 		const float rot = forge ? ForgeFx::Tilt(fel) : (change ? TransformFx::Rot(fel) : 0.0f);
 		const float fcx = animBX + CardVisual::CARD_W / 2.0f, fcy = animBY + CardVisual::CARD_H / 2.0f, fsize = CardVisual::CARD_H * 1.3f;   // 演出の中心と大きさ
 		if (change)
@@ -684,16 +680,11 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 			ui.sprite->SetStretch(fcx, fcy, st.x, st.y); ui.text->SetStretch(fcx, fcy, st.x, st.y);
 		}
 		if (forge) ForgeFx::DrawLight(ui.sprite, (float)m_sw, (float)m_sh, fel);
-		CardVisual::DrawBase(ui.sprite, white, animBX, animBY + animYoff, animScale, rot, col, animCard, ui.time);
-		if (!presenting)
-		{
-			float x, y, w, h; CardVisual::GetRect(animBX, animBY + animYoff, animScale, x, y, w, h);
-			ui.sprite->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(0.95f, 0.2f, 0.2f, animAlpha * 0.6f));
-		}
+		CardVisual::DrawBase(ui.sprite, white, animBX, animBY, animScale, rot, col, animCard, ui.time);
 		ui.sprite->End();
 
 		ui.text->Begin();
-		CardVisual::DrawTexts(ui.text, animCard, nullptr, animBX, animBY + animYoff, animScale, rot, animAlpha);
+		CardVisual::DrawTexts(ui.text, animCard, nullptr, animBX, animBY, animScale, rot, 1.0f);
 		ui.text->End();
 		if (forge || change)   // 火花・光は文字より上
 		{

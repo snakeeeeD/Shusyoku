@@ -754,6 +754,133 @@
         "Incinerate"
       ],
       "desc": "HPが0になった時、1度だけ復活する\n（HP＝廃棄札1枚につき2、最大HPの半分まで）"
+    },
+    {
+      "id": "reroll_dice",
+      "icon": "relic_reroll_dice",
+      "name": "引き直しの賽",
+      "kind": "rewardReroll",
+      "value": 1,
+      "rarity": "uncommon",
+      "desc": "カード報酬を1回引き直せる"
+    },
+    {
+      "id": "farewell_bell",
+      "icon": "relic_farewell_bell",
+      "name": "潔い旅の鈴",
+      "kind": "skipGold",
+      "value": 20,
+      "rarity": "common",
+      "desc": "カード報酬を取らずに進むと\nゴールド+20"
+    },
+    {
+      "id": "light_tabi",
+      "icon": "relic_light_tabi",
+      "name": "軽やかな足袋",
+      "kind": "freeSteps",
+      "value": 1,
+      "count": 4,
+      "rarity": "uncommon",
+      "desc": "マップで4マス進むごとに\n1回、歩数を使わない"
+    },
+    {
+      "id": "gold_hourglass",
+      "icon": "relic_gold_hourglass",
+      "name": "砂金の砂時計",
+      "kind": "stepGold",
+      "value": 5,
+      "rarity": "uncommon",
+      "desc": "ボスに勝つと\n残りの歩数1につきゴールド+5"
+    },
+    {
+      "id": "seer_card",
+      "icon": "relic_seer_card",
+      "name": "占い師の札",
+      "kind": "eventSafe",
+      "value": 1,
+      "rarity": "common",
+      "desc": "？マスで戦闘にならない"
+    },
+    {
+      "id": "smith_bedroll",
+      "icon": "relic_smith_bedroll",
+      "name": "鍛冶の寝袋",
+      "kind": "restBoth",
+      "value": 1,
+      "rarity": "rare",
+      "desc": "休憩で、回復と強化の\n両方ができる"
+    },
+    {
+      "id": "curse_scales",
+      "icon": "relic_curse_scales",
+      "name": "呪いの天秤",
+      "kind": "curseMaxHp",
+      "value": 6,
+      "rarity": "uncommon",
+      "desc": "呪いがデッキに加わるたび\n最大HP+6"
+    },
+    {
+      "id": "regular_tally",
+      "icon": "relic_regular_tally",
+      "name": "常連の割符",
+      "kind": "firstBuyHalf",
+      "value": 50,
+      "rarity": "shop",
+      "desc": "ショップで最初に買う物が半額"
+    },
+    {
+      "id": "clover_bookmark",
+      "icon": "relic_clover_bookmark",
+      "name": "四つ葉の栞",
+      "kind": "rewardChoices",
+      "value": 1,
+      "rarity": "rare",
+      "desc": "カード報酬の候補が1枚増える"
+    },
+    {
+      "id": "silent_cloak",
+      "icon": "relic_silent_cloak",
+      "name": "忍び足の外套",
+      "kind": "overflowGuard",
+      "value": 3,
+      "rarity": "rare",
+      "desc": "歩数が0を下回っても\n3歩までは敵が強くならない"
+    },
+    {
+      "id": "appraiser_monocle",
+      "icon": "relic_appraiser_monocle",
+      "name": "目利きの片眼鏡",
+      "kind": "sellBonus",
+      "value": 50,
+      "rarity": "uncommon",
+      "desc": "素材・コアの売値+50%"
+    },
+    {
+      "id": "severing_shears",
+      "icon": "relic_severing_shears",
+      "name": "断ち切り鋏",
+      "kind": "removeFlat",
+      "value": 1,
+      "rarity": "uncommon",
+      "desc": "ショップのカード削除の\n値段が上がらない"
+    },
+    {
+      "id": "mixing_pot",
+      "icon": "relic_mixing_pot",
+      "name": "調合師の小鍋",
+      "kind": "craftHeal",
+      "value": 6,
+      "rarity": "common",
+      "desc": "合成するたび、HP+6"
+    },
+    {
+      "id": "polishing_stone",
+      "icon": "relic_polishing_stone",
+      "name": "磨き石",
+      "kind": "upgradeOnGet",
+      "value": 2,
+      "rarity": "uncommon",
+      "desc": "手に入れた時、ランダムな\nカードを2枚強化する"
     }
   ]
 }

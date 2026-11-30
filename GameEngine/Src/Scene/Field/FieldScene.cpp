@@ -99,7 +99,7 @@ bool FieldScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
                 : PlayerDataManager::GetData().layer == 2 ? "l2boss" : "dragon")
             : curNode.enemyId;
         m_currentBattleSeed = cur;
-        m_currentBattleOverflow = (m_steps < 0) ? -m_steps : 0;
+        m_currentBattleOverflow = OverflowNow();
         m_currentBattleCategory =
             (curNode.type == FieldNodeType::Elite) ? EncCategory::Elite :
             (curNode.type == FieldNodeType::Boss) ? EncCategory::Boss : EncCategory::Normal;
@@ -695,7 +695,13 @@ void FieldScene::HandleInput()
 
                 m_playerCol = col;
                 m_playerRow = row;
-                if (m_steps > MIN_STEPS) m_steps--;   // -5より下には減らさない
+                bool freeStep = false;
+                for (auto* r : RelicManager::OwnedByKind("freeSteps"))   // 軽やかな足袋：count マスごとに1回、歩数を使わない
+                {
+                    int& c = PlayerDataManager::GetData().relicCounters[r->id];
+                    if (r->count > 0 && ++c >= r->count) { c = 0; freeStep = true; RelicManager::NotifyFired(r->id); }
+                }
+                if (!freeStep && m_steps > MIN_STEPS) m_steps--;   // -5より下には減らさない
                 Se::Play(Se::StepFile(true), 0.2f);   // ざっざっざ
                 if (m_steps <= 0) Hint::Request("steps");
                 
@@ -711,7 +717,7 @@ void FieldScene::HandleInput()
                             : node.enemyId;
                         m_currentBattleSeed = idx;
                         m_currentBattleTier = 1 + node.col * 3 / GRID_COLS; if (m_currentBattleTier > 3) m_currentBattleTier = 3;
-                        m_currentBattleOverflow = (m_steps < 0) ? -m_steps : 0;
+                        m_currentBattleOverflow = OverflowNow();
                         m_currentBattleCategory = (node.type == FieldNodeType::Boss)
                             ? EncCategory::Boss : EncCategory::Normal;
                         if (node.type == FieldNodeType::Battle) AvoidConsecutive(idx);   // ボスは除外
@@ -723,7 +729,7 @@ void FieldScene::HandleInput()
                         m_currentEnemyId = node.enemyId;
                         m_currentBattleSeed = idx;
                         m_currentBattleTier = 1 + node.col * 3 / GRID_COLS; if (m_currentBattleTier > 3) m_currentBattleTier = 3;
-                        m_currentBattleOverflow = (m_steps < 0) ? -m_steps : 0;
+                        m_currentBattleOverflow = OverflowNow();
                         m_currentBattleCategory = EncCategory::Elite;
                         AvoidConsecutive(idx);
                         SaveProgress();
@@ -742,12 +748,12 @@ void FieldScene::HandleInput()
                         node.visited = true;
                         SaveProgress();
 
-                        if (rand() % 100 < 15)   // 15%で即戦闘（?マスがモンスターに化ける）
+                        if (!RelicManager::HasKind("eventSafe") && rand() % 100 < 15)   // 15%で即戦闘（?マスがモンスターに化ける。占い師の札なら化けない）
                         {
                             m_currentEnemyId = "";                        // encounterはcategory+tierで決まる
                             m_currentBattleSeed = idx;
                             m_currentBattleTier = 1 + node.col * 3 / GRID_COLS; if (m_currentBattleTier > 3) m_currentBattleTier = 3;
-                            m_currentBattleOverflow = (m_steps < 0) ? -m_steps : 0;
+                            m_currentBattleOverflow = OverflowNow();
                             m_currentBattleCategory = EncCategory::Normal;
                             AvoidConsecutive(idx, false);   // ?マスの戦闘も、直前と同じ敵を避ける（マスには書かない）
                             if (onChangeScene) onChangeScene(SceneType::Battle);
@@ -833,6 +839,12 @@ void FieldScene::SaveProgress()
     PlayerDataManager::Save();
 }
 
+int FieldScene::OverflowNow() const
+{
+    int over = -m_steps - RelicManager::SumValue("overflowGuard");
+    return over > 0 ? over : 0;
+}
+
 void FieldScene::SetupEventBattle(EncCategory cat, const std::string& param)
 {
     int idx = GetNodeIndex(m_playerCol, m_playerRow);
@@ -840,7 +852,7 @@ void FieldScene::SetupEventBattle(EncCategory cat, const std::string& param)
     m_currentEnemyId = specific ? param : "";   // ← 指名idをbattleへ運ぶ（m_battleEnemyId経由）
     m_currentBattleSeed = idx;
     m_currentBattleTier = 1 + m_playerCol * 3 / GRID_COLS; if (m_currentBattleTier > 3) m_currentBattleTier = 3;
-    m_currentBattleOverflow = (m_steps < 0) ? -m_steps : 0;
+    m_currentBattleOverflow = OverflowNow();
     m_currentBattleCategory = cat;
     if (!specific) AvoidConsecutive(idx, false);   // 敵が決まっていないイベントの戦闘も、直前と同じ敵を避ける（マスには書かない）
 }
@@ -850,7 +862,7 @@ void FieldScene::DrawImGui()
 #ifdef _DEBUG
     ImGui::InputInt("Steps", &m_steps);
     ImGui::Checkbox("Free Move (teleport)", &m_freeMove);
-    ImGui::Text("Overflow: %d", (m_steps < 0) ? -m_steps : 0);
+    ImGui::Text("Overflow: %d", OverflowNow());
 
     ImGui::Separator();
     ImGui::Text("Events (click to open)");

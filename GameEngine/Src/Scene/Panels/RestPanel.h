@@ -9,12 +9,13 @@ class RestPanel
 public:
     enum class Action { None, Finish, Upgrade };   // Finish＝休憩を終える（回復した・戻る）、Upgrade＝デッキの強化へ
 
-    void Open() { m_shown = true; m_active = true; m_armed = false; }   // フィールドの休憩マスから
+    void Open() { m_shown = true; m_active = true; m_armed = false; m_used[0] = m_used[1] = false; }   // フィールドの休憩マスから
     void Show() { m_shown = true; m_armed = false; }                    // 強化の画面から戻る
     void Hide() { m_shown = false; }                                     // 強化の画面へ行く（休憩は続いている）
     void End()  { m_shown = false; m_active = false; }                  // 休憩を終える
     bool IsShown() const { return m_shown; }   // 2択の画面が出ている
     bool Active() const { return m_active; }   // 休憩中（強化の画面に行っている間も）
+    bool UpgradeDone();                        // 強化が終わった：休憩も終わりなら true（鍛冶の寝袋があり、まだ回復していなければ続ける）
 
     Action HandleInput(UiContext& ui, bool backHit);   // 押し始めが窓の中のクリックだけ受け付ける
     void   Draw(UiContext& ui, bool showTips);         // showTips＝ホバーで説明を出す（チュートリアル中は出さない）
@@ -26,4 +27,5 @@ private:
     int  m_sw = 1280, m_sh = 720;
     bool m_shown = false, m_active = false;
     bool m_armed = false;               // 押下が休憩画面の中で始まった（その「離す」だけ有効）
+    bool m_used[2] = { false, false };  // もうした（0=回復 1=強化。鍛冶の寝袋で両方する時）
 };

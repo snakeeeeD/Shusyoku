@@ -76,10 +76,9 @@ void PlayerDataManager::Save()
 	j["tutorialShop"] = m_data.tutorialShop;
 	j["tutorialRest"] = m_data.tutorialRest;
 	j["seenHints"] = m_data.seenHints;
-	j["bossRelicChoices"] = m_data.bossRelicChoices;
 	j["rewards"] = json::array();
 	for (auto& r : m_data.rewards)
-		j["rewards"].push_back({ {"kind", r.kind}, {"id", r.id}, {"count", r.count}, {"rare", r.rare}, {"choices", r.choices} });
+		j["rewards"].push_back({ {"kind", r.kind}, {"id", r.id}, {"count", r.count}, {"rare", r.rare}, {"choices", r.choices}, {"rerolls", r.rerolls} });
 	j["startBlessing"] = m_data.startBlessing;
 
 	j["gold"] = m_data.gold;
@@ -145,12 +144,13 @@ void PlayerDataManager::Load()
 		m_data.tutorialShop = j.value("tutorialShop", false);
 		m_data.tutorialRest = j.value("tutorialRest", false);
 		m_data.seenHints = j.value("seenHints", std::set<std::string>{});
-		m_data.bossRelicChoices = j.value("bossRelicChoices", std::vector<std::string>{});
 		m_data.rewards.clear();
 		if (j.contains("rewards"))
 			for (auto& e : j["rewards"])
 				m_data.rewards.push_back({ e.value("kind", ""), e.value("id", ""), e.value("count", 0), e.value("rare", false),
-					e.value("choices", std::vector<std::string>{}) });
+					e.value("choices", std::vector<std::string>{}), e.value("rerolls", 0) });
+		if (auto c = j.value("bossRelicChoices", std::vector<std::string>{}); !c.empty())   // 前の形のセーブ（今は報酬の1つ）
+			m_data.rewards.push_back({ "bossRelic", "", 0, false, c });
 		m_data.startBlessing = j.value("startBlessing", false);
 		m_data.removeCount = j.value("removeCount", 0);
 		m_data.layer = j.value("layer", 1);
@@ -194,9 +194,20 @@ void PlayerDataManager::Load()
 	}
 }
 
+// 呪いがデッキに加わった時のレリック（呪いの天秤）
+static void OnCardAdded(PlayerData& pd, const std::string& id)
+{
+	const CardData* c = CardDataBase::Get(id);
+	int v = (c && c->type == CardType::Curse) ? RelicManager::SumValue("curseMaxHp") : 0;
+	if (v <= 0) return;
+	pd.maxHp += v; pd.hp += v;
+	for (auto* r : RelicManager::OwnedByKind("curseMaxHp")) RelicManager::NotifyFired(r->id);
+}
+
 void PlayerDataManager::AddCard(const std::string& id)
 {
 	m_data.deck.push_back(id);
+	OnCardAdded(m_data, id);
 	Save();		// カード追加したら即セーブ
 }
 
@@ -239,7 +250,6 @@ void PlayerDataManager::StartNewGame()
 	m_data.lastEliteEnemy.clear();
 	m_data.fieldNodeVisited.clear();
 	m_data.relics = { "travelers_charm" };   // 初期レリック（回復＋レリック導入）
-	m_data.bossRelicChoices.clear();         // 前のランの選び残しを持ち越さない
 	m_data.rewards.clear();
 	m_data.startBlessing = true;             // 最初のフィールドで「旅立ち」の4択を開く
 	Telemetry::Instance().BeginRun();
@@ -326,6 +336,14 @@ int PlayerDataManager::MaterialCount(const std::string& id)
 	return it != m_data.materials.end() ? it->second : 0;
 }
 
+static std::vector<std::string> s_relicUpgrades;   // レリックで強化したカード（鍛冶の演出で見せるまで）
+std::vector<std::string> PlayerDataManager::TakeRelicUpgrades()
+{
+	std::vector<std::string> v;
+	v.swap(s_relicUpgrades);
+	return v;
+}
+
 void PlayerDataManager::AddRelic(const std::string& id)
 {
 	if (std::find(m_data.relics.begin(), m_data.relics.end(), id) == m_data.relics.end())
@@ -344,10 +362,19 @@ void PlayerDataManager::AddRelic(const std::string& id)
 				if (m_data.hp > m_data.maxHp) m_data.hp = m_data.maxHp;   // 減った時は超えた分だけ削る
 			}
 			m_data.fieldSteps += d->ValueOf("steps");
+			for (int n = d->ValueOf("upgradeOnGet"); n > 0; n--)   // 磨き石：ランダムなカードを強化
+			{
+				std::vector<int> can;
+				for (int i = 0; i < (int)m_data.deck.size(); i++) if (CardDataBase::CanUpgrade(m_data.deck[i])) can.push_back(i);
+				if (can.empty()) break;
+				int i = can[rand() % can.size()];
+				UpgradeCard(i);
+				s_relicUpgrades.push_back(m_data.deck[i]);
+			}
 			// 取得時にデッキへカードを加える（ボスレリックの代償の呪いなど）。value は枚数（省略で1枚）
 			for (auto& e : d->extra)
 				if (e.kind == "addCard" && !e.param.empty())
-					for (int i = 0; i < (e.value > 0 ? e.value : 1); i++) m_data.deck.push_back(e.param);
+					for (int i = 0; i < (e.value > 0 ? e.value : 1); i++) { m_data.deck.push_back(e.param); OnCardAdded(m_data, e.param); }
 		}
 		Save();
 	}

@@ -91,7 +91,8 @@ void IconGainFx::Draw(SpriteRenderer* sr)
         float sp = Clamp01((i.t - (i.delay - SPREAD)) / SPREAD);   // 受け取った所から散らばって → 飛ぶ
         XMFLOAT2 p = head > 0.0f ? PileFx::PathAt(i.from, i.to, ARC, head)
             : XMFLOAT2(i.base.x + (i.from.x - i.base.x) * sp, i.base.y + (i.from.y - i.base.y) * sp);
-        float s = i.size * (1.0f + 0.25f * sinf(sp * XM_PI)) * (1.0f - 0.25f * head);
+        const float end = (std::min)(i.size * 0.75f, 26.0f);   // 着いた時の大きさ（帯のアイコンくらい）
+        float s = (i.size + (end - i.size) * head) * (1.0f + 0.25f * sinf(sp * XM_PI));
         if (auto tex = TextureManager::Get(i.tex))
         {
             sr->DrawSprite(tex, p.x - s / 2.0f + 1.5f, p.y - s / 2.0f + 1.5f, s, s, 0.0f, XMFLOAT4(0, 0, 0, 0.6f));   // 影

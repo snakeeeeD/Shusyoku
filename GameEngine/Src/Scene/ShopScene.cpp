@@ -10,6 +10,8 @@
 #include "Audio.h"
 #include "Se.h"
 #include "CardGainFx.h"
+#include "IconGainFx.h"
+#include "RemoveFx.h"
 #include "Telemetry.h"
 #include "URect.h"
 #include "HoverLift.h"
@@ -22,9 +24,10 @@ ShopScene::~ShopScene() { delete m_spriteRenderer; delete m_textRenderer; }
 
 static int SellPriceOf(const std::string& id)
 {
-    if (auto b = MaterialDataBase::GetBase(id)) return b->sellPrice;
-    if (auto m = MaterialDataBase::GetMaterial(id)) return m->sellPrice;
-    return 0;
+    int price = 0;
+    if (auto b = MaterialDataBase::GetBase(id)) price = b->sellPrice;
+    else if (auto m = MaterialDataBase::GetMaterial(id)) price = m->sellPrice;
+    return price * (100 + RelicManager::SumValue("sellBonus")) / 100;   // 目利きの片眼鏡
 }
 
 static std::string s_hoverKey;
@@ -59,6 +62,12 @@ static int RelicPriceFor(const std::string& id)   // レリックの値段はレア度で
     if (ra == "shop") return 200;
     if (ra == "uncommon") return 180;
     return 140;
+}
+
+int ShopScene::PriceOf(const ShopItem& it) const
+{
+    int off = m_firstBuy ? RelicManager::SumValue("firstBuyHalf") : 0;   // 常連の割符
+    return off > 0 ? it.price * (100 - (std::min)(off, 90)) / 100 : it.price;
 }
 
 void ShopScene::GenerateStock()
@@ -129,22 +138,7 @@ void ShopScene::Update(float deltaTime)
         m_removeScroll.Update(deltaTime);
     }
 
-    if (m_removeAnimIdx >= 0)
-    {
-        m_removeAnimTimer -= deltaTime;
-        if (m_removeAnimTimer <= 0.0f)
-        {
-            if (PlayerDataManager::SpendGold(RemovePrice()))
-            {
-                PlayerDataManager::RemoveCard(m_removeAnimIdx);
-                PlayerDataManager::GetData().removeCount++;
-                PlayerDataManager::Save();
-                m_removedThisShop = true;
-            }
-            m_removeAnimIdx = -1;
-            m_removeMode = false;
-        }
-    }
+    if (m_removing && !RemoveFx::Active()) { m_removing = false; m_removeMode = false; }   // 切れ終わったら一覧を閉じる
 }
 
 void ShopScene::GetSlotBase(int i, float& cardX, float& baseY) const
@@ -343,13 +337,13 @@ void ShopScene::Draw()
                 D2D1::ColorF(1.0f, 0.4f, 0.4f), tag.h);
         else
         {
-            wchar_t priceText[32]; swprintf_s(priceText, L"%d", m_items[i].price);
-            bool canBuy = PlayerDataManager::GetData().gold >= m_items[i].price;
+            wchar_t priceText[32]; swprintf_s(priceText, L"%d", PriceOf(m_items[i]));
+            bool canBuy = PlayerDataManager::GetData().gold >= PriceOf(m_items[i]);
             float left = tag.x + 30.0f;   // コインの右側
             m_textRenderer->DrawTextCentered(priceText, left + (tag.x + tag.w - left) / 2.0f, tag.y,
                 tag.x + tag.w - left, 18.0f,
                 !canBuy ? D2D1::ColorF(1.0f, 0.35f, 0.3f)                                  // 足りない：赤
-                : m_items[i].sale ? D2D1::ColorF(0.45f, 1.0f, 0.5f)                          // 特価：緑（お得）
+                : m_items[i].sale || PriceOf(m_items[i]) < m_items[i].price ? D2D1::ColorF(0.45f, 1.0f, 0.5f)                          // 特価：緑（お得）
                 : D2D1::ColorF(1.0f, 0.9f, 0.3f), tag.h);
         }
     }
@@ -415,7 +409,7 @@ void ShopScene::HandleInput()
     // 削除モード中
     if (m_removeMode)
     {
-        if (m_removeAnimIdx < 0 && m_input.GetMouseButtonTrigger(0))   // 演出中はクリック無効
+        if (!m_removing && m_input.GetMouseButtonTrigger(0))   // 演出中はクリック無効
         {
             int idx = DeckCardAt(mousePos);
             if (idx >= 0 && !CardDataBase::CanRemove(PlayerDataManager::GetData().deck[idx]))
@@ -426,8 +420,16 @@ void ShopScene::HandleInput()
             {
                 Audio::PlaySE("Assets/Sound/se/click.mp3");
                 CardConfirm::Open(ConfirmKind::Remove, PlayerDataManager::GetData().deck[idx], [this, idx]() {
-                    m_removeAnimIdx = idx;             // 演出開始（実削除はUpdateの末尾）
-                    m_removeAnimTimer = REMOVE_ANIM_DUR;
+                    // 支払いと削除は、ここで済ませる（演出は見せるだけ。演出中に閉じてもずれない）
+                    const std::string id = PlayerDataManager::GetData().deck[idx];
+                    float bx, by; GetDeckSlot(idx, bx, by);
+                    if (!PlayerDataManager::SpendGold(RemovePrice())) return;
+                    PlayerDataManager::RemoveCard(idx);
+                    PlayerDataManager::GetData().removeCount++;
+                    PlayerDataManager::Save();
+                    m_removedThisShop = true;
+                    m_removing = true;
+                    RemoveFx::Start(id, bx + CardVisual::CARD_W / 2.0f, by + CardVisual::CARD_H / 2.0f, 0.9f);
                     });
             }
             else
@@ -463,7 +465,11 @@ void ShopScene::HandleInput()
             if (idx >= 0)
             {
                 const std::string id = OwnedItemIds()[idx];
-                PlayerDataManager::AddGold(SellPriceOf(id));
+                const int price = SellPriceOf(id);
+                float sx, sy; GetSellSlot(idx, sx, sy);
+                IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), sx + 80.0f, sy + 20.0f, 22.0f, IconGainFx::To::Gold,
+                    price >= 40 ? 6 : price >= 15 ? 4 : 3, price);   // コインが帯のゴールドへ飛ぶ
+                PlayerDataManager::AddGold(price);
                 PlayerDataManager::AddMaterial(id, -1);
                 PlayerDataManager::Save();
             }
@@ -504,12 +510,13 @@ void ShopScene::HandleInput()
         Audio::PlaySE("Assets/Sound/se/click.mp3");
 
         ShopItem& it = m_items[m_hoveredIndex];
-        if (!it.bought && PlayerDataManager::SpendGold(it.price))
+        const int price = PriceOf(it);
+        if (!it.bought && PlayerDataManager::SpendGold(price))
         {
             Telemetry::Instance().Log("shop_buy", {
                 {"id", it.id},
                 {"kind", it.kind == ShopKind::Card ? "card" : (it.kind == ShopKind::Relic ? "relic" : "other")},
-                {"price", it.price},
+                {"price", price},
                 });
             Se::Play(Se::Coin);
             if (it.kind == ShopKind::Card)
@@ -518,9 +525,26 @@ void ShopScene::HandleInput()
                 float bx, by; GetSlotBase(m_hoveredIndex, bx, by);
                 CardGainFx::Start(it.id, bx + CardVisual::CARD_W / 2.0f, by - 20.0f + CardVisual::CARD_H / 2.0f, SHOP_SCALE);   // 棚からデッキへ飛ぶ
             }
-            else if (it.kind == ShopKind::Relic) PlayerDataManager::AddRelic(it.id);
-            else                                 PlayerDataManager::AddMaterial(it.id, 1); // Core / Material
+            else   // レリックは列へ、コア・素材は持ち物へ飛ぶ（棚の左上のアイコンから）
+            {
+                float bx, by, x, y, w, h;
+                GetSlotBase(m_hoveredIndex, bx, by);
+                CardVisual::GetRect(bx, by - 20.0f, SHOP_SCALE, x, y, w, h);
+                const float ix = x + 27.0f, iy = y + 27.0f;
+                if (it.kind == ShopKind::Relic)
+                {
+                    if (const RelicDef* rd = RelicManager::Get(it.id))
+                        IconGainFx::Start(rd->icon, RelicManager::RarityColor(rd->rarity), ix, iy, 34.0f, IconGainFx::To::Relic, 1, 0, it.id);
+                    PlayerDataManager::AddRelic(it.id);
+                }
+                else
+                {
+                    IconGainFx::Start(it.kind == ShopKind::Core ? "mat_core" : "mat_material", XMFLOAT4(1, 1, 1, 1), ix, iy, 34.0f, IconGainFx::To::Items);
+                    PlayerDataManager::AddMaterial(it.id, 1);
+                }
+            }
             it.bought = true;
+            m_firstBuy = false;
             PlayerDataManager::Save();
         }
     }
@@ -569,28 +593,13 @@ void ShopScene::DrawDeckRemoval()
     auto removeAlpha = [&](float bx, float by) {   // スクロールの端で薄くする濃さ
         float x, y, w, h; CardVisual::GetRect(bx, by, 0.9f, x, y, w, h);
         return m_removeScroll.AlphaOfRect(y, h); };
-    int hov = DeckCardAt(m_input.GetMousePos());
-
-    bool animOn = (m_removeAnimIdx >= 0 && m_removeAnimIdx < (int)deck.size());
-    float aBx = 0, aBy = 0, aSc = 0.9f, aAlpha = 1.0f; bool aFlash = false;
-    if (animOn)
-    {
-        float tt = 1.0f - m_removeAnimTimer / REMOVE_ANIM_DUR;
-        float sbx, sby; GetDeckSlot(m_removeAnimIdx, sbx, sby);
-        float pbx = m_screenWidth / 2.0f - CardVisual::CARD_W / 2.0f;
-        float pby = m_screenHeight / 2.0f - CardVisual::CARD_H / 2.0f;
-        const float P1 = 0.28f, P2 = 0.58f;
-        if (tt < P1) { float u = tt / P1, e = u * u * (3 - 2 * u); aBx = sbx + (pbx - sbx) * e; aBy = sby + (pby - sby) * e; aSc = 0.9f + (1.3f - 0.9f) * e; }
-        else if (tt < P2) { aBx = pbx; aBy = pby; aSc = 1.3f; }
-        else { float u = (tt - P2) / (1 - P2); aBx = pbx; aBy = pby - 40.0f * u; aSc = 1.3f * (1.0f - 0.35f * u); aAlpha = 1.0f - u; aFlash = true; }
-    }
+    int hov = m_removing ? -1 : DeckCardAt(m_input.GetMousePos());
 
     m_spriteRenderer->Begin();
     m_spriteRenderer->DrawSprite(m_whiteTexture, 0, 0, (float)m_screenWidth, (float)m_screenHeight, 0.0f,
         XMFLOAT4(0.0f, 0.0f, 0.05f, 0.92f));
     for (int i = 0; i < (int)deck.size(); i++)
     {
-        if (i == m_removeAnimIdx) continue;
         const CardData* d = CardDataBase::Get(deck[i]);
         if (!d) continue;
         float bx, by; GetDeckSlot(i, bx, by);
@@ -617,11 +626,13 @@ void ShopScene::DrawDeckRemoval()
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    wchar_t t[64]; swprintf_s(t, L"削除するカードを選択 (%dG)", RemovePrice());
-    m_textRenderer->DrawText(t, m_screenWidth / 2.0f - 150.0f, 80.0f, 26.0f, D2D1::ColorF(1.0f, 0.6f, 0.6f));
+    if (!m_removing)   // 演出中は出さない（削除した後は次の値段に変わるため）
+    {
+        wchar_t t[64]; swprintf_s(t, L"削除するカードを選択 (%dG)", RemovePrice());
+        m_textRenderer->DrawText(t, m_screenWidth / 2.0f - 150.0f, 80.0f, 26.0f, D2D1::ColorF(1.0f, 0.6f, 0.6f));
+    }
     for (int i = 0; i < (int)deck.size(); i++)
     {
-        if (i == m_removeAnimIdx) continue;
         const CardData* d = CardDataBase::Get(deck[i]);
         if (!d) continue;
         float bx, by; GetDeckSlot(i, bx, by);
@@ -638,25 +649,7 @@ void ShopScene::DrawDeckRemoval()
     }
     m_textRenderer->End();
 
-    // 削除演出：提示カードを最後に「本体→文字」まとめて（背後の文字より後＝被った所だけ隠れる）
-    if (animOn)
-    {
-        const CardData* d = CardDataBase::Get(deck[m_removeAnimIdx]);
-        if (d)
-        {
-            m_spriteRenderer->Begin();
-            XMFLOAT4 col = CardVisual::GetCardColor(d->type); col.w = aAlpha;
-            CardVisual::DrawBase(m_spriteRenderer, m_whiteTexture, aBx, aBy, aSc, 0.0f, col, d, m_time);
-            if (aFlash) { float rx, ry, rw, rh; CardVisual::GetRect(aBx, aBy, aSc, rx, ry, rw, rh); m_spriteRenderer->DrawSprite(m_whiteTexture, rx, ry, rw, rh, 0.0f, XMFLOAT4(0.95f, 0.2f, 0.2f, aAlpha * 0.6f)); }
-            m_spriteRenderer->End();
-
-            m_textRenderer->Begin();
-            CardVisual::DrawTexts(m_textRenderer, d, nullptr, aBx, aBy, aSc, 0.0f, aAlpha);
-            m_textRenderer->End();
-        }
-    }
-
-    if (m_removeAnimIdx < 0 && hov >= 0 && hov < (int)deck.size())
+    if (!m_removing && hov >= 0 && hov < (int)deck.size())
     {
         const CardData* d = CardDataBase::Get(deck[hov]);
         float bx, by; GetDeckSlot(hov, bx, by);
@@ -668,7 +661,7 @@ void ShopScene::DrawDeckRemoval()
 
 int ShopScene::RemovePrice() const
 {
-    return REMOVE_BASE + PlayerDataManager::GetData().removeCount * REMOVE_STEP;
+    return REMOVE_BASE + (RelicManager::HasKind("removeFlat") ? 0 : PlayerDataManager::GetData().removeCount * REMOVE_STEP);   // 断ち切り鋏：値段が上がらない
 }
 
 std::vector<std::string> ShopScene::OwnedItemIds() const

@@ -101,10 +101,11 @@ void BattleScene::OnVictory()
     m_battleResult = BattleResult::Win;
     LogBattleEnd("win", m_player->GetHp());
     HealOnVictory();
-    OfferBossRelics();
     auto& pd = PlayerDataManager::GetData();
     pd.rewards.clear();   // 報酬は一覧に積み、受け取った時に渡す（RewardListPanel）
     pd.rewards.push_back({ "gold", "", 8 + rand() % 8 + (m_category == EncCategory::Elite ? 25 : 0) });   // 一番上（エリートの分もまとめる）
+    if (int v = RelicManager::SumValue("stepGold"); v > 0 && m_category == EncCategory::Boss && pd.fieldSteps > 0)   // 砂金の砂時計
+        pd.rewards.push_back({ "gold", "steps", pd.fieldSteps * v });
     int matDrops = DropMaterials();
     RollRewardRare();
 
@@ -112,14 +113,16 @@ void BattleScene::OnVictory()
     if (nodeIdx >= 0 && nodeIdx < (int)pd.fieldNodeVisited.size())
         pd.fieldNodeVisited[nodeIdx] = true;
     GiveEliteRewards(matDrops);
+    OfferBossRelics();
     if (!m_rewardRelic.empty()) pd.rewards.push_back({ "relic", m_rewardRelic });
     for (auto& r : pd.rewards)
         if (r.kind == "material") Telemetry::Instance().Log("material_drop", {
             {"id", r.id}, {"n", r.count}, {"rare", r.rare}
             });
-    if (m_category != EncCategory::Boss) pd.rewards.push_back({ "card", "", 0, false, CardChoices::Make("") });
-
     m_lastBoss = (m_category == EncCategory::Boss && pd.layer >= 3);
+    if (m_category != EncCategory::Boss) pd.rewards.push_back({ "card", "", 0, false, CardChoices::Make("") });
+    else if (!m_lastBoss)                pd.rewards.push_back({ "card", "", 0, true, CardChoices::Make("rare") });   // ボス：レアだけの3枚
+
     if (m_category == EncCategory::Boss && !m_lastBoss)   // 次の層へ（勝った瞬間に進める＝ここで閉じても、続きから次の層）
     {
         pd.layer++;
@@ -170,19 +173,15 @@ void BattleScene::HealOnVictory()
     }
 }
 
-// ボスのレリックは3つの候補から選ばせる（次の層のフィールドで選択画面）。候補が無ければランダムに1つ
+// ボスのレリックは3つの候補から選ばせる（報酬の一覧の行から BossRelicPanel）。候補が無ければランダムに1つ
 void BattleScene::OfferBossRelics()
 {
     auto& pd = PlayerDataManager::GetData();
     if (m_category == EncCategory::Boss && pd.layer < 3)
     {
-        // ボスのレリックは3つの候補から選ばせる（次の層のフィールドで選択画面）。候補が無ければ従来どおりランダム付与
-        pd.bossRelicChoices = RelicManager::RandomUnownedMany("boss", 3);
-        if (pd.bossRelicChoices.empty())
-        {
-            std::string br = RelicManager::RandomDrop();
-            if (!br.empty()) m_rewardRelic = br;
-        }
+        std::vector<std::string> c = RelicManager::RandomUnownedMany("boss", 3);
+        if (!c.empty()) pd.rewards.push_back({ "bossRelic", "", 0, false, c });
+        else            m_rewardRelic = RelicManager::RandomDrop();
     }
 }
 

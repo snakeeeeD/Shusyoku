@@ -9,9 +9,11 @@
 class CardRewardPanel
 {
 public:
-    enum class Result { None, Picked, Skipped };
+    enum class Result { None, Picked, Skipped, Reroll };   // Reroll＝引き直す（候補を作るのは外）
 
-    void Open(const std::vector<std::string>& choices, bool canReturn);   // canReturn＝報酬の一覧から（「スキップ」でなく「戻る」）
+    void Open(const std::vector<std::string>& choices, bool canReturn, int rerolls);   // canReturn＝報酬の一覧から（「スキップ」でなく「戻る」）／rerolls＝引き直せる回数
+    void Reroll(const std::vector<std::string>& choices);                              // 新しい候補を配り直す
+    const std::vector<std::string>& Choices() const { return m_choices; }
     void Close() { m_open = false; }
     bool IsOpen() const { return m_open; }
     Result HandleInput(UiContext& ui);    // 選んだ・スキップした動きが終わったら返す
@@ -20,7 +22,6 @@ public:
     void Draw(UiContext& ui);
 
 private:
-    static constexpr int   CHOICE_COUNT = 3;
     static constexpr float SEL_GAP = 30.0f;     // カードの間
     static constexpr float HOVER_UP = 20.0f;    // マウスを乗せたカードが浮く量
     static constexpr float SEL_SCALE = 2.0f;    // 報酬のカードの大きさ（1倍＝100x140）。手札より大きくして、説明と札を読みやすく
@@ -38,6 +39,8 @@ private:
     void  CardBase(int i, float& bx, float& by) const;   // i 枚目のカードを CardVisual に渡す基準（1倍のカードの左上）
     int   CardAt(POINT p) const;
     URect SkipRect() const { return { m_sw / 2.0f - 70.0f, m_sh - 120.0f, 140.0f, 44.0f }; }
+    URect RerollRect() const { URect s = SkipRect(); return { s.x - 160.0f, s.y, 140.0f, 44.0f }; }
+    float DealTime() const { return m_time - m_dealBase; }   // 配り始めからの秒
     void  LogPick(const std::string& chosen) const;      // テレメトリ
 
     int   m_sw = 1280, m_sh = 720;
@@ -47,6 +50,8 @@ private:
     float m_stateTime = 0.0f;                   // 今の段階になってからの秒
     int   m_picked = -1;                        // 選んだ番号（-1＝スキップ）
     bool  m_canReturn = false;                  // 報酬の一覧へ戻れる
+    int   m_rerolls = 0;                        // 引き直せる回数
+    float m_dealBase = 0.0f;                    // 配り始めた時刻（引き直すと、ここから配り直す）
     int   m_dealt = 0;                          // 配った枚数（音）
     std::vector<std::string> m_choices;         // 候補のカードID
     std::string m_lastHoverKey;                 // ホバー音を重ねないためのキー

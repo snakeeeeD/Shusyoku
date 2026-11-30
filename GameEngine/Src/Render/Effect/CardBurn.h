@@ -20,6 +20,7 @@ public:
     void EndCapture(TextRenderer* text);   // 画面に戻す
     // まとめた絵のうち (x, y, w, h)（論理座標）の範囲を、溶けるシェーダーで画面に描く
     void Draw(Renderer3D* r, float x, float y, float w, float h, float progress, float seed);
+    ID3D11ShaderResourceView* Captured() const { return m_srv.Get(); }   // まとめた絵（削除で2つに切る時も使う）
 
 private:
     bool EnsureTarget(TextRenderer* text);   // 別の絵を（まだ無い・大きさが違えば）作る

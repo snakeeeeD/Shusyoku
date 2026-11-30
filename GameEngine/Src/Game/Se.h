@@ -31,6 +31,7 @@ namespace Se
     inline constexpr const char* CardBurn   = "card_burn.mp3";     // カードが廃棄された（使って廃棄も、手札から廃棄も）
     inline constexpr const char* CardFly    = "draw.mp3";          // カードがデッキへ飛ぶ・報酬が配られる（ドローと同じ音）
     inline constexpr const char* CardIn     = "card.mp3";          // カードがデッキに入った（カードを使う音を小さく）
+    inline constexpr const char* Remove     = "sword_4.mp3";       // カードの削除（スパッと切れる。音の山は0.07秒）
 
     // 足音は層ごとに違う（シーンの開始時に SetFloor で層を入れる）
     inline int g_floorLayer = 1;
