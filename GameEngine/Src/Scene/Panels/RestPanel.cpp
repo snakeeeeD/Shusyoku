@@ -40,6 +40,7 @@ RestPanel::Action RestPanel::HandleInput(UiContext& ui, bool backHit)
 			pd.hp += HealAmount();
 			if (pd.hp > pd.maxHp) pd.hp = pd.maxHp;
 			m_used[0] = true;
+			if (RelicManager::HasKind("restHeal")) RelicManager::NotifyKind("restHeal");
 			PlayerDataManager::Save();
 			return (RelicManager::HasKind("restBoth") && !m_used[1]) ? Action::None : Action::Finish;   // 鍛冶の寝袋：続けて強化もできる
 		}

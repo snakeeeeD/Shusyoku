@@ -117,6 +117,7 @@ void ShopScene::GenerateStock()
     if (!cards.empty()) { auto& it = m_items[cards[rand() % cards.size()]]; it.price = it.price * 40 / 100; it.sale = true; }
 
     int disc = RelicManager::SumValue("shopDiscount");
+    if (disc != 0) RelicManager::NotifyKind("shopDiscount", 0.5f);
     if (disc != 0)
         for (auto& it : m_items)
             it.price = it.price * (100 - disc) / 100;
@@ -131,7 +132,7 @@ void ShopScene::Update(float deltaTime)
     {
         const float ch = CardVisual::CARD_H * 0.9f;
         int rows = ((int)PlayerDataManager::GetData().deck.size() + 7) / 8;
-        m_removeScroll.top = 130.0f;
+        m_removeScroll.top = 130.0f + RelicManager::BarExtraHeight(m_screenWidth);
         m_removeScroll.bottom = m_screenHeight - 110.0f;
         m_removeScroll.contentH = rows * (ch + 16.0f) + ScrollList::FADE;
         m_removeScroll.Wheel(m_input.GetMouseWheelDelta());
@@ -154,7 +155,7 @@ void ShopScene::GetSlotBase(int i, float& cardX, float& baseY) const
     if (i < cardN) { row = 0; col = i;          rowCount = cardN; }   // 1行目：カード
     else { row = 1; col = i - cardN;  rowCount = itemN; }   // 2行目：アイテム
 
-    float row0Y = 140.0f;
+    float row0Y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth);   // レリックが2段なら下げる
     baseY = (row == 0) ? row0Y : row0Y + ch + 46.0f;
 
     float totalW = rowCount * cw + (rowCount - 1) * 30.0f;
@@ -244,45 +245,9 @@ void ShopScene::Draw()
     float lvYY = lvHov ? leaveY - 6.0f : leaveY;
     UiWindow::Button(m_spriteRenderer, m_whiteTexture, leaveX, lvYY, leaveW, leaveH, XMFLOAT4(0.3f, 0.3f, 0.35f, 0.95f));
 
-    // ラベルの背景バナー（見出しの文字もこの四角の真ん中に置く）
-    const float fw = (CardVisual::CARD_H * SHOP_SCALE - CardVisual::CARD_H) / 2.0f;   // 拡大で上にはみ出す分
-    int cardN = 0; for (auto& it : m_items) if (it.kind == ShopKind::Card) cardN++;
-    const bool hasCards = cardN > 0, hasItems = cardN < (int)m_items.size();
-    const URect shopRect{ m_screenWidth / 2.0f - 100.0f, 48.0f, 200.0f, 46.0f };
-    auto labelRect = [&](int slot)   // その段の先頭カードの、少し上
-    {
-        float sx, by; GetSlotBase(slot, sx, by);
-        return URect{ m_screenWidth / 2.0f - 75.0f, by - fw - 30.0f, 150.0f, 34.0f };
-    };
-    {
-        auto banner = TextureManager::Get("ui_banner");
-        auto drawBanner = [&](const URect& r)
-        {
-            m_spriteRenderer->DrawSprite(banner, r.x, r.y, r.w, r.h, 0.0f, XMFLOAT4(1, 1, 1, 1));
-        };
-        drawBanner(shopRect);
-        if (hasCards) drawBanner(labelRect(0));       // CARDS
-        if (hasItems) drawBanner(labelRect(cardN));   // ITEMS
-    }
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    // 見出し（どれもバナーと同じ四角の真ん中）
-    m_textRenderer->DrawOutlinedTextInRect(L"SHOP", shopRect.x, shopRect.y, shopRect.w, shopRect.h, 26.0f,
-        D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.2f, 0.08f, 0.04f), 2.5f);
-    if (hasCards)
-    {
-        URect r = labelRect(0);
-        m_textRenderer->DrawOutlinedTextInRect(L"CARDS", r.x, r.y, r.w, r.h, 16.0f,
-            D2D1::ColorF(0.8f, 0.85f, 1.0f), D2D1::ColorF(0.1f, 0.1f, 0.2f), 2.0f);
-    }
-    if (hasItems)
-    {
-        URect r = labelRect(cardN);
-        m_textRenderer->DrawOutlinedTextInRect(L"ITEMS", r.x, r.y, r.w, r.h, 16.0f,
-            D2D1::ColorF(1.0f, 0.85f, 0.6f), D2D1::ColorF(0.25f, 0.12f, 0.05f), 2.0f);
-    }
-
     for (int i = 0; i < (int)m_items.size(); i++)
     {
         float cardX, by; GetSlotBase(i, cardX, by);
@@ -470,6 +435,7 @@ void ShopScene::HandleInput()
                 IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), sx + 80.0f, sy + 20.0f, 22.0f, IconGainFx::To::Gold,
                     price >= 40 ? 6 : price >= 15 ? 4 : 3, price);   // コインが帯のゴールドへ飛ぶ
                 PlayerDataManager::AddGold(price);
+                if (RelicManager::HasKind("sellBonus")) RelicManager::NotifyKind("sellBonus");
                 PlayerDataManager::AddMaterial(id, -1);
                 PlayerDataManager::Save();
             }
@@ -544,6 +510,7 @@ void ShopScene::HandleInput()
                 }
             }
             it.bought = true;
+            if (price < it.price) RelicManager::NotifyKind("firstBuyHalf");
             m_firstBuy = false;
             PlayerDataManager::Save();
         }
@@ -571,7 +538,7 @@ void ShopScene::GetDeckSlot(int i, float& x, float& y) const
     float totalW = perRow * cw + (perRow - 1) * gapX;
     float startX = (m_screenWidth - totalW) / 2.0f;
     x = startX + (i % perRow) * (cw + gapX);
-    y = 130.0f + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // スクロール分ずらす
+    y = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // スクロール分ずらす
 }
 
 int ShopScene::DeckCardAt(POINT p) const
@@ -629,7 +596,7 @@ void ShopScene::DrawDeckRemoval()
     if (!m_removing)   // 演出中は出さない（削除した後は次の値段に変わるため）
     {
         wchar_t t[64]; swprintf_s(t, L"削除するカードを選択 (%dG)", RemovePrice());
-        m_textRenderer->DrawText(t, m_screenWidth / 2.0f - 150.0f, 80.0f, 26.0f, D2D1::ColorF(1.0f, 0.6f, 0.6f));
+        m_textRenderer->DrawText(t, m_screenWidth / 2.0f - 150.0f, 88.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, D2D1::ColorF(1.0f, 0.6f, 0.6f));
     }
     for (int i = 0; i < (int)deck.size(); i++)
     {
@@ -676,7 +643,7 @@ void ShopScene::GetSellSlot(int i, float& x, float& y) const
     float w = 160.0f, h = 40.0f, gap = 10.0f; int cols = 6;
     float startX = (m_screenWidth - (cols * w + (cols - 1) * gap)) / 2.0f;
     x = startX + (i % cols) * (w + gap);
-    y = 140.0f + (i / cols) * (h + gap);
+    y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / cols) * (h + gap);
 }
 int ShopScene::SellItemAt(POINT p) const
 {
@@ -708,7 +675,7 @@ void ShopScene::DrawSellMode()
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    m_textRenderer->DrawText(L"売却するアイテムを選択", m_screenWidth / 2.0f - 150.0f, 90.0f, 26.0f, D2D1::ColorF(1.0f, 0.9f, 0.4f));
+    m_textRenderer->DrawText(L"売却するアイテムを選択", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, D2D1::ColorF(1.0f, 0.9f, 0.4f));
     for (int i = 0; i < (int)ids.size(); i++)
     {
         float x, y; GetSellSlot(i, x, y);

@@ -380,7 +380,7 @@ XMFLOAT2 FieldScene::GetNodeScreenPos(int col, int row) const
     float totalW = GRID_COLS * (CELL_SIZE + CELL_GAP) - CELL_GAP;
     float totalH = GRID_ROWS * (CELL_SIZE + CELL_GAP) - CELL_GAP;
     float offsetX = (m_screenWidth - totalW) / 2.0f;
-    float offsetY = (m_screenHeight - totalH) / 2.0f;
+    float offsetY = (m_screenHeight - totalH) / 2.0f + RelicManager::BarExtraHeight(m_screenWidth);   // レリックが2段なら下げる
 
     return XMFLOAT2(
         offsetX + col * (CELL_SIZE + CELL_GAP),
@@ -627,7 +627,7 @@ void FieldScene::Draw()
             { FieldNodeType::Treasure, L"財宝",     L"レリックや素材が手に入る。" },
         };
         const int N = (int)(sizeof(keys) / sizeof(keys[0]));
-        const float px = 12.0f, py = 96.0f, pw = 150.0f, rowH = 40.0f, isz = 26.0f;
+        const float px = 12.0f, py = 96.0f + RelicManager::BarExtraHeight(m_screenWidth), pw = 150.0f, rowH = 40.0f, isz = 26.0f;
         const float ph = 34.0f + N * rowH;
         int hover = -1;
 
@@ -748,7 +748,9 @@ void FieldScene::HandleInput()
                         node.visited = true;
                         SaveProgress();
 
-                        if (!RelicManager::HasKind("eventSafe") && rand() % 100 < 15)   // 15%で即戦闘（?マスがモンスターに化ける。占い師の札なら化けない）
+                        const bool ambush = rand() % 100 < 15;
+                        if (ambush && RelicManager::HasKind("eventSafe")) RelicManager::NotifyKind("eventSafe");   // 占い師の札：化けるはずだった時だけ光る
+                        else if (ambush)   // 15%で即戦闘（?マスがモンスターに化ける）
                         {
                             m_currentEnemyId = "";                        // encounterはcategory+tierで決まる
                             m_currentBattleSeed = idx;

@@ -162,18 +162,32 @@ std::vector<std::string> RelicManager::AllIds()
     return v;
 }
 
-void RelicManager::NotifyFired(const std::string& id)
+static std::vector<RelicManager::Fired> s_firedList;
+
+void RelicManager::NotifyFired(const std::string& id, float delay, bool label)
 {
-    s_firedAt[id] = GetTickCount64();
+    s_firedAt[id] = GetTickCount64() + (unsigned long long)(delay * 1000.0f);
+    s_firedList.push_back({ id, delay, label });
 }
 
-float RelicManager::FlashAmount(const std::string& id)
+void RelicManager::NotifyKind(const std::string& kind, float delay, bool label)
+{
+    for (auto& id : PlayerDataManager::GetData().relics)
+        if (auto d = Get(id); d && d->Has(kind)) NotifyFired(id, delay, label);
+}
+
+std::vector<RelicManager::Fired> RelicManager::TakeFired()
+{
+    std::vector<Fired> v;
+    v.swap(s_firedList);
+    return v;
+}
+
+float RelicManager::FiredAge(const std::string& id)
 {
     auto it = s_firedAt.find(id);
-    if (it == s_firedAt.end()) return 0.0f;
-    float age = (float)(GetTickCount64() - it->second) / 1000.0f;
-    const float DUR = 0.6f;
-    return age < DUR ? (1.0f - age / DUR) : 0.0f;
+    unsigned long long now = GetTickCount64();
+    return (it == s_firedAt.end() || now < it->second) ? -1.0f : (now - it->second) / 1000.0f;
 }
 
 int RelicManager::BarPerRow(int screenW)

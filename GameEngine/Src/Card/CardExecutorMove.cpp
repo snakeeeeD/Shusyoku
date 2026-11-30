@@ -40,8 +40,7 @@ bool CardExecutor::Play::Move()
     // ˆÚ“®‹——£iŽÀÛ‚ÌŒo˜H’·j
     int moveDist = (int)path.size();
 
-    if (player->GetBuffManager().HasBuff(BuffType::Burn))
-        player->TakeDamage(player->GetBuffManager().GetBuffValue(BuffType::Burn) * moveDist, DamageFeel::Burn);
+    BurnOnMove(player, moveDist);
 
     result.moveDist = moveDist;   // ˆÚ“®‚ÌŒø‰Ê‚Í BattleScene::OnPlayerMoved
 

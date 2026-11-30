@@ -1,4 +1,5 @@
 ﻿#include "Enemy.h"
+#include "BuffPopup.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include "EffectManager.h"
@@ -55,6 +56,7 @@ void Enemy::TakeDamage(int damage, DamageFeel feel)
         // 無敵：ダメージ完全無効（表記0＋ガード演出）
         EffectManager::Play("defend", worldX, worldY + height * 0.5f, worldZ);
         DamageFeedback::Play(DamageFeel::Hit, worldX, worldY + height * 0.5f, worldZ, 0, 0);
+        BuffPopupManager::Fired(*this, BuffType::Invincible);
         return;
     }
 
@@ -129,6 +131,7 @@ void Enemy::AddBlock(int amount)
 void Enemy::ResetBlock()
 {
     if (!m_buffManager.HasBuff(BuffType::Barricade)) m_block = 0;   // バリケード中は持ち越す（プレイヤーと同じ）
+    else if (m_block > 0) BuffPopupManager::Fired(*this, BuffType::Barricade);
 }
 
 void Enemy::StartDeath()

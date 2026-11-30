@@ -20,8 +20,11 @@ public:
     static std::vector<const RelicDef*> OwnedByKind(const std::string& kind);
     static std::vector<std::string> OwnedTags();   // 持っているレリックのタグ（重複あり）
 
-    static void NotifyFired(const std::string& id);   // 発動した瞬間を記録（バー演出用）
-    static float FlashAmount(const std::string& id);  // 0..1（発動直後=1 → 0.6秒で0）
+    struct Fired { std::string id; float delay; bool label; };
+    static void NotifyFired(const std::string& id, float delay = 0.0f, bool label = true);    // 発動した（delay＝見せるまで待つ秒、label＝名前の札を出すか）
+    static void NotifyKind(const std::string& kind, float delay = 0.0f, bool label = true);   // その効果を持つレリックを全部
+    static std::vector<Fired> TakeFired();                                                     // 前に受け取ってから発動した物（札を出す所が受け取る）
+    static float FiredAge(const std::string& id);                                              // 発動してからの秒（発動していなければマイナス）
 
     static int   BarPerRow(int screenW);       // 1行に並ぶレリック数
     static float BarExtraHeight(int screenW);  // 2行目以降ぶんの高さ(0=はみ出さない)

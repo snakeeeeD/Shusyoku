@@ -227,6 +227,7 @@ private:
 	bool m_didDash = false;                        // 直近の移動がダッシュか（グライド演出の判別）
 
 	void DropTrail(GridMap* gridMap, int col, int row);   // EmberTrail中は通ったマスに炎
+	void StepTo(GridMap* gridMap, int col, int row);      // 1マス動く（占有・残り火・通った道をまとめて）
 
 	int  m_allyCount = 0;
 	std::vector<int> m_actionUses;   // 行動ごとの使用回数（select.maxUses の判定用）

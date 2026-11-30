@@ -1,4 +1,5 @@
 #include "CardExecutor.h"
+#include "BuffPopup.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -79,11 +80,13 @@ void CardExecutor::Play::ApplySelfDamage()
     {
         Buff ab; ab.type = BuffType::AttackUpTurn; ab.value = b; ab.duration = 1; ab.name = L""; ab.description = L"";
         player->GetBuffManager().AddBuff(ab);
+        BuffPopupManager::Fired(*player, BuffType::Berserker);
     }
     if (int n = player->GetBuffManager().GetBuffValue(BuffType::BloodFlash); n > 0)
     {
         CardEffectData dr; dr.hasEffect = true; dr.type = CardEffectType::Draw; dr.value = n;
         ApplySub(dr);
+        BuffPopupManager::Fired(*player, BuffType::BloodFlash);
     }
     float px = (playerCol - gridMap->GetCols() / 2.0f) * 1.1f;
     float pz = (playerRow - gridMap->GetRows() / 2.0f) * 1.1f;

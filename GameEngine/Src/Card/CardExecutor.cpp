@@ -1,4 +1,5 @@
 #include "CardExecutor.h"
+#include "BuffPopup.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -169,4 +170,22 @@ void CardExecutor::ApplyAllEnemyEffect(const CardData& data, std::vector<Enemy*>
         FloatingTextManager::Spawn(wx, 0.7f, wz, std::to_wstring(b.value),
             BuffInfo::Get(bt).color, 32.0f);
     }
+}
+
+// 敵の棘：殴った時に返ってくる
+void CardExecutor::ReflectThorns(Enemy* enemy, Player* player)
+{
+    int v = enemy->GetBuffManager().GetBuffValue(BuffType::Thorns);
+    if (v <= 0) return;
+    player->TakeDamage(v);
+    BuffPopupManager::Fired(*enemy, BuffType::Thorns);
+}
+
+// 火傷：移動したマスの分だけダメージ
+void CardExecutor::BurnOnMove(Player* player, int moveDist)
+{
+    int v = player->GetBuffManager().GetBuffValue(BuffType::Burn) * moveDist;
+    if (v <= 0) return;
+    player->TakeDamage(v, DamageFeel::Burn);
+    BuffPopupManager::Fired(*player, BuffType::Burn);
 }

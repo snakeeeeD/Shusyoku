@@ -84,8 +84,8 @@ static const char* BuffGainSe(BuffType t)
 void BattleScene::UpdateBuffGainFx()
 {
     std::unordered_map<const void*, std::map<int, BuffSnap>> next;
-    // y＝体の真ん中（体の所の演出）、headY＝頭の上（アイコン）。画面のふちはプレイヤーだけ
-    auto check = [&](const void* key, const BuffManager& bm, float x, float y, float z, float headY, bool isPlayer) {
+    // y＝体の真ん中（体の所の演出）、headY＝頭の上（アイコンと文字）、feetY〜halfW＝線の範囲。画面のふちはプレイヤーだけ
+    auto check = [&](const void* key, const BuffManager& bm, float x, float y, float z, float headY, float feetY, float halfW, bool isPlayer) {
         std::map<int, BuffSnap> cur;
         for (auto& b : bm.GetBuffs())
         {
@@ -111,9 +111,12 @@ void BattleScene::UpdateBuffGainFx()
                 if (!more && !longer) continue;
                 playOnce(e.fx, x, y, z);
                 if (isPlayer) playOnce(e.screen, 0.0f, 0.0f, 0.0f);   // 画面の演出なので、場所は使わない
-                if (e.popup)   // 頭の上にアイコン。値のあるもの（毒・攻撃UPなど）は増えた数も
+                if (e.popup)   // 頭の上にアイコンと文字（値のあるものは増えた数、残りターンで数えるものはターン数も）、体のまわりに縦の線
                 {
-                    BuffPopupManager::Spawn(e.type, (more && bm.GetBuffValue(e.type) > 0) ? now.value - before.value : 0, x, headY, z);
+                    std::wstring text = BuffInfo::Get(e.type).name;
+                    if (BuffInfo::IsDurationBased(e.type)) { if (longer) text += L" " + std::to_wstring(now.turns - before.turns) + L"ターン"; }
+                    else if (more && bm.GetBuffValue(e.type) > 0 && !BuffInfo::HidesValue(e.type)) text += L" +" + std::to_wstring(now.value - before.value);
+                    BuffPopupManager::Spawn(e.type, text, x, feetY, headY, z, halfW);
                     Se::Play(BuffGainSe(e.type));   // 付いた音（歩くたびに付いたり消えたりする聖地などは、アイコンと同じく鳴らさない）
                 }
             }
@@ -121,11 +124,11 @@ void BattleScene::UpdateBuffGainFx()
         next[key] = std::move(cur);
     };
     check(m_player, m_player->GetBuffManager(), m_player->worldX, m_player->worldY + 0.5f, m_player->worldZ,
-        m_player->worldY + m_player->height + 0.15f, true);
+        m_player->worldY + m_player->height + 0.15f, m_player->worldY, m_player->width * 0.5f, true);
     for (auto e : m_enemies)
         if (e && e->GetHp() > 0)
             check(e, e->GetBuffManager(), e->worldX, e->worldY + e->height * 0.5f, e->worldZ,
-                e->worldY + e->height + 0.15f, false);
+                e->worldY + e->height + 0.15f, e->worldY, e->width * 0.5f, false);
     m_buffSnap.swap(next);   // いなくなった敵の分は自然に消える
 }
 

@@ -105,7 +105,10 @@ void BattleScene::OnVictory()
     pd.rewards.clear();   // 報酬は一覧に積み、受け取った時に渡す（RewardListPanel）
     pd.rewards.push_back({ "gold", "", 8 + rand() % 8 + (m_category == EncCategory::Elite ? 25 : 0) });   // 一番上（エリートの分もまとめる）
     if (int v = RelicManager::SumValue("stepGold"); v > 0 && m_category == EncCategory::Boss && pd.fieldSteps > 0)   // 砂金の砂時計
+    {
         pd.rewards.push_back({ "gold", "steps", pd.fieldSteps * v });
+        RelicManager::NotifyKind("stepGold");
+    }
     int matDrops = DropMaterials();
     RollRewardRare();
 
@@ -157,10 +160,13 @@ void BattleScene::LogBattleEnd(const char* result, int hpLeft)
 // 勝った時の回復（勝利回復・止血帯）とHPの保存。ボスを倒したら全回復
 void BattleScene::HealOnVictory()
 {
-    m_player->Heal(RelicManager::SumValue("winHeal"));   // レリック（pd.hpに反映される）
+    if (int v = RelicManager::SumValue("winHeal"); v > 0) { m_player->Heal(v); RelicManager::NotifyKind("winHeal"); }   // レリック（pd.hpに反映される）
     // 止血帯：この戦闘で自傷で失ったHPの value% を戻す（端数は切り上げ）
     if (int pct = RelicManager::SumValue("selfHealBack"); pct > 0 && m_player->GetSelfLost() > 0)
+    {
         m_player->Heal((m_player->GetSelfLost() * pct + 99) / 100);
+        RelicManager::NotifyKind("selfHealBack");
+    }
 
     // HPを保存、現在のマスをクリア済みに
     auto& pd = PlayerDataManager::GetData();
@@ -258,6 +264,7 @@ void BattleScene::GiveEliteRewards(int matDrops)
         if (!rr.empty()) m_rewardRelic = rr;
         if (em > 0)
         {
+            RelicManager::NotifyKind("eliteMaterial");
             std::vector<std::string> mids;
             for (auto& kv : MaterialDataBase::AllMaterials()) mids.push_back(kv.first);
             for (int k = 0; k < em && !mids.empty() && matDrops < 3; k++)

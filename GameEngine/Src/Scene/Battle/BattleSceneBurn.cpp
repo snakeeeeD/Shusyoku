@@ -77,11 +77,11 @@ void BattleScene::OnCardBurned(const CardData* dd, int slot)
     // パワー：炉心（ランダムな敵へ火の玉）・残り火の盾（ブロック）
     auto& bm = m_player->GetBuffManager();
     if (int v = bm.GetBuffValue(BuffType::BurnStrike); v > 0)
-        if (Enemy* en = RandomAliveEnemy()) FireBolt(en, v, slot * 0.1f);
-    if (int v = bm.GetBuffValue(BuffType::BurnGuard); v > 0) ApplyDiscardEffect(MakeEffect(CardEffectType::Block, v));
+        if (Enemy* en = RandomAliveEnemy()) { FireBolt(en, v, slot * 0.1f); BuffPopupManager::Fired(*m_player, BuffType::BurnStrike); }
+    if (int v = bm.GetBuffValue(BuffType::BurnGuard); v > 0) { ApplyDiscardEffect(MakeEffect(CardEffectType::Block, v)); BuffPopupManager::Fired(*m_player, BuffType::BurnGuard); }
 
     // レリック（光らせるのは、発動したレリックだけ）
-    auto fired = [](const char* kind) { for (auto* r : RelicManager::OwnedByKind(kind)) RelicManager::NotifyFired(r->id); };
+    auto fired = [](const char* kind) { RelicManager::NotifyKind(kind); };
     if (int v = RelicManager::SumValue("burnBlock"); v > 0)   // 燃え残りの指輪
     {
         ApplyDiscardEffect(MakeEffect(CardEffectType::Block, v)); fired("burnBlock");

@@ -1,4 +1,5 @@
 ﻿#include "Enemy.h"
+#include "BuffPopup.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include "EffectManager.h"
@@ -48,7 +49,7 @@ static void SlideOnIce(int dc, int dr, int& pc, int& pr, GridMap* g, Player* pla
 void Enemy::PullPlayer(int playerCol, int playerRow, GridMap* gridMap, Player* player, int steps)
 {
     if (!player) return;
-    if (player->GetBuffManager().HasBuff(BuffType::MoveLock)) return;   // 踏ん張り中は引き寄せられない
+    if (player->GetBuffManager().HasBuff(BuffType::MoveLock)) { BuffPopupManager::Fired(*player, BuffType::MoveLock); return; }   // 踏ん張り中は引き寄せられない
     int pc = playerCol, pr = playerRow;
     std::vector<std::pair<float, float>> pts;
     // ちょうど斜めの線の上から引かれた時は、斜めにまっすぐ引く（縦横のジグザグで横にずれないように）
@@ -101,7 +102,7 @@ void Enemy::PullPlayer(int playerCol, int playerRow, GridMap* gridMap, Player* p
 void Enemy::KnockbackPlayer(int playerCol, int playerRow, GridMap* gridMap, Player* player, int steps)
 {
     if (!player) return;
-    if (player->GetBuffManager().HasBuff(BuffType::MoveLock)) return;   // 踏ん張り中は吹き飛ばない
+    if (player->GetBuffManager().HasBuff(BuffType::MoveLock)) { BuffPopupManager::Fired(*player, BuffType::MoveLock); return; }   // 踏ん張り中は吹き飛ばない
     int pc = playerCol, pr = playerRow;
 
     // 敵から離れる主方向を1軸に固定（まっすぐ吹き飛ばす）

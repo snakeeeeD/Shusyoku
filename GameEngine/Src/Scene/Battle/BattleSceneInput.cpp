@@ -48,6 +48,7 @@ void BattleScene::HandleInput()
     if (!m_turnManager.IsPlayerTurn()) return;                          // プレイヤーターン以外は無視
     if (m_drawSeqRemaining > 0 || m_reshuffleFxTimer > 0.0f) return;    // 時間差ドロー中／リシャッフル演出中は操作不可
     if (m_discardSelectCount > 0) { HandleDiscardSelectInput(); return; }   // 捨てるカードの選択中
+    if (m_turnBurnPending && RelicManager::SumValue("turnBurn") > 0) return;   // 灰の王冠で廃棄するまで待つ
 
     PickEnemyOnGrid();          // 盤面の敵クリックで範囲を見る
     UpdateHoveredCell();        // 指しているマス・狙い確定のタイマー

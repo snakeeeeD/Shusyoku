@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "BuffPopup.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
@@ -208,6 +209,7 @@ int BattleScene::ApplyFirstAttackBonus(const CardData* dataPtr)
         fb.duration = 1; fb.name = L"";
         fb.description = L"";
         m_player->GetBuffManager().AddBuff(fb);
+        RelicManager::NotifyKind("firstAttack");
     }
     return faBonus;
 }
@@ -232,6 +234,7 @@ void BattleScene::AfterCardUsed(const CardExecutor::ExecuteResult& execResult, c
     if (int cb = m_player->GetBuffManager().GetBuffValue(BuffType::CardBlock))
     {
         m_player->AddBlock(cb);
+        BuffPopupManager::Fired(*m_player, BuffType::CardBlock);
         EffectManager::Play("block_gain", m_player->worldX, m_player->worldY + 0.4f, m_player->worldZ);
     }
 

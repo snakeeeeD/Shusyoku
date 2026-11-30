@@ -149,7 +149,8 @@ public:
         int selectedIndex, POINT mousePos, bool selectedNeedsTarget,
         const std::vector<int>* discardSelected = nullptr);
     void OnCardRemoved(int index);
-    void OnCardInserted(bool front, float delay);   // 手札にカードが加わった：真ん中で見せてから手札へ（front＝左端／false＝右端。delay 秒は隠して待つ）
+    void OnCardInserted(bool front, float delay, int handBefore = -1);   // 手札にカードが加わった：真ん中で見せてから手札へ（front＝左端／false＝右端。delay 秒は隠して待つ）。handBefore＝加わる前の手札の枚数（後ろに足す時）
+    void PushDrawAnim();   // 引いたカードの動きを1枚ぶん足す（山札から）
     void StartHandCardPeek(int index, float delay);   // 保留カードを中央へ往復させて手札に戻す
     void UpdatePlayCardEffects(float deltaTime);
 

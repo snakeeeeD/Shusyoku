@@ -201,7 +201,7 @@ static void OnCardAdded(PlayerData& pd, const std::string& id)
 	int v = (c && c->type == CardType::Curse) ? RelicManager::SumValue("curseMaxHp") : 0;
 	if (v <= 0) return;
 	pd.maxHp += v; pd.hp += v;
-	for (auto* r : RelicManager::OwnedByKind("curseMaxHp")) RelicManager::NotifyFired(r->id);
+	RelicManager::NotifyKind("curseMaxHp");
 }
 
 void PlayerDataManager::AddCard(const std::string& id)
@@ -362,6 +362,7 @@ void PlayerDataManager::AddRelic(const std::string& id)
 				if (m_data.hp > m_data.maxHp) m_data.hp = m_data.maxHp;   // 減った時は超えた分だけ削る
 			}
 			m_data.fieldSteps += d->ValueOf("steps");
+			if (d->Has("upgradeOnGet")) RelicManager::NotifyFired(id);
 			for (int n = d->ValueOf("upgradeOnGet"); n > 0; n--)   // 磨き石：ランダムなカードを強化
 			{
 				std::vector<int> can;

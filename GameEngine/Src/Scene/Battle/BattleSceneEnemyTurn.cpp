@@ -84,6 +84,7 @@ void BattleScene::EnemyPhasePoison(float deltaTime)
             if (pd > 0)
             {
                 e->TakeDamage(pd, DamageFeel::Poison);
+                BuffPopupManager::Fired(*e, BuffType::Poison);
                 ScreenShake::Add(0.15f);                 // 毒でも画面振動
             }
             if (e->GetHp() <= 0) m_poisonSubTicks = 1;   // 死んだら残り打ち切り
@@ -112,7 +113,9 @@ void BattleScene::EnemyPhasePoison(float deltaTime)
     }
 
     // この敵のサブティック数をセット（1 + 脈動）
-    m_poisonSubTicks = 1 + m_player->GetBuffManager().GetBuffValue(BuffType::ToxicRhythm);
+    const int rhythm = m_player->GetBuffManager().GetBuffValue(BuffType::ToxicRhythm);
+    if (rhythm > 0) BuffPopupManager::Fired(*m_player, BuffType::ToxicRhythm);
+    m_poisonSubTicks = 1 + rhythm;
     m_enemyActionDelay = 0.0f;   // すぐ最初のティックへ
 }
 

@@ -138,7 +138,7 @@ void BattleScene::ConfirmDiscardSelect()
     if (int per = RelicManager::SumValue("discardBlock"); per > 0 && !m_discardSelected.empty())
     {
         m_player->AddBlock(per * (int)m_discardSelected.size());
-        for (auto* d : RelicManager::OwnedByKind("discardBlock")) RelicManager::NotifyFired(d->id);   // 帯のアイコンを光らせる
+        RelicManager::NotifyKind("discardBlock");   // 帯のアイコンを光らせる
     }
     m_discardSelected.clear();
     m_discardSelectCount = 0;

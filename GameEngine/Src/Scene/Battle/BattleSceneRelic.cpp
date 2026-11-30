@@ -41,12 +41,13 @@ void BattleScene::OnPlayerMoved(int fromCol, int fromRow, int moveDist)
 {
     BuffManager& bm = m_player->GetBuffManager();
     m_player->AddMoved(moveDist);                                        // このターンの移動マス数
-    m_player->AddBlock(bm.GetBuffValue(BuffType::Momentum) * moveDist);
+    if (int v = bm.GetBuffValue(BuffType::Momentum) * moveDist; v > 0) { m_player->AddBlock(v); BuffPopupManager::Fired(*m_player, BuffType::Momentum); }
     if (int charge = bm.GetBuffValue(BuffType::Charge) * moveDist)       // このターンの攻撃力
     {
         Buff b; b.type = BuffType::AttackUpTurn; b.value = charge; b.duration = 1;
         b.name = BuffInfo::Get(BuffType::AttackUpTurn).name; b.description = L"";
         bm.AddBuff(b);
+        BuffPopupManager::Fired(*m_player, BuffType::Charge);
     }
     if (int hit = bm.GetBuffValue(BuffType::HitAndRun))                  // 隣の敵（体も含む）へ
         for (auto e : m_enemies)
@@ -54,12 +55,15 @@ void BattleScene::OnPlayerMoved(int fromCol, int fromRow, int moveDist)
             if (e->GetHp() <= 0) continue;
             bool adj = e->OccupiesCell(m_playerCol + 1, m_playerRow) || e->OccupiesCell(m_playerCol - 1, m_playerRow)
                 || e->OccupiesCell(m_playerCol, m_playerRow + 1) || e->OccupiesCell(m_playerCol, m_playerRow - 1);
-            if (adj) e->TakeDamage(hit);
+            if (adj) { e->TakeDamage(hit); BuffPopupManager::Fired(*m_player, BuffType::HitAndRun); }
         }
-    m_player->AddBlock(RelicManager::SumValue("moveBlock"));
-    Faith::Engrave(m_gridMap, fromCol, fromRow, RelicManager::SumValue("moveEngrave"));   // 巡礼者の笠：元のマスに刻む
+    if (int v = RelicManager::SumValue("moveBlock"); v > 0) { m_player->AddBlock(v); RelicManager::NotifyKind("moveBlock"); }
+    if (int v = RelicManager::SumValue("moveEngrave"); v > 0) { Faith::Engrave(m_gridMap, fromCol, fromRow, v); RelicManager::NotifyKind("moveEngrave"); }   // 巡礼者の笠：元のマスに刻む
     if (m_player->GetBuffManager().HasBuff(BuffType::Frenzy))
+    {
         m_player->TakeDamage(1, DamageFeel::Hit);   // 狂乱中の移動は身を削る
+        BuffPopupManager::Fired(*m_player, BuffType::Frenzy);
+    }
     // 今後の「移動時○○」レリックはここに追記
 }
 
@@ -145,6 +149,11 @@ void BattleScene::ApplyStartRelics()
     // 猛毒の小瓶：少し経ってから全敵に毒（Updateで発火）
     if (int sp = RelicManager::SumValue("startPoison"); sp > 0)
         m_startPoison.Start({ sp }, 0.6f);   // 少し遅らせて全敵へ毒
+
+    // 帯で光らせる（戦闘開始のバナーと重ならないように遅らせる）
+    for (const char* k : { "startBlock", "startHeal", "startBuffAtk", "startBuffAtkTurn", "startDraw", "startCard" })
+        RelicManager::NotifyKind(k, 0.9f);
+    RelicManager::NotifyKind("turnEnergy", 0.9f, false);   // 毎ターン働く物は、はずむだけ
 }
 
 // 1ターン用(perTurn)のカウントレリックを0に（戦闘開始とターン開始で共通）

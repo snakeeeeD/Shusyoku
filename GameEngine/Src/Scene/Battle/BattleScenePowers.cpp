@@ -50,13 +50,19 @@ void BattleScene::ApplyTurnStartPowers()
             Buff gb; gb.type = BuffType::AttackUp; gb.value = grow; gb.duration = -1;
             gb.name = L""; gb.description = L"";
             m_player->GetBuffManager().AddBuff(gb);
+            RelicManager::NotifyKind("turnBuffAtk");
+            if (m_player->GetBuffManager().HasBuff(BuffType::AttackGrowth)) BuffPopupManager::Fired(*m_player, BuffType::AttackGrowth);   // 巨人の篭手だけの時は出さない
         }
     }
 
     // 毒の瘴気：2ターンに1回、全敵に毒を付与
     int nox = ((m_turnCount % 2) == 0)
         ? m_player->GetBuffManager().GetBuffValue(BuffType::NoxiousFumes) : 0;
-    if (nox > 0) EffectManager::Play("miasma_screen", 0.0f, 0.0f, 0.0f);   // カードを使ったときと同じ画面の瘴気（画面の演出なので、場所は使わない）
+    if (nox > 0)
+    {
+        EffectManager::Play("miasma_screen", 0.0f, 0.0f, 0.0f);   // カードを使ったときと同じ画面の瘴気（画面の演出なので、場所は使わない）
+        BuffPopupManager::Fired(*m_player, BuffType::NoxiousFumes);
+    }
     if (nox > 0)
         for (auto enemy : m_enemies)
         {
@@ -76,10 +82,13 @@ void BattleScene::ApplyTurnStartPowers()
     // 大聖堂：ターン開始時、聖地に立っていれば周り8マスに信仰を刻む（自分の足元は増えない）
     if (int cat = m_player->GetBuffManager().GetBuffValue(BuffType::Cathedral);
         cat > 0 && Faith::At(m_gridMap, m_playerCol, m_playerRow) > 0)
+    {
+        BuffPopupManager::Fired(*m_player, BuffType::Cathedral);
         for (int dr = -1; dr <= 1; dr++)
             for (int dc = -1; dc <= 1; dc++)
                 if (dc != 0 || dr != 0)
                     Faith::Engrave(m_gridMap, m_playerCol + dc, m_playerRow + dr, cat);
+    }
 }
 
 // プレイヤーのターンの終わりに発動するもの（守護の誓い・不退転・聖地の焼き）
@@ -90,6 +99,7 @@ void BattleScene::ApplyTurnEndPowers()
         gv > 0 && Faith::At(m_gridMap, m_playerCol, m_playerRow) > 0)
     {
         m_player->AddBlock(gv);
+        BuffPopupManager::Fired(*m_player, BuffType::GuardianVow);
         EffectManager::Play("block_gain", m_player->worldX, m_player->worldY + 0.4f, m_player->worldZ);
     }
 
@@ -105,6 +115,7 @@ void BattleScene::ApplyTurnEndPowers()
                     if (abs(c.first - m_playerCol) + abs(c.second - m_playerRow) == 1) { adj = true; break; }
                 if (!adj) continue;
                 enemy->TakeDamage(dmg);
+                BuffPopupManager::Fired(*m_player, BuffType::StandFirm);
                 EffectManager::Play("hit", enemy->worldX, enemy->worldY + 0.6f, enemy->worldZ);
             }
 
@@ -127,7 +138,7 @@ void BattleScene::ApplyTurnEndPowers()
 void BattleScene::ApplyCounterDamage(Enemy* enemy, int blocked)
 {
     int th = m_player->GetBuffManager().GetBuffValue(BuffType::Thorns);
-    if (th > 0 && enemy->GetHp() > 0) enemy->TakeDamage(th);
+    if (th > 0 && enemy->GetHp() > 0) { enemy->TakeDamage(th); BuffPopupManager::Fired(*m_player, BuffType::Thorns); }
     int rip = m_player->GetBuffManager().GetBuffValue(BuffType::Riposte);
     if (blocked > 0 && rip > 0 && enemy->GetHp() > 0)   // 受け返し：防いだダメージの rip% を返す
     {
@@ -136,5 +147,6 @@ void BattleScene::ApplyCounterDamage(Enemy* enemy, int blocked)
         float wz = (enemy->gridRow - m_gridMap->GetRows() / 2.0f) * 1.1f;
         EffectManager::Play("hit", wx, 0.6f, wz);
         ScreenShake::Add(0.2f);
+        BuffPopupManager::Fired(*m_player, BuffType::Riposte);
     }
 }

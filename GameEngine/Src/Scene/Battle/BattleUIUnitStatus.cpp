@@ -1,6 +1,7 @@
 ﻿#include "BattleUI.h"
 #include "BuffInfo.h"
 #include "BuffPopup.h"
+#include "CurtainFx.h"
 #include "Faith.h"
 #include "CardExecutor.h"
 #include "CardVisual.h"
@@ -171,39 +172,50 @@ void BattleUI::DrawFloatingTexts(const BattleUIContext& ctx)
     }
 }
 
-// バフ・デバフが付いた時の、頭の上のアイコン（文字を描いている途中で呼ばれるので、絵の間だけ切り替える）
+// バフ・デバフが付いた・働いた時の、縦の線とアイコン＋文字（文字を描いている途中で呼ばれるので、絵の間だけ切り替える）
 void BattleUI::DrawBuffPopups(const BattleUIContext& ctx)
 {
     const auto& all = BuffPopupManager::GetAll();
     if (all.empty()) return;
+    auto headAt = [&](const BuffPopup& p, float& sx, float& sy) { return p.timer >= 0.0f && WorldToScreen(p.x, p.headY, p.z, ctx.renderer3D, sx, sy); };
+    // アイコンと文字をまとめた並び（真ん中にそろえる）の左端・高さ
+    auto place = [&](const BuffPopup& p, float& x, float& y, float& icon, float& size, float& alpha) {
+        float move, scale, sx, sy;
+        if (!headAt(p, sx, sy)) return false;
+        BuffPopupManager::GetVisual(p, move, alpha, scale);
+        icon = BuffPopupManager::ICON * scale; size = BuffPopupManager::TEXT * scale;
+        const float dir = IsDebuff(p.type) ? 1.0f : -1.0f;                        // デバフは下へ、バフは上へ
+        y = sy + dir * move - dir * p.row * BuffPopupManager::ROW;                // 先に出たものの、動いていく向きの後ろに並べる
+        x = sx - (icon + 4.0f + m_textRenderer->Measure(p.text.c_str(), size).width) / 2.0f;
+        return true;
+        };
+
     m_textRenderer->End();
     m_spriteRenderer->Begin();
-    for (auto& p : all)
+    for (auto& p : all)   // 線
     {
-        float rise, alpha, scale, sx, sy;
-        BuffPopupManager::GetVisual(p, rise, alpha, scale);
-        if (!WorldToScreen(p.worldX, p.worldY + rise, p.worldZ, ctx.renderer3D, sx, sy)) continue;
-        ID3D11ShaderResourceView* tex = TextureManager::Get(BuffInfo::Get(p.type).texture);
-        if (!tex) continue;
-        float s = BuffPopupManager::ICON * scale;
-        m_spriteRenderer->DrawSprite(tex, sx + p.offsetX - s * 0.5f, sy - s * 0.5f, s, s, 0.0f, XMFLOAT4(1, 1, 1, alpha));
+        float hx, hy, fx, fy, rx, ry;
+        if (!headAt(p, hx, hy) || !WorldToScreen(p.x, p.feetY, p.z, ctx.renderer3D, fx, fy)
+            || !WorldToScreen(p.x + p.halfW, p.feetY, p.z, ctx.renderer3D, rx, ry)) continue;
+        CurtainFx::Draw(m_spriteRenderer, fx, hy, fy, fabsf(rx - fx), BuffPopupManager::LineColor(p.type), !IsDebuff(p.type),
+            p.timer, p.fired ? 0.5f : 1.0f, p.seed);
+    }
+    for (auto& p : all)   // アイコン
+    {
+        float x, y, icon, size, a;
+        if (!place(p, x, y, icon, size, a)) continue;
+        if (auto tex = TextureManager::Get(BuffInfo::Get(p.type).texture))
+            m_spriteRenderer->DrawSprite(tex, x, y - icon / 2.0f, icon, icon, 0.0f, XMFLOAT4(1, 1, 1, a));
     }
     m_spriteRenderer->End();
     m_textRenderer->Begin();
-    for (auto& p : all)   // 増えた数（アイコンの右下に、ふちどりつき）
+    for (auto& p : all)   // 文字（ふちどりつき）
     {
-        if (p.amount <= 0) continue;
-        float rise, alpha, scale, sx, sy;
-        BuffPopupManager::GetVisual(p, rise, alpha, scale);
-        if (!WorldToScreen(p.worldX, p.worldY + rise, p.worldZ, ctx.renderer3D, sx, sy)) continue;
-        std::wstring t = L"+" + std::to_wstring(p.amount);
-        float size = 20.0f * scale;
-        float tx = sx + p.offsetX + BuffPopupManager::ICON * 0.3f, ty = sy;
-        XMFLOAT4 c = BuffInfo::Get(p.type).color;
-        const float dir[4][2] = { {-1,0},{1,0},{0,-1},{0,1} };
-        for (auto& d : dir)
-            m_textRenderer->DrawText(t.c_str(), tx + d[0] * 1.5f, ty + d[1] * 1.5f, size, D2D1::ColorF(0, 0, 0, alpha));
-        m_textRenderer->DrawText(t.c_str(), tx, ty, size, D2D1::ColorF(c.x, c.y, c.z, alpha));
+        float x, y, icon, size, a;
+        if (!place(p, x, y, icon, size, a)) continue;
+        XMFLOAT4 c = BuffPopupManager::TextColor(p.type);
+        m_textRenderer->DrawOutlinedText(p.text.c_str(), x + icon + 4.0f, y - m_textRenderer->Measure(p.text.c_str(), size).height / 2.0f, size,
+            D2D1::ColorF(c.x, c.y, c.z, a), D2D1::ColorF(0.04f, 0.02f, 0.06f, a), 2.0f);
     }
 }
 

@@ -289,13 +289,14 @@
         {
           "description": "燃え上がる、残り火付与",
           "target": {
-            "rangeType": "None"
+            "rangeType": "None",
+            "range": 1
           },
           "effects": [
             {
               "kind": "Buff",
               "buff": "EmberTrail",
-              "value": 1,
+              "value": 2,
               "duration": 2,
               "applyTo": "Self"
             }

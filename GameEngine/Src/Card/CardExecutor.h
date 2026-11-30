@@ -91,6 +91,8 @@ public:
 private:
     // どのファイルからも使う小さな関数（CardExecutor.cpp）
     static int  EffectiveHits(const CardData& data, const Player* player);                 // 連撃の回数（聖域・レリック込み）
+    static void ReflectThorns(Enemy* enemy, Player* player);   // 敵の棘：殴った時に返ってくる
+    static void BurnOnMove(Player* player, int moveDist);      // 火傷：移動したマスの分だけダメージ
     static void PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* gridMap);     // 命中時のデバフの演出
     static void ApplyOnHitFaith(const CardEffectData& e, Enemy* enemy, GridMap* gridMap);  // 命中時の「刻む」
     static void ApplyAllEnemyEffect(const CardData& data, std::vector<Enemy*>& enemies, GridMap* gridMap);   // 全体効果

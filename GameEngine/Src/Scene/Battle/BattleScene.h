@@ -228,6 +228,11 @@ public:
     void DrawTurnHand();                // Hand：このターンの手札を引く
     float DiscardHandAtTurnEnd();       // Hand：ターンの終わりに手札を片付ける（過負荷の演出が終わる秒数を返す）
     Card* AddToHand(const std::string& id, int costThisTurn = -1, float delay = 0.0f);   // 手札に加える（真ん中で見せてから右端へ）。costThisTurn>=0 ならこのターンだけそのコスト
+    void GiveStumbleIfStuck();          // Hand：移動カードが1枚も残っていなければ「よろめき」を加える（詰み防止）
+    void UpdateTurnBurn(float deltaTime);   // Turn：ターン開始のことが全部終わったら、灰の王冠の廃棄・よろめき
+    bool  m_turnBurnPending = false;        // まだ済んでいない
+    float m_turnBurnWait = 0.0f;            // 終わってから廃棄までの間（秒）
+    int  m_lastStumble = -99;           // 最後に「よろめき」を加えたターン
     bool TryPhoenixRevive();                        // 不死鳥の尾羽：HPが0なら1度だけ復活（したら true）
 
     int m_prevHoveredCard = -1;

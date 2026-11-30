@@ -27,6 +27,7 @@
 #include "ForgeFx.h"
 #include "CardGainFx.h"
 #include "IconGainFx.h"
+#include "RelicLabelFx.h"
 #include "RemoveFx.h"
 #include "CardChoices.h"
 #define PL_MPEG_IMPLEMENTATION
@@ -139,7 +140,7 @@ void SceneManager::DoChangeScene(SceneType type)
 	if (type == SceneType::Title)
 	{
 		QuickPlay::End();   // タイトルへ戻る時は必ず終了（本編の状態に戻す）
-		m_map.Close(); m_deck.Close(); m_items.Close(); CardGainFx::Clear(); IconGainFx::Clear();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
+		m_map.Close(); m_deck.Close(); m_items.Close(); CardGainFx::Clear(); IconGainFx::Clear(); RelicLabelFx::Clear();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
 	}
 	if (QuickPlay::Active() && type == SceneType::Field)
 		type = QuickPlay::NextScene();                // 「フィールドへ戻る」を次の戦闘か結果画面に読み替える
@@ -512,6 +513,16 @@ void SceneManager::DrawImGui()
 			{
 				auto ids = RelicManager::AllIds();
 				std::sort(ids.begin(), ids.end());     // アルファベット順
+				if (ImGui::Button("Add ALL"))
+					for (auto& id : ids) PlayerDataManager::AddRelic(id);
+				ImGui::SameLine();
+				if (ImGui::Button("Remove ALL"))
+				{
+					auto owned = PlayerDataManager::GetData().relics;   // 消しながら回さないように写す
+					for (auto& id : owned) PlayerDataManager::RemoveRelic(id);
+				}
+				ImGui::SameLine();
+				ImGui::Text("%d / %d", (int)PlayerDataManager::GetData().relics.size(), (int)ids.size());
 				for (auto& id : ids)
 					if (ImGui::Button(id.c_str()))
 						PlayerDataManager::AddRelic(id);
@@ -769,6 +780,7 @@ bool SceneManager::HandleCardRewardInput(UiContext& ui)
 	if (r == CardRewardPanel::Result::Reroll)   // 引き直しの賽：前と違う候補を配り直す
 	{
 		auto c = CardChoices::Reroll(m_cardMode, m_cardReward.Choices());
+		RelicManager::NotifyKind("rewardReroll");
 		if (m_rewardList.IsOpen()) m_rewardList.SetCardOptions(c);
 		m_cardReward.Reroll(c);
 		return true;
@@ -951,6 +963,14 @@ void SceneManager::Update(float deltaTime)
 		IconGainFx::SetPos(IconGainFx::To::Relic, x + w / 2.0f, y + h / 2.0f);
 		IconGainFx::Update(deltaTime);
 	}
+	RelicLabelFx::Update(deltaTime, m_textRenderer, (float)m_screenWidth, [this](const std::string& id, float& cx, float& bottom) {   // 発動したレリックの名前の札
+		auto& rs = PlayerDataManager::GetData().relics;
+		auto it = std::find(rs.begin(), rs.end(), id);
+		if (it == rs.end()) return false;
+		float x, y, w, h; GetRelicRect((int)(it - rs.begin()), x, y, w, h);
+		cx = x + w / 2.0f; bottom = y + h;
+		return true;
+		});
 	RemoveFx::Update(deltaTime);
 	if (m_fadeState == Fade::Out)
 	{
@@ -1220,6 +1240,10 @@ void SceneManager::DrawRelicBar()
 	{
 		if (IconGainFx::FlyingRelic(relics[i])) continue;   // 飛んでいる途中（まだ列に出さない）
 		float x, y, w, h; GetRelicRect(i, x, y, w, h);
+		const float age = RelicManager::FiredAge(relics[i]);   // 発動した：枠がはずみ、アイコンが白く光る
+		const bool fired = age >= 0.0f && age < 0.6f;
+		const float z = (age >= 0.0f && age < 0.3f) ? 1.0f + 0.35f * sinf(age / 0.3f * XM_PI) : 1.0f;
+		x -= w * (z - 1.0f) / 2.0f; y -= h * (z - 1.0f) / 2.0f; w *= z; h *= z;
 		auto rd = RelicManager::Get(relics[i]);
 		XMFLOAT4 frame = rd ? RelicManager::RarityColor(rd->rarity) : XMFLOAT4(0.55f, 0.55f, 0.55f, 1);
 
@@ -1245,18 +1269,12 @@ void SceneManager::DrawRelicBar()
 		ID3D11ShaderResourceView* icon = (rd && !rd->icon.empty()) ? TextureManager::Get(rd->icon) : nullptr;
 		if (icon)   // アイコン：影で輪郭を立たせ、レア度の色で染める
 		{
-			float is = h - 8.0f, ix = x + (w - is) / 2.0f, iy = y + 4.0f;
+			float is = h - 8.0f * z, ix = x + (w - is) / 2.0f, iy = y + 4.0f * z;
+			const float k = fired ? 1.0f - age / 0.6f : 0.0f;
+			XMFLOAT4 ic = (spent && !fired) ? XMFLOAT4(0.22f, 0.22f, 0.24f, 0.8f)
+				: XMFLOAT4(frame.x + (1.0f - frame.x) * k, frame.y + (1.0f - frame.y) * k, frame.z + (1.0f - frame.z) * k, 1.0f);
 			m_uiSprite->DrawSprite(icon, ix + 1.5f, iy + 1.5f, is, is, 0.0f, XMFLOAT4(0, 0, 0, 0.65f));
-			m_uiSprite->DrawSprite(icon, ix, iy, is, is, 0.0f,
-				spent ? XMFLOAT4(0.22f, 0.22f, 0.24f, 0.8f) : frame);
-		}
-
-		float flash = RelicManager::FlashAmount(relics[i]);
-		if (flash > 0.0f)
-		{
-			float e = 8.0f * flash;
-			m_uiSprite->DrawSprite(white, x - e, y - e, w + e * 2, h + e * 2, 0.0f,
-				XMFLOAT4(1.0f, 1.0f, 0.7f, 0.75f * flash));   // 金色の膨張フラッシュ
+			m_uiSprite->DrawSprite(icon, ix, iy, is, is, 0.0f, ic);
 		}
 	}
 	m_uiSprite->End();
@@ -1286,25 +1304,8 @@ void SceneManager::DrawRelicBar()
 				D2D1::ColorF(1.0f, 0.9f, 0.4f), D2D1::ColorF(0, 0, 0), 1.0f);
 		}
 	}
-
-	// 発動したレリック名を画面中央付近にフワッと表示（複数は縦に積む）
-	int flashSlot = 0;
-	for (int i = 0; i < (int)relics.size(); i++)
-	{
-		auto dd = RelicManager::Get(relics[i]);
-		float fl = RelicManager::FlashAmount(relics[i]);
-		if (fl <= 0.0f || !dd) continue;
-		std::wstring full = ToWString(dd->name);
-		float rise = (1.0f - fl) * 24.0f;                        // 消えながら上へ
-		float cx = m_screenWidth * 0.5f - full.size() * 11.0f;   // ざっくり中央寄せ
-		float cy = m_screenHeight * 0.5f - flashSlot * 28.0f - rise;
-		m_textRenderer->DrawOutlinedText(full.c_str(), cx, cy, 22.0f,
-			D2D1::ColorF(1.0f, 1.0f, 0.6f, fl),
-			D2D1::ColorF(0, 0, 0, fl), 1.5f);
-		flashSlot++;
-	}
-
 	m_textRenderer->End();
+	RelicLabelFx::Draw(m_uiSprite, m_textRenderer, BAR_H + 10.0f + RelicManager::BarTotalHeight(m_screenWidth));   // 発動したレリックの名前の札
 
 	std::string rid = HoveredRelic(m_uiInput.GetMousePos());
 	if (!rid.empty()) DrawItemTooltip(rid, m_uiInput.GetMousePos());

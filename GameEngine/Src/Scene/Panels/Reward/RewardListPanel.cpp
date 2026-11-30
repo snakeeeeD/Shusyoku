@@ -165,6 +165,7 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
                 IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), (m_sw - ROW_W) / 2.0f + 12.0f + ICON / 2.0f, m_rowY[c] + ROW_H / 2.0f,
                     24.0f, IconGainFx::To::Gold, 4, v);
                 PlayerDataManager::AddGold(v);
+                RelicManager::NotifyKind("skipGold");
                 any = true;   // 飛び終わるまで待つ
             }
             Remove(c);

@@ -167,13 +167,17 @@ void BattleScene::ProcessDeadEnemies()
 
         m_defeatedEnemyIds.push_back(enemy->GetId());
 
-        PlayerDataManager::AddGold(RelicManager::SumValue("killGold"));   // レリック
-        m_player->Heal(RelicManager::SumValue("killHeal") + m_player->GetBuffManager().GetBuffValue(BuffType::BloodThirst));   // 血の渇望も                        // レリック
+        if (int v = RelicManager::SumValue("killGold"); v > 0) { PlayerDataManager::AddGold(v); RelicManager::NotifyKind("killGold"); }   // レリック
+        const int thirst = m_player->GetBuffManager().GetBuffValue(BuffType::BloodThirst);
+        m_player->Heal(RelicManager::SumValue("killHeal") + thirst);   // レリックと、血の渇望
+        if (RelicManager::SumValue("killHeal") > 0) RelicManager::NotifyKind("killHeal");
+        if (thirst > 0) BuffPopupManager::Fired(*m_player, BuffType::BloodThirst);
         if (int ks = RelicManager::SumValue("killStrength"))                       // レリック（撃破で攻撃UP）
         {
             Buff b; b.type = BuffType::AttackUp; b.value = ks; b.duration = -1;
             b.name = L""; b.description = L"";
             m_player->GetBuffManager().AddBuff(b);
+            RelicManager::NotifyKind("killStrength");
         }
         // 毒の伝染レリック：毒持ちが倒れたら周囲の敵へ同量の毒を分散
         if (RelicManager::HasKind("poisonSpread"))
@@ -181,6 +185,7 @@ void BattleScene::ProcessDeadEnemies()
             int pz = enemy->GetBuffManager().GetBuffValue(BuffType::Poison);
             if (pz > 0)
             {
+                RelicManager::NotifyKind("poisonSpread");
                 for (auto other : m_enemies)   // 死んだ敵はerase済み＝生存のみ対象
                 {
                     if (other->GetHp() <= 0) continue;   // 同時に死んだ敵は除外

@@ -50,7 +50,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 	int n = (int)choices.size();
 	ID3D11ShaderResourceView* white = TextureManager::Get("white");
 	POINT mp = ui.input->GetMousePos();
-	const float bnW = 520.0f, bnH = 90.0f, bnX = m_sw / 2.0f - bnW / 2.0f, bnY = 64.0f;
+	const float bnW = 520.0f, bnH = 90.0f, bnX = m_sw / 2.0f - bnW / 2.0f, bnY = 78.0f;
 
 	// ---- スプライト ----
 	ui.sprite->Begin();

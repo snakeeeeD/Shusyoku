@@ -97,8 +97,7 @@ bool CardExecutor::Play::AttackArea()
     {
         enemy->TakeDamage(dmg);
 
-        if (enemy->GetBuffManager().HasBuff(BuffType::Thorns))
-            player->TakeDamage(enemy->GetBuffManager().GetBuffValue(BuffType::Thorns));
+        ReflectThorns(enemy, player);
         CardEffect::ApplyOnHitEffect(data.onHitEffect, enemy->GetBuffManager());
         PlayOnHitVfx(data.onHitEffect, enemy, gridMap);
         ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // –½’†‚Ì‚Ş
@@ -175,8 +174,7 @@ bool CardExecutor::Play::AttackPierce()
             for (int h = 0; h < EffectiveHits(data, player); h++)
                 enemy->TakeDamage(CardDamage::Compute(data, *player, data.mainEffect.value));
 
-            if (enemy->GetBuffManager().HasBuff(BuffType::Thorns))
-                player->TakeDamage(enemy->GetBuffManager().GetBuffValue(BuffType::Thorns));
+            ReflectThorns(enemy, player);
             CardEffect::ApplyOnHitEffect(data.onHitEffect, enemy->GetBuffManager());
             PlayOnHitVfx(data.onHitEffect, enemy, gridMap);
             ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // –½’†‚Ì‚Ş
@@ -244,8 +242,7 @@ bool CardExecutor::Play::DashToEmptyCell()
 
             int moveDist = abs(moveCol - playerCol) + abs(moveRow - playerRow);
 
-            if (player->GetBuffManager().HasBuff(BuffType::Burn))
-                player->TakeDamage(player->GetBuffManager().GetBuffValue(BuffType::Burn) * moveDist, DamageFeel::Burn);
+            BurnOnMove(player, moveDist);
 
             result.moveDist = moveDist;   // ˆÚ“®‚ÌŒø‰Ê‚Í BattleScene::OnPlayerMoved
         }
@@ -255,8 +252,7 @@ bool CardExecutor::Play::DashToEmptyCell()
         {
             for (int h = 0; h < EffectiveHits(data, player); h++)
                 hitEnemy->TakeDamage(CardDamage::Compute(data, *player, data.mainEffect.value));
-            if (hitEnemy->GetBuffManager().HasBuff(BuffType::Thorns))
-                player->TakeDamage(hitEnemy->GetBuffManager().GetBuffValue(BuffType::Thorns));
+            ReflectThorns(hitEnemy, player);
             CardEffect::ApplyOnHitEffect(data.onHitEffect, hitEnemy->GetBuffManager());
             PlayOnHitVfx(data.onHitEffect, hitEnemy, gridMap);
             ApplyOnHitFaith(data.onHitEffect, hitEnemy, gridMap);   // –½’†‚Ì‚Ş
@@ -417,8 +413,7 @@ int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
 void CardExecutor::Play::ApplyHitEffects(Enemy* target)
 {
     // Thorns”½Ë
-    if (target->GetBuffManager().HasBuff(BuffType::Thorns))
-        player->TakeDamage(target->GetBuffManager().GetBuffValue(BuffType::Thorns));
+    ReflectThorns(target, player);
     CardEffect::ApplyOnHitEffect(data.onHitEffect, target->GetBuffManager());
     CardEffect::ApplyOnHitEffect(data.onHitEffect2, target->GetBuffManager());
     PlayOnHitVfx(data.onHitEffect, target, gridMap);

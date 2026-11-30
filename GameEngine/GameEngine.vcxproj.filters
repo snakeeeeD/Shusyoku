@@ -769,6 +769,12 @@
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox">
       <UniqueIdentifier>{d0eeaf45-a41f-474e-93b0-d866d732c929}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\60-CurtainFx">
+      <UniqueIdentifier>{3d0798aa-b118-4b60-9bf2-2638fce2ebe2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\61-RelicLabelFx">
+      <UniqueIdentifier>{fc3ab5f1-8825-4eb1-91c8-77ba9dc52d94}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Render\Cursor.h">
@@ -1229,6 +1235,12 @@
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\Gain\RemoveFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\CurtainFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\60-CurtainFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\RelicLabelFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\61-RelicLabelFx</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1756,6 +1768,12 @@
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\Gain\RemoveFx.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\CurtainFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\60-CurtainFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\RelicLabelFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\61-RelicLabelFx</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

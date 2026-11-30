@@ -138,6 +138,8 @@ bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     m_input.SetWindowHandle(hWnd);
     ClearBattleEffects();
     RunTurnCycle();
+    m_turnBurnPending = true;   // 1ターン目も、灰の王冠の廃棄・よろめきを見る（回転の輪が済んでから）
+    m_turnBurnWait = 1.2f;      // 戦闘開始のバナーが出ている間は待つ
     TurnBanner::ShowThen(TurnBannerType::BattleStart, TurnBannerType::Player);
     PlaceDecos();
     LogBattleStart();
@@ -243,6 +245,7 @@ void BattleScene::Update(float deltaTime)
     UpdateEnemyHighlight();                   // 敵の攻撃範囲
     UpdateHints();                            // その場ヒント
     UpdateDrawSequence(deltaTime);            // 山札を戻す演出・時間差のドロー
+    UpdateTurnBurn(deltaTime);                // 灰の王冠・よろめき（ターン開始のことが全部終わってから）
     PileFx::Update(deltaTime);   // 山札・捨て札の光の帯と弾み
     m_battleUI->UpdatePlayCardEffects(deltaTime);
     UpdateOverloadHits(deltaTime);            // 過負荷のダメージ

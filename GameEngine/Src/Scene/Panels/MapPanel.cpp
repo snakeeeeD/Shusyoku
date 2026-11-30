@@ -1,6 +1,7 @@
 ﻿#include "MapPanel.h"
 #include "PlayerDataManager.h"
 #include "FieldScene.h"
+#include "RelicManager.h"
 #include "FieldNodeType.h"
 #include "TextureManager.h"
 #include "UiWindow.h"
@@ -37,7 +38,7 @@ void MapPanel::Draw(UiContext& ui)
 	float totalW = COLS * (CELL + GAP) - GAP;
 	float totalH = ROWS * (CELL + GAP) - GAP;
 	float offX = (sw - totalW) / 2.0f;
-	float offY = (sh - totalH) / 2.0f + 20.0f;
+	float offY = (sh - totalH) / 2.0f + 20.0f + RelicManager::BarExtraHeight(sw);   // レリックが2段なら下げる
 
 	auto idxOf = [&](int c, int r) { return c * ROWS + r; };
 	auto typeOf = [&](int c, int r) { return (FieldNodeType)pd.fieldNodeTypes[idxOf(c, r)]; };
@@ -91,10 +92,10 @@ void MapPanel::Draw(UiContext& ui)
 	ui.sprite->End();
 
 	ui.text->Begin();
-	ui.text->DrawTextCentered(L"マップ", sw / 2.0f, offY - 44.0f, 300.0f, 26.0f, D2D1::ColorF(1, 1, 1));
+	ui.text->DrawTextCentered(L"マップ", sw / 2.0f, offY - 28.0f, 300.0f, 26.0f, D2D1::ColorF(1, 1, 1));
 	if (!haveMap)
 		ui.text->DrawTextCentered(L"まだマップがない", sw / 2.0f, sh / 2.0f, 400.0f, 22.0f, D2D1::ColorF(0.7f, 0.7f, 0.7f));
-	ui.text->DrawTextCentered(L"「戻る」で閉じる", sw / 2.0f, offY + totalH + 16.0f, 400.0f, 16.0f, D2D1::ColorF(0.7f, 0.7f, 0.7f));
+	ui.text->DrawTextCentered(L"「戻る」で閉じる", sw / 2.0f, offY + totalH + 8.0f, 400.0f, 16.0f, D2D1::ColorF(0.7f, 0.7f, 0.7f));
 	ui.text->End();
 
 	// ホバーでマスの説明（フィールドの凡例と同じ内容）

@@ -59,11 +59,25 @@ void BattleScene::CancelDiscardSelect()
 // costThisTurn>=0 ならこのターンだけそのコスト（灰からの再生など）。delay 秒は隠して待つ。満杯で捨て札へ行ったら nullptr
 Card* BattleScene::AddToHand(const std::string& id, int costThisTurn, float delay)
 {
+    const int before = m_hand.GetCardCount();
     Card* c = m_hand.AddCard(id);
     if (!c) return nullptr;
-    m_battleUI->OnCardInserted(false, delay);
+    m_battleUI->OnCardInserted(false, delay, before);
     if (costThisTurn >= 0) c->SetCostThisTurn(costThisTurn);
     return c;
+}
+
+// 詰み防止：山札・手札・捨て札に移動カードが1枚も無ければ、「よろめき」を手札に加える（2ターンに1回まで＝廃棄の材料として得になりすぎないように）
+void BattleScene::GiveStumbleIfStuck()
+{
+    const int INTERVAL = 2;
+    auto isMove = [](const std::string& id) { const CardData* d = CardDataBase::Get(id); return d && d->type == CardType::Move; };
+    for (auto& id : m_deck.GetDrawPile())    if (isMove(id)) return;
+    for (auto& id : m_deck.GetDiscardPile()) if (isMove(id)) return;
+    for (auto* c : m_hand.GetCards())        if (isMove(c->GetId())) return;
+    if (m_turnCount - m_lastStumble < INTERVAL) return;
+    m_lastStumble = m_turnCount;
+    AddToHand("MOV_stumble");
 }
 
 void BattleScene::ApplyDiscardEffect(const CardEffectData& e)
@@ -174,12 +188,14 @@ void BattleScene::InitDeckAndHand()
 void BattleScene::DrawTurnHand()
 {
     int extraDraw = m_player->GetBuffManager().GetBuffValue(BuffType::DrawPerTurn);
+    if (extraDraw > 0) BuffPopupManager::Fired(*m_player, BuffType::DrawPerTurn);
     int keep = m_hand.GetCardCount() - m_enemyAddedToHand;   // 保留で残っている枚数（敵に入れられたお邪魔は数えない）
     if (keep < 0) keep = 0;
     m_enemyAddedToHand = 0;
     int drawN = HAND_SIZE - 1 + extraDraw - keep;
     if (drawN < 0) drawN = 0;
     StartDrawSequence(drawN);
+    if (drawN == 0) OnDrawSequenceComplete();   // 引く枚数が無い時も、引き終わった後のこと（刃の心得・回転の輪・灰の王冠）は行う
 }
 
 // ターンの終わりに手札を片付ける（過負荷の演出・捨てる・呪いの追加・エセリアルの廃棄）。戻り値＝過負荷の演出が全部終わる秒数

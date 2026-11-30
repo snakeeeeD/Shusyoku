@@ -36,14 +36,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
     if (selectedIndex < 0)
         m_cardLockedToCenter = false;
 
-    while ((int)m_cardAnims.size() < handSize)
-    {
-        CardAnimState anim;
-        XMFLOAT2 dp = PileFx::PilePos(PileFx::Pile::Draw, (float)m_screenWidth, (float)m_screenHeight);
-        anim.currentX = dp.x;
-        anim.currentY = dp.y;
-        m_cardAnims.push_back(anim);
-    }
+    while ((int)m_cardAnims.size() < handSize) PushDrawAnim();
     while ((int)m_cardAnims.size() > handSize)
         m_cardAnims.pop_back();
 
@@ -181,7 +174,17 @@ void BattleUI::OnCardRemoved(int index)
 
 // 手札の一番左にカードが入った（敵に入れられたお邪魔カード）。真ん中に少し小さく出して、保留の呪いと同じく中央で見せてから、
 // 通常の動きで一番左の場所へ滑らせる。何枚も入った時は delay 秒ずつ隠して待たせ、1枚ずつ見せる
-void BattleUI::OnCardInserted(bool front, float delay)
+// 引いたカードの動きを1枚ぶん足す（山札から）
+void BattleUI::PushDrawAnim()
+{
+    CardAnimState anim;
+    XMFLOAT2 dp = PileFx::PilePos(PileFx::Pile::Draw, (float)m_screenWidth, (float)m_screenHeight);
+    anim.currentX = dp.x;
+    anim.currentY = dp.y;
+    m_cardAnims.push_back(anim);
+}
+
+void BattleUI::OnCardInserted(bool front, float delay, int handBefore)
 {
     CardAnimState anim;
     anim.currentX = m_screenWidth / 2.0f - CardVisual::CARD_W / 2.0f;
@@ -189,8 +192,9 @@ void BattleUI::OnCardInserted(bool front, float delay)
     anim.currentScale = 0.8f;     // 少し小さい所から、中央でふわっと大きく
     anim.holdTimer = delay;       // 待っている間は隠す（押せない）
     anim.peekTimer = 0.0f;        // 隠し終わったら中央で見せてから手札へ
-    if (front) m_cardAnims.insert(m_cardAnims.begin(), anim);   // 敵に入れられた状態異常は左端
-    else       m_cardAnims.push_back(anim);                     // 効果で加わったカードは右端
+    if (front) { m_cardAnims.insert(m_cardAnims.begin(), anim); return; }   // 敵に入れられた状態異常は左端
+    while ((int)m_cardAnims.size() < handBefore) PushDrawAnim();            // 同じ時に引いたカードの動きが、まだ無ければ先に作る（番号がずれないように）
+    m_cardAnims.push_back(anim);                                            // 効果で加わったカードは右端
 }
 
 void BattleUI::StartHandCardPeek(int index, float delay)

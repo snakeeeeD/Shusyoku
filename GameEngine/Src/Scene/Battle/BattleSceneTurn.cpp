@@ -37,6 +37,8 @@
 
 // ターンの流れ（配り終わり・ターン開始の追加ドロー・説明を閉じた時）
 
+static const float TURN_BURN_WAIT = 0.35f;   // ターン開始のことが全部終わってから、灰の王冠で廃棄するまで（秒）
+
 void BattleScene::RunTurnCycle()
 {
     int n = RelicManager::SumValue("turnCycle");
@@ -44,6 +46,7 @@ void BattleScene::RunTurnCycle()
 
     if (m_holdForTutorial) { m_turnCyclePending = true; return; }   // 説明中は出さない（閉じたら発動）
 
+    RelicManager::NotifyKind("turnCycle");
     // 追加で n 枚引く（7→8枚）
     for (int i = 0; i < n; i++)
     {
@@ -73,14 +76,31 @@ void BattleScene::OnDrawSequenceComplete()
 {
     // 刃の心得：ナイフ生成（ドロー完了後に手札へ）
     int kg = m_player->GetBuffManager().GetBuffValue(BuffType::KnifeGen);
+    if (kg > 0) BuffPopupManager::Fired(*m_player, BuffType::KnifeGen);
     for (int i = 0; i < kg; i++)
     {
         m_hand.AddCard("ATK_knife");
         m_battleUI->StartDrawCardEffect("ATK_knife");
     }
-    // 灰の王冠（代償）：引き終わったら、手札をランダムに n 枚燃やす（燃やすと得をする物もここで発動）
-    if (int n = RelicManager::SumValue("turnBurn"); n > 0) BurnRandomCards(n);
     RunTurnCycle();
+    m_turnBurnPending = true;   // 灰の王冠・よろめきは、選んで捨てる所まで全部終わってから（UpdateTurnBurn）
+    m_turnBurnWait = TURN_BURN_WAIT;
+}
+
+// 灰の王冠（代償）：ターン開始のこと（引く・自動生成・選んで捨てる）が全部終わったら、手札をランダムに n 枚燃やす。その後、移動カードが尽きていれば「よろめき」
+void BattleScene::UpdateTurnBurn(float deltaTime)
+{
+    if (!m_turnBurnPending) return;
+    if (m_holdForTutorial || m_discardSelectCount > 0 || m_drawSeqRemaining > 0 || m_reshuffleFxTimer > 0.0f)   // まだ途中
+    {
+        m_turnBurnWait = TURN_BURN_WAIT;
+        return;
+    }
+    const int n = RelicManager::SumValue("turnBurn");
+    if (n > 0 && (m_turnBurnWait -= deltaTime) > 0.0f) return;   // 少し間をおく（持っていなければ、すぐ）
+    m_turnBurnPending = false;
+    if (n > 0) { RelicManager::NotifyKind("turnBurn"); BurnRandomCards(n); }   // 燃やすと得をする物もここで発動
+    GiveStumbleIfStuck();
 }
 
 // プレイヤーのターン開始（TurnManager から呼ばれる）
@@ -91,6 +111,7 @@ void BattleScene::OnPlayerTurnStart()
     UpdateTrapsAtTurnStart();   // 罠が育つ・導火線
     m_player->RestoreEnergy();
     m_player->AddEnergy(RelicManager::SumValue("turnEnergy"));   // レリック
+    RelicManager::NotifyKind("turnEnergy", 0.0f, false);
     CarryOverBlock();
     m_player->GetBuffManager().TickDurations(false);   // プレイヤーのバフ：ターンの始めに減る（敵のターンの間も残る）
     ApplyTurnStartPowers();
@@ -139,8 +160,13 @@ void BattleScene::CarryOverBlock()
     int keep = block * min(100, RelicManager::SumValue("blockRetain")) / 100;   // 割合（鋼の意志）
     if (RelicManager::HasKind("blockCarry"))                                    // 一定量だけ減る（不落の城壁）
         keep = max(keep, block - RelicManager::SumValue("blockCarry"));
-    if (m_player->GetBuffManager().HasBuff(BuffType::HalfCarry)) keep = max(keep, block / 2);   // 残心は半分
-    if (m_player->GetBuffManager().HasBuff(BuffType::Barricade)) keep = block;  // 土手・要塞は全部
+    const bool half = m_player->GetBuffManager().HasBuff(BuffType::HalfCarry) && block / 2 > keep;
+    if (half) keep = block / 2;                                                  // 残心は半分
+    const bool all = m_player->GetBuffManager().HasBuff(BuffType::Barricade) && block > keep;
+    if (all) keep = block;                                                       // 土手・要塞は全部
+    if (all)       BuffPopupManager::Fired(*m_player, BuffType::Barricade);      // 実際に残したほうだけ出す
+    else if (half) BuffPopupManager::Fired(*m_player, BuffType::HalfCarry);
+    else if (keep > 0) RelicManager::NotifyKind(keep == block * min(100, RelicManager::SumValue("blockRetain")) / 100 ? "blockRetain" : "blockCarry");
     m_player->SetBlock(keep);
 }
 
@@ -149,7 +175,10 @@ void BattleScene::TickPlayerPoison()
 {
     int poisonDmg = m_player->GetBuffManager().TickPoison();
     if (poisonDmg > 0)
+    {
         m_player->TakeDamage(poisonDmg, DamageFeel::Poison);
+        BuffPopupManager::Fired(*m_player, BuffType::Poison);
+    }
 }
 
 // プレイヤーのターンの終わり：残りターンを減らす（プレイヤーのデバフ・敵のバフ・時限床）

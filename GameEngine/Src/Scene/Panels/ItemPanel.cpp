@@ -543,7 +543,7 @@ std::string ItemPanel::DoCraft()
 	{
 		auto& pd = PlayerDataManager::GetData();
 		pd.hp = (std::min)(pd.maxHp, pd.hp + v);
-		for (auto* r : RelicManager::OwnedByKind("craftHeal")) RelicManager::NotifyFired(r->id);
+		RelicManager::NotifyKind("craftHeal");
 	}
 	PlayerDataManager::Save();
 

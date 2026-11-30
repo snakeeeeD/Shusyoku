@@ -1,4 +1,5 @@
 ﻿#include "Enemy.h"
+#include "BuffPopup.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include "EffectManager.h"
@@ -70,12 +71,7 @@ void Enemy::MoveToward(int playerCol, int playerRow, GridMap* gridMap, int steps
             if (newRow < 0 || newRow >= gridMap->GetRows()) continue;
             if (!CanOccupy(gridMap, newCol, newRow)) continue;
 
-            ClearFootprint(gridMap);
-            DropTrail(gridMap, gridCol, gridRow);      // ← 通ったマスに炎
-            gridCol = newCol;
-            gridRow = newRow;
-            MarkFootprint(gridMap);
-            m_movePath.push_back({ gridCol, gridRow });
+            StepTo(gridMap, newCol, newRow);
             moved = true;
             break;
         }
@@ -90,6 +86,16 @@ void Enemy::MoveToward(int playerCol, int playerRow, GridMap* gridMap, int steps
     }
 }
 
+// 1マス動く：占有しているマスを移し、残り火（EmberTrail）なら元のマスに炎を置き、通った道に足す。敵の移動は全部ここを通す
+void Enemy::StepTo(GridMap* gridMap, int col, int row)
+{
+    ClearFootprint(gridMap);
+    DropTrail(gridMap, gridCol, gridRow);
+    gridCol = col; gridRow = row;
+    MarkFootprint(gridMap);
+    m_movePath.push_back({ col, row });
+}
+
 void Enemy::DropTrail(GridMap* gridMap, int col, int row)
 {
     if (!m_buffManager.HasBuff(BuffType::EmberTrail)) return;
@@ -102,6 +108,7 @@ void Enemy::DropTrail(GridMap* gridMap, int col, int row)
     cell.tileEffect.hazardTurns = m_buffManager.GetBuffValue(BuffType::EmberTrail);   // 付与するバフの数字がターン数
     const TerrainDef* t = TerrainDataBase::Get("fire");
     if (t) cell.tileEffect.persistent = t->persistent;
+    BuffPopupManager::Fired(*this, BuffType::EmberTrail);
 }
 
 void Enemy::MoveAway(int playerCol, int playerRow, GridMap* gridMap, int steps)
@@ -131,10 +138,7 @@ void Enemy::MoveAway(int playerCol, int playerRow, GridMap* gridMap, int steps)
         if (bestDist == curDist) break;   // どこへ動いても離れられない＝行き止まり
 
         // ここで初めて実際に移動（footprintで多マスも安全に）
-        ClearFootprint(gridMap);
-        gridCol = bestCol; gridRow = bestRow;
-        MarkFootprint(gridMap);
-        m_movePath.push_back({ gridCol, gridRow });
+        StepTo(gridMap, bestCol, bestRow);
 
         { float wx, wz; CenterWorld(gridCol, gridRow, gridMap, wx, wz); pts.push_back({ wx, wz }); }   // 通過マス
     }
@@ -160,10 +164,7 @@ bool Enemy::MoveDash(int playerCol, int playerRow, GridMap* gridMap, int steps)
         if (hit) break;
         if (!CanOccupy(gridMap, nc, nr)) break;
 
-        ClearFootprint(gridMap);
-        gridCol = nc; gridRow = nr;
-        MarkFootprint(gridMap);
-        m_movePath.push_back({ gridCol, gridRow });
+        StepTo(gridMap, nc, nr);
         m_didDash = true;                        // ダッシュで実際に進んだ
     }
 
@@ -181,10 +182,7 @@ void Enemy::MoveAlongPlanned(GridMap* gridMap)
         int nc = cell.first, nr = cell.second;
         if (nc < 0 || nc >= gridMap->GetCols() || nr < 0 || nr >= gridMap->GetRows()) break;
         if (!CanOccupy(gridMap, nc, nr)) break;  // 途中が埋まってたら手前で止まる
-        ClearFootprint(gridMap);
-        gridCol = nc; gridRow = nr;
-        MarkFootprint(gridMap);
-        m_movePath.push_back({ gridCol, gridRow });
+        StepTo(gridMap, nc, nr);
     }
     if (m_movePath.size() != pathStart)
     {
@@ -207,10 +205,7 @@ void Enemy::AlignToTarget(int playerCol, int playerRow, GridMap* gridMap, int st
         else                    mr = (dr > 0) ? 1 : -1;
         int nc = gridCol + mc, nr = gridRow + mr;
         if (!CanOccupy(gridMap, nc, nr)) break;           // 障害物で停止
-        ClearFootprint(gridMap);
-        gridCol = nc; gridRow = nr;
-        MarkFootprint(gridMap);
-        m_movePath.push_back({ gridCol, gridRow });        // 通過罠判定用
+        StepTo(gridMap, nc, nr);
     }
     if (m_movePath.size() != pathStart)
     {
@@ -233,10 +228,7 @@ void Enemy::MoveToCenter(GridMap* gridMap, int steps)
         else                    mr = (dr > 0) ? 1 : -1;
         int nc = gridCol + mc, nr = gridRow + mr;
         if (!CanOccupy(gridMap, nc, nr)) break;
-        ClearFootprint(gridMap);
-        gridCol = nc; gridRow = nr;
-        MarkFootprint(gridMap);
-        m_movePath.push_back({ gridCol, gridRow });
+        StepTo(gridMap, nc, nr);
     }
     if (m_movePath.size() != pathStart)
     {

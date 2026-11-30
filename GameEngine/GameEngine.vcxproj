@@ -196,6 +196,8 @@
     <ClInclude Include="Src\Render\Effect\Kinds\Projectile.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\Tether.h" />
     <ClInclude Include="Src\Render\Effect\CardBurn.h" />
+    <ClInclude Include="Src\Render\Effect\CurtainFx.h" />
+    <ClInclude Include="Src\Render\Effect\RelicLabelFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\ForgeFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\TransformFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\CardGainFx.h" />
@@ -383,6 +385,8 @@
     <ClCompile Include="Src\Render\Effect\Kinds\Projectile.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\Tether.cpp" />
     <ClCompile Include="Src\Render\Effect\CardBurn.cpp" />
+    <ClCompile Include="Src\Render\Effect\CurtainFx.cpp" />
+    <ClCompile Include="Src\Render\Effect\RelicLabelFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\ForgeFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\TransformFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\CardGainFx.cpp" />

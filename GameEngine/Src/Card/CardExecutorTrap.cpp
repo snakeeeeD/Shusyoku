@@ -29,6 +29,7 @@ void CardExecutor::Play::SkillPlaceTrap()
     const TerrainDef* tDef = TerrainDataBase::Get(data.mainEffect.trapType);
     if (tDef) cell.tileEffect.persistent = tDef->persistent;
     // 罠を置いた音は、着地の時に鳴らす（TileDropFx → effects.json の tile_land）
+    if (RelicManager::HasKind("trapDraw")) RelicManager::NotifyKind("trapDraw");
     for (int i = 0; i < RelicManager::SumValue("trapDraw"); i++)   // 設置成功時のみ
     {
         std::string did = deck.DrawCard();
@@ -57,11 +58,14 @@ void CardExecutor::Play::SkillPlaceTrapArea()
         }
     // 罠を置いた音は、1マスずつの着地の時に鳴らす（TileDropFx → effects.json の tile_land）
     if (placed > 0)   // 1マスでも新規設置できた時だけ1回ぶん
+    {
+        if (RelicManager::HasKind("trapDraw")) RelicManager::NotifyKind("trapDraw");
         for (int i = 0; i < RelicManager::SumValue("trapDraw"); i++)
         {
             std::string did = deck.DrawCard();
             if (!did.empty()) { hand.AddCard(did); result.drawnCards.push_back(did); }
         }
+    }
 }
 
 // 一斉起爆：範囲（範囲なし＝盤面の全部）の自分の罠を集める（起爆は BattleScene が順番に）
@@ -208,7 +212,7 @@ void CardExecutor::TriggerTerrain(Cell& cell, Player* player)
 {
     if (!cell.tileEffect.active) return;
     if (!cell.tileEffect.persistent) return;  // 罠はここでは発動しない
-    if (RelicManager::HasKind("floorImmune")) return;   // 床の効果を受けないレリック
+    if (RelicManager::HasKind("floorImmune")) { RelicManager::NotifyKind("floorImmune"); return; }   // 床の効果を受けないレリック
 
     const TerrainDef* def = TerrainDataBase::Get(cell.tileEffect.id);
     if (!def) return;

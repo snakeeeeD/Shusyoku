@@ -133,6 +133,7 @@ CardRewardPanel::Result CardRewardPanel::HandleInput(UiContext& ui)
         {
             IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), (float)mp.x, (float)mp.y, 24.0f, IconGainFx::To::Gold, 4, v);
             PlayerDataManager::AddGold(v);
+            RelicManager::NotifyKind("skipGold");
         }
         m_picked = -1;
         m_state = State::Closing;
@@ -152,7 +153,7 @@ void CardRewardPanel::Draw(UiContext& ui)
     else if (m_state != State::Choosing) a = 0.0f;
     if (m_state == State::FadeOut) { float k = 1.0f - m_stateTime / DIM_OUT; dim *= k > 0.0f ? k : 0.0f; }
 
-    const float bnW = 480.0f, bnH = 96.0f, bnX = (m_sw - bnW) / 2.0f, bnY = 52.0f;   // 布バナー（文字もこの四角の真ん中に置く）
+    const float bnW = 480.0f, bnH = 96.0f, bnX = (m_sw - bnW) / 2.0f, bnY = 78.0f;   // 布バナー（文字もこの四角の真ん中に置く）
     POINT mp = ui.input->GetMousePos();
     const bool choosing = (m_state == State::Choosing && DealTime() >= INPUT_AT);
     const int hov = choosing ? CardAt(mp) : -1;

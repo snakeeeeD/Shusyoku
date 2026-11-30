@@ -80,10 +80,7 @@ float BattleScene::StepEnemyHit(EnemyHit& h)
     int blocked = blockBefore - m_player->GetBlock();   // ブロックで防いだ量
     if (h.enemy && h.enemy->GetHp() > 0)
     {
-        int th = m_player->GetBuffManager().GetBuffValue(BuffType::Thorns);
-        if (th > 0) h.enemy->TakeDamage(th);
-        int rip = m_player->GetBuffManager().GetBuffValue(BuffType::Riposte);
-        if (blocked > 0 && rip > 0) h.enemy->TakeDamage(blocked * rip / 100);   // 受け返し：防いだダメージの rip% を返す
+        ApplyCounterDamage(h.enemy, blocked);   // トゲ・受け返し（単発と同じ）
     }
     // 最後の1発の後に状態異常（単発と同じく、完全に防いだら付かない。ブロックは前の発から減るので＝1発でも通ったら付く）
     if (h.last && h.enemy)
@@ -108,6 +105,7 @@ float BattleScene::StepCoilTrap(CoilTrap& t)
 // レリック：戦闘開始時に全敵へ毒（1回だけ）
 float BattleScene::StepStartPoison(int& amount)
 {
+    RelicManager::NotifyKind("startPoison");
     for (auto enemy : m_enemies)
     {
         if (enemy->GetHp() <= 0) continue;

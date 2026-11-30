@@ -1840,6 +1840,21 @@
       }
     },
     {
+      "id": "MOV_stumble",
+      "name": "よろめき",
+      "type": "Move",
+      "rarity": "Common",
+      "generated": true,
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "description": "隣接したマスに移動\n（移動カードが尽きた時に加わる）",
+      "mainEffect": {
+        "type": "None",
+        "value": 0
+      }
+    },
+    {
       "id": "POW_power_attack",
       "name": "戦士の誓い",
       "type": "Power",
