@@ -17,6 +17,7 @@ class TitleHand
 public:
     void Init(ID3D11Device* device, ID3D11DeviceContext* context, float screenW, float screenH, bool hasSave);   // セーブが無ければ「つづきから」を出さない
     void Deal()     { m_goalOut = (int)m_items.size(); }     // 山札から1枚ずつ配る
+    void DealNow();                                          // 配り終わった形にする（登場を飛ばした）
     void TakeBack() { m_goalOut = 0; }                       // 1枚ずつ山札へ戻す
     bool AllOut() const { return m_out == (int)m_items.size(); }
 
@@ -33,6 +34,7 @@ public:
 
 private:
     struct Item { TitleMenu menu; CardType type; const char* icon; const wchar_t* name; const wchar_t* desc; CardAnimState anim; };
+    HandMotion::Pose Goal(int i) const;                      // i 番目のカードが居るべき所
     void DrawOne(SpriteRenderer* sr, TextRenderer* tr, const Item& it, float time, bool glow = true) const;
     void DrawFlipped(SpriteRenderer* sr, TextRenderer* tr, const Item& it, float time, float sx) const;
 

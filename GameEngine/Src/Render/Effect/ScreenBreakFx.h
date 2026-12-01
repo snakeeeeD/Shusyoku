@@ -1,5 +1,5 @@
 ﻿#pragma once
-// 画面の終わらせ方：今の画面を1枚の絵に写して、切る・乱れ切り・燃やす・なぎ払う（丸く閉じるのは写さず、上に重ねる）。
+// 画面の終わらせ方：今の画面を1枚の絵に写して、切る・乱れ切り・燃やす・なぎ払う。
 // どれも最後は真っ黒になる。場面の切り替えは、Done になってから呼ぶ側がする
 #include <d3d11.h>
 #include <DirectXMath.h>
@@ -12,14 +12,11 @@ class Renderer3D;
 class ScreenBreakFx
 {
 public:
-    enum class Kind { None, Slash, Flurry, Iris, Burn, Dash };   // 一閃で2つに切る・乱れ切り・丸く閉じる・燃える・なぎ払う
+    enum class Kind { None, Slash, Flurry, Burn, Dash };   // 一閃で2つに切る・乱れ切り・燃える・なぎ払う
 
     void Init(ID3D11Device* device, ID3D11DeviceContext* context) { m_device = device; m_context = context; }
-    void Start(Kind k, DirectX::XMFLOAT2 center);               // center＝丸く閉じる所・燃え始める所（論理座標）
-    void SetCenter(DirectX::XMFLOAT2 c) { m_center = c; }       // 丸く閉じる所を動かす（歩く主人公を追う）
-    void Clear() { m_kind = Kind::None; }
+    void Start(Kind k, DirectX::XMFLOAT2 center);               // center＝燃え始める所（論理座標）
 
-    bool Active() const { return m_kind != Kind::None; }
     bool Done() const;                                          // 真っ黒になった
     bool HidesScene() const { return m_captured; }              // 写した絵だけで画面ができる（元の場面は描かなくてよい）
 
@@ -36,7 +33,6 @@ private:
     void DrawFlurry(SpriteRenderer* sr, float sw, float sh);
     void MakeCuts();                                            // 切る線を決め、画面を破片に分けておく
     void DrawCuts(SpriteRenderer* sr, float t);                 // 走った切り口（黒い線と剣の光）
-    void DrawIris(SpriteRenderer* sr, float sw, float sh);
     void DrawBurn(SpriteRenderer* sr, Renderer3D* r3d, float sw, float sh);
     void DrawDash(SpriteRenderer* sr, float sw, float sh);
     void DrawSparks(SpriteRenderer* sr);

@@ -141,6 +141,7 @@ void SceneManager::DoChangeScene(SceneType type)
 	{
 		QuickPlay::End();   // タイトルへ戻る時は必ず終了（本編の状態に戻す）
 		m_map.Close(); m_deck.Close(); m_items.Close(); CardGainFx::Clear(); IconGainFx::Clear(); RelicLabelFx::Clear();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
+		m_event.Close(); m_rest.End();   // イベント・休憩の途中で戻った
 	}
 	if (QuickPlay::Active() && type == SceneType::Field)
 		type = QuickPlay::NextScene();                // 「フィールドへ戻る」を次の戦闘か結果画面に読み替える
@@ -244,11 +245,7 @@ void SceneManager::DoChangeScene(SceneType type)
 		{
 			auto scene = new FieldScene();
 			scene->onChangeScene = [this](SceneType type) { ChangeScene(type); };
-			scene->onRest = [this]() {
-				m_rest.Open();
-				Audio::PlayBGM("Assets/Sound/bgm/Rest.mp3");
-				auto& pd = PlayerDataManager::GetData();
-				};
+			scene->onRest = [this]() { OpenRest(); };
 			scene->onEvent = [this](const std::string& id) { m_event.Open(id); };
 			m_currentScene = scene;
 			break;
@@ -287,7 +284,8 @@ void SceneManager::DoChangeScene(SceneType type)
 
 	switch (type)
 	{
-	case SceneType::Title:  Audio::PlayBGM("Assets/Sound/bgm/Title.mp3"); break;
+	case SceneType::Title:
+	case SceneType::QuickSelect: Audio::PlayBGM("Assets/Sound/bgm/Title.mp3"); break;   // クイックは、切った曲を鳴らし直す
 	case SceneType::Battle:
 		if (battleCategory == EncCategory::Boss) Audio::PlayBGM("Assets/Sound/bgm/boss.mp3");
 		else PlayGeneralBGM();
@@ -1026,6 +1024,8 @@ void SceneManager::Update(float deltaTime)
 		&& m_fadeState == Fade::None && dynamic_cast<FieldScene*>(m_currentScene))
 		m_event.Open("run_start");
 
+	SyncOpenNode();
+
 	// 報酬を受け取る途中でゲームを閉じていた：フィールドで続きを開く
 	if (!PlayerDataManager::GetData().rewards.empty() && !m_rewardList.IsOpen() && !m_event.IsOpen() && !m_tutorial.Active()
 		&& m_fadeState == Fade::None && dynamic_cast<FieldScene*>(m_currentScene))
@@ -1095,9 +1095,36 @@ void SceneManager::DrawItemTooltip(const std::string& id, POINT mp)
 		(float)mp.x + 16.0f, (float)mp.y + 8.0f, m_screenWidth, m_screenHeight, false);
 }
 
+void SceneManager::OpenRest()
+{
+	m_rest.Open();
+	Audio::PlayBGM("Assets/Sound/bgm/Rest.mp3");
+}
+
+// イベント・休憩は、開く前に「通った」と保存される。選び終わるまで名前をセーブに残し、途中でやめていたら開き直す
+void SceneManager::SyncOpenNode()
+{
+	if (m_fadeState != Fade::None || m_tutorial.Active() || !dynamic_cast<FieldScene*>(m_currentScene)) return;
+	std::string& saved = PlayerDataManager::GetData().openNode;
+
+	if (!m_event.IsOpen() && !m_rest.Active())   // 何も開いていない：残っていれば開き直す
+	{
+		if (saved == "rest")                   OpenRest();
+		else if (EventDataBase::Get(saved))    m_event.Open(saved);
+		else                                   saved.clear();   // もう無いイベント
+		return;
+	}
+
+	std::string now;   // 今、選び終わっていないもの
+	if (m_rest.Active()) { if (!m_rest.Used() && m_craftFxTimer <= 0.0f) now = "rest"; }   // 強化の演出が始まったら済み
+	else if (!m_event.Chosen() && m_event.Id() != "run_start") now = m_event.Id();          // 旅立ちは startBlessing が覚えている
+	if (now != saved) { saved = now; PlayerDataManager::Save(); }
+}
+
 void SceneManager::FinishRest()
 {
 	m_rest.End();
+	PlayerDataManager::GetData().openNode.clear();
 	m_deck.Close();
 	if (m_items.IsCraft()) m_items.Close();   // 合成だけ閉じる（今まで通り）
 	PlayerDataManager::Save();

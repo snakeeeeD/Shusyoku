@@ -32,6 +32,7 @@ namespace Se
     inline constexpr const char* CardFly    = "draw.mp3";          // カードがデッキへ飛ぶ・報酬が配られる（ドローと同じ音）
     inline constexpr const char* CardIn     = "card.mp3";          // カードがデッキに入った（カードを使う音を小さく）
     inline constexpr const char* Remove     = "sword_4.mp3";       // カードの削除（スパッと切れる。音の山は0.07秒）
+    inline constexpr const char* TitleSword = "title_sword.wav";   // タイトルの題字を断ち切る剣（音の当たりは0.145秒）
 
     // 足音は層ごとに違う（シーンの開始時に SetFloor で層を入れる）
     inline int g_floorLayer = 1;

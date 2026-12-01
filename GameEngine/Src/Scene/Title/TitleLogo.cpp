@@ -15,6 +15,7 @@ namespace
     const float CLASH = SLIDE_START + SLIDE;             // ぶつかる
     const float SWORD_START = CLASH + 0.75f, SWORD = 0.17f;   // 1つになった題字を見せてから、剣が落ちる
     const float CUT = SWORD_START + SWORD;               // 断ち切る
+    const float SOUND = CUT - 0.145f;                    // 剣の音（当たりは0.145秒）を、断ち切る瞬間に合わせる
     const float CUT_STOP = 0.09f;                        // その瞬間の間
     const float END = CUT + 0.85f;                       // 落ち着く
     // 位置と大きさ（画像は2倍の大きさで作ってある）
@@ -30,6 +31,13 @@ void TitleLogo::Play()
     m_t = 0.0f; m_leave = -1.0f; m_stop = 0.0f; m_clashed = m_cut = false;
     m_gap = m_gapVel = m_squash = m_squashVel = m_tilt = m_tiltVel = m_wob = m_wobVel = 0.0f;
     m_sparks.clear();
+}
+void TitleLogo::Skip()
+{
+    Play();
+    m_t = END + 0.01f;
+    m_clashed = m_cut = true;
+    m_gap = GAP;
 }
 void TitleLogo::Leave() { if (m_leave < 0.0f) m_leave = 0.0f; }
 bool TitleLogo::Done() const { return m_leave < 0.0f && m_t > END; }
@@ -59,6 +67,7 @@ void TitleLogo::Update(float dt)
         ScreenShake::Add(0.35f);
         Se::Play("hit.mp3", 0.0f, 0.5f);
     }
+    if (m_t >= SOUND && m_t - dt < SOUND) Se::Play(Se::TitleSword);
     if (!m_cut && m_t >= CUT)         // 断ち切る：一瞬止まり、左右へ弾き飛ばす
     {
         m_cut = true; m_stop = CUT_STOP;
@@ -66,7 +75,6 @@ void TitleLogo::Update(float dt)
         Burst(m_w / 2.0f, Y + 30.0f, 46, 620.0f, 110.0f, false);
         Burst(m_w / 2.0f, Y + 96.0f, 26, 380.0f, 60.0f, true);
         ScreenShake::Add(0.9f);
-        Se::Play(Se::Remove);
     }
     HandMotion::Spring(m_squash, m_squashVel, 0.0f, 17.0f, 0.30f, dt);
     HandMotion::Spring(m_gap, m_gapVel, m_cut ? GAP : 0.0f, 11.0f, 0.40f, dt);

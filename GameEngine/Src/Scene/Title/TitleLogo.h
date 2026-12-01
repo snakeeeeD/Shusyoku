@@ -9,6 +9,7 @@ class TitleLogo
 public:
     void Init(float screenW) { m_w = screenW; Play(); }
     void Play();                    // 最初から登場させる
+    void Skip();                    // 登場を飛ばして、できあがった形にする
     void Leave();                   // 剣が抜けて、題字が左右へ去る
     bool Done() const;              // 登場し終わった
     void Update(float dt);

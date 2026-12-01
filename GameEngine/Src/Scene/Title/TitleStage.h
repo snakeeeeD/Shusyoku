@@ -31,7 +31,6 @@ public:
     void Leave();                                                    // カードの効果をやめ、敵も止まる
     void HeroReady(int dx, int dz);                                  // 剣を構える
     void HeroStrike(int dx, int dz);                                 // その向きへ振る
-    void HeroWalkOff();                                              // 敵をよけて、画面の外へ歩いて行く
     void HideHero() { m_heroHidden = true; }
 
 private:

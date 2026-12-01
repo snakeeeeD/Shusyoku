@@ -35,6 +35,27 @@ void TitleHand::Init(ID3D11Device* device, ID3D11DeviceContext* context, float s
     m_out = m_goalOut = 0; m_dealTimer = 0.0f; m_hover = -1;
 }
 
+HandMotion::Pose TitleHand::Goal(int i) const
+{
+    HandMotion::Pose goal = HandMotion::Slot(i, (int)m_items.size(), m_hover, -1, m_w, m_h, SPACING);
+    goal.scale *= CARD_SCALE;
+    if (i != m_hover) goal.y -= RAISE;
+    return goal;
+}
+
+void TitleHand::DealNow()
+{
+    m_out = m_goalOut = (int)m_items.size();
+    m_hover = -1;
+    for (int i = 0; i < m_out; i++)
+    {
+        const HandMotion::Pose g = Goal(i);
+        CardAnimState& a = m_items[i].anim;
+        a.currentX = g.x; a.currentY = g.y; a.currentScale = g.scale; a.currentRot = g.rot;
+        HandMotion::Rest(a);
+    }
+}
+
 void TitleHand::Pick(TitleMenu menu, PickEnd end)
 {
     for (int i = 0; i < (int)m_items.size(); i++)
@@ -91,9 +112,7 @@ void TitleHand::Update(float dt, POINT mouse, bool live, XMFLOAT2 hero)
 
     for (int i = 0; i < n; i++)
     {
-        HandMotion::Pose goal = HandMotion::Slot(i, n, m_hover, -1, m_w, m_h, SPACING);
-        goal.scale *= CARD_SCALE;
-        if (i != m_hover) goal.y -= RAISE;
+        HandMotion::Pose goal = Goal(i);
         if (i == m_pick)   // 選んだ1枚：曲線で真ん中へ → 主人公へ吸い込まれる
         {
             CardAnimState& a = m_items[i].anim;

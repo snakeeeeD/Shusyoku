@@ -278,28 +278,6 @@ void TitleStage::Leave() { m_leaving = true; m_queue.clear(); m_card = nullptr; 
 void TitleStage::HeroReady(int dx, int dz) { m_hero->FaceToward(dx, dz); m_hero->SetReady(true); }
 void TitleStage::HeroStrike(int dx, int dz) { m_hero->FaceToward(dx, dz); m_hero->StartAttack(); }
 
-void TitleStage::HeroWalkOff()
-{
-    // 敵をよけて、盤面の一番近い端の列まで（幅優先）
-    std::map<Cell, Cell> prev; std::queue<Cell> q; const Cell from{ m_col, m_row }; Cell end = from;
-    q.push(from); prev[from] = from;
-    while (!q.empty())
-    {
-        Cell c = q.front(); q.pop();
-        if (c.first == COL_MIN || c.first == COL_MAX) { end = c; break; }
-        const int D[4][2] = { { 1,0 },{ -1,0 },{ 0,1 },{ 0,-1 } };
-        for (auto& k : D) { Cell n{ c.first + k[0], c.second + k[1] }; if (!Free(n.first, n.second) || prev.count(n)) continue; prev[n] = c; q.push(n); }
-    }
-    std::vector<Cell> path;
-    for (Cell c = end; c != from; c = prev[c]) path.insert(path.begin(), c);
-    const int dir = (end.first <= COLS / 2) ? -1 : 1;                // そのまま画面の外へ
-    for (int c = end.first + dir; c >= -3 && c <= COLS + 2; c += dir) path.push_back({ c, end.second });
-    for (auto& c : path) if (c.first >= 0 && c.first < COLS) Light(c.first, c.second, XMFLOAT4(0.35f, 0.85f, 0.45f, 0.95f));
-    std::vector<std::pair<float, float>> pts;
-    for (auto& c : path) pts.push_back({ CellX(c.first), CellZ(c.second) });
-    m_hero->StartWalk(pts, 0.2f);
-}
-
 void TitleStage::Update(float dt)
 {
     ScreenShake::Update(dt); HitStop::Update(dt);

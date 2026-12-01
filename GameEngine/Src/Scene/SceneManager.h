@@ -129,6 +129,8 @@ private:
 
 
     void FinishRest();   // 休憩を終える（休憩・デッキ・合成を閉じて保存）
+    void OpenRest();
+    void SyncOpenNode();   // イベント・休憩の途中を覚え、つづきから開き直す
 
     float m_craftFxTimer = 0.0f;         // >0の間 演出再生
     std::string m_craftFxCard;           // 完成カードID

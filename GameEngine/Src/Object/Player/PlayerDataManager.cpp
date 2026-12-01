@@ -80,6 +80,7 @@ void PlayerDataManager::Save()
 	for (auto& r : m_data.rewards)
 		j["rewards"].push_back({ {"kind", r.kind}, {"id", r.id}, {"count", r.count}, {"rare", r.rare}, {"choices", r.choices}, {"rerolls", r.rerolls} });
 	j["startBlessing"] = m_data.startBlessing;
+	j["openNode"] = m_data.openNode;
 
 	j["gold"] = m_data.gold;
 	j["materials"] = m_data.materials;
@@ -152,6 +153,7 @@ void PlayerDataManager::Load()
 		if (auto c = j.value("bossRelicChoices", std::vector<std::string>{}); !c.empty())   // 前の形のセーブ（今は報酬の1つ）
 			m_data.rewards.push_back({ "bossRelic", "", 0, false, c });
 		m_data.startBlessing = j.value("startBlessing", false);
+		m_data.openNode = j.value("openNode", std::string());
 		m_data.removeCount = j.value("removeCount", 0);
 		m_data.layer = j.value("layer", 1);
 
@@ -252,6 +254,7 @@ void PlayerDataManager::StartNewGame()
 	m_data.relics = { "travelers_charm" };   // 初期レリック（回復＋レリック導入）
 	m_data.rewards.clear();
 	m_data.startBlessing = true;             // 最初のフィールドで「旅立ち」の4択を開く
+	m_data.openNode.clear();
 	Telemetry::Instance().BeginRun();
 	Telemetry::Instance().SetLocation(m_data.layer, 0);
 	Telemetry::Instance().Log("run_start", {

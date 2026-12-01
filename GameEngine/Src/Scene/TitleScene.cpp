@@ -116,12 +116,22 @@ void TitleScene::HandleInput()
 {
     m_live = 2;   // 次の Update まで、マウスに反応してよい
     if (m_skipFirstFrame) { m_skipFirstFrame = false; return; }
-    if (m_phase == Phase::Live && m_input.GetMouseButtonTrigger(0))
+    if (!m_input.GetMouseButtonTrigger(0)) return;
+    if (m_phase == Phase::In || m_phase == Phase::Out) SkipIntro();   // 登場・配り直しの途中。このクリックではカードは選ばない
+    else if (m_phase == Phase::Live)
     {
         m_idle = 0.0f;
         if (m_hand.Hovered() != TitleMenu::None) Choose(m_hand.Hovered());
         else if (m_stage.CanUse()) m_fall.UseHovered();
     }
+}
+
+void TitleScene::SkipIntro()
+{
+    m_logo.Skip();
+    m_hand.DealNow();
+    m_fall.SetOn(true);
+    SetPhase(Phase::Live);
 }
 
 void TitleScene::Choose(TitleMenu menu)
@@ -148,26 +158,26 @@ void TitleScene::UpdateLeave(float dt)
     {
     case TitleMenu::NewGame:    // 構えて溜める → 一閃で画面が切れる
         if (at(READY)) m_stage.HeroReady(0, 1);
-        if (at(READY + 0.43f)) Se::Play(Se::Remove);        // 音の山（0.07秒）を、光が走る瞬間に
+        if (at(READY + 0.43f)) { Audio::FadeOutBGM(0.10f); Se::Play(Se::Remove); }   // 音の山（0.07秒）を、光が走る瞬間に。曲もここで切れる
         if (at(READY + 0.45f)) m_stage.HeroStrike(0, 1);
         if (at(READY + 0.50f)) m_break.Start(ScreenBreakFx::Kind::Slash, hero);
         break;
     case TitleMenu::Continue:   // 構えて溜める → 乱れ切り（向きを変えて連続で振る）→ 画面が砕ける
         if (at(READY)) m_stage.HeroReady(0, 1);
         if (at(READY + 0.40f)) m_break.Start(ScreenBreakFx::Kind::Flurry, hero);
-        if (at(READY + 0.40f)) { m_stage.HeroStrike(1, 0);  Se::Play("sword_1.mp3", 0.0f, 0.6f); }
+        if (at(READY + 0.40f)) { Audio::FadeOutBGM(0.35f); m_stage.HeroStrike(1, 0);  Se::Play("sword_1.mp3", 0.0f, 0.6f); }   // 曲は、最後の一太刀までに消える
         if (at(READY + 0.53f)) { m_stage.HeroStrike(-1, 0); Se::Play("sword_2.mp3", 0.0f, 0.6f); }
         if (at(READY + 0.66f)) { m_stage.HeroStrike(1, 0);  Se::Play("sword_3.mp3", 0.0f, 0.6f); }
         if (at(READY + 0.79f)) { m_stage.HeroStrike(0, 1);  Se::Play(Se::Remove); }
         break;
     case TitleMenu::Quick:      // 構えて、突進で画面をなぎ払う
         if (at(READY)) m_stage.HeroReady(1, 0);
-        if (at(READY + 0.36f)) Se::Play("sword_3.mp3");
+        if (at(READY + 0.36f)) { Audio::FadeOutBGM(0.12f); Se::Play("sword_3.mp3"); }
         if (at(READY + 0.40f)) { m_stage.HideHero(); m_break.Start(ScreenBreakFx::Kind::Dash, hero); }
         break;
     case TitleMenu::Quit:       // カードが焼け、火が画面へ燃え広がる
         if (at(ARRIVE)) Se::Play(Se::CardBurn);
-        if (at(ARRIVE + TitleHand::PICK_BURN)) { Se::Play(Se::CardBurn); m_break.Start(ScreenBreakFx::Kind::Burn, mid); }
+        if (at(ARRIVE + TitleHand::PICK_BURN)) { Audio::FadeOutBGM(0.5f); Se::Play(Se::CardBurn); m_break.Start(ScreenBreakFx::Kind::Burn, mid); }
         break;
     case TitleMenu::Settings:   // 裏返って、そのまま窓になる。閉じたら、また裏返って手札に戻る
         if (at(READY) && onOpenSettings) onOpenSettings(m_hand.PickRect());

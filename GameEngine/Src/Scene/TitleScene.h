@@ -39,6 +39,7 @@ private:
     enum class Phase { In, Live, Out, Leave };   // 出てくる → 選べる → 放置でいったん戻る（そしてまた In へ）／Leave＝選んだ後の演出
     void SetPhase(Phase p);
     void UpdatePhase(float dt);
+    void SkipIntro();               // 題名と手札の登場を飛ばして、すぐ選べるようにする
     void Choose(TitleMenu menu);
     void UpdateLeave(float dt);             // 選んだ後の演出を、時刻で進める
     void Finish();                          // 真っ黒になった：場面を切り替える

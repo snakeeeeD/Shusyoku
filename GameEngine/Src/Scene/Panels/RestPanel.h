@@ -15,6 +15,7 @@ public:
     void End()  { m_shown = false; m_active = false; }                  // 休憩を終える
     bool IsShown() const { return m_shown; }   // 2択の画面が出ている
     bool Active() const { return m_active; }   // 休憩中（強化の画面に行っている間も）
+    bool Used() const { return m_used[0] || m_used[1]; }   // 回復か強化を、もうした
     bool UpgradeDone();                        // 強化が終わった：休憩も終わりなら true（鍛冶の寝袋があり、まだ回復していなければ続ける）
 
     Action HandleInput(UiContext& ui, bool backHit);   // 押し始めが窓の中のクリックだけ受け付ける

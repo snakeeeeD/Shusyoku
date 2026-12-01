@@ -20,9 +20,6 @@ namespace
     const float CUT_END = CUT_STEP * (CUTS - 1) + CUT_RUN;               // 最後の線が走り終わる
     const float CUT_STOP = 0.20f, CUT_FALL = 0.80f;                      // 切れたのに動かない・散らばって落ちる（秒）
     const float W = 1280.0f, H = 720.0f;                                 // 論理座標の画面
-    // 丸く閉じる
-    const float I_CLOSE = 1.0f, I_HOLD = 0.15f;
-    const float IRIS_HOLE = 0.46f;                                       // fx_iris の絵で、穴の半径が絵の幅の何割か
     // 燃える
     const float B_BURN = 1.9f, B_HOLD = 0.2f;
     // なぎ払う
@@ -37,7 +34,6 @@ namespace
         {
         case ScreenBreakFx::Kind::Slash: return S_LINE + S_STOP + S_FALL;
         case ScreenBreakFx::Kind::Flurry: return CUT_END + CUT_STOP + CUT_FALL;
-        case ScreenBreakFx::Kind::Iris:  return I_CLOSE + I_HOLD;
         case ScreenBreakFx::Kind::Burn:  return B_BURN + B_HOLD;
         case ScreenBreakFx::Kind::Dash:  return D_CROSS + D_HOLD;
         default: return 0.0f;
@@ -57,7 +53,7 @@ bool ScreenBreakFx::Done() const { return m_kind != Kind::None && m_t >= Duratio
 void ScreenBreakFx::Update(float dt)
 {
     if (m_kind == Kind::None) return;
-    if (m_kind == Kind::Iris || m_kind == Kind::Flurry || m_captured) m_t += (std::min)(dt, 0.04f);   // 写すものは、写してから進める
+    if (m_kind == Kind::Flurry || m_captured) m_t += (std::min)(dt, 0.04f);   // 写すものは、写してから進める
     for (auto& s : m_sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500.0f * dt; s.life -= dt; }
     m_sparks.erase(std::remove_if(m_sparks.begin(), m_sparks.end(), [](const Spark& s) { return s.life <= 0.0f; }), m_sparks.end());
 }
@@ -103,14 +99,13 @@ bool ScreenBreakFx::Capture(SpriteRenderer* sr, float sw, float sh)
 void ScreenBreakFx::Draw(SpriteRenderer* sr, Renderer3D* r3d, float sw, float sh)
 {
     if (m_kind == Kind::None) return;
-    const bool needsCapture = (m_kind == Kind::Flurry) ? m_t >= CUT_END + CUT_STOP : m_kind != Kind::Iris;   // 乱れ切りは、散らばる瞬間に写す（それまでは主人公が動いている）
+    const bool needsCapture = m_kind != Kind::Flurry || m_t >= CUT_END + CUT_STOP;   // 乱れ切りは、散らばる瞬間に写す（それまでは主人公が動いている）
     if (needsCapture && !m_captured && !Capture(sr, sw, sh)) { m_captured = true; m_t = 99.0f; }   // 写せなければ、すぐ黒へ
     if (Done()) { sr->Begin(); Black(sr, sw, sh); sr->End(); return; }
     switch (m_kind)
     {
     case Kind::Slash: DrawSlash(sr, sw, sh); break;
     case Kind::Flurry: DrawFlurry(sr, sw, sh); break;
-    case Kind::Iris:  DrawIris(sr, sw, sh); break;
     case Kind::Burn:  DrawBurn(sr, r3d, sw, sh); break;
     case Kind::Dash:  DrawDash(sr, sw, sh); break;
     default: break;
@@ -280,23 +275,6 @@ void ScreenBreakFx::DrawFlurry(SpriteRenderer* sr, float sw, float sh)
         sr->DrawPolygon(m_srv.Get(), q.pts, q.c, move, q.spin * u * u, (0.985f - 0.25f * Clamp01(e)), XMFLOAT4(dark, dark, dark, 1));
     }
     DrawSparks(sr);
-    sr->End();
-}
-
-// ---- 丸く閉じる：真ん中だけ穴のあいた黒い絵を縮める。絵の外は黒い板で埋める
-void ScreenBreakFx::DrawIris(SpriteRenderer* sr, float sw, float sh)
-{
-    const float u = Clamp01(m_t / I_CLOSE);
-    const float R = 1250.0f * powf(1.0f - u, 1.5f);
-    sr->Begin();
-    if (R < 4.0f) { Black(sr, sw, sh); sr->End(); return; }
-    const float s = R / IRIS_HOLE, x = m_center.x - s / 2.0f, y = m_center.y - s / 2.0f;
-    auto white = TextureManager::Get("white"); const XMFLOAT4 k(0, 0, 0, 1);
-    sr->DrawSprite(TextureManager::Get("fx_iris"), x, y, s, s);
-    if (y > 0)      sr->DrawSprite(white, 0, 0, sw, y + 1.0f, 0.0f, k);
-    if (y + s < sh) sr->DrawSprite(white, 0, y + s - 1.0f, sw, sh - y - s + 1.0f, 0.0f, k);
-    if (x > 0)      sr->DrawSprite(white, 0, 0, x + 1.0f, sh, 0.0f, k);
-    if (x + s < sw) sr->DrawSprite(white, x + s - 1.0f, 0, sw - x - s + 1.0f, sh, 0.0f, k);
     sr->End();
 }
 

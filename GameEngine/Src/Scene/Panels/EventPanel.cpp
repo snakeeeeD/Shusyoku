@@ -30,6 +30,16 @@ void EventPanel::Open(const std::string& id)
 	m_pick = Pick::None;
 }
 
+void EventPanel::Close()
+{
+	m_open = false;
+	m_pick = Pick::None;
+	m_pending = Pending::None;
+	m_animIdx = -1;
+	m_fxSe = nullptr;
+	m_showCards.clear();
+}
+
 // 選択肢の結果から、選んだ後に何を選ばせるか（events.json の outcome の type）
 EventPanel::Pick EventPanel::PickOf(const EventChoice& c)
 {

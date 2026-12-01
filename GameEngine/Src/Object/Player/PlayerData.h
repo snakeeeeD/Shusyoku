@@ -58,6 +58,7 @@ struct PlayerData
     std::set<std::string> seenHints;   // 表示済みのその場ヒントid
     std::vector<Reward> rewards;   // まだ受け取っていない報酬（戦闘の勝利）
     bool startBlessing = false;   // ランの始めの「旅立ち」をまだ選んでいない（セーブに入れる＝選ぶ前にやめても次に開く）
+    std::string openNode;         // 開いたまま選び終わっていないマス（イベントのid、休憩は "rest"。空＝なし）。つづきから開き直す
 
     std::map<std::string, int> relicCounters;   // レリックid → 現在カウント
 };

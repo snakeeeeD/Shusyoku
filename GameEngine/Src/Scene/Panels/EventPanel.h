@@ -21,7 +21,9 @@ public:
     };
 
     void Open(const std::string& id);
+    void Close();                              // 途中でやめる（タイトルへ戻った）。演出・この後の行き先も消す
     bool IsOpen() const { return m_open; }
+    const std::string& Id() const { return m_id; }
     bool Chosen() const { return m_result >= 0 || m_pick != Pick::None; }   // 選択肢をもう選んだ（結果・カード選択の画面）
     bool Animating() const { return m_animIdx >= 0; }   // カード・レリックが変わる演出中（説明を残さない）
     Request HandleInput(UiContext& ui);

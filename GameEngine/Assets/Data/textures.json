@@ -18,7 +18,6 @@
       { "key": "fx_ramp_smoke", "path": "Assets/Particles/fx_ramp_smoke.png" },
       { "key": "fx_streak", "path": "Assets/Particles/fx_streak.png" },
       { "key": "fx_curtain", "path": "Assets/Particles/fx_curtain.png" },
-      { "key": "fx_iris", "path": "Assets/Particles/fx_iris.png" },
       { "key": "fx_gloss", "path": "Assets/Particles/fx_gloss.png" },
       { "key": "fx_burst", "path": "Assets/Particles/fx_burst.png" },
       { "key": "fx_ring", "path": "Assets/Particles/fx_ring.png" },
@@ -74,7 +73,6 @@
       { "key": "fx_meteor2", "path": "Assets/Particles/meteor2.png" }
     ] },
     { "name": "フィールド・背景", "textures": [
-      { "key": "title", "path": "Assets/Test/Title.png" },
       { "key": "battle_bg", "path": "Assets/Field/GrassField.jpg" },
       { "key": "ground_grass", "path": "Assets/Field/ground_grass.png" },
       { "key": "cell_stone_0", "path": "Assets/Field/cell_stone_0.png" },
