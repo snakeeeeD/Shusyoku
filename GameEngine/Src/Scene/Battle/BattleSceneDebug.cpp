@@ -295,6 +295,13 @@ void BattleScene::DrawImGui()
         OutputDebugStringA(b);
     }
 
+    ImGui::Separator();
+    ImGui::Text("Hand spring");
+    ImGui::Checkbox("Spring on", &g_animTune.handSpring);
+    ImGui::SliderFloat("Pos damping", &g_animTune.battleSpring.pos, 0.15f, 1.0f);
+    ImGui::SliderFloat("Scale damping", &g_animTune.battleSpring.scale, 0.15f, 1.0f);
+    ImGui::SliderFloat("Tilt damping", &g_animTune.battleSpring.rot, 0.10f, 1.0f);
+    ImGui::SliderFloat("Hover kick", &g_animTune.battleSpring.kick, 0.0f, 4.0f);
 }
 #else
 #include "BattleScene.h"

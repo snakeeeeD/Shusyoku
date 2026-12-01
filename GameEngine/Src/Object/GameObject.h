@@ -42,9 +42,9 @@ public:
     bool m_moveLinear = false;
     MoveFeel m_feel;   // 移動の手応え（土ぼこり・跳ねる・残像・光る跡）
 
-    void StartMove(float toX, float toZ, float duration = 0.3f, bool linear = false)
+    void StartMove(float toX, float toZ, float duration = 0.3f, bool linear = false, bool sound = true)
     {
-        Se::Play(Se::StepFile(), 0.08f);   // 足音（同時に動いても間引く）
+        if (sound) Se::Play(Se::StepFile(), 0.08f);   // 足音（同時に動いても間引く）
         float planned = m_walkPoints.empty() ? 0.0f : (float)(m_walkPoints.size() - m_walkIndex);   // 歩きの経路なら残りのマス数
         m_feel.OnMoveStart(worldX, worldZ, toX, toZ, planned);
         m_startWorldX = worldX;

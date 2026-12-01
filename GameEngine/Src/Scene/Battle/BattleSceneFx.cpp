@@ -170,32 +170,6 @@ void BattleScene::ClearBattleEffects()
     ScreenShake::Clear();   // 前の戦闘の揺れを持ち越さない
 }
 
-// 背景の飾り（盤面の外側・後方と左右だけに少数。手前には置かずグリッドに被らせない）
-void BattleScene::PlaceDecos()
-{
-    m_decos.clear();
-    unsigned s = 20240820u;
-    auto rnd = [&s]() { s = s * 1103515245u + 12345u; return (int)((s >> 16) & 0x7fff); };
-    float gw = m_gridMap->GetCols() * 1.1f * 0.5f;   // 盤面半幅 ~6.6
-    float gh = m_gridMap->GetRows() * 1.1f * 0.5f;   // 盤面半奥 ~3.85
-    int placed = 0;
-    for (int i = 0; i < 200 && placed < 14; i++)     // 最大14個まで（新しい絵は細かく目立つので控えめに）
-    {
-        float ang = ((rnd() % 1000) / 1000.0f) * 6.2832f;
-        float m = 2.0f + ((rnd() % 1000) / 1000.0f) * 4.0f;   // フチから 2..6 外側
-        float x = cosf(ang) * (gw + m);
-        float z = sinf(ang) * (gh + m);
-        if (z > gh - 0.5f) continue;                 // ★手前(カメラ側)には置かない＝グリッドに被らない
-        Deco d; d.x = x; d.z = z;
-        int r = rnd() % 100;
-        d.type = (r < 45) ? 0 : (r < 75) ? 1 : 2;
-        d.scale = 0.8f + (rnd() % 100) / 100.0f * 0.6f;
-        m_decos.push_back(d); placed++;
-    }
-    // 描く順：奥（z が小さい＝画面の上）から手前へ。足元が画面の下にある物ほど後に描いて、手前に見せる
-    std::sort(m_decos.begin(), m_decos.end(), [](const Deco& a, const Deco& b) { return a.z < b.z; });
-}
-
 // 呪い・目隠しが手札にある間は、敵の予告を隠す（配っている途中は、山札・捨て札に目隠しがあれば伏せておく）
 void BattleScene::UpdateIntentVisibility()
 {

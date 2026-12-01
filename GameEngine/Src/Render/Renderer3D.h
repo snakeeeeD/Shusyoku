@@ -38,7 +38,7 @@ struct FxParams
     float pad[2] = {};
 };
 
-// 溶けるシェーダー（Dissolve_PS.hlsl）に渡す数字。シェーダーの DissolveParams と同じ並び（32バイト）
+// 溶けるシェーダー（Dissolve_PS.hlsl）に渡す数字。シェーダーの DissolveParams と同じ並び（48バイト）
 struct DissolveParams
 {
     float progress = 0.0f;       // 溶けた割合（0→1）
@@ -49,6 +49,7 @@ struct DissolveParams
     float seed = 0.0f;           // 模様をずらす乱数
     float white = 0.0f;          // 白を混ぜる量（とどめの一瞬）
     float premultiplied = 0.0f;  // 1＝絵の色に透明度がもう掛かっている（オフスクリーンにまとめた絵）
+    XMFLOAT4 radial = { 0, 0, 0, 1 };   // x＝中心から外へ溶ける強さ（0＝使わない） yz＝中心（0～1） w＝横縦の比
 };
 
 // 動きのブラー（MotionBlur_PS.hlsl）に渡す数字。シェーダーの MotionBlurParams と同じ並び（32バイト）

@@ -50,7 +50,8 @@ void MapPanel::Draw(UiContext& ui)
 
 	ui.sprite->Begin();
 	ui.sprite->DrawSprite(white, 0, 0, (float)sw, (float)sh, 0.0f,
-		XMFLOAT4(0.0f, 0.0f, 0.05f, 0.92f));
+		XMFLOAT4(0.0f, 0.0f, 0.05f, 0.92f * m_pop.Grow()));
+	m_pop.Begin(ui, { offX, offY - 40.0f, totalW, totalH + 70.0f });   // 見出し・下の説明まで
 
 	if (haveMap)
 	{
@@ -97,9 +98,10 @@ void MapPanel::Draw(UiContext& ui)
 		ui.text->DrawTextCentered(L"まだマップがない", sw / 2.0f, sh / 2.0f, 400.0f, 22.0f, D2D1::ColorF(0.7f, 0.7f, 0.7f));
 	ui.text->DrawTextCentered(L"「戻る」で閉じる", sw / 2.0f, offY + totalH + 8.0f, 400.0f, 16.0f, D2D1::ColorF(0.7f, 0.7f, 0.7f));
 	ui.text->End();
+	m_pop.End(ui);
 
 	// ホバーでマスの説明（フィールドの凡例と同じ内容）
-	if (haveMap && hoverType != FieldNodeType::Empty)
+	if (haveMap && !m_pop.Animating() && hoverType != FieldNodeType::Empty)
 	{
 		const float tw = 320.0f, th = 56.0f;
 		float tx = hoverX, ty = hoverY;

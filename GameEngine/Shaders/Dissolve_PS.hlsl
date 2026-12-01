@@ -35,6 +35,7 @@ cbuffer DissolveParams : register(b1)
     float Seed;         // 模様をずらす乱数
     float White;        // 白を混ぜる量
     float Premultiplied;   // 1＝絵の色に透明度がもう掛かっている（オフスクリーンにまとめた絵）
+    float4 Radial;         // x＝中心から外へ溶ける強さ（0＝使わない） yz＝中心 w＝横縦の比
 };
 
 float4 main(PS_INPUT input) : SV_Target
@@ -45,6 +46,8 @@ float4 main(PS_INPUT input) : SV_Target
     float2 local = (input.Tex - UvRect.xy) / UvRect.zw;        // 描いている範囲の中での位置（0～1）。反転・一部でも模様は同じ
     float noise = texNoise.Sample(samWrap, local * NoiseScale + Seed * float2(0.37, 0.71)).r;
     float order = noise * (1.0 - Bias) + local.y * Bias;      // 溶ける順番（小さい所から先に消える）
+    if (Radial.x > 0.0)                                        // 中心に近い所から先に消える（画面全体を燃やす）
+        order = noise * (1.0 - Radial.x) + saturate(length((local - Radial.yz) * float2(Radial.w, 1.0)) / 1.15) * Radial.x;
 
     float thr = Progress * 1.15 - 0.05;                        // 今のしきい値（最後は全部消えきる）
     float e = order - thr;                                     // しきい値からの距離（マイナス＝もう消えた）

@@ -8,6 +8,7 @@
 #include <vector>
 #include "URect.h"
 #include "UiContext.h"
+#include "PanelPop.h"
 
 class VideoClip;
 struct GlossaryEntry;
@@ -19,7 +20,10 @@ public:
     ~GlossaryPanel();
 
     void Open(const std::string& id);   // id のページを開く（空なら先頭）
-    void Close();                       // 動画も止め、戻るの記録も消す
+    void OpenFrom(const std::string& id, const URect& from);   // from（押した所）から広がる
+    void Close();                       // 動画も止め、戻るの記録も消す（すぐ閉じる）
+    void Dismiss() { if (!m_pop.Close()) Close(); }   // 押した所へ縮んで閉じる
+    void Update(float dt) { if (m_pop.Update(dt)) Close(); }
     bool IsOpen() const { return m_open; }
     void HandleInput(UiContext& ui);
     void Draw(UiContext& ui);
@@ -31,6 +35,7 @@ private:
     Detail DetailLayout(UiContext& ui, const GlossaryEntry& e, const URect& d);
 
     bool m_open = false;
+    PanelPop m_pop;                     // 開く・閉じる動き
     int  m_cat = 0, m_sel = 0, m_scroll = 0;
     struct Page { int cat, sel, scroll; };
     std::vector<Page> m_back;              // 戻る用：前に見ていたページ（閉じたら消す）

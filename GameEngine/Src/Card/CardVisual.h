@@ -35,9 +35,9 @@ public:
     static constexpr float RESHUFFLE_FX_DUR = PileFx::SHUFFLE_DUR;   // シャッフルの光の帯が全部着くまで
 
     // 手札 index 番目の基準X（中央揃え）
-    static float HandSlotX(int index, int handSize, float screenWidth)
+    static float HandSlotX(int index, int handSize, float screenWidth, float spacing = CARD_SPACING)
     {
-        return screenWidth / 2.0f - (handSize * CARD_SPACING) / 2.0f + index * CARD_SPACING;
+        return screenWidth / 2.0f - (handSize * spacing) / 2.0f + index * spacing;
     }
 
     static XMFLOAT4 GetCardColor(CardType type, bool hovered = false)

@@ -3,13 +3,15 @@
 // 窓の外でやること（用語集を開く・タイトルへ・終了）は HandleInput の戻り値で SceneManager に頼む
 #include "URect.h"
 #include "UiContext.h"
+#include "PanelPop.h"
 
 class SettingsPanel
 {
 public:
     enum class Action { None, OpenGlossary, ReturnToTitle, Quit };   // 窓の外でやってほしいこと
 
-    void Open(bool canReturnToTitle) { m_open = true; m_canTitle = canReturnToTitle; m_confirm = 0; m_dragSlider = -1; }   // タイトル画面では「タイトルに戻る」を出さない
+    void Open(bool canReturnToTitle, const URect& from, bool flip = false);   // from（ギア・カード）から広がる。タイトル画面では「タイトルに戻る」を出さない
+    void Update(float dt) { if (m_pop.Update(dt)) m_open = false; }
     void Close();                       // 設定を保存して閉じる
     bool IsOpen() const { return m_open; }
     Action HandleInput(UiContext& ui);
@@ -21,6 +23,7 @@ private:
     Layout MakeLayout(const UiContext& ui) const;
 
     bool m_open = false;
+    PanelPop m_pop;           // 開く・閉じる動き
     bool m_canTitle = true;   // 「タイトルに戻る」を出すか
     int  m_confirm = 0;       // はい/いいえの確認：0=なし 1=終了 2=タイトルへ
     int  m_dragSlider = -1;   // つまんでいる音量：0=BGM 1=SE -1=なし

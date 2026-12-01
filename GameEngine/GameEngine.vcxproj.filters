@@ -721,6 +721,9 @@
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\01-CardConfirm">
       <UniqueIdentifier>{97757747-ac34-47d6-96de-80fb3dfd8e6b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\02-PanelPop">
+      <UniqueIdentifier>{7a2cbff8-39af-41da-ba84-16945218c2ea}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓">
       <UniqueIdentifier>{30070a14-0a3c-4080-bc73-ded9440afbac}</UniqueIdentifier>
     </Filter>
@@ -774,6 +777,27 @@
     </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\61-RelicLabelFx">
       <UniqueIdentifier>{fc3ab5f1-8825-4eb1-91c8-77ba9dc52d94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\20-BattleScene\05-BattleStage">
+      <UniqueIdentifier>{2a893006-b6cd-4b4c-ab9a-0ce968a0f90b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\03-Object関連\30-Card\51-HandMotion">
+      <UniqueIdentifier>{e4857c20-9dd1-40bb-b3d4-a067a43097b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\10-TitleScene\10-TitleStage">
+      <UniqueIdentifier>{9630ab25-c452-4468-a7b2-6e350971e05d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\10-TitleScene\20-TitleHand">
+      <UniqueIdentifier>{46105f32-9426-4750-9edc-8fa1836f928a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\10-TitleScene\30-TitleFall">
+      <UniqueIdentifier>{9b23dfc6-914c-4a9f-b8f8-d54f1693da2f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo">
+      <UniqueIdentifier>{6794e24d-fc09-4f30-9c58-d9c2fe0fdb86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\62-ScreenBreakFx">
+      <UniqueIdentifier>{e0d06f4f-a5e3-46fb-9f25-a846ee4975ad}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -851,6 +875,9 @@
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\Reward\BossRelicPanel.h">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\03-BossRelicPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Panels\PanelPop.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\02-PanelPop</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\MapPanel.h">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\00-MapPanel</Filter>
@@ -1161,6 +1188,9 @@
     <ClInclude Include="Src\Scene\Battle\BattleCamera.h">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\04-BattleCamera</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Scene\Battle\BattleStage.h">
+      <Filter>ソース ファイル\02-Scene\20-BattleScene\05-BattleStage</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Render\Effect\EffectManager.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\01-EffectManager</Filter>
     </ClInclude>
@@ -1242,6 +1272,24 @@
     <ClInclude Include="Src\Render\Effect\RelicLabelFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\61-RelicLabelFx</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Card\HandMotion.h">
+      <Filter>ソース ファイル\03-Object関連\30-Card\51-HandMotion</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Title\TitleStage.h">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\10-TitleStage</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Title\TitleHand.h">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\20-TitleHand</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Title\TitleFall.h">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\30-TitleFall</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Title\TitleLogo.h">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\ScreenBreakFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\62-ScreenBreakFx</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Src\Render\SpriteRenderer.cpp">
@@ -1276,6 +1324,9 @@
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\Reward\BossRelicPanel.cpp">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\10-報酬\03-BossRelicPanel</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Panels\PanelPop.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\01-窓の共通\02-PanelPop</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Panels\MapPanel.cpp">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\20-帯から開く窓\00-MapPanel</Filter>
@@ -1378,6 +1429,9 @@
     </ClCompile>
     <ClCompile Include="Src\Scene\Battle\BattleCamera.cpp">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\04-BattleCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Battle\BattleStage.cpp">
+      <Filter>ソース ファイル\02-Scene\20-BattleScene\05-BattleStage</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Battle\BattleScene.cpp">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\00-BattleScene</Filter>
@@ -1774,6 +1828,24 @@
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\RelicLabelFx.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\61-RelicLabelFx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Card\HandMotion.cpp">
+      <Filter>ソース ファイル\03-Object関連\30-Card\51-HandMotion</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Title\TitleStage.cpp">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\10-TitleStage</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Title\TitleHand.cpp">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\20-TitleHand</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Title\TitleFall.cpp">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\30-TitleFall</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Title\TitleLogo.cpp">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\ScreenBreakFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\62-ScreenBreakFx</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

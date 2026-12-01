@@ -16,6 +16,7 @@ GlossaryPanel::~GlossaryPanel() = default;   // VideoClip の中身が見える�
 void GlossaryPanel::Close()
 {
 	m_open = false;
+	m_pop.Reset();
 	m_back.clear();
 	if (m_video) m_video->Close();
 }
@@ -83,6 +84,12 @@ GlossaryPanel::Detail GlossaryPanel::DetailLayout(UiContext& ui, const GlossaryE
 	return L;
 }
 
+void GlossaryPanel::OpenFrom(const std::string& id, const URect& from)
+{
+	if (!m_open) m_pop.Open(from);
+	Open(id);
+}
+
 // id のページを開く（空なら先頭）
 void GlossaryPanel::Open(const std::string& id)
 {
@@ -100,6 +107,7 @@ void GlossaryPanel::Open(const std::string& id)
 
 void GlossaryPanel::HandleInput(UiContext& ui)
 {
+	if (m_pop.Animating()) return;
 	POINT m = ui.input->GetMousePos();
 	bool click = ui.input->GetMouseButtonTrigger(0);
 	GlossUI g = GlossLayout(ui.screenW, ui.screenH);
@@ -124,7 +132,7 @@ void GlossaryPanel::HandleInput(UiContext& ui)
 		Audio::PlaySE("Assets/Sound/se/click.mp3");
 		return true;
 	};
-	if (ui.input->GetKeyTrigger(VK_ESCAPE)) { Close(); return; }
+	if (ui.input->GetKeyTrigger(VK_ESCAPE)) { Dismiss(); return; }
 	if (ui.input->GetKeyTrigger(VK_BACK) && goBack()) return;
 	if (!click) return;
 	if (g.back.has(m) && goBack()) return;
@@ -132,7 +140,7 @@ void GlossaryPanel::HandleInput(UiContext& ui)
 	if (g.close.has(m) || !g.panel.has(m))
 	{
 		Audio::PlaySE("Assets/Sound/se/click.mp3");
-		Close();
+		Dismiss();
 		return;
 	}
 	auto& cats = Glossary::Categories();
@@ -177,7 +185,8 @@ void GlossaryPanel::Draw(UiContext& ui)
 	auto& related = lay.related;
 
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, 0, (float)ui.screenW, (float)ui.screenH, 0.0f, XMFLOAT4(0, 0, 0, 0.6f)); // 暗幕
+	ui.sprite->DrawSprite(white, 0, 0, (float)ui.screenW, (float)ui.screenH, 0.0f, XMFLOAT4(0, 0, 0, 0.6f * m_pop.Grow())); // 暗幕
+	m_pop.Begin(ui, g.panel);
 	UiWindow::Draw(ui.sprite, white, g.panel.x, g.panel.y, g.panel.w, g.panel.h);
 	for (int c = 0; c < (int)cats.size(); c++)
 	{
@@ -276,5 +285,5 @@ void GlossaryPanel::Draw(UiContext& ui)
 	ui.text->DrawTextCentered(L"◀ 戻る", g.back.x + g.back.w / 2.0f, g.back.y, g.back.w, 20.0f,
 		canBack ? W : D2D1::ColorF(0.5f, 0.5f, 0.5f), g.back.h);
 	ui.text->End();
+	m_pop.End(ui);
 }
-

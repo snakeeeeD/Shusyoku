@@ -77,6 +77,7 @@ private:
 	bool mouseState_old[3] = {};
 
 	HWND m_hWnd = nullptr;
+	bool m_away = false;
 
 	bool CursorInside() const;   // カーソルが自窓のクライアント内＆フォーカス時のみ true
 	
@@ -115,6 +116,7 @@ public:
 
 	//マウス
 	POINT GetMousePos() const;
+	void SetAway(bool away) { m_away = away; }   // true の間、マウスはどこにも乗っていない扱い（後ろの窓を反応させない）
 	bool GetMouseButtonPress(int button);
 	bool GetMouseButtonTrigger(int button);	//クリックした瞬間
 	bool GetMouseButtonRelease(int button); //離した瞬間

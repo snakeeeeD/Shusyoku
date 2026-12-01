@@ -1,17 +1,18 @@
-#include "TitleScene.h"
-#include "TextureLoader.h"
-#include "UiWindow.h"
-#include "HoverLift.h"
-#include "Settings.h"
-#include "Audio.h"
+ï»¿#include "TitleScene.h"
+#include "TextureManager.h"
+#include "PlayerDataManager.h"
 #include "QuickPlay.h"
+#include "ScreenShake.h"
+#include "Se.h"
+#include "Audio.h"
+#include <algorithm>
 
-TitleScene::TitleScene()
-    : m_spriteRenderer(nullptr)
-    , m_titleTexture(nullptr)
-    , m_textRenderer(nullptr)
+namespace
 {
+    const float IDLE_SEC = 20.0f;                       // ã“ã‚Œã ã‘è§¦ã‚‰ãªã„ã¨ã€ã„ã£ãŸã‚“æ‰‹æœ­ã‚’æˆ»ã—ã¦é…ã‚Šç›´ã™
 }
+
+TitleScene::TitleScene() : m_spriteRenderer(nullptr), m_textRenderer(nullptr) {}
 
 TitleScene::~TitleScene()
 {
@@ -22,131 +23,177 @@ TitleScene::~TitleScene()
 bool TitleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
 {
-    m_device = device;
-    m_context = context;
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
-    m_hWnd = hWnd;
 
-    // ƒXƒvƒ‰ƒCƒgƒŒƒ“ƒ_ƒ‰[
     m_spriteRenderer = new SpriteRenderer();
-    if (!m_spriteRenderer->Init(device, context, m_screenWidth, screenHeight))
-        return false;
-
+    if (!m_spriteRenderer->Init(device, context, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
-    if (!m_textRenderer->Init(device, context, swapChain))
-        return false;
-    
-    m_titleTexture = TextureManager::Get("title");
+    if (!m_textRenderer->Init(device, context, swapChain)) return false;
+    if (!m_stage.Init(device, context, screenWidth, screenHeight)) return false;
 
+    m_break.Init(device, context);
+    m_hand.Init(device, context, (float)screenWidth, (float)screenHeight,
+        PlayerDataManager::HasSaveData() && !PlayerDataManager::IsRunOver());
     m_input.SetWindowHandle(hWnd);
-
+    m_fall.Init((float)screenWidth, (float)screenHeight);
+    m_fall.onUse = [this](const CardData* d) { m_stage.UseCard(d); };
+    m_logo.Init((float)screenWidth);
+    SetPhase(Phase::In);
     return true;
+}
+
+void TitleScene::SetPhase(Phase p)
+{
+    m_phase = p;
+    m_phaseTime = 0.0f;
+    m_idle = 0.0f;
+    if (p == Phase::In) m_logo.Play();
+    if (p == Phase::Out) { m_hand.TakeBack(); m_fall.SetOn(false); }
+}
+
+// å‡ºã¦ãã‚‹ â†’ é¸ã¹ã‚‹ â†’ 20ç§’è§¦ã‚‰ãªã‘ã‚Œã°ã€æ‰‹æœ­ã¨é¡Œåã‚’æˆ»ã—ã¦æœ€åˆã‹ã‚‰ï¼ˆç”»é¢ãŒæ­¢ã¾ã£ãŸã¾ã¾ã«ãªã‚‰ãªã„ï¼‰
+void TitleScene::UpdatePhase(float dt)
+{
+    m_phaseTime += dt;
+    switch (m_phase)
+    {
+    case Phase::In:
+        if (m_logo.Done()) m_hand.Deal();          // é¡ŒåãŒã§ãã¦ã‹ã‚‰ã€æ‰‹æœ­ â†’ ã¾ã‚ã‚Šã®ã‚«ãƒ¼ãƒ‰
+        if (m_hand.AllOut()) { m_fall.SetOn(true); SetPhase(Phase::Live); }
+        break;
+    case Phase::Live:
+    {
+        POINT mp = m_input.GetMousePos();
+        bool moved = (mp.x != m_prevMouse.x || mp.y != m_prevMouse.y);
+        m_prevMouse = mp;
+        if (moved || m_live <= 0) m_idle = 0.0f;   // è§¦ã£ãŸï¼çª“ãŒé–‹ã„ã¦ã„ã‚‹é–“ã¯æ•°ãˆãªã„
+        else m_idle += dt;
+        if (m_idle > IDLE_SEC) SetPhase(Phase::Out);
+        break;
+    }
+    case Phase::Out:
+        if (m_phaseTime > 0.5f) m_logo.Leave();
+        if (m_phaseTime > 1.8f) SetPhase(Phase::In);
+        break;
+    case Phase::Leave:
+        UpdateLeave(dt);
+        break;
+    }
 }
 
 void TitleScene::Update(float deltaTime)
 {
     m_input.Update();
+    m_time += deltaTime;
+    if (m_live > 0) m_live--;
+    UpdatePhase(deltaTime);
+    m_logo.Update(deltaTime);
+    m_break.Update(deltaTime);
+    if (m_break.HidesScene()) return;           // å†™ã—ãŸçµµã ã‘ã§ç”»é¢ãŒã§ãã‚‹
+    m_hand.Update(deltaTime, m_input.GetMousePos(), m_live > 0 && m_phase == Phase::Live, m_stage.HeroScreen());
+    m_stage.Update(deltaTime);
+    const bool live = m_live > 0 && m_phase == Phase::Live;
+    m_fall.Update(deltaTime, m_input.GetMousePos(), live && m_hand.Hovered() == TitleMenu::None, m_stage.HeroScreen());
+    m_auto -= deltaTime;
+    if (m_idle < 3.0f) m_auto = (std::max)(m_auto, 1.0f);
+    if (m_auto <= 0.0f && m_phase == Phase::Live && m_stage.CanUse()) { m_auto = 2.6f; m_fall.UseAny(); }
 }
 
 void TitleScene::Draw()
 {
-    POINT mp = m_input.GetMousePos();
-    float bx, by, bw, bh; DispBtnRect(bx, by, bw, bh);
-    bool hov = (mp.x >= bx && mp.x <= bx + bw && mp.y >= by && mp.y <= by + bh);
-    float dy = -HoverLift::Get(bx, by, hov, 4.0f);   // èD‚Æ“¯‚¶•âŠÔ‚Å•‚‚­
-
-    float nx, ny, cx, cy, mw, mh; MenuBtnRects(nx, ny, cx, cy, mw, mh);
-    bool hasSave = PlayerDataManager::HasSaveData() && !PlayerDataManager::IsRunOver();
-    bool nHov = (mp.x >= nx && mp.x <= nx + mw && mp.y >= ny && mp.y <= ny + mh);
-    bool cHov = hasSave && (mp.x >= cx && mp.x <= cx + mw && mp.y >= cy && mp.y <= cy + mh);
-    float nDy = -HoverLift::Get(nx, ny, nHov, 4.0f), cDy = -HoverLift::Get(cx, cy, cHov, 4.0f);
-    float qx, qy, qw, qh; QuickBtnRect(qx, qy, qw, qh);
-    bool qHov = (mp.x >= qx && mp.x <= qx + qw && mp.y >= qy && mp.y <= qy + qh);
-    float qDy = -HoverLift::Get(qx, qy, qHov, 4.0f);
-
-    m_spriteRenderer->Begin();
-    if (m_titleTexture)
-        m_spriteRenderer->DrawSprite(m_titleTexture, 0.0f, 0.0f,
-            (float)m_screenWidth, (float)m_screenHeight, 0.0f, XMFLOAT4(1, 1, 1, 1));
-
-    // •\¦ƒ‚[ƒhØ‘Öƒ{ƒ^ƒ“iŠù‘¶E¶‰ºj
-    UiWindow::Button(m_spriteRenderer, TextureManager::Get("white"), bx, by + dy, bw, bh,
-        hov ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1.0f) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1.0f));
-
-    // ƒjƒ…[ƒQ[ƒ€iíj
-    UiWindow::Button(m_spriteRenderer, TextureManager::Get("white"), nx, ny + nDy, mw, mh,
-        nHov ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1.0f) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1.0f));
-    // ƒRƒ“ƒeƒBƒjƒ…[iƒZ[ƒu‚ª‚ ‚é‚¾‚¯j
-    if (hasSave)
-        UiWindow::Button(m_spriteRenderer, TextureManager::Get("white"), cx, cy + cDy, mw, mh,
-            cHov ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1.0f) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1.0f));
-    // ƒNƒCƒbƒNƒvƒŒƒCi5•ª‘ÌŒ±j‚ÍF‚ğ•Ï‚¦‚Ä–Ú—§‚½‚¹‚é
-    UiWindow::Button(m_spriteRenderer, TextureManager::Get("white"), qx, qy + qDy, qw, qh,
-        qHov ? XMFLOAT4(0.6f, 0.45f, 0.2f, 1.0f) : XMFLOAT4(0.42f, 0.3f, 0.15f, 1.0f));
-    m_spriteRenderer->End();
-
-    m_textRenderer->Begin();
-    m_textRenderer->DrawTextCentered(L"ƒjƒ…[ƒQ[ƒ€", nx + mw / 2.0f, ny + nDy, mw, 28.0f, D2D1::ColorF(1, 1, 1), mh);
-    if (hasSave)
-        m_textRenderer->DrawTextCentered(L"ƒRƒ“ƒeƒBƒjƒ…[", cx + mw / 2.0f, cy + cDy, mw, 28.0f, D2D1::ColorF(1, 1, 1), mh);
-    m_textRenderer->DrawTextCentered(L"ƒNƒCƒbƒNƒvƒŒƒCi5•ªj", qx + qw / 2.0f, qy + qDy, qw, 26.0f, D2D1::ColorF(1, 1, 1), qh);
-    m_textRenderer->DrawTextCentered(L"İ’è", bx + bw / 2.0f, by + dy, bw, 20.0f, D2D1::ColorF(1, 1, 1), bh);
-    m_textRenderer->End();
+    if (!m_break.HidesScene())
+    {
+        m_stage.Draw();
+        m_fall.Draw(m_spriteRenderer, m_textRenderer, m_time);
+        m_logo.Draw(m_spriteRenderer);
+        m_hand.Draw(m_spriteRenderer, m_textRenderer, m_stage.Renderer(), m_time);
+    }
+    m_break.Draw(m_spriteRenderer, m_stage.Renderer(), (float)m_screenWidth, (float)m_screenHeight);
 }
 
 void TitleScene::HandleInput()
 {
+    m_live = 2;   // æ¬¡ã® Update ã¾ã§ã€ãƒã‚¦ã‚¹ã«åå¿œã—ã¦ã‚ˆã„
     if (m_skipFirstFrame) { m_skipFirstFrame = false; return; }
-
-    POINT mp = m_input.GetMousePos();
-    float bx, by, bw, bh; DispBtnRect(bx, by, bw, bh);
-    bool hov = (mp.x >= bx && mp.x <= bx + bw && mp.y >= by && mp.y <= by + bh);
-    if (hov && !m_dispHover) Audio::PlaySE("Assets/Sound/se/hover.mp3");
-    m_dispHover = hov;
-
-    float qx, qy, qw, qh; QuickBtnRect(qx, qy, qw, qh);
-    bool qHov = (mp.x >= qx && mp.x <= qx + qw && mp.y >= qy && mp.y <= qy + qh);
-    if (qHov && !m_quickHover) Audio::PlaySE("Assets/Sound/se/hover.mp3");
-    m_quickHover = qHov;
-
-    float nx, ny, cx, cy, mw, mh; MenuBtnRects(nx, ny, cx, cy, mw, mh);
-    bool hasSave = PlayerDataManager::HasSaveData() && !PlayerDataManager::IsRunOver();
-    bool nHov = (mp.x >= nx && mp.x <= nx + mw && mp.y >= ny && mp.y <= ny + mh);
-    bool cHov = hasSave && (mp.x >= cx && mp.x <= cx + mw && mp.y >= cy && mp.y <= cy + mh);
-    if (nHov && !m_newHover)  Audio::PlaySE("Assets/Sound/se/hover.mp3");
-    m_newHover = nHov;
-    if (cHov && !m_contHover) Audio::PlaySE("Assets/Sound/se/hover.mp3");
-    m_contHover = cHov;
-
-    if (m_input.GetMouseButtonTrigger(0))
+    if (m_phase == Phase::Live && m_input.GetMouseButtonTrigger(0))
     {
-        if (hov)   // İ’è‚ğŠJ‚­i•\¦ƒ‚[ƒh‚ÌØ‚è‘Ö‚¦‚àİ’è‚Ì’†‚É‚ ‚éj
-        {
-            Audio::PlaySE("Assets/Sound/se/click.mp3");
-            if (onOpenSettings) onOpenSettings();
-            return;
-        }
-        if (nHov)   // ƒjƒ…[ƒQ[ƒ€
-        {
-            Audio::PlaySE("Assets/Sound/se/click.mp3");
-            if (onChangeSceneBlack)
-                onChangeSceneBlack(SceneType::Field, []() { PlayerDataManager::StartNewGame(); });
-            return;
-        }
-        if (cHov)   // ƒRƒ“ƒeƒBƒjƒ…[
-        {
-            Audio::PlaySE("Assets/Sound/se/click.mp3");
-            if (onChangeSceneBlack)
-                onChangeSceneBlack(SceneType::Field, []() { PlayerDataManager::Load(); });
-            return;
-        }
-        if (qHov)   // ƒNƒCƒbƒNƒvƒŒƒCi‰¼FStep B‚Å‘I‘ğ‰æ–Ê‚É·‚µ‘Ö‚¦‚éj
-        {
-            Audio::PlaySE("Assets/Sound/se/click.mp3");
-            if (onChangeSceneBlack)
-                onChangeSceneBlack(SceneType::QuickSelect, []() { QuickPlay::Enter(); });
-            return;
-        }
+        m_idle = 0.0f;
+        if (m_hand.Hovered() != TitleMenu::None) Choose(m_hand.Hovered());
+        else if (m_stage.CanUse()) m_fall.UseHovered();
+    }
+}
+
+void TitleScene::Choose(TitleMenu menu)
+{
+    if (menu == TitleMenu::None) return;
+    Audio::PlaySE("Assets/Sound/se/click.mp3");
+    m_choice = menu;
+    const bool toHero = (menu == TitleMenu::NewGame || menu == TitleMenu::Continue || menu == TitleMenu::Quick);
+    m_hand.Pick(menu, toHero ? TitleHand::PickEnd::ToHero : menu == TitleMenu::Quit ? TitleHand::PickEnd::Burn : TitleHand::PickEnd::Flip);
+    m_fall.SetOn(false);
+    if (menu != TitleMenu::Settings) m_stage.Leave();
+    SetPhase(Phase::Leave);
+}
+
+// é¸ã‚“ã å¾Œï¼šã‚«ãƒ¼ãƒ‰ãŒçœŸã‚“ä¸­ã¸ â†’ ãã‚Œãã‚Œã®æ¼”å‡º â†’ çœŸã£é»’ â†’ åˆ‡ã‚Šæ›¿ãˆ
+void TitleScene::UpdateLeave(float dt)
+{
+    const float t = m_phaseTime, was = t - dt;
+    auto at = [&](float s) { return was < s && t >= s; };   // ãã®æ™‚åˆ»ã‚’éããŸç¬é–“
+    const float ARRIVE = TitleHand::PICK_COME, READY = ARRIVE + TitleHand::PICK_END;
+    const XMFLOAT2 hero = m_stage.HeroScreen(), mid(m_screenWidth / 2.0f, m_screenHeight * 0.53f);
+
+    switch (m_choice)
+    {
+    case TitleMenu::NewGame:    // æ§‹ãˆã¦æºœã‚ã‚‹ â†’ ä¸€é–ƒã§ç”»é¢ãŒåˆ‡ã‚Œã‚‹
+        if (at(READY)) m_stage.HeroReady(0, 1);
+        if (at(READY + 0.43f)) Se::Play(Se::Remove);        // éŸ³ã®å±±ï¼ˆ0.07ç§’ï¼‰ã‚’ã€å…‰ãŒèµ°ã‚‹ç¬é–“ã«
+        if (at(READY + 0.45f)) m_stage.HeroStrike(0, 1);
+        if (at(READY + 0.50f)) m_break.Start(ScreenBreakFx::Kind::Slash, hero);
+        break;
+    case TitleMenu::Continue:   // æ§‹ãˆã¦æºœã‚ã‚‹ â†’ ä¹±ã‚Œåˆ‡ã‚Šï¼ˆå‘ãã‚’å¤‰ãˆã¦é€£ç¶šã§æŒ¯ã‚‹ï¼‰â†’ ç”»é¢ãŒç •ã‘ã‚‹
+        if (at(READY)) m_stage.HeroReady(0, 1);
+        if (at(READY + 0.40f)) m_break.Start(ScreenBreakFx::Kind::Flurry, hero);
+        if (at(READY + 0.40f)) { m_stage.HeroStrike(1, 0);  Se::Play("sword_1.mp3", 0.0f, 0.6f); }
+        if (at(READY + 0.53f)) { m_stage.HeroStrike(-1, 0); Se::Play("sword_2.mp3", 0.0f, 0.6f); }
+        if (at(READY + 0.66f)) { m_stage.HeroStrike(1, 0);  Se::Play("sword_3.mp3", 0.0f, 0.6f); }
+        if (at(READY + 0.79f)) { m_stage.HeroStrike(0, 1);  Se::Play(Se::Remove); }
+        break;
+    case TitleMenu::Quick:      // æ§‹ãˆã¦ã€çªé€²ã§ç”»é¢ã‚’ãªãæ‰•ã†
+        if (at(READY)) m_stage.HeroReady(1, 0);
+        if (at(READY + 0.36f)) Se::Play("sword_3.mp3");
+        if (at(READY + 0.40f)) { m_stage.HideHero(); m_break.Start(ScreenBreakFx::Kind::Dash, hero); }
+        break;
+    case TitleMenu::Quit:       // ã‚«ãƒ¼ãƒ‰ãŒç„¼ã‘ã€ç«ãŒç”»é¢ã¸ç‡ƒãˆåºƒãŒã‚‹
+        if (at(ARRIVE)) Se::Play(Se::CardBurn);
+        if (at(ARRIVE + TitleHand::PICK_BURN)) { Se::Play(Se::CardBurn); m_break.Start(ScreenBreakFx::Kind::Burn, mid); }
+        break;
+    case TitleMenu::Settings:   // è£è¿”ã£ã¦ã€ãã®ã¾ã¾çª“ã«ãªã‚‹ã€‚é–‰ã˜ãŸã‚‰ã€ã¾ãŸè£è¿”ã£ã¦æ‰‹æœ­ã«æˆ»ã‚‹
+        if (at(READY) && onOpenSettings) onOpenSettings(m_hand.PickRect());
+        if (t > READY + 0.2f && m_live > 0) { m_hand.Unpick(); m_fall.SetOn(true); SetPhase(Phase::Live); }
+        break;
+    default: break;
+    }
+    if (m_break.Done() && !m_finished) { m_finished = true; Finish(); }
+}
+
+void TitleScene::Finish()
+{
+    switch (m_choice)
+    {
+    case TitleMenu::NewGame:
+        if (onChangeSceneNow) onChangeSceneNow(SceneType::Field, []() { PlayerDataManager::StartNewGame(); });
+        break;
+    case TitleMenu::Continue:
+        if (onChangeSceneNow) onChangeSceneNow(SceneType::Field, []() { PlayerDataManager::Load(); });
+        break;
+    case TitleMenu::Quick:
+        if (onChangeSceneNow) onChangeSceneNow(SceneType::QuickSelect, []() { QuickPlay::Enter(); });
+        break;
+    case TitleMenu::Quit:
+        if (onQuit) onQuit();
+        break;
+    default: break;
     }
 }

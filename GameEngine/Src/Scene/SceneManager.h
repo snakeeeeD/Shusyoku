@@ -84,6 +84,7 @@ public:
 
     void  GetBackBtnRect(float& x, float& y, float& w, float& h) const;
     bool  BackBtnHit(POINT m) const;
+    void  DrawBehindPanels(UiContext& ui, bool covered);   // イベント・報酬・休憩の窓（covered＝帯から開いた窓の後ろ。暗く見えるだけで反応しない）
     void  DrawBackButton();
 
     std::string m_generalBgm;
@@ -209,4 +210,5 @@ private:
 
     // 上部のバー（HP・デッキ・設定など）を出すシーンか
     bool HasTopBar() const { return m_currentType != SceneType::Title && m_currentType != SceneType::QuickSelect; }
+    bool Popping() const { return m_map.Animating() || m_items.Animating() || m_deck.Animating(); }   // 帯の窓が開く・閉じる途中（押せない）
 };

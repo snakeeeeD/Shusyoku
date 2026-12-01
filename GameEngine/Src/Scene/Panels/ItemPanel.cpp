@@ -27,9 +27,10 @@ static ItemInfo GetItemInfo(const std::string& id)
 }
 
 
-void ItemPanel::OpenInventory()
+void ItemPanel::OpenInventory(const URect& from)
 {
 	m_mode = Mode::Inventory;
+	m_pop.Open(from);
 }
 
 void ItemPanel::BackToInventory()
@@ -60,6 +61,7 @@ std::string ItemPanel::HandleClick(UiContext& ui, POINT m, bool canCraft)
 void ItemPanel::Update(UiContext& ui, float deltaTime, bool dragging)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
+	if (m_pop.Update(deltaTime)) Close();
 	if (!IsCraft()) { m_scroll = m_scrollTarget = 0.0f; return; }
 	float maxS = ListMaxScroll();
 	const float OVER = 60.0f;   // 引っぱりすぎの上限
@@ -664,7 +666,8 @@ void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 
 	ui.sprite->Begin();
 	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f,
-		XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));                            // マップが透けない濃さ（イベントのカード選択と同じ）
+		XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f * m_pop.Grow()));             // マップが透けない濃さ（イベントのカード選択と同じ）
+	m_pop.Begin(ui, { px, py, pw, ph });
 	UiWindow::Draw(ui.sprite, white, px, py, pw, ph);
 	ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), m_sw / 2.0f - bnW / 2.0f, bnY, bnW, bnH, 0.0f, XMFLOAT4(1, 1, 1, 1));
 	ui.sprite->DrawSprite(white, px + 24.0f, CoreTop() - 24.0f, pw - 48.0f, 1.5f, 0.0f, XMFLOAT4(1.0f, 0.85f, 0.5f, 0.35f));   // 区切り線
@@ -727,7 +730,8 @@ void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 	ui.text->DrawTextCentered(canCraft ? L"コア＋素材でカードを合成できる" : L"戦闘中は合成できない",
 		bx + bw / 2.0f, by + bh + 4.0f, 320.0f, 14.0f, D2D1::ColorF(0.75f, 0.75f, 0.75f), 20.0f);
 	ui.text->End();
+	m_pop.End(ui);
 
-	if (!hid.empty()) DrawItemTooltip(ui, hid, mp);
+	if (!hid.empty() && !m_pop.Animating()) DrawItemTooltip(ui, hid, mp);
 }
 

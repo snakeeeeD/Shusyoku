@@ -257,6 +257,42 @@ void SpriteRenderer::DrawSprite(ID3D11ShaderResourceView* texture,
 
 }
 
+void SpriteRenderer::DrawPolygon(ID3D11ShaderResourceView* texture, const std::vector<XMFLOAT2>& pts, const XMFLOAT2& pivot,
+    const XMFLOAT2& move, float rot, float scale, const XMFLOAT4& color)
+{
+    const int MAX_VERTS = 96;   // ŽOŠpŒ`32–‡‚Ü‚Å
+    const int n = ((int)pts.size() - 2) * 3;
+    if (!texture || n <= 0 || n > MAX_VERTS) return;
+    if (!m_polyBuffer)
+    {
+        D3D11_BUFFER_DESC bd = {};
+        bd.Usage = D3D11_USAGE_DYNAMIC; bd.ByteWidth = sizeof(SpriteVertex) * MAX_VERTS;
+        bd.BindFlags = D3D11_BIND_VERTEX_BUFFER; bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+        if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_polyBuffer.GetAddressOf()))) return;
+    }
+    D3D11_MAPPED_SUBRESOURCE ms;
+    if (FAILED(m_context->Map(m_polyBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms))) return;
+    SpriteVertex* v = (SpriteVertex*)ms.pData;
+    auto put = [&](const XMFLOAT2& p) { *v++ = { XMFLOAT3(p.x, p.y, 0.0f), XMFLOAT2(p.x / m_screenWidth, p.y / m_screenHeight) }; };
+    for (size_t i = 1; i + 1 < pts.size(); i++) { put(pts[0]); put(pts[i]); put(pts[i + 1]); }   // îŒ`‚ÉŽOŠpŒ`‚Ö•ª‚¯‚é
+    m_context->Unmap(m_polyBuffer.Get(), 0);
+
+    ConstantBuffer cb;
+    cb.World = XMMatrixTranspose(XMMatrixTranslation(-pivot.x, -pivot.y, 0.0f) * XMMatrixScaling(scale, scale, 1.0f)
+        * XMMatrixRotationZ(rot) * XMMatrixTranslation(pivot.x + move.x, pivot.y + move.y, 0.0f));
+    cb.Projection = XMMatrixTranspose(m_projectionMatrix);
+    cb.Color = color; cb.UVRect = XMFLOAT4(0, 0, 1, 1); cb.Fade = m_fade;
+    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
+    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
+    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
+    m_context->PSSetShaderResources(0, 1, &texture);
+
+    UINT stride = sizeof(SpriteVertex), offset = 0;
+    m_context->IASetVertexBuffers(0, 1, m_polyBuffer.GetAddressOf(), &stride, &offset);
+    m_context->Draw(n, 0);
+    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);   // ‚¢‚Â‚à‚ÌŽlŠp‚É–ß‚·
+}
+
 bool SpriteRenderer::LoadTexture(const wchar_t* filename, ID3D11ShaderResourceView** texture)
 {
     return TextureLoader::LoadFromFile(m_device, filename, texture);

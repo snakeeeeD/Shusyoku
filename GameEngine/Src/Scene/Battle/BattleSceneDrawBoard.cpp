@@ -195,45 +195,7 @@ void BattleScene::SyncUnitHeights()
 // 地面のタイルと背景の装飾（影つき）
 void BattleScene::DrawGround(const BattleTheme& th)
 {
-    // === 接地用の地面（見下ろし草地をタイル状に敷く） ===
-    m_renderer3D->SetShadowReceive(m_useShadowMap);   // 地面のタイルは落ち影を受ける
-    {
-        const float TILE = 6.0f;   // 1枚のワールドサイズ（テクスチャ1回分）
-        const int   N = 6;         // 中心から±N枚（(2N+1)^2枚）
-        for (int gz = -N; gz <= N; gz++)
-            for (int gx = -N; gx <= N; gx++)
-                m_renderer3D->DrawTile(TextureManager::Get(th.ground),
-                    gx * TILE, gz * TILE, TILE * 1.02f, XMFLOAT4(th.bright, th.bright, th.bright, 1), -0.06f);
-    }
-    m_renderer3D->SetShadowReceive(false);
-
-    // 背景装飾（透明quadがdepthを書いて四角化するのを防ぐため depth-write OFF）
-    m_renderer3D->SetDepthWrite(false);
-    // 影を先に全部（後から描くと、奥の装飾の本体に手前の影が乗るため）
-    for (auto& dc : m_decos)
-    {
-        if (m_useShadowMap && m_renderer3D->HasShadowMap()) break;   // 落ち影を使う時は、にせ影は描かない
-        const char* tex = th.tex[dc.type];
-        float w = th.w[dc.type] * dc.scale;
-        float h = th.h[dc.type] * dc.scale;
-        // 光を浴びて斜めに伸びる影（本体シルエットをシアー投影。足元固定・頭が倒れる）
-        float lenX = -h * 0.45f, lenZ = -h * 0.7f;  // 斜めの向き×長さ
-        float dl = sqrtf(lenX * lenX + lenZ * lenZ);
-        float tuck = -0.1f;                          // 固定の食い込み量（全種共通・ワールド単位）
-        float bx = dc.x ;
-        float bz = dc.z - (lenZ / dl) * tuck;
-        m_renderer3D->DrawShadow(TextureManager::Get(tex),
-            bx, bz, w, lenX, lenZ, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.30f));
-    }
-    // 本体：m_decos は Init で奥→手前の順に並べてあるので、画面の下（手前）の物ほど上に描かれる
-    for (auto& dc : m_decos)
-    {
-        const char* tex = th.tex[dc.type];
-        float w = th.w[dc.type] * dc.scale;
-        float h = th.h[dc.type] * dc.scale;
-        m_renderer3D->DrawBillboard(TextureManager::Get(tex),
-            dc.x, -0.10f, dc.z, w, h, 0.0f, XMFLOAT4(th.bright, th.bright, th.bright, 1));  // y=中心ではなく足元(地面)
-    }
+    m_stage.DrawGround(m_renderer3D, th, m_useShadowMap);
 }
 
 // マス（浮いたマスは暗い台を残して厚みに見せる）
@@ -260,19 +222,10 @@ void BattleScene::DrawCells(const BattleTheme& th)
                 float x = (col - cols / 2.0f) * 1.1f;
                 float z = (row - rows / 2.0f) * 1.1f;
                 auto& cell = m_gridMap->GetCell(col, row);
-                float t = cell.gameObject.worldY / 0.10f;
-                float size = 1.0f + 0.02f * t;
-
                 XMFLOAT4 cc = cell.gameObject.color;
                 if (cell.type == CellType::Empty && !shown[row * cols + col])
                     cc = th.cellCol;                                    // 空マスは層の地面に合った色
-                const char* ctex = th.cellTex;                          // 石板は数種をマスごとに使い分け（模様の繰り返しを消す）
-                char vname[24];
-                if (th.cellVariants > 1) { sprintf_s(vname, "%s_%d", th.cellTex, (col * 7 + row * 3) % th.cellVariants); ctex = vname; }
-                if (cell.gameObject.worldY > 0.01f)   // 浮いたマス：元の位置に暗い台を残して、厚み（側面）に見せる
-                    m_renderer3D->DrawTile(m_whiteTexture, x, z, size,
-                        XMFLOAT4(cc.x * 0.4f, cc.y * 0.4f, cc.z * 0.4f, 1.0f), 0.005f);
-                m_renderer3D->DrawTile(TextureManager::Get(ctex), x, z, size, cc, cell.gameObject.worldY);
+                BattleStage::DrawCell(m_renderer3D, th, col, row, x, z, cell.gameObject.worldY, cc);
             }
         m_renderer3D->SetShadowReceive(false);
     }

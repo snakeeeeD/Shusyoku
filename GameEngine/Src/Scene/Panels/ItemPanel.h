@@ -8,13 +8,16 @@
 #include <vector>
 #include "URect.h"
 #include "UiContext.h"
+#include "PanelPop.h"
 
 class ItemPanel
 {
 public:
-    void OpenInventory();                 // 帯の「アイテム」から
+    void OpenInventory(const URect& from);   // 帯の「アイテム」から（from＝そのボタン。そこから広がる）
     void BackToInventory();               // 合成の「戻る」
-    void Close() { m_mode = Mode::Closed; }
+    void Close() { m_mode = Mode::Closed; m_pop.Reset(); }   // すぐ閉じる（画面が変わる時）
+    void Dismiss() { m_pop.Close(); }                        // ボタンへ縮んで閉じる
+    bool Animating() const { return m_pop.Animating(); }
     bool IsOpen() const { return m_mode != Mode::Closed; }
     bool IsInventory() const { return m_mode == Mode::Inventory; }
     bool IsCraft() const { return m_mode == Mode::Craft; }
@@ -28,6 +31,7 @@ public:
 private:
     enum class Mode { Closed, Inventory, Craft };
     Mode m_mode = Mode::Closed;
+    PanelPop m_pop;                     // 開く・閉じる動き
 
     // 合成
     std::string m_base;                 // 選んだコア

@@ -110,7 +110,7 @@ void BattleScene::DrawBackground2D()
 }
 
 // 背景テーマ（層＋ボスで地面・装飾・マスの色を決める）。層やボスを足す時はここに1つ
-BattleScene::BattleTheme BattleScene::CurrentTheme() const
+BattleTheme BattleScene::CurrentTheme() const
 {
     int themeLayer = m_themeLayer;
     BattleTheme th;
@@ -129,15 +129,8 @@ BattleScene::BattleTheme BattleScene::CurrentTheme() const
     else if (m_category == EncCategory::Boss)
         th = { "ground_scorched", { "deco_deadtree","deco_ember","deco_darkrock" }, { 2.8f,3.3f,3.1f }, { 3.8f,2.1f,2.1f },   // dragon(1層)
                "cell_stone", 4, { 0.55f, 0.47f, 0.43f, 0.92f }, 1.0f, "ambient_ember", 10.0f };   // 火の粉が舞う
-    else if (themeLayer <= 1)
-        th = { "ground_grass",    { "deco_tree","deco_bush","deco_rock" },          { 3.2f,2.5f,3.3f }, { 3.8f,1.8f,2.1f },
-               "cell_stone", 4, { 0.80f, 0.76f, 0.66f, 0.92f } };
-    else if (themeLayer == 2)
-        th = { "ground_cave",     { "deco_stalagmite","deco_crystal","deco_caverock" }, { 1.9f,2.4f,3.1f }, { 3.8f,3.4f,2.1f },
-               "cell_stone", 4, { 0.60f, 0.66f, 0.78f, 0.92f }, 0.85f };   // 洞窟は少し暗く
     else
-        th = { "ground_future",   { "deco_pillar","deco_terminal","deco_techblock" }, { 1.2f,2.6f,3.2f }, { 3.8f,3.0f,2.2f },
-               "cell_panel", 1, { 0.62f, 0.70f, 0.78f, 0.92f }, 0.85f };   // 近未来も少し暗く
+        th = BattleStage::LayerTheme(themeLayer);
     return th;
 }
 

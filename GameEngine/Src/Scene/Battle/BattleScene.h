@@ -19,6 +19,7 @@
 #include "EncounterData.h"
 #include "EncounterDataBase.h"
 #include "BattleCamera.h"
+#include "BattleStage.h"
 #include "TimedQueue.h"
 #include "ScreenStatusFx.h"
 #include "TileDropFx.h"
@@ -213,7 +214,6 @@ public:
     void SpawnEncounter();              // Enemies：エンカウントの敵を並べ、強さを上げる
     void DecideEnemyActions();          // Enemies：全部の敵の次の行動を決める
     void ClearBattleEffects();          // Fx：前の戦闘の文字・揺れ・演出を消す
-    void PlaceDecos();                  // Fx：背景の飾り
     void LogBattleStart();              // Result：テレメトリ（戦闘開始）
     // ---- ターンの節目 ----
     void OnPlayerTurnStart();           // Turn：プレイヤーのターン開始
@@ -419,10 +419,6 @@ private:
 
 
     // 描画（BattleSceneDraw.cpp）。Draw は描く順番を並べるだけ
-    struct BattleTheme { const char* ground; const char* tex[3]; float w[3]; float h[3];
-                         const char* cellTex; int cellVariants; XMFLOAT4 cellCol;
-                         float bright = 1.0f;
-                         const char* ambientFx = nullptr; float ambientRate = 0.0f; };   // 地面・装飾3種(絵/幅/高さ)・マスの絵(variants>1 なら _0.._n-1)・空マスの色・地面と装飾の明るさ・空気に舞う粒（effects.json の id と、1秒あたりの数）
     BattleTheme CurrentTheme() const;   // 層＋ボスで決まる背景テーマ
     void RequestCellCursor();
     void DrawBackground2D();
@@ -491,8 +487,7 @@ private:
     bool m_forceHitmark = false;
     bool m_uiBlocked = false;      // SetUiBlocked
 
-    struct Deco { float x, z, scale; int type; };   // type: 0=木 1=茂み 2=岩
-    std::vector<Deco> m_decos;
+    BattleStage m_stage;   // 地面・飾り・マスの絵（タイトルと共通）
     bool m_useShadowMap = true;   // 落ち影（シャドウマップ）。切ると前のにせ影に戻る（見比べ用）
 
     struct BurnHit { float atTime; int dmg; bool curse = false; };

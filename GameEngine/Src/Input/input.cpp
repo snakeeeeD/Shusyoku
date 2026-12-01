@@ -149,6 +149,7 @@ void Input::SetVibration(int frame, float powor)
 
 POINT Input::GetMousePos() const
 {
+	if (m_away) return { -10000, -10000 };
 	POINT p;
 	GetCursorPos(&p);
 	ScreenToClient(m_hWnd, &p);

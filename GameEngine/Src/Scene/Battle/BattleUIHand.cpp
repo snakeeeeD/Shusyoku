@@ -56,10 +56,11 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
         m_pendingHolds.clear();
     }
 
-    float cardHideY = m_screenHeight - CardVisual::CARD_HIDE_Y_OFFSET;
-    float cardHoverY = m_screenHeight - CardVisual::CARD_H - CardVisual::CARD_HOVER_Y_OFFSET;
-    float speed = 12.0f;
     float dt = min(deltaTime, 0.03f);
+
+    if (hoveredIndex != m_prevHoverAnim && hoveredIndex >= 0 && hoveredIndex < handSize)
+        HandMotion::Kick(m_cardAnims[hoveredIndex], g_animTune.battleSpring);   // ホバーした瞬間に軽く揺らす
+    m_prevHoverAnim = hoveredIndex;
 
     for (int i = 0; i < handSize; i++)
     {
@@ -81,6 +82,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
                     m_cardAnims[i].currentY += (cyT - m_cardAnims[i].currentY) * k;
                     m_cardAnims[i].currentScale += (1.5f - m_cardAnims[i].currentScale) * k;
                     m_cardAnims[i].currentRot += (0.0f - m_cardAnims[i].currentRot) * k;
+                    HandMotion::Rest(m_cardAnims[i]);   // 手札に戻る時に、前の速さを残さない
                     continue;   // 通常配置を無視して中央へ
                 }
                 m_cardAnims[i].peekTimer = -1000.0f;   // 終了→通常挙動で手札スロットへ戻る
@@ -88,81 +90,28 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
             // peekTimer < 0（delay待機中）は通常挙動（スロットで待機）
         }
 
-        float targetX = CardVisual::HandSlotX(i, handSize, (float)m_screenWidth);
-
-        // ホバー中のカードの隣を外へ避ける
-        if (hoveredIndex >= 0 && i != hoveredIndex)
-            targetX += (i < hoveredIndex) ? -18.0f : 18.0f;
-
-        // ホバーで拡大
-        float targetScale = (i == hoveredIndex || i == selectedIndex) ? 1.4f : 1.2f;
-        m_cardAnims[i].currentScale += (targetScale - m_cardAnims[i].currentScale)
-            * min(1.0f, 12.0f * dt);
-
-        float targetY = 0;
-
-        // 扇形に並べる（外側ほど傾く・下がる）
-        float center = (handSize - 1) / 2.0f;
-        float off = i - center;
-        float targetRot = off * 0.03f;                  // ラジアン
-
-        if (i == hoveredIndex || i == selectedIndex)
-        {
-            targetRot = 0.0f;                            // ホバー中は立てる
-        }
-
-        m_cardAnims[i].currentRot += (targetRot - m_cardAnims[i].currentRot)
-            * min(1.0f, 12.0f * dt);
+        HandMotion::Pose goal = HandMotion::Slot(i, handSize, hoveredIndex, selectedIndex,
+            (float)m_screenWidth, (float)m_screenHeight);
 
         if (i == selectedIndex)
         {
-            // 使用ラインより上か（BattleScene の使用判定と同じ線）
-            bool abovePlayLine = mousePos.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET;
-
-            // 上に出したら中央に固定し、選択が外れるまで固定のまま（どの種類のカードも同じ）
-            if (abovePlayLine) m_cardLockedToCenter = true;
-
+            // 使用ラインより上か（BattleScene の使用判定と同じ線）。上に出したら中央に固定し、選択が外れるまで固定のまま
+            if (mousePos.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET) m_cardLockedToCenter = true;
             if (m_cardLockedToCenter)
             {
-                targetX = m_screenWidth / 2.0f - CardVisual::CARD_W / 2.0f;
-                targetY = cardHoverY + 40.0f;
+                goal.x = m_screenWidth / 2.0f - CardVisual::CARD_W / 2.0f;
+                goal.y = HandMotion::HoverY((float)m_screenHeight) + 40.0f;
             }
-            else
-            {
-                // 手札のあたりではマウスについていかず、自分の位置で持ち上がったまま待つ（泳がない）
-                targetY = cardHoverY;   // targetX は自分のスロットのまま
-            }
-
-            if (i < prevSize)
-            {
-                float dragSpeed = m_cardLockedToCenter ? 8.0f : 15.0f;
-                m_cardAnims[i].currentX += (targetX - m_cardAnims[i].currentX) * dragSpeed * dt;
-                m_cardAnims[i].currentY += (targetY - m_cardAnims[i].currentY) * dragSpeed * dt;
-            }
+            // 手札のあたりではマウスについていかず、自分の位置で持ち上がったまま待つ（泳がない）
+            HandMotion::Follow(m_cardAnims[i], goal, m_cardLockedToCenter ? 8.0f : 15.0f, dt, g_animTune.battleSpring, i < prevSize);
             continue;
         }
-        else if (i == hoveredIndex && selectedIndex >= 0)
-            targetY = cardHideY - 40.0f;
-        else if (i == hoveredIndex)
-            targetY = cardHoverY;
-        else
-            targetY = cardHideY;
 
         // 捨てる選択中のカードは上に持ち上げる
-        if (discardSelected &&
-            std::find(discardSelected->begin(), discardSelected->end(), i)
-            != discardSelected->end())
-            targetY -= 60.0f;
+        if (discardSelected && std::find(discardSelected->begin(), discardSelected->end(), i) != discardSelected->end())
+            goal.y -= 60.0f;
 
-        // 扇の弧（中央ほど上がる）。ホバー中は平ら  ← 補間より前
-        if (i != hoveredIndex)
-            targetY += fabsf(off) * fabsf(off) * 2.5f;
-
-        if (i < prevSize)
-        {
-            m_cardAnims[i].currentX += (targetX - m_cardAnims[i].currentX) * speed * dt;
-            m_cardAnims[i].currentY += (targetY - m_cardAnims[i].currentY) * speed * dt;
-        }
+        HandMotion::Follow(m_cardAnims[i], goal, HandMotion::SPEED, dt, g_animTune.battleSpring, i < prevSize);
     }
 }
 

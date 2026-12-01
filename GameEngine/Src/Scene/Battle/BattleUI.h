@@ -10,6 +10,7 @@
 #include "GridMap.h"
 #include "CardDataBase.h"
 #include "CardVisual.h"
+#include "HandMotion.h"
 #include "ItemTooltip.h"
 #include "BattleHighlighter.h"
 #include "TextureManager.h"
@@ -57,14 +58,6 @@ struct DiscardCardEffect {
     bool streaked = false;   // 捨て札への光の帯を出したか
 };
 
-
-struct CardAnimState {
-    float currentX, currentY;
-    float currentScale = 1.0f;
-    float currentRot = 0.0f;
-    float holdTimer = 0.0f;       // >0 の間は山札で待機（見えない・押せない）
-    float peekTimer = -1000.0f;   // 呪い(保留)の中央往復。-1000=無効 / -delay~で予約
-};
 
 struct PlayCardEffect {
     float startX, startY;
@@ -272,6 +265,7 @@ private:
     void DrawPileViewer(const BattleUIContext& ctx);
     void DrawCardEffects();
     std::vector<CardAnimState> m_cardAnims;
+    int m_prevHoverAnim = -1;   // 前のフレームにホバーしていた手札（揺らす合図）
     std::vector<DiscardCardEffect> m_discardCardEffects;
     void DrawPlayCardEffects();
     void DrawPlayerOffScreenIndicator(const BattleUIContext& ctx);

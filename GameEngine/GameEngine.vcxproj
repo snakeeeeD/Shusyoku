@@ -109,7 +109,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)External;$(ProjectDir)External\imgui;$(ProjectDir)Src\Card;$(ProjectDir)Src\Card\Buff;$(ProjectDir)Src\Card\Material;$(ProjectDir)Src\Debug;$(ProjectDir)Src\Debug\Editor;$(ProjectDir)Src\Game;$(ProjectDir)Src\Input;$(ProjectDir)Src\Main;$(ProjectDir)Src\Object;$(ProjectDir)Src\Object\Enemy;$(ProjectDir)Src\Object\Player;$(ProjectDir)Src\Relic;$(ProjectDir)Src\Render;$(ProjectDir)Src\Render\Effect;$(ProjectDir)Src\Render\Effect\Kinds;$(ProjectDir)Src\Render\Effect\Gain;$(ProjectDir)Src\Scene;$(ProjectDir)Src\Scene\Battle;$(ProjectDir)Src\Scene\Field;$(ProjectDir)Src\Scene\Panels;$(ProjectDir)Src\Scene\Panels\Reward;$(ProjectDir)Src\Scene\QuickPlay</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)External;$(ProjectDir)External\imgui;$(ProjectDir)Src\Card;$(ProjectDir)Src\Card\Buff;$(ProjectDir)Src\Card\Material;$(ProjectDir)Src\Debug;$(ProjectDir)Src\Debug\Editor;$(ProjectDir)Src\Game;$(ProjectDir)Src\Input;$(ProjectDir)Src\Main;$(ProjectDir)Src\Object;$(ProjectDir)Src\Object\Enemy;$(ProjectDir)Src\Object\Player;$(ProjectDir)Src\Relic;$(ProjectDir)Src\Render;$(ProjectDir)Src\Render\Effect;$(ProjectDir)Src\Render\Effect\Kinds;$(ProjectDir)Src\Render\Effect\Gain;$(ProjectDir)Src\Scene;$(ProjectDir)Src\Scene\Battle;$(ProjectDir)Src\Scene\Title;$(ProjectDir)Src\Scene\Field;$(ProjectDir)Src\Scene\Panels;$(ProjectDir)Src\Scene\Panels\Reward;$(ProjectDir)Src\Scene\QuickPlay</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -131,7 +131,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)External;$(ProjectDir)External\imgui;$(ProjectDir)Src\Card;$(ProjectDir)Src\Card\Buff;$(ProjectDir)Src\Card\Material;$(ProjectDir)Src\Debug;$(ProjectDir)Src\Debug\Editor;$(ProjectDir)Src\Game;$(ProjectDir)Src\Input;$(ProjectDir)Src\Main;$(ProjectDir)Src\Object;$(ProjectDir)Src\Object\Enemy;$(ProjectDir)Src\Object\Player;$(ProjectDir)Src\Relic;$(ProjectDir)Src\Render;$(ProjectDir)Src\Render\Effect;$(ProjectDir)Src\Render\Effect\Kinds;$(ProjectDir)Src\Render\Effect\Gain;$(ProjectDir)Src\Scene;$(ProjectDir)Src\Scene\Battle;$(ProjectDir)Src\Scene\Field;$(ProjectDir)Src\Scene\Panels;$(ProjectDir)Src\Scene\Panels\Reward;$(ProjectDir)Src\Scene\QuickPlay</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)External;$(ProjectDir)External\imgui;$(ProjectDir)Src\Card;$(ProjectDir)Src\Card\Buff;$(ProjectDir)Src\Card\Material;$(ProjectDir)Src\Debug;$(ProjectDir)Src\Debug\Editor;$(ProjectDir)Src\Game;$(ProjectDir)Src\Input;$(ProjectDir)Src\Main;$(ProjectDir)Src\Object;$(ProjectDir)Src\Object\Enemy;$(ProjectDir)Src\Object\Player;$(ProjectDir)Src\Relic;$(ProjectDir)Src\Render;$(ProjectDir)Src\Render\Effect;$(ProjectDir)Src\Render\Effect\Kinds;$(ProjectDir)Src\Render\Effect\Gain;$(ProjectDir)Src\Scene;$(ProjectDir)Src\Scene\Battle;$(ProjectDir)Src\Scene\Title;$(ProjectDir)Src\Scene\Field;$(ProjectDir)Src\Scene\Panels;$(ProjectDir)Src\Scene\Panels\Reward;$(ProjectDir)Src\Scene\QuickPlay</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
@@ -159,6 +159,7 @@
     <ClInclude Include="Src\Game\Audio.h" />
     <ClInclude Include="Src\Scene\Battle\BattleHighlighter.h" />
     <ClInclude Include="Src\Scene\Battle\BattleCamera.h" />
+    <ClInclude Include="Src\Scene\Battle\BattleStage.h" />
     <ClInclude Include="Src\Scene\Battle\BattleScene.h" />
     <ClInclude Include="Src\Scene\Battle\BattleUI.h" />
     <ClInclude Include="Src\Scene\Battle\PileFx.h" />
@@ -176,6 +177,7 @@
     <ClInclude Include="Src\Card\CardTooltip.h" />
     <ClInclude Include="Src\Card\CardType.h" />
     <ClInclude Include="Src\Card\CardVisual.h" />
+    <ClInclude Include="Src\Card\HandMotion.h" />
     <ClInclude Include="Src\Card\CardDamage.h" />
     <ClInclude Include="Src\Debug\Editor\CraftEditor.h" />
     <ClInclude Include="Src\Debug\Editor\CraftEditorInternal.h" />
@@ -196,6 +198,7 @@
     <ClInclude Include="Src\Render\Effect\Kinds\Projectile.h" />
     <ClInclude Include="Src\Render\Effect\Kinds\Tether.h" />
     <ClInclude Include="Src\Render\Effect\CardBurn.h" />
+    <ClInclude Include="Src\Render\Effect\ScreenBreakFx.h" />
     <ClInclude Include="Src\Render\Effect\CurtainFx.h" />
     <ClInclude Include="Src\Render\Effect\RelicLabelFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\ForgeFx.h" />
@@ -283,6 +286,7 @@
     <ClInclude Include="Src\Scene\Panels\Tutorials.h" />
     <ClInclude Include="Src\Scene\SceneManager.h" />
     <ClInclude Include="Src\Scene\Panels\SettingsPanel.h" />
+    <ClInclude Include="Src\Scene\Panels\PanelPop.h" />
     <ClInclude Include="Src\Scene\Scenetype.h" />
     <ClInclude Include="Src\Scene\Battle\ScreenShake.h" />
     <ClInclude Include="Src\Game\Se.h" />
@@ -296,6 +300,10 @@
     <ClInclude Include="Src\Render\TextureLoader.h" />
     <ClInclude Include="Src\Render\TextureManager.h" />
     <ClInclude Include="Src\Scene\TitleScene.h" />
+    <ClInclude Include="Src\Scene\Title\TitleHand.h" />
+    <ClInclude Include="Src\Scene\Title\TitleLogo.h" />
+    <ClInclude Include="Src\Scene\Title\TitleFall.h" />
+    <ClInclude Include="Src\Scene\Title\TitleStage.h" />
     <ClInclude Include="Src\Scene\Battle\TurnBanner.h" />
     <ClInclude Include="Src\Game\TurnManager.h" />
     <ClInclude Include="Src\Scene\Battle\UiNotice.h" />
@@ -306,6 +314,7 @@
     <ClCompile Include="Src\Game\Audio.cpp" />
     <ClCompile Include="Src\Scene\Battle\Battlehighlighter.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleCamera.cpp" />
+    <ClCompile Include="Src\Scene\Battle\BattleStage.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleScene.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleSceneDraw.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleSceneDrawBoard.cpp" />
@@ -385,6 +394,7 @@
     <ClCompile Include="Src\Render\Effect\Kinds\Projectile.cpp" />
     <ClCompile Include="Src\Render\Effect\Kinds\Tether.cpp" />
     <ClCompile Include="Src\Render\Effect\CardBurn.cpp" />
+    <ClCompile Include="Src\Render\Effect\ScreenBreakFx.cpp" />
     <ClCompile Include="Src\Render\Effect\CurtainFx.cpp" />
     <ClCompile Include="Src\Render\Effect\RelicLabelFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\ForgeFx.cpp" />
@@ -440,6 +450,7 @@
     <ClCompile Include="Src\Object\GameObject.cpp" />
     <ClCompile Include="Src\Game\GridMap.cpp" />
     <ClCompile Include="Src\Card\Hand.cpp" />
+    <ClCompile Include="Src\Card\HandMotion.cpp" />
     <ClCompile Include="Src\Render\Hint.cpp" />
     <ClCompile Include="Src\Input\input.cpp" />
     <ClCompile Include="Src\Main\main.cpp" />
@@ -471,6 +482,7 @@
     <ClCompile Include="Src\Scene\Panels\TutorialPanel.cpp" />
     <ClCompile Include="Src\Scene\SceneManager.cpp" />
     <ClCompile Include="Src\Scene\Panels\SettingsPanel.cpp" />
+    <ClCompile Include="Src\Scene\Panels\PanelPop.cpp" />
     <ClCompile Include="Src\Game\Settings.cpp" />
     <ClCompile Include="Src\Scene\ShopScene.cpp" />
     <ClCompile Include="Src\Render\SpriteRenderer.cpp" />
@@ -479,6 +491,10 @@
     <ClCompile Include="Src\Render\TextureLoader.cpp" />
     <ClCompile Include="Src\Render\TextureManager.cpp" />
     <ClCompile Include="Src\Scene\TitleScene.cpp" />
+    <ClCompile Include="Src\Scene\Title\TitleHand.cpp" />
+    <ClCompile Include="Src\Scene\Title\TitleLogo.cpp" />
+    <ClCompile Include="Src\Scene\Title\TitleFall.cpp" />
+    <ClCompile Include="Src\Scene\Title\TitleStage.cpp" />
     <ClCompile Include="Src\Game\TurnManager.cpp" />
   </ItemGroup>
   <ItemGroup>

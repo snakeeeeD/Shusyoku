@@ -2,6 +2,7 @@
 #include <d3d11.h>
 #include <DirectXMath.h>
 #include <string>
+#include <vector>
 #include <wrl/client.h>
 
 using namespace DirectX;
@@ -34,6 +35,11 @@ public:
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1),
         const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));
 
+    // 多角形（画面を切り分けた破片など）。pts＝画面の座標で時計回り。絵は画面と同じ範囲（pts / 画面の大きさ）を読む。
+    // pivot を中心に rot 回して scale 倍し、move だけ動かす
+    void DrawPolygon(ID3D11ShaderResourceView* texture, const std::vector<XMFLOAT2>& pts, const XMFLOAT2& pivot,
+        const XMFLOAT2& move, float rot, float scale, const XMFLOAT4& color);
+
     void SetCardFade(float topY, float bottomY, float progress, float feather);
     void ClearCardFade();
 
@@ -57,6 +63,7 @@ private:
     ComPtr<ID3D11InputLayout> m_inputLayout;
     ComPtr<ID3D11Buffer> m_vertexBuffer;
     ComPtr<ID3D11Buffer> m_indexBuffer;
+    ComPtr<ID3D11Buffer> m_polyBuffer;   // DrawPolygon 用（描くたびに書き換える）
     ComPtr<ID3D11Buffer> m_constantBuffer;
     ComPtr<ID3D11SamplerState> m_samplerState;
     ComPtr<ID3D11BlendState> m_blendState;

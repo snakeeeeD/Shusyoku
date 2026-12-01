@@ -141,7 +141,7 @@ bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     m_turnBurnPending = true;   // 1ターン目も、灰の王冠の廃棄・よろめきを見る（回転の輪が済んでから）
     m_turnBurnWait = 1.2f;      // 戦闘開始のバナーが出ている間は待つ
     TurnBanner::ShowThen(TurnBannerType::BattleStart, TurnBannerType::Player);
-    PlaceDecos();
+    m_stage.PlaceDecos(m_gridMap->GetCols(), m_gridMap->GetRows());
     LogBattleStart();
     return true;
 }

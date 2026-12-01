@@ -4,12 +4,18 @@
 #include "UiWindow.h"
 #include "Audio.h"
 
+void SettingsPanel::Open(bool canReturnToTitle, const URect& from, bool flip)
+{
+	m_open = true; m_canTitle = canReturnToTitle; m_confirm = 0; m_dragSlider = -1;
+	m_pop.Open(from, flip);
+}
+
 void SettingsPanel::Close()
 {
-	m_open = false;
 	m_confirm = 0;
 	m_dragSlider = -1;
 	Settings::Save();
+	m_pop.Close();   // 縮みきったら閉じる（Update）
 }
 
 // 窓の各部の位置（描画とクリックで共有）
@@ -41,6 +47,7 @@ SettingsPanel::Layout SettingsPanel::MakeLayout(const UiContext& ui) const
 
 SettingsPanel::Action SettingsPanel::HandleInput(UiContext& ui)
 {
+	if (m_pop.Animating()) return Action::None;
 	POINT m = ui.input->GetMousePos();
 	bool click = ui.input->GetMouseButtonTrigger(0);
 	Layout su = MakeLayout(ui);
@@ -105,7 +112,8 @@ void SettingsPanel::Draw(UiContext& ui)
 	auto& s = Settings::Get();
 
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, 0, (float)ui.screenW, (float)ui.screenH, 0.0f, XMFLOAT4(0, 0, 0, 0.6f)); // 暗幕
+	ui.sprite->DrawSprite(white, 0, 0, (float)ui.screenW, (float)ui.screenH, 0.0f, XMFLOAT4(0, 0, 0, 0.6f * m_pop.Grow())); // 暗幕
+	m_pop.Begin(ui, u.panel);
 	UiWindow::Draw(ui.sprite, white, u.panel.x, u.panel.y, u.panel.w, u.panel.h);
 
 	UiWindow::Button(ui.sprite, white, d.disp.x, d.disp.y, d.disp.w, d.disp.h,
@@ -172,6 +180,7 @@ void SettingsPanel::Draw(UiContext& ui)
 	pct(s.bgmVolume, u.bgmTrack);
 	pct(s.seVolume, u.seTrack);
 	ui.text->End();
+	m_pop.End(ui);
 
 	if (m_confirm != 0)
 	{

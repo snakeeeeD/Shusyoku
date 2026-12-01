@@ -217,8 +217,9 @@ void SceneManager::DoChangeScene(SceneType type)
 			auto scene = new TitleScene();
 			scene->onChangeScene = [this](SceneType type) {ChangeScene(type); };
 			m_currentScene = scene;
-			scene->onChangeSceneBlack = [this](SceneType t, std::function<void()> fn) { ChangeScene(t, std::move(fn)); };
-			scene->onOpenSettings = [this]() { m_settings.Open(false); };   // タイトル画面では「タイトルに戻る」なし
+			scene->onChangeSceneNow = [this](SceneType t, std::function<void()> fn) { ChangeScene(t, std::move(fn)); m_fadeAlpha = 1.0f; };   // もう真っ黒：暗くする所を飛ばす
+			scene->onOpenSettings = [this](const URect& from) { m_settings.Open(false, from, true); };   // タイトル画面では「タイトルに戻る」なし
+			scene->onQuit = []() { PostQuitMessage(0); };
 			break;
 		}
 		case SceneType::Battle:
@@ -311,17 +312,15 @@ void SceneManager::Draw()
 		field->SetHoverEnabled(!AnyModalOpen());   // 窓が開いている間は後ろのマスを反応させない（イベント中も）
 	UiContext ui = Ui();
 	if (m_currentScene) m_currentScene->Draw();
+	const bool covered = m_map.IsOpen() || m_items.IsInventory() || m_deck.IsOpen();   // 帯の窓が、後ろの窓を隠している
+	if (covered) DrawBehindPanels(ui, true);
 	if (m_items.IsInventory()) m_items.Draw(ui, m_currentType != SceneType::Battle);
 	if (m_map.IsOpen()) m_map.Draw(ui);
 	bool fading = (m_fadeState != Fade::None);
 	if (HasTopBar()) DrawOverlay();   // 暗転中も描く（消すと、暗くなる前に帯だけ消えて見える。暗幕は最後に上から掛かる）
-	if (m_event.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen()) m_event.Draw(ui);
-	if (m_rewardList.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_rewardList.Draw(ui);
-	if (m_cardReward.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_cardReward.Draw(ui);
-	if (m_bossRelic.IsOpen() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_bossRelic.Draw(ui);
+	if (!covered) DrawBehindPanels(ui, false);
 	if (m_items.IsCraft()) m_items.Draw(ui, true);
-	if (m_rest.IsShown() && !m_map.IsOpen() && !m_items.IsInventory() && !m_deck.IsOpen() && !m_items.IsCraft()) m_rest.Draw(ui, !m_tutorial.IsOpen());   // チュートリアル中は説明なし
-	if (m_deck.IsOpen() || m_map.IsOpen() || m_items.IsInventory() || m_rest.IsShown() || m_items.IsCraft()) DrawBackButton();
+	if (!Popping() && (covered || m_rest.IsShown() || m_items.IsCraft())) DrawBackButton();
 	if (m_craftFxTimer > 0.0f) DrawCraftFx();  
 	if (HasTopBar()) { DrawRelicBar(); if (!fading) DrawBarTips(); }
 	if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->DrawTopEffects();   // UI・帯より上の演出（まるのみの顎）と、その上の GAME OVER
@@ -353,6 +352,21 @@ void SceneManager::Draw()
 		m_uiSprite->End();
 	}
 	EditorHub::DrawGameOverlay(m_uiSprite, m_textRenderer);   // エディタのプレビュー（Release では何もしない）
+}
+
+// イベント・報酬・休憩の窓（今出ている物だけ）。covered＝帯から開いた窓の後ろ：マウスに反応させない
+void SceneManager::DrawBehindPanels(UiContext& ui, bool covered)
+{
+	m_uiInput.SetAway(covered);
+	if (m_event.IsOpen()) m_event.Draw(ui);
+	if (!m_items.IsCraft())
+	{
+		if (m_rewardList.IsOpen()) m_rewardList.Draw(ui);
+		if (m_cardReward.IsOpen()) m_cardReward.Draw(ui);
+		if (m_bossRelic.IsOpen()) m_bossRelic.Draw(ui);
+		if (m_rest.IsShown()) m_rest.Draw(ui, !covered && !m_tutorial.IsOpen());   // チュートリアル中は説明なし
+	}
+	m_uiInput.SetAway(false);
 }
 
 void SceneManager::DrawOverlay()
@@ -650,7 +664,9 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 
 	// 用語集（キーワードのクリックなど、どこからでも開ける）
 	std::string glossId;
-	if (Glossary::TakeRequest(glossId)) m_glossary.Open(glossId);
+	POINT gm = ui.input->GetMousePos();
+	const URect glossFrom = { gm.x - 20.0f, gm.y - 12.0f, 40.0f, 24.0f };   // 押した所から広がる
+	if (Glossary::TakeRequest(glossId)) m_glossary.OpenFrom(glossId, glossFrom);
 	if (m_glossary.IsOpen()) { m_glossary.HandleInput(ui); return true; }
 
 	// 設定パネル（帯のある画面でもタイトルでも、開いている間は他を止める）
@@ -658,7 +674,7 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 	{
 		switch (m_settings.HandleInput(ui))   // 窓の外でやること（窓は頼むだけ）
 		{
-		case SettingsPanel::Action::OpenGlossary:  m_glossary.Open(""); break;
+		case SettingsPanel::Action::OpenGlossary:  m_glossary.OpenFrom("", glossFrom); break;
 		case SettingsPanel::Action::ReturnToTitle: ChangeScene(SceneType::Title); break;
 		case SettingsPanel::Action::Quit:          PostQuitMessage(0); break;
 		default: break;
@@ -671,6 +687,7 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 // 帯のボタンと、帯から開く窓（マップ・持ち物・デッキ、戦闘以外なら合成）。受け取ったら true
 bool SceneManager::HandleTopBarInput(UiContext& ui)
 {
+	if (Popping()) return true;   // 窓が開く・閉じる途中
 	if (HasTopBar())
 	{
 		POINT m = m_uiInput.GetMousePos();
@@ -679,14 +696,14 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 		bool onDeckBtn = click && BarButtonRect(2).has(m);
 
 		// ギアで開閉
-		if (click && BarGearRect().has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_settings.Open(m_currentType != SceneType::Title); return true; }
+		if (click && BarGearRect().has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_settings.Open(m_currentType != SceneType::Title, BarGearRect()); return true; }
 		
 
 		// Map（どの画面でも開ける。フィールドでもイベント・休憩中に先の道を確認できる）
 		if (m_map.IsOpen())   // 「戻る」、またはもう一度マップのボタンで閉じる
 		{
-			if (click && BarButtonRect(0).has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_map.Close(); }
-			else if (click && BackBtnHit(m)) m_map.Close();
+			if (click && BarButtonRect(0).has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_map.Dismiss(); }
+			else if (click && BackBtnHit(m)) m_map.Dismiss();
 			return true;
 		}
 		{
@@ -694,14 +711,14 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 				&& BarButtonRect(0).has(m))
 			{
 				Audio::PlaySE("Assets/Sound/se/click.mp3");
-				m_map.Open(); return true;
+				m_map.Open(BarButtonRect(0)); return true;
 			}
 		}
 
 		// Items（いつでも）
 		if (m_items.IsInventory())
 		{
-			if (clickRel && BackBtnHit(m)) { m_items.Close(); return true; }
+			if (clickRel && BackBtnHit(m)) { m_items.Dismiss(); return true; }
 			if (clickRel) m_items.HandleClick(ui, m, m_currentType != SceneType::Battle);   // 「合成する」で合成へ（戦闘中は押せない）
 			return true;
 		}
@@ -710,14 +727,15 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 				&& BarButtonRect(1).has(m))
 			{
 				Audio::PlaySE("Assets/Sound/se/click.mp3");
-				m_items.OpenInventory(); return true;
+				m_items.OpenInventory(BarButtonRect(1)); return true;
 			}
 		}
 
 		if (onDeckBtn && !m_deck.IsOpen() && !m_items.IsInventory() && !m_map.IsOpen() && !m_items.IsCraft())
 		{
 			Audio::PlaySE("Assets/Sound/se/click.mp3");
-			m_deck.Open(DeckPanel::Mode::View);
+			const URect from = BarButtonRect(2);
+			m_deck.Open(DeckPanel::Mode::View, &from);
 			return true;
 		}
 		if (m_deck.IsOpen())
@@ -972,6 +990,9 @@ void SceneManager::Update(float deltaTime)
 		return true;
 		});
 	RemoveFx::Update(deltaTime);
+	m_settings.Update(deltaTime);
+	m_glossary.Update(deltaTime);
+	m_map.Update(deltaTime);
 	if (m_fadeState == Fade::Out)
 	{
 		m_fadeAlpha += FADE_SPEED * deltaTime;

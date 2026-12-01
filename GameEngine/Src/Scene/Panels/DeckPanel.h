@@ -6,13 +6,16 @@
 #include <vector>
 #include "URect.h"
 #include "UiContext.h"
+#include "PanelPop.h"
 
 class DeckPanel
 {
 public:
     enum class Mode { View, Upgrade };   // 帯の「デッキ」＝見るだけ／休憩の「強化」
-    void Open(Mode mode);
-    void Close();
+    void Open(Mode mode, const URect* from = nullptr);   // from（帯のボタン）から広がる。なければ、すぐ出る（休憩の強化）
+    void Close();                                        // すぐ閉じる
+    void Dismiss();                                      // ボタンへ縮んで閉じる（from がなければ、すぐ閉じる）
+    bool Animating() const { return m_pop.Animating(); }
     bool IsOpen() const { return m_open; }
 
     // クリック・ホイール。戻る（backHit）で閉じたら true（休憩から来ていたら休憩へ戻すのは外）
@@ -40,6 +43,7 @@ private:
     void DrawPreview(UiContext& ui);
 
     bool m_open = false;
+    PanelPop m_pop;                     // 開く・閉じる動き
     Mode m_mode = Mode::View;
     float m_scroll = 0.0f, m_scrollTarget = 0.0f;
     int  m_previewIdx = -1;             // クリックで拡大中のカード（-1=なし）

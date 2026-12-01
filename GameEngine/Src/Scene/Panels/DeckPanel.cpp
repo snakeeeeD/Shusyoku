@@ -9,11 +9,12 @@
 #include "Audio.h"
 #include "Se.h"
 
-void DeckPanel::Open(Mode mode)
+void DeckPanel::Open(Mode mode, const URect* from)
 {
 	m_open = true;
 	m_mode = mode;
 	m_scroll = 0.0f; m_scrollTarget = 0.0f;
+	if (from) m_pop.Open(*from); else m_pop.Reset();
 }
 
 void DeckPanel::Close()
@@ -21,6 +22,13 @@ void DeckPanel::Close()
 	m_open = false;
 	m_mode = Mode::View;
 	m_previewIdx = -1;
+	m_pop.Reset();
+}
+
+void DeckPanel::Dismiss()
+{
+	m_previewIdx = -1;
+	if (!m_pop.Close()) Close();
 }
 
 std::string DeckPanel::TakeUpgraded()
@@ -61,7 +69,7 @@ bool DeckPanel::HandleInput(UiContext& ui, POINT m, bool clickRel, bool backHit)
 		if (backHit)
 		{
 			Audio::PlaySE("Assets/Sound/se/click.mp3");
-			Close();
+			Dismiss();
 			return true;   // 休憩から来ていたら休憩へ戻すのは外
 		}
 
@@ -113,6 +121,7 @@ bool DeckPanel::HandleInput(UiContext& ui, POINT m, bool clickRel, bool backHit)
 void DeckPanel::Update(UiContext& ui, float deltaTime)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
+	if (m_pop.Update(deltaTime)) Close();
 	if (m_open)
 	{
 		m_scrollTarget -= Input::GetPendingWheel() * 0.5f;   // シーンが消費する前に読む（1回だけ）
@@ -130,7 +139,8 @@ void DeckPanel::DrawGrid(UiContext& ui)
 	m_sw = ui.screenW; m_sh = ui.screenH;
 	ID3D11ShaderResourceView* white = TextureManager::Get("white");
 	ui.sprite->DrawSprite(white, 0.0f, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H,
-		0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.8f));          // 暗幕
+		0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.8f * m_pop.Grow()));          // 暗幕
+	m_pop.Begin(ui, { 0.0f, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H });   // 画面いっぱいの一覧
 	DrawCards(ui, false);
 
 	// 強化後表示トグル
@@ -146,6 +156,7 @@ void DeckPanel::DrawGrid(UiContext& ui)
 			36.0f, m_sh - 38.0f, 18.0f, D2D1::ColorF(1, 1, 1));
 
 	ui.text->End();
+	m_pop.End(ui);
 }
 
 // 拡大表示・ホバーの説明（一番手前）
@@ -156,7 +167,7 @@ void DeckPanel::DrawTop(UiContext& ui, bool showTooltip)
 	DrawPreview(ui);   // 全グリッド描画の後＝最前面
 
 	// デッキのキーワード解説（パス外で描く）
-	if (m_previewIdx < 0 && showTooltip)   // 強化の演出中は出さない
+	if (m_previewIdx < 0 && showTooltip && !m_pop.Animating())   // 強化の演出中・開く途中は出さない
 	{
 		int hk = DeckHoverIndex(ui);
 		auto vis = VisibleDeckIndices();
