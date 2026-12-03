@@ -42,9 +42,10 @@ void BattleScene::MaybeStartCamDemo()
 {
     auto& pd = PlayerDataManager::GetData();
     if (pd.tutorialCamera) { Hint::Hold(false); return; }   // 見終わった：ヒントを出してよい
+    if (m_turnCount < 1) return;                             // 1ターン目（0）はカードを使ってもらう（ヒントも普通に出す）
     Hint::Hold(true);                                        // まだ見ていない：デモを先に見せるため、新しいヒントは待たせる
     if (m_camera.DemoActive() || m_camera.Homing()) return;
-    // 始める条件：自分の番（1ターン目から）、ターン表示が消えて、カードを持っていない、出ているヒントが閉じた
+    // 始める条件：自分の番、ターン表示が消えて、カードを持っていない、出ているヒントが閉じた
     if (m_battleResult != BattleResult::None || !m_turnManager.IsPlayerTurn()
         || TurnBanner::IsActive() || m_selectedCardIndex >= 0 || Hint::Current()) return;
     pd.tutorialCamera = true;
@@ -204,7 +205,7 @@ void BattleScene::UpdateAimCamera(float deltaTime)
     }
     else m_camera.AimEnd();
 
-    MaybeStartCamDemo();   // カメラ操作の自動デモ（初回の1ターン目から。どのヒントよりも先）
+    MaybeStartCamDemo();   // カメラ操作の自動デモ（初回の2ターン目）
     m_camera.Update(deltaTime, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ);
 
     m_camera.Apply(m_renderer3D);

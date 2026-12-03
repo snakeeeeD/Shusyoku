@@ -1,4 +1,5 @@
 ﻿#include "EventPanel.h"
+#include "NextButton.h"
 #include "PlayerDataManager.h"
 #include "CardDataBase.h"
 #include "CardVisual.h"
@@ -21,11 +22,17 @@
 #include "GameUtils.h"
 #include <cmath>
 
-void EventPanel::Open(const std::string& id)
+bool EventPanel::s_framed = false;
+
+void EventPanel::Open(const std::string& id, bool preview)
 {
+	Close();   // 前のイベントの演出・この後の行き先を残さない
 	m_open = true;
+	m_preview = preview;
 	m_id = id;
 	m_def = EventDataBase::Roll(id);
+	m_art.Load(m_def.art, PlayerDataManager::GetData().layer);
+	m_time = 0.0f;
 	m_result = -1;
 	m_pick = Pick::None;
 }
@@ -131,25 +138,23 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 	// 選択肢
 	if (ui.input->GetMouseButtonTrigger(0))
 	{
-		if (m_result >= 0)
+		if (m_result >= 0)   // 「先に進む」。画面が変わるまで、この絵のまま
 		{
+			if (!NextButton::Rect().has(ui.input->GetMousePos())) return;
 			Audio::PlaySE("Assets/Sound/se/click.mp3");
 			if (m_pending == Pending::Battle)
 			{
 				m_pending = Pending::None;
-				m_open = false;
 				rq.go = Request::Go::Battle; rq.param = m_battleParam;   // 戦闘へ（準備と切り替えは窓の外）
 			}
 			else if (m_pending == Pending::Shop)
 			{
 				m_pending = Pending::None;
-				m_open = false;
 				rq.go = Request::Go::Shop;
 			}
 			else if (m_pending == Pending::CardSelect)
 			{
 				m_pending = Pending::None;
-				m_open = false;
 				rq.go = Request::Go::CardSelect; rq.param = m_selectMode;
 			}
 			else if (m_pending == Pending::Treasure)
@@ -157,14 +162,13 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 				m_pending = Pending::None;
 				m_id = "treasure_field";   // 財宝マスの中身を開く（呪いを払った後なので、デメリットなしで選ばせる）
 				m_def = EventDataBase::Roll(m_id);
+				m_art.Load(m_def.art, PlayerDataManager::GetData().layer);
 				m_result = -1;
 				m_pick = Pick::None;
 				// m_open は true のまま
 			}
 			else
-			{
-				m_open = false;
-			}
+				rq.go = m_preview ? Request::Go::Close : Request::Go::Map;
 		}
 		else
 		{
@@ -201,6 +205,7 @@ void EventPanel::Update(UiContext& ui, float deltaTime)
 	m_sw = ui.screenW; m_sh = ui.screenH;
 	if (m_open)   // イベント中の揺れと表示HP（戦闘中は BattleScene が自前で回す）
 	{
+		m_time += deltaTime;
 		ScreenShake::Update(deltaTime);
 		if (m_hpDisplay >= 0.0f)
 			m_hpDisplay = HpBar::StepDisplay(m_hpDisplay, PlayerDataManager::GetData().hp, deltaTime);
@@ -260,9 +265,16 @@ void EventPanel::Update(UiContext& ui, float deltaTime)
 
 void EventPanel::ChoiceRect(int i, float& x, float& y, float& w, float& h) const
 {
-	w = 560.0f; h = 58.0f;   // 2段（行動／結果）が入る高さ
-	x = m_sw / 2.0f - w / 2.0f;
-	y = 280.0f + i * 72.0f;
+	const URect c = Column();
+	const int n = (int)m_def.choices.size();
+	w = c.w; h = 60.0f;      // 2段（行動／結果）が入る高さ
+	x = c.x;
+	y = c.y + c.h - (n - i) * 72.0f + 12.0f;   // 下にそろえる
+}
+
+URect EventPanel::Column() const
+{
+	return s_framed ? URect{ 620.0f, 96.0f, 560.0f, 536.0f } : URect{ 660.0f, 92.0f, 540.0f, 556.0f };
 }
 
 void EventPanel::ApplyOutcomes(const EventChoice& c)
@@ -350,13 +362,13 @@ void EventPanel::DrawChoices(UiContext& ui)
 	POINT mp = ui.input->GetMousePos();
 	int n = (int)e->choices.size();
 	bool result = (m_result >= 0);
-	URect p = PanelRect(n, result ? (int)m_gains.size() : 0);
-	{   // ダメージを受けた時の揺れ（ScreenShakeはワールド単位なのでピクセルに換算）
-		float sx, sz; ScreenShake::GetOffset(sx, sz);
-		p.x += sx * 40.0f; p.y += sz * 40.0f;
-	}
+	URect p = Column();
+	float sx, sz; ScreenShake::GetOffset(sx, sz);   // ダメージを受けた時の揺れ（ScreenShakeはワールド単位なのでピクセルに換算）
+	sx *= 40.0f; sz *= 40.0f;
+	p.x += sx; p.y += sz;
 	float cx = p.x + p.w / 2.0f;
-	const float bnW = 440.0f, bnH = 80.0f, bnY = p.y - 40.0f;   // タイトルの布バナー（窓の上端に乗せる）
+	const float bnW = 440.0f, bnH = 80.0f, bnY = p.y - 4.0f;    // タイトルの布バナー
+	const float textY = p.y + 96.0f;                            // 説明・結果の文
 
 	// 選択肢の文を「行動」と「結果（…）」に分ける（events.jsonは書き換えずに2段表示）
 	auto splitLabel = [](const std::wstring& s, std::wstring& act, std::wstring& eff) {
@@ -368,11 +380,16 @@ void EventPanel::DrawChoices(UiContext& ui)
 
 	// ---- スプライト ----
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f,
-		XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));
-	UiWindow::Draw(ui.sprite, white, p.x, p.y, p.w, p.h);
+	m_art.DrawFull(ui, m_time, sx, sz);
+	if (s_framed)   // 窓の中、左に額縁の絵
+	{
+		ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f, XMFLOAT4(0.03f, 0.03f, 0.06f, 0.72f));
+		UiWindow::Draw(ui.sprite, white, 70.0f + sx, 118.0f + sz, 1140.0f, 540.0f);
+		URect a = ArtFrame(); a.x += sx; a.y += sz;
+		ui.sprite->DrawSprite(white, a.x - 3.0f, a.y - 3.0f, a.w + 6.0f, a.h + 6.0f, 0.0f, XMFLOAT4(0.75f, 0.61f, 0.33f, 1.0f));
+		m_art.DrawFramed(ui, a);
+	}
 	ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), cx - bnW / 2.0f, bnY, bnW, bnH, 0.0f, XMFLOAT4(1, 1, 1, 1));
-	ui.sprite->DrawSprite(white, cx - 280.0f, p.y + 166.0f, 560.0f, 2.0f, 0.0f, XMFLOAT4(0.85f, 0.7f, 0.3f, 0.5f));   // 説明と選択肢の区切り
 
 	if (m_result < 0)
 	{
@@ -390,7 +407,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 				ui.sprite->DrawSprite(white, x + 6, yy + 6, w - 12, h - 12, 0.0f, XMFLOAT4(0.55f, 0.45f, 0.75f, 0.45f)); // ホバー強調
 		}
 	}
-	else   // 結果：受け取った物の一覧＋「クリックで進む」のピル
+	else   // 結果：受け取った物の一覧
 	{
 		for (int i = 0; i < (int)m_gains.size(); i++)
 		{
@@ -428,7 +445,6 @@ void EventPanel::DrawChoices(UiContext& ui)
 				HpBar::Draw(ui.sprite, white, r.x + 150.0f, r.y + 14.0f, r.w - 164.0f, 16.0f, bar, ui.time);
 			}
 		}
-		UiWindow::Draw(ui.sprite, white, cx - 120.0f, p.y + p.h - 64.0f, 240.0f, 40.0f);
 	}
 	ui.sprite->End();
 
@@ -439,8 +455,8 @@ void EventPanel::DrawChoices(UiContext& ui)
 
 	if (m_result < 0)
 	{
-		ui.text->DrawTextCentered(ToWString(e->desc).c_str(), cx, p.y + 60.0f, 560.0f, 19.0f,
-			D2D1::ColorF(0.92f, 0.92f, 0.92f), 90.0f);
+		ui.text->DrawTextCentered(ToWString(e->desc).c_str(), cx, textY, p.w + 40.0f, 20.0f,
+			D2D1::ColorF(0.95f, 0.95f, 0.95f), 110.0f);
 		for (int i = 0; i < n; i++)
 		{
 			float x, y, w, h; ChoiceRect(i, x, y, w, h);
@@ -462,8 +478,8 @@ void EventPanel::DrawChoices(UiContext& ui)
 	}
 	else
 	{
-		ui.text->DrawTextCentered(ToWString(e->choices[m_result].result).c_str(), cx, p.y + 60.0f,
-			560.0f, 21.0f, D2D1::ColorF(0.8f, 1.0f, 0.8f), 90.0f);
+		ui.text->DrawTextCentered(ToWString(e->choices[m_result].result).c_str(), cx, textY,
+			p.w + 40.0f, 21.0f, D2D1::ColorF(0.8f, 1.0f, 0.8f), 110.0f);
 		for (int i = 0; i < (int)m_gains.size(); i++)
 		{
 			const auto& g = m_gains[i];
@@ -487,10 +503,9 @@ void EventPanel::DrawChoices(UiContext& ui)
 					13.0f, D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 1.5f);
 			}
 		}
-		ui.text->DrawTextCentered(L"クリックで進む", cx, p.y + p.h - 64.0f, 240.0f, 17.0f,
-			D2D1::ColorF(0.9f, 0.9f, 0.85f), 40.0f);
 	}
 	ui.text->End();
+	if (result) NextButton::Draw(ui, m_lastHoverKey);
 	// 受け取った物の説明（ホバー）：素材・レリックはゲーム中と同じ説明窓、カードは拡大＋キーワード
 	if (result)
 		for (int i = 0; i < (int)m_gains.size(); i++)
@@ -499,14 +514,13 @@ void EventPanel::DrawChoices(UiContext& ui)
 			URect r = GainRect(i, p);
 			if (!r.has(mp)) continue;
 			if (g.kind == "material" || g.kind == "relic")
-				ItemTooltip::Draw(ui.sprite, ui.text, white, g.id, r.x + r.w + 12.0f, r.y, m_sw, m_sh);
+				ItemTooltip::Draw(ui.sprite, ui.text, white, g.id, r.x - 312.0f, r.y, m_sw, m_sh);   // 欄の左（絵の上）
 			else if (g.kind == "card")
 				if (const CardData* d = CardDataBase::Get(g.id))
 				{
 					const float s = 1.4f;
 					float w = CardVisual::CARD_W * s, h = CardVisual::CARD_H * s;
-					float tx = r.x + r.w + 16.0f, ty = r.y + r.h / 2.0f - h / 2.0f;
-					if (tx + w > m_sw - 6.0f) tx = r.x - 16.0f - w;   // 右に入らなければ左
+					float tx = r.x - 16.0f - w, ty = r.y + r.h / 2.0f - h / 2.0f;   // 欄の左（絵の上）
 					if (ty < 46.0f) ty = 46.0f;
 					float bx = tx - CardVisual::CARD_W * (1 - s) / 2.0f, by = ty - CardVisual::CARD_H * (1 - s) / 2.0f;
 					ui.sprite->Begin();  ui.DrawCard(d, bx, by, s, false); ui.sprite->End();
@@ -516,7 +530,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 			break;
 		}
 
-	// 選択肢で手に入るカードを、窓の右に実物で見せる（隣の文字より手前に出すので最後に描く）
+	// 選択肢で手に入るカードを、欄の左（絵の上）に実物で見せる（隣の文字より手前に出すので最後に描く）
 	if (m_result < 0)
 		for (int i = 0; i < n; i++)
 		{
@@ -530,8 +544,9 @@ void EventPanel::DrawChoices(UiContext& ui)
 			if (cards.empty()) break;
 
 			const float s = 1.4f, cw = CardVisual::CARD_W * s, ch = CardVisual::CARD_H * s, gap = 12.0f;
-			float tx = p.x + p.w + 16.0f, ty = y + h / 2.0f - ch / 2.0f;
-			if (ty < 46.0f) ty = 46.0f;
+			float tx = x - 16.0f - ((int)cards.size() * (cw + gap) - gap), ty = y + h / 2.0f - ch / 2.0f;
+			if (ty < 78.0f) ty = 78.0f;
+			if (ty + ch > m_sh - 8.0f) ty = m_sh - 8.0f - ch;   // 選択肢は下寄りなので、下にはみ出さない
 			bool curse = false;
 			for (int k = 0; k < (int)cards.size(); k++)
 			{

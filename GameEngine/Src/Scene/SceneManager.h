@@ -17,7 +17,8 @@
 
 #include "TitleScene.h"
 #include "BattleScene.h"
-#include "FieldScene.h"
+#include "RoomScene.h"
+#include "FieldMap.h"
 #include "ShopScene.h"
 #include "ResultScene.h"
 #include "URect.h"
@@ -128,9 +129,15 @@ private:
     void DrawItemTooltip(const std::string& id, POINT mp);
 
 
-    void FinishRest();   // 休憩を終える（休憩・デッキ・合成を閉じて保存）
     void OpenRest();
-    void SyncOpenNode();   // イベント・休憩の途中を覚え、つづきから開き直す
+    bool CanCraft() const;                    // 合成できる画面か（戦闘中は勝った後だけ）
+    const wchar_t* TravelBlock() const;       // マップで次のマスへ進めない理由（nullptr＝進める。L""＝進めないが、理由は書かない）
+    void Travel(int col, int row);            // マップの窓で、次のマスを押した
+    FieldMap::Battle m_nextBattle;            // 次に始める戦闘
+    void Proceed();                           // 「先に進む」：マップを開く（クイックプレイは次の戦闘へ）
+    void EnterRoom();                         // 部屋に入った：旅立ち・イベント・休憩を開く
+    void SyncOpenNode();                      // イベント・休憩の途中を覚える（つづきから開き直す）
+    bool m_autoMap = false;                   // 部屋に何も無ければ、入った時に1回マップを開く
 
     float m_craftFxTimer = 0.0f;         // >0の間 演出再生
     std::string m_craftFxCard;           // 完成カードID

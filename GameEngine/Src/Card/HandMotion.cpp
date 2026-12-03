@@ -38,7 +38,7 @@ HandMotion::Pose HandMotion::Slot(int i, int count, int hovered, int selected, f
 
 void HandMotion::Follow(CardAnimState& a, const Pose& goal, float posSpeed, float dt, const HandSpring& sp, bool movePos)
 {
-    if (!g_animTune.handSpring)
+    if (!sp.on)
     {
         Ease(a.currentScale, goal.scale, SPEED, dt);
         Ease(a.currentRot, goal.rot, SPEED, dt);
@@ -57,7 +57,7 @@ void HandMotion::Follow(CardAnimState& a, const Pose& goal, float posSpeed, floa
 
 void HandMotion::Kick(CardAnimState& a, const HandSpring& sp)
 {
-    if (g_animTune.handSpring) a.velRot += (rand() % 2 ? 1.0f : -1.0f) * sp.kick;
+    if (sp.on) a.velRot += (rand() % 2 ? 1.0f : -1.0f) * sp.kick;
 }
 
 void HandMotion::Rest(CardAnimState& a) { a.velX = a.velY = a.velScale = a.velRot = 0.0f; }

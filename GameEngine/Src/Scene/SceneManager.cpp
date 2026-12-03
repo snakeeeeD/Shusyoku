@@ -1,4 +1,6 @@
 ﻿#include "SceneManager.h"
+#include <cstdlib>
+#include <ctime>
 #include "EffectDataBase.h"
 #include "EnemyDataBase.h"
 #include "CardDataBase.h"
@@ -8,6 +10,7 @@
 #include "PlayerDataManager.h"
 #include "EncounterDataBase.h"
 #include "EditorHub.h" 
+#include "RunDebug.h"
 #include "TerrainDataBase.h"
 #include "MaterialDataBase.h"
 #include "RelicManager.h"
@@ -68,6 +71,7 @@ bool SceneManager::Init(ID3D11Device* device, ID3D11DeviceContext* context, int 
 
 	TextureManager::Init(device);
 	Audio::Init();
+	srand((unsigned int)time(nullptr));   // 乱数の種（起動ごとに変える）
 	EnemyDataBase::Init();
 	EncounterDataBase::Init();
 	CardDataBase::Init();
@@ -131,27 +135,33 @@ void SceneManager::ChangeScene(SceneType type, std::function<void()> onBlack)
 void SceneManager::DoChangeScene(SceneType type)
 {
 	Hint::Clear();
+	m_map.Close();              // マップの窓から次のマスへ移ってきた
 	m_cardReward.Close();       // 戦闘から暗いまま移ってきた、報酬の一覧とカード獲得の窓
 	m_rewardList.Close();
 	m_bossRelic.Close();
 	RemoveFx::Clear();
 	CardTooltip::ClearHeld();   // 暗転中に前のシーンが覚え直した説明も、ここで消す（次のシーンに残さない）
 
+	m_event.Close(); m_rest.End();   // 前の部屋のイベント・休憩
+
 	if (type == SceneType::Title)
 	{
 		QuickPlay::End();   // タイトルへ戻る時は必ず終了（本編の状態に戻す）
-		m_map.Close(); m_deck.Close(); m_items.Close(); CardGainFx::Clear(); IconGainFx::Clear(); RelicLabelFx::Clear();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
-		m_event.Close(); m_rest.End();   // イベント・休憩の途中で戻った
+		m_deck.Close(); m_items.Close(); CardGainFx::Clear(); IconGainFx::Clear(); RelicLabelFx::Clear();   // 帯から開いた窓は閉じる（タイトルには帯が無く、閉じられなくなるため）
 	}
 	if (QuickPlay::Active() && type == SceneType::Field)
-		type = QuickPlay::NextScene();                // 「フィールドへ戻る」を次の戦闘か結果画面に読み替える
+	{
+		type = QuickPlay::NextScene();                // 「フィールドへ戻る」を次の戦闘・休憩・結果画面に読み替える
+		if (type == SceneType::Field) QuickPlay::TakeRest();
+	}
+	else if (type == SceneType::Field)   // 戦闘の途中でやめていた：もう一度その戦闘へ
+	{
+		FieldMap::Ensure();
+		if (FieldMap::ResumeBattle(m_nextBattle)) type = SceneType::Battle;
+	}
 
 	// 削除前に必要な情報を取得
-	std::string battleEnemyId;
-	int battleSeed = 0;
-	int battleOverflow = 0;
-	int battleTier = 1;
-	EncCategory battleCategory = EncCategory::Normal;
+	FieldMap::Battle battle;
 	bool resultCleared = false;
 	if (type == SceneType::Result)
 	{
@@ -185,16 +195,8 @@ void SceneManager::DoChangeScene(SceneType type)
 	}
 	if (type == SceneType::Battle)
 	{
-
-		if (auto field = dynamic_cast<FieldScene*>(m_currentScene))
-		{
-			battleEnemyId = field->GetCurrentBattleEnemyId();
-			battleSeed = field->GetCurrentBattleSeed();
-			battleOverflow = field->GetCurrentBattleOverflow();
-			battleCategory = field->GetCurrentBattleCategory();
-			battleTier = field->GetCurrentBattleTier();
-		}
-		if (QuickPlay::Active()) QuickPlay::TakeBattle(battleEnemyId, battleCategory);
+		if (QuickPlay::Active()) QuickPlay::TakeBattle(battle.enemyId, battle.category);
+		else battle = m_nextBattle;
 	}
 
 	// 古いシーンを削除
@@ -226,14 +228,14 @@ void SceneManager::DoChangeScene(SceneType type)
 		case SceneType::Battle:
 		{
 			auto scene = new BattleScene();
-			if (!battleEnemyId.empty()) scene->SetEnemyId(battleEnemyId);
-			scene->SetBattleSeed(battleSeed);
-			scene->SetOverflow(battleOverflow);
-			scene->SetCategory(battleCategory);
-			scene->SetTier(battleTier);
+			if (!battle.enemyId.empty()) scene->SetEnemyId(battle.enemyId);
+			scene->SetBattleSeed(battle.seed);
+			scene->SetOverflow(battle.overflow);
+			scene->SetCategory(battle.category);
+			scene->SetTier(battle.tier);
 
 			scene->onChangeScene = [this](SceneType type) { ChangeScene(type); };
-			const bool boss = (battleCategory == EncCategory::Boss);
+			const bool boss = (battle.category == EncCategory::Boss);
 			scene->onRewards = [this, boss]() {
 				m_rewardList.Open(true);
 				if (boss) Audio::PlayBGM("Assets/Sound/bgm/boss_win.mp3");   // ボスの勝利の曲（フィールドへ移るまで）
@@ -243,17 +245,15 @@ void SceneManager::DoChangeScene(SceneType type)
 		}
 		case SceneType::Field:
 		{
-			auto scene = new FieldScene();
-			scene->onChangeScene = [this](SceneType type) { ChangeScene(type); };
-			scene->onRest = [this]() { OpenRest(); };
-			scene->onEvent = [this](const std::string& id) { m_event.Open(id); };
+			auto scene = new RoomScene();
+			scene->onProceed = [this]() { Proceed(); };
 			m_currentScene = scene;
 			break;
 		}
 		case SceneType::Shop:
 		{
 			auto scene = new ShopScene();
-			scene->onChangeScene = [this](SceneType type) { ChangeScene(type); };
+			scene->onProceed = [this]() { Proceed(); };
 			m_currentScene = scene;
 			break;
 		}
@@ -287,7 +287,7 @@ void SceneManager::DoChangeScene(SceneType type)
 	case SceneType::Title:
 	case SceneType::QuickSelect: Audio::PlayBGM("Assets/Sound/bgm/Title.mp3"); break;   // クイックは、切った曲を鳴らし直す
 	case SceneType::Battle:
-		if (battleCategory == EncCategory::Boss) Audio::PlayBGM("Assets/Sound/bgm/boss.mp3");
+		if (battle.category == EncCategory::Boss) Audio::PlayBGM("Assets/Sound/bgm/boss.mp3");
 		else PlayGeneralBGM();
 		break;
 	case SceneType::Field:
@@ -299,26 +299,25 @@ void SceneManager::DoChangeScene(SceneType type)
 	}
 
 	// 初めての画面のチュートリアル（1回だけ。中身は Tutorials.h）
-	if (type == SceneType::Field)      ShowTutorialOnce(TutorialId::Field);
+	if (type == SceneType::Field)      EnterRoom();
 	if (type == SceneType::Battle)     ShowTutorialOnce(TutorialId::Battle);
 	if (type == SceneType::Shop)       ShowTutorialOnce(TutorialId::Shop);
 }
 
 void SceneManager::Draw()
 {
-	if (auto field = dynamic_cast<FieldScene*>(m_currentScene))
-		field->SetHoverEnabled(!AnyModalOpen());   // 窓が開いている間は後ろのマスを反応させない（イベント中も）
+	if (auto room = dynamic_cast<RoomScene*>(m_currentScene)) room->SetIdle(!AnyModalOpen());
 	UiContext ui = Ui();
 	if (m_currentScene) m_currentScene->Draw();
 	const bool covered = m_map.IsOpen() || m_items.IsInventory() || m_deck.IsOpen();   // 帯の窓が、後ろの窓を隠している
 	if (covered) DrawBehindPanels(ui, true);
-	if (m_items.IsInventory()) m_items.Draw(ui, m_currentType != SceneType::Battle);
-	if (m_map.IsOpen()) m_map.Draw(ui);
+	if (m_items.IsInventory()) m_items.Draw(ui, CanCraft());
+	if (m_map.IsOpen()) { const wchar_t* why = TravelBlock(); m_map.Draw(ui, !why, why); }
 	bool fading = (m_fadeState != Fade::None);
 	if (HasTopBar()) DrawOverlay();   // 暗転中も描く（消すと、暗くなる前に帯だけ消えて見える。暗幕は最後に上から掛かる）
 	if (!covered) DrawBehindPanels(ui, false);
 	if (m_items.IsCraft()) m_items.Draw(ui, true);
-	if (!Popping() && (covered || m_rest.IsShown() || m_items.IsCraft())) DrawBackButton();
+	if (!Popping() && (covered || m_items.IsCraft())) DrawBackButton();
 	if (m_craftFxTimer > 0.0f) DrawCraftFx();  
 	if (HasTopBar()) { DrawRelicBar(); if (!fading) DrawBarTips(); }
 	if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->DrawTopEffects();   // UI・帯より上の演出（まるのみの顎）と、その上の GAME OVER
@@ -356,13 +355,13 @@ void SceneManager::Draw()
 void SceneManager::DrawBehindPanels(UiContext& ui, bool covered)
 {
 	m_uiInput.SetAway(covered);
-	if (m_event.IsOpen()) m_event.Draw(ui);
+	if (m_rest.IsShown()) m_rest.Draw(ui);
+	if (m_event.IsOpen()) m_event.Draw(ui);   // 休憩中に試しに開いた時は、休憩の手前
 	if (!m_items.IsCraft())
 	{
 		if (m_rewardList.IsOpen()) m_rewardList.Draw(ui);
 		if (m_cardReward.IsOpen()) m_cardReward.Draw(ui);
 		if (m_bossRelic.IsOpen()) m_bossRelic.Draw(ui);
-		if (m_rest.IsShown()) m_rest.Draw(ui, !covered && !m_tutorial.IsOpen());   // チュートリアル中は説明なし
 	}
 	m_uiInput.SetAway(false);
 }
@@ -477,11 +476,14 @@ void SceneManager::DrawImGui()
 {
 #ifdef _DEBUG
 
-	// イベントエディタの「Save & Open in Game」
+	// イベントエディタの「Save & Open in Game」：今の画面の上に開く（報酬の窓などと重なる間は待つ）
 	std::string editorEvent;
-	if (EditorHub::ConsumeOpenEvent(editorEvent))
+	const bool canPreview = HasTopBar() && m_currentType != SceneType::Result && m_fadeState == Fade::None
+		&& !m_rewardList.IsOpen() && !m_cardReward.IsOpen() && !m_bossRelic.IsOpen();
+	if (canPreview && EditorHub::ConsumeOpenEvent(editorEvent))
 	{
-		m_event.Open(editorEvent);
+		m_map.Close();
+		m_event.Open(editorEvent, true);
 	}
 
 	ImGui::Begin("Debug");
@@ -496,6 +498,7 @@ void SceneManager::DrawImGui()
 				PlayerDataManager::Save();
 			}
 			ImGui::Checkbox(u8"録画用：説明とターン表示を隠す", &CardTooltip::s_debugHide);   // カード・敵・マスの説明
+			ImGui::Checkbox(u8"イベント：絵を額縁で見せる（A案）", &EventPanel::s_framed);
 
 			auto& pd = PlayerDataManager::GetData();
 			float mv = pd.masterVolume, bv = pd.bgmVolume;
@@ -540,6 +543,12 @@ void SceneManager::DrawImGui()
 						PlayerDataManager::AddRelic(id);
 			}                                   
 
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Run"))   // 歩数・イベント・層ジャンプ・素材（どの画面でも）
+		{
+			RunDebug::Draw([this](SceneType t) { ChangeScene(t); });
 			ImGui::EndTabItem();
 		}
 
@@ -702,6 +711,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 		{
 			if (click && BarButtonRect(0).has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_map.Dismiss(); }
 			else if (click && BackBtnHit(m)) m_map.Dismiss();
+			else if (int c, r; !TravelBlock() && m_map.HandleClick(ui, c, r)) Travel(c, r);
 			return true;
 		}
 		{
@@ -717,7 +727,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 		if (m_items.IsInventory())
 		{
 			if (clickRel && BackBtnHit(m)) { m_items.Dismiss(); return true; }
-			if (clickRel) m_items.HandleClick(ui, m, m_currentType != SceneType::Battle);   // 「合成する」で合成へ（戦闘中は押せない）
+			if (clickRel) m_items.HandleClick(ui, m, CanCraft());   // 「合成する」で合成へ（戦闘中は押せない。勝った後は押せる）
 			return true;
 		}
 		{
@@ -744,7 +754,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 		}
 	}
 
-	if (HasTopBar() && m_currentType != SceneType::Battle)
+	if (HasTopBar() && CanCraft())
 	{
 		POINT m = m_uiInput.GetMousePos();
 		bool click = m_uiInput.GetMouseButtonTrigger(0);
@@ -761,6 +771,13 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 		}
 	}
 	return false;
+}
+
+// 合成できる画面：戦闘中以外。戦闘も、勝った後（報酬の画面）はできる（マスを移らなくても合成できる）
+bool SceneManager::CanCraft() const
+{
+	if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) return b->GetBattleResult() == BattleResult::Win;
+	return true;
 }
 
 // カード獲得の窓を開く（報酬の一覧・イベントから）。canReturn＝一覧へ戻れる
@@ -822,7 +839,11 @@ bool SceneManager::HandleRewardListInput(UiContext& ui)
 		break;
 	case RewardListPanel::Result::OpenRelic: m_bossRelic.Open(m_rewardList.RelicOptions()); break;
 	case RewardListPanel::Result::Proceed:
-		if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->LeaveAfterWin();   // 一覧は暗いまま残し、画面が変わる時に閉じる
+		if (auto b = dynamic_cast<BattleScene*>(m_currentScene))
+		{
+			if (b->WonNotLast() && !QuickPlay::Active()) Proceed();   // マップで次のマスを選ぶ（一覧は後ろに残す）
+			else b->LeaveAfterWin();   // 一覧は暗いまま残し、画面が変わる時に閉じる
+		}
 		else m_rewardList.FadeOut();
 		break;
 	default: break;
@@ -833,38 +854,46 @@ bool SceneManager::HandleRewardListInput(UiContext& ui)
 // フィールドから開く窓：休憩・イベント。受け取ったら true
 bool SceneManager::HandleFieldPanelInput(UiContext& ui)
 {
-	if (m_rest.IsShown())
-	{
-		switch (m_rest.HandleInput(ui, BackBtnHit(m_uiInput.GetMousePos())))   // 窓の外でやること（窓は頼むだけ）
-		{
-		case RestPanel::Action::Finish:  FinishRest(); break;   // 回復した・戻る
-		case RestPanel::Action::Upgrade: m_rest.Hide(); m_deck.Open(DeckPanel::Mode::Upgrade); break;
-		default: break;
-		}
-		return true;
-	}
-
 	if (m_event.IsOpen())
 	{
 		EventPanel::Request rq = m_event.HandleInput(ui);   // 窓の外でやること（窓は頼むだけ）
 		auto& pd = PlayerDataManager::GetData();
-		if (pd.startBlessing && m_event.Chosen()) { pd.startBlessing = false; PlayerDataManager::Save(); }   // 旅立ち：選んだら済み
+		const bool preview = m_event.IsPreview();           // 編集ツールから試しに開いた
+		if (pd.startBlessing && m_event.Chosen() && !preview) { pd.startBlessing = false; PlayerDataManager::Save(); }   // 旅立ち：選んだら済み
 		if (!rq.showCards.empty())                          // 呪いなど、手に入る瞬間を見せる
 		{
 			for (auto& c : rq.showCards) m_craftFxQueue.push_back({ c, false });
 			PlayNextCardFx();
 		}
+		if (preview && QuickPlay::Active() && (rq.go == EventPanel::Request::Go::Battle || rq.go == EventPanel::Request::Go::Shop))
+			rq.go = EventPanel::Request::Go::Close;         // クイックプレイにはマップが無く、移ると戻れない
 		switch (rq.go)
 		{
 		case EventPanel::Request::Go::Battle:
 		{
 			EncCategory cat = (rq.param == "event") ? EncCategory::Event : EncCategory::Normal;
-			if (auto field = dynamic_cast<FieldScene*>(m_currentScene)) field->SetupEventBattle(cat, rq.param);
+			m_nextBattle = FieldMap::EventBattle(cat, rq.param);
 			ChangeScene(SceneType::Battle);
 			break;
 		}
+		case EventPanel::Request::Go::Map:        Proceed(); break;
+		case EventPanel::Request::Go::Close:      // 戦闘・ショップ・休憩はそのまま続き、部屋は元のイベントを開き直す
+			m_event.Close();
+			if (m_currentType == SceneType::Field && !m_rest.Active()) EnterRoom();
+			break;
 		case EventPanel::Request::Go::Shop:       ChangeScene(SceneType::Shop); break;
 		case EventPanel::Request::Go::CardSelect: m_cardMode = rq.param; OpenCardReward(CardChoices::Make(rq.param), false); break;
+		default: break;
+		}
+		return true;
+	}
+
+	if (m_rest.IsShown())
+	{
+		switch (m_rest.HandleInput(ui))   // 窓の外でやること（窓は頼むだけ）
+		{
+		case RestPanel::Action::Proceed: Proceed(); break;
+		case RestPanel::Action::Upgrade: m_rest.Hide(); m_deck.Open(DeckPanel::Mode::Upgrade); break;
 		default: break;
 		}
 		return true;
@@ -1019,17 +1048,20 @@ void SceneManager::Update(float deltaTime)
 		if (m_fadeAlpha <= 0.0f) { m_fadeAlpha = 0.0f; m_fadeState = Fade::None; }
 	}
 
-	// ランの始めの「旅立ち」：マップが見えて（暗転が明けて）、マップの説明を閉じてから開く
-	if (PlayerDataManager::GetData().startBlessing && !m_event.IsOpen() && !m_tutorial.Active()
-		&& m_fadeState == Fade::None && dynamic_cast<FieldScene*>(m_currentScene))
-		m_event.Open("run_start");
-
 	SyncOpenNode();
 
 	// 報酬を受け取る途中でゲームを閉じていた：フィールドで続きを開く
 	if (!PlayerDataManager::GetData().rewards.empty() && !m_rewardList.IsOpen() && !m_event.IsOpen() && !m_tutorial.Active()
-		&& m_fadeState == Fade::None && dynamic_cast<FieldScene*>(m_currentScene))
+		&& m_fadeState == Fade::None && m_currentType == SceneType::Field)
 		m_rewardList.Open(false);
+
+	// 部屋に何も無い（つづきから始めて、もう選び終わっている）：マップを開く。初めてマップで進める時は説明
+	if (m_autoMap && m_currentType == SceneType::Field && m_fadeState == Fade::None && !m_rewardList.IsOpen())   // 残っていた報酬は、受け取り終わるまで待つ
+	{
+		m_autoMap = false;
+		if (!AnyModalOpen()) Proceed();
+	}
+	if (m_map.IsOpen() && !m_map.Animating() && !TravelBlock()) ShowTutorialOnce(TutorialId::Field);
 
 	m_uiTime += deltaTime;
 
@@ -1046,10 +1078,11 @@ void SceneManager::Update(float deltaTime)
 			m_craftFxTimer = 0.0f;
 			CardGainFx::Start(m_craftFxCard, m_screenWidth / 2.0f, 280.0f, m_craftFxForge ? 1.3f : 1.2f, false);   // 演出の後、デッキへ飛ぶ
 			if (!m_craftFxQueue.empty()) PlayNextCardFx();   // 続きのカード
-			else if (m_rest.Active())                           // 休憩での強化は演出後に終了
+			else if (m_rest.Active() && m_deck.IsOpen())        // 休憩での強化：演出の後、休憩の画面に戻る
 			{
-				if (m_rest.UpgradeDone()) FinishRest();
-				else { m_deck.Close(); m_rest.Show(); }         // 鍛冶の寝袋：休憩に戻って、回復もできる
+				m_rest.UpgradeDone();
+				m_deck.Close();
+				m_rest.Show();
 			}
 		}
 	}
@@ -1058,6 +1091,7 @@ void SceneManager::Update(float deltaTime)
 	m_deck.Update(ui, deltaTime);   // デッキ：スクロール（ホイールを読むのはイベントより先）
 	m_items.Update(ui, deltaTime, m_mDrag);   // 合成の下の一覧のスクロール（ドラッグ中ははみ出しを戻さない）
 
+	m_rest.Update(deltaTime);
 	m_event.Update(ui, deltaTime);   // イベント：揺れ・表示HP・変わる演出・カード選択の一覧（デッキ閲覧の後でホイールを読む）
 	m_cardReward.Update(deltaTime);
 	m_rewardList.Update(deltaTime);
@@ -1095,39 +1129,78 @@ void SceneManager::DrawItemTooltip(const std::string& id, POINT mp)
 		(float)mp.x + 16.0f, (float)mp.y + 8.0f, m_screenWidth, m_screenHeight, false);
 }
 
+const wchar_t* SceneManager::TravelBlock() const
+{
+	auto& pd = PlayerDataManager::GetData();
+	if (QuickPlay::Active() || !FieldMap::Exists()) return L"";
+	if (m_fadeState != Fade::None || m_craftFxTimer > 0.0f || m_tutorial.Active()) return L"";
+	if (auto b = dynamic_cast<BattleScene*>(m_currentScene))
+	{
+		if (b->GetBattleResult() == BattleResult::None) return L"";
+		if (!b->WonNotLast() || !m_rewardList.IsOpen()) return L"";
+	}
+	if (pd.startBlessing) return L"旅立ちの品を選ぶと進める";
+	if (m_event.IsOpen() && !m_event.Finished()) return L"イベントを選び終わると進める";
+	for (auto& r : pd.rewards) if (r.kind == "bossRelic") return L"ボスのレリックを選ぶと進める";
+	return nullptr;
+}
+
+// 取っていない報酬・終わったイベント・休憩は、置いていく
+void SceneManager::Travel(int col, int row)
+{
+	auto& pd = PlayerDataManager::GetData();
+	if (m_rewardList.IsOpen()) m_rewardList.Abandon();
+	pd.rewards.clear();
+	m_cardReward.Close();
+	if (m_rest.Active()) m_rest.Leave();
+
+	const FieldMap::Step s = FieldMap::Enter(col, row);
+	Se::Play(Se::StepFile(true), 0.2f);   // ざっざっざ
+	if (pd.fieldSteps <= 0) Hint::Request("steps");
+	pd.openNode = (s.go == FieldMap::Step::Go::Rest) ? "rest" : s.eventId;   // 部屋で開くもの（EnterRoom）
+	PlayerDataManager::Save();
+	switch (s.go)
+	{
+	case FieldMap::Step::Go::Battle: m_nextBattle = s.battle; ChangeScene(SceneType::Battle); break;
+	case FieldMap::Step::Go::Shop:   ChangeScene(SceneType::Shop); break;
+	case FieldMap::Step::Go::Rest:
+	case FieldMap::Step::Go::Event:  ChangeScene(SceneType::Field); break;
+	default: if (m_currentType == SceneType::Field) m_rewardList.Close(); break;   // 通ったマス：マップは開いたまま、印だけ動く
+	}
+}
+
+void SceneManager::Proceed()
+{
+	if (QuickPlay::Active()) ChangeScene(SceneType::Field);   // マップが無い。次の戦闘などに読み替わる（DoChangeScene）
+	else m_map.Open(BarButtonRect(0));
+}
+
 void SceneManager::OpenRest()
 {
 	m_rest.Open();
 	Audio::PlayBGM("Assets/Sound/bgm/Rest.mp3");
 }
 
-// イベント・休憩は、開く前に「通った」と保存される。選び終わるまで名前をセーブに残し、途中でやめていたら開き直す
+// 部屋に入った（暗転の中で開くので、明けた時にはもう出ている）
+void SceneManager::EnterRoom()
+{
+	auto& pd = PlayerDataManager::GetData();
+	if (pd.startBlessing)                     m_event.Open("run_start");   // ランの始めの「旅立ち」
+	else if (pd.openNode == "rest")           OpenRest();
+	else if (EventDataBase::Get(pd.openNode)) m_event.Open(pd.openNode);
+	else                                      pd.openNode.clear();          // 何も無い／もう無いイベント
+	m_autoMap = !m_event.IsOpen() && !m_rest.Active();
+}
+
+// イベント・休憩は、開く前に「通った」と保存される。選び終わるまで名前をセーブに残し、つづきから開き直す（EnterRoom）
 void SceneManager::SyncOpenNode()
 {
-	if (m_fadeState != Fade::None || m_tutorial.Active() || !dynamic_cast<FieldScene*>(m_currentScene)) return;
-	std::string& saved = PlayerDataManager::GetData().openNode;
-
-	if (!m_event.IsOpen() && !m_rest.Active())   // 何も開いていない：残っていれば開き直す
-	{
-		if (saved == "rest")                   OpenRest();
-		else if (EventDataBase::Get(saved))    m_event.Open(saved);
-		else                                   saved.clear();   // もう無いイベント
-		return;
-	}
-
+	if (m_fadeState != Fade::None || m_currentType != SceneType::Field || ((!m_event.IsOpen() || m_event.IsPreview()) && !m_rest.Active())) return;   // 試しに開いた物は覚えない
 	std::string now;   // 今、選び終わっていないもの
 	if (m_rest.Active()) { if (!m_rest.Used() && m_craftFxTimer <= 0.0f) now = "rest"; }   // 強化の演出が始まったら済み
 	else if (!m_event.Chosen() && m_event.Id() != "run_start") now = m_event.Id();          // 旅立ちは startBlessing が覚えている
+	std::string& saved = PlayerDataManager::GetData().openNode;
 	if (now != saved) { saved = now; PlayerDataManager::Save(); }
-}
-
-void SceneManager::FinishRest()
-{
-	m_rest.End();
-	PlayerDataManager::GetData().openNode.clear();
-	m_deck.Close();
-	if (m_items.IsCraft()) m_items.Close();   // 合成だけ閉じる（今まで通り）
-	PlayerDataManager::Save();
 }
 
 // カードの出現演出を始める。forge＝鍛冶（強化・合成）／それ以外（呪いをもらう時など）は今までの演出

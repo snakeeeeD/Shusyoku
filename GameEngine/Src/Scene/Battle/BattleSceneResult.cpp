@@ -1,6 +1,7 @@
 ﻿#include "CardEffect.h"
 #include "BattleScene.h"
 #include "CardChoices.h"
+#include "FieldMap.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
 #include "EffectManager.h"
@@ -132,6 +133,7 @@ void BattleScene::OnVictory()
         pd.fieldNodeTypes.clear();        // マップを作り直させる
         pd.fieldNodeEnemyIds.clear();
         pd.fieldNodeVisited.clear();
+        FieldMap::Ensure();               // 次の層のマップをすぐ作る（報酬の画面から見られる）
     }
     PlayerDataManager::Save();
     if (onRewards) onRewards();           // 報酬の一覧を開く

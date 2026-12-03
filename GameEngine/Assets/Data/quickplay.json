@@ -41,5 +41,5 @@
       "relics": [ "trapper", "trap_master", "trap_adept" ]
     }
   ],
-  "battles": [ "enc6", "enc16", "dragon" ]
+  "battles": [ "enc6", "enc16", "rest", "dragon" ]
 }

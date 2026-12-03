@@ -186,6 +186,7 @@
     <ClInclude Include="Src\Debug\Editor\EditorCardOverlay.h" />
     <ClInclude Include="Src\Debug\Editor\EditorCommon.h" />
     <ClInclude Include="Src\Debug\Editor\EditorHub.h" />
+    <ClInclude Include="Src\Debug\RunDebug.h" />
     <ClInclude Include="Src\Render\Effect\EffectDataBase.h" />
     <ClInclude Include="Src\Render\Effect\EffectManager.h" />
     <ClInclude Include="Src\Render\Effect\MoveFeel.h" />
@@ -235,7 +236,9 @@
     <ClInclude Include="Src\Scene\Field\FieldMapConfig.h" />
     <ClInclude Include="Src\Scene\Field\FieldNode.h" />
     <ClInclude Include="Src\Scene\Field\FieldNodeType.h" />
-    <ClInclude Include="Src\Scene\Field\FieldScene.h" />
+    <ClInclude Include="Src\Scene\Field\FieldMapView.h" />
+    <ClInclude Include="Src\Scene\Field\FieldMap.h" />
+    <ClInclude Include="Src\Scene\Field\RoomScene.h" />
     <ClInclude Include="Src\Scene\Battle\FloatingText.h" />
     <ClInclude Include="Src\Scene\Battle\BuffPopup.h" />
     <ClInclude Include="Src\Game\Game.h" />
@@ -280,6 +283,8 @@
     <ClInclude Include="Src\Scene\Panels\RestPanel.h" />
     <ClInclude Include="Src\Scene\Panels\DeckPanel.h" />
     <ClInclude Include="Src\Scene\Panels\EventPanel.h" />
+    <ClInclude Include="Src\Scene\Panels\EventArt.h" />
+    <ClInclude Include="Src\Scene\Panels\NextButton.h" />
     <ClInclude Include="Src\Scene\Panels\ItemPanel.h" />
     <ClInclude Include="Src\Scene\Panels\GuideBox.h" />
     <ClInclude Include="Src\Scene\Panels\TutorialPanel.h" />
@@ -382,6 +387,7 @@
     <ClCompile Include="Src\Debug\Editor\EditorCardOverlay.cpp" />
     <ClCompile Include="Src\Debug\Editor\EditorCommon.cpp" />
     <ClCompile Include="Src\Debug\Editor\EditorHub.cpp" />
+    <ClCompile Include="Src\Debug\RunDebug.cpp" />
     <ClCompile Include="Src\Render\Effect\EffectDataBase.cpp" />
     <ClCompile Include="Src\Render\Effect\EffectManager.cpp" />
     <ClCompile Include="Src\Render\Effect\MoveFeel.cpp" />
@@ -445,7 +451,9 @@
     <ClCompile Include="Src\Object\Enemy\EnemyEffectPlayer.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyEffectField.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyDataBase.cpp" />
-    <ClCompile Include="Src\Scene\Field\FieldScene.cpp" />
+    <ClCompile Include="Src\Scene\Field\RoomScene.cpp" />
+    <ClCompile Include="Src\Scene\Field\FieldMapView.cpp" />
+    <ClCompile Include="Src\Scene\Field\FieldMap.cpp" />
     <ClCompile Include="Src\Game\Game.cpp" />
     <ClCompile Include="Src\Object\GameObject.cpp" />
     <ClCompile Include="Src\Game\GridMap.cpp" />
@@ -477,6 +485,7 @@
     <ClCompile Include="Src\Scene\Panels\RestPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\DeckPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\EventPanel.cpp" />
+    <ClCompile Include="Src\Scene\Panels\EventArt.cpp" />
     <ClCompile Include="Src\Scene\Panels\ItemPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\GuideBox.cpp" />
     <ClCompile Include="Src\Scene\Panels\TutorialPanel.cpp" />

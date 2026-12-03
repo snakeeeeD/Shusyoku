@@ -74,7 +74,16 @@ void QuickPlay::End()
 
 SceneType QuickPlay::NextScene()
 {
-    return (s_stage < (int)s_battles.size()) ? SceneType::Battle : SceneType::Result;
+    if (s_stage >= (int)s_battles.size()) return SceneType::Result;
+    return (s_battles[s_stage] == "rest") ? SceneType::Field : SceneType::Battle;
+}
+
+void QuickPlay::TakeRest()
+{
+    s_stage++;
+    auto& pd = PlayerDataManager::GetData();
+    pd.openNode = "rest";
+    pd.rewards.clear();   // 取らなかった報酬は置いていく（マップで進む時と同じ）
 }
 
 void QuickPlay::TakeBattle(std::string& encounter, EncCategory& cat)

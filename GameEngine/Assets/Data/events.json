@@ -82,24 +82,40 @@
           "label": "そのまま開ける",
           "result": "蓋に手をかけた――",
           "outcomes": [
-            { "type": "treasure", "chance": 50 },
-            { "type": "battle", "param": "enc21" }
+            {
+              "type": "treasure",
+              "chance": 50
+            },
+            {
+              "type": "battle",
+              "param": "enc21"
+            }
           ]
         },
         {
           "label": "血で封印を解く（-15HP / 財宝）",
           "result": "血を吸った箱が、静かに開いた。",
           "outcomes": [
-            { "type": "hp", "value": -15 },
-            { "type": "treasure" }
+            {
+              "type": "hp",
+              "value": -15
+            },
+            {
+              "type": "treasure"
+            }
           ]
         },
         {
           "label": "呪いを受け入れる（呪い・重荷 / 財宝）",
           "result": "重たい何かが、背中にのしかかった。",
           "outcomes": [
-            { "type": "addCard", "param": "cursed_burden" },
-            { "type": "treasure" }
+            {
+              "type": "addCard",
+              "param": "cursed_burden"
+            },
+            {
+              "type": "treasure"
+            }
           ]
         }
       ],
@@ -121,12 +137,12 @@
           ]
         },
         {
-          "label": "底を探る（-50G, 素材獲得）",
+          "label": "底を探る（HP-6, 素材獲得）",
           "result": "黄金のかけらを拾った。",
           "outcomes": [
             {
-              "type": "gold",
-              "value": -50
+              "type": "hp",
+              "value": -6
             },
             {
               "type": "material",
@@ -560,6 +576,7 @@
     {
       "id": "treasure_field",
       "title": "財宝",
+      "art": "treasure",
       "desc": "誰かが遺した宝だ。好きなものを一つ選ぼう。",
       "random": false,
       "choices": [

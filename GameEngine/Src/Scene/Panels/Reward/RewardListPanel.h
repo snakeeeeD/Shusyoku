@@ -14,6 +14,7 @@ public:
 
     void Open(bool victory);              // victory＝見出しが「VICTORY!」（続きから開いた時は「報酬」）
     void Close() { m_open = false; }
+    void Abandon();                       // 残りを受け取らずに、マップから先へ進んだ
     void FadeOut() { m_state = State::FadeOut; m_stateTime = 0.0f; }   // 暗さを明けて閉じる（フィールド）
     bool IsOpen() const { return m_open; }
     Result HandleInput(UiContext& ui);
@@ -45,6 +46,7 @@ private:
     URect NextRect() const { return { m_sw - 260.0f, m_sh - 94.0f, 230.0f, 48.0f }; }
     void  Take(int i, float delay);               // 受け取る（カード以外）
     void  Remove(int i);
+    bool  SkipCard();                             // カードの行を取らずに消す（潔い旅の鈴で金が入ったら true）
     void  DrawRow(UiContext& ui, const Reward& r, float x, float y, float alpha, bool hover, bool textPass) const;
 
     int   m_sw = 1280, m_sh = 720;

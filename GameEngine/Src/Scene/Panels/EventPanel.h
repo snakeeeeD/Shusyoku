@@ -8,6 +8,7 @@
 #include "UiContext.h"
 #include "ScrollList.h"
 #include "EventDataBase.h"
+#include "EventArt.h"
 
 class EventPanel
 {
@@ -15,20 +16,23 @@ public:
     // 窓の外でやってほしいこと
     struct Request
     {
-        enum class Go { None, Battle, Shop, CardSelect } go = Go::None;   // 結果画面のクリックで進む先
+        enum class Go { None, Map, Close, Battle, Shop, CardSelect } go = Go::None;   // 「先に進む」で進む先（Map＝マップの窓を開く／Close＝試しに開いた物を閉じる）
         std::string param;                     // 戦闘の種類（"event" など）／カード報酬のモード
         std::vector<std::string> showCards;    // 手に入る瞬間を見せるカード（呪い）
     };
 
-    void Open(const std::string& id);
+    void Open(const std::string& id, bool preview = false);   // preview＝編集ツールから試しに開いた（マスのイベントではない。終わったら元の画面に戻る）
     void Close();                              // 途中でやめる（タイトルへ戻った）。演出・この後の行き先も消す
     bool IsOpen() const { return m_open; }
+    bool IsPreview() const { return m_open && m_preview; }
     const std::string& Id() const { return m_id; }
     bool Chosen() const { return m_result >= 0 || m_pick != Pick::None; }   // 選択肢をもう選んだ（結果・カード選択の画面）
+    bool Finished() const { return m_result >= 0 && m_pick == Pick::None && m_pending == Pending::None; }   // 結果まで見た（この後の戦闘・ショップなども無い）
     bool Animating() const { return m_animIdx >= 0; }   // カード・レリックが変わる演出中（説明を残さない）
     Request HandleInput(UiContext& ui);
     void    Update(UiContext& ui, float dt);   // 揺れ・表示HP・変わる演出・一覧のスクロール
     void    Draw(UiContext& ui);               // 選択肢と結果／カード選択／レリック選択 を出し分け
+    static bool s_framed;                      // 挿絵の見せ方：false＝画面いっぱい、true＝窓の左に額縁（試す用）
 
 private:
     enum class Pick { None, RemoveCard, UpgradeCard, TransformCard, TransformRelic };   // 選んだ後に何を選ばせるか
@@ -44,16 +48,12 @@ private:
 
     // 位置（描画とクリックで共有）
     void  ChoiceRect(int i, float& x, float& y, float& w, float& h) const;
-    URect PanelRect(int choiceCount, int gainCount = 0) const   // 選択肢の数、または受け取った物の数で高さが決まる
-    {
-        float w = 640.0f;
-        float hc = 200.0f + choiceCount * 72.0f, hg = 264.0f + gainCount * 52.0f;
-        return { (m_sw - w) / 2.0f, 96.0f, w, hc > hg ? hc : hg };
-    }
-    URect GainRect(int i, const URect& panel) const
+    URect Column() const;                        // 右の欄（題・説明・選択肢・結果）
+    URect ArtFrame() const { return { 100.0f, 148.0f, 480.0f, 480.0f }; }   // 額縁（s_framed）
+    URect GainRect(int i, const URect& c) const
     {
         const float w = 380.0f;
-        return { panel.x + (panel.w - w) / 2.0f, panel.y + 184.0f + i * 52.0f, w, 44.0f };
+        return { c.x + (c.w - w) / 2.0f, c.y + 232.0f + i * 52.0f, w, 44.0f };
     }
     void  CardSlot(int i, float& x, float& y) const;
     URect CardPickerPanel() const;               // カード選択の一覧を囲む窓（デッキ枚数で高さが決まる）
@@ -70,6 +70,9 @@ private:
     int  m_sw = 1280, m_sh = 720;   // 位置の計算に使う画面の大きさ（HandleInput/Update/Draw の最初で受け取る）
 
     bool m_open = false;
+    bool m_preview = false;
+    EventArt m_art;                 // 挿絵
+    float m_time = 0.0f;            // 開いてからの秒
     std::string m_id;
     EventDef m_def;                 // 今出しているイベント（slots のあるイベントは、出す選択肢を決めた写し）
     const EventDef* Def() const { return m_def.id.empty() ? nullptr : &m_def; }

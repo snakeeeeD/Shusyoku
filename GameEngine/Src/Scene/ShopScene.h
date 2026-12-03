@@ -33,7 +33,7 @@ public:
     void Draw() override;
     void HandleInput() override;
 
-    std::function<void(SceneType)> onChangeScene;
+    std::function<void()> onProceed;   // uæ‚Éi‚Şv
 
 private:
     struct ShopItem { std::string id; int price; bool bought; ShopKind kind; bool sale = false; };   // sale“Á‰¿

@@ -20,6 +20,7 @@ void EventDataBase::Load(const std::string& path)
         d.layer = e.value("layer", 0);
         d.maxLayer = e.value("maxLayer", d.layer);
         d.random = e.value("random", true);
+        d.art = e.value("art", d.id);
         d.slots = e.value("slots", std::vector<std::string>{});
         for (auto& c : e["choices"])
         {

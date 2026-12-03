@@ -127,6 +127,34 @@ void RewardListPanel::Take(int i, float delay)
     }
 }
 
+bool RewardListPanel::SkipCard()
+{
+    const int c = CardRow();
+    if (c < 0) return false;
+    std::string offered;
+    for (auto& id : PlayerDataManager::GetData().rewards[c].choices) { if (!offered.empty()) offered += ","; offered += id; }
+    Telemetry::Instance().Log("card_pick", { {"chosen", "(skip)"}, {"offered", offered} });
+    const int v = RelicManager::SumValue("skipGold");
+    if (v > 0)   // 潔い旅の鈴
+    {
+        IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), (m_sw - ROW_W) / 2.0f + 12.0f + ICON / 2.0f, m_rowY[c] + ROW_H / 2.0f,
+            24.0f, IconGainFx::To::Gold, 4, v);
+        PlayerDataManager::AddGold(v);
+        RelicManager::NotifyKind("skipGold");
+    }
+    Remove(c);
+    return v > 0;
+}
+
+void RewardListPanel::Abandon()
+{
+    SkipCard();
+    PlayerDataManager::GetData().rewards.clear();   // ゴールドや素材も置いていく
+    m_rowY.clear();
+    m_gone.clear();
+    m_state = State::Done;
+}
+
 RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
 {
     m_sw = ui.screenW; m_sh = ui.screenH;
@@ -137,6 +165,7 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
         m_state = State::Done;
         return Result::Proceed;
     }
+    if (m_state == State::Done && ui.input->GetMouseButtonTrigger(0) && NextRect().has(ui.input->GetMousePos())) return Result::Proceed;   // マップを閉じて戻ってきた：もう一度開く
     if (m_state != State::Open || m_time < INPUT_AT) return Result::None;
     if (rs.empty() && m_emptyTime >= AUTO_NEXT) { m_state = State::Done; return Result::Proceed; }   // 全部受け取った
     if (!ui.input->GetMouseButtonTrigger(0)) return Result::None;
@@ -154,22 +183,7 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
     if (NextRect().has(mp))   // 残りを受け取って進む（カード・ボスのレリックは取らない）
     {
         Audio::PlaySE("Assets/Sound/se/click.mp3");
-        bool any = false;
-        if (int c = CardRow(); c >= 0)
-        {
-            std::string offered;
-            for (auto& id : rs[c].choices) { if (!offered.empty()) offered += ","; offered += id; }
-            Telemetry::Instance().Log("card_pick", { {"chosen", "(skip)"}, {"offered", offered} });
-            if (int v = RelicManager::SumValue("skipGold"); v > 0)   // 潔い旅の鈴
-            {
-                IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), (m_sw - ROW_W) / 2.0f + 12.0f + ICON / 2.0f, m_rowY[c] + ROW_H / 2.0f,
-                    24.0f, IconGainFx::To::Gold, 4, v);
-                PlayerDataManager::AddGold(v);
-                RelicManager::NotifyKind("skipGold");
-                any = true;   // 飛び終わるまで待つ
-            }
-            Remove(c);
-        }
+        bool any = SkipCard();   // 金が入ったら、飛び終わるまで待つ
         if (int b = FindRow("bossRelic"); b >= 0)
         {
             Telemetry::Instance().Log("boss_relic_pick", { {"chosen", "(skip)"} });
@@ -239,8 +253,8 @@ void RewardListPanel::Draw(UiContext& ui)
     const float u = Clamp01((m_time - 0.05f) / 0.35f), v = u - 1.0f, e = v * v * (2.6f * v + 1.6f) + 1.0f;   // 見出しが上から落ちて弾む
     const float bw = 350.0f, bh = 78.0f, bx = (m_sw - bw) / 2.0f, by = 130.0f - 60.0f * (1.0f - e), ba = Clamp01(u * 3.0f) * all;
     const URect nx = NextRect();
-    const float na = Clamp01((m_time - 0.8f) / 0.2f) * all * (m_state == State::Open || m_state == State::FadeOut ? 1.0f : 0.0f);
-    const bool nHov = active && UiHover(nx.x, nx.y, nx.w, nx.h, mp, "rewardNext", m_lastHoverKey);
+    const float na = Clamp01((m_time - 0.8f) / 0.2f) * all * (m_state != State::Leaving ? 1.0f : 0.0f);
+    const bool nHov = (active || m_state == State::Done) && UiHover(nx.x, nx.y, nx.w, nx.h, mp, "rewardNext", m_lastHoverKey);
     const URect nl = active ? ui.Lifted(nx) : nx;
     const bool cardLeft = (CardRow() >= 0), relicLeft = (FindRow("bossRelic") >= 0);
     const int skip = RelicManager::SumValue("skipGold");

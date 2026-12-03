@@ -321,7 +321,7 @@ void ShopScene::Draw()
         m_textRenderer->DrawTextInRect(rmT, rmX, rmYY, rmW, rmH, 20.0f, D2D1::ColorF(1, 1, 1));
     }
     m_textRenderer->DrawTextInRect(L"売却", slX, slYY, slW, slH, 20.0f, D2D1::ColorF(1, 1, 1));
-    m_textRenderer->DrawTextInRect(L"Leave", leaveX, lvYY, leaveW, leaveH, 20.0f, D2D1::ColorF(1, 1, 1));
+    m_textRenderer->DrawTextInRect(L"先に進む", leaveX, lvYY, leaveW, leaveH, 20.0f, D2D1::ColorF(1, 1, 1));
     m_textRenderer->End();
 
     // カード削除/売却ボタンの説明
@@ -522,11 +522,8 @@ void ShopScene::HandleInput()
         && mousePos.y >= leaveY && mousePos.y <= leaveY + leaveH
         && m_input.GetMouseButtonTrigger(0))
     {
-        if (onChangeScene)
-        {
-            Audio::PlaySE("Assets/Sound/se/click.mp3");
-            onChangeScene(SceneType::Field);
-        }
+        Audio::PlaySE("Assets/Sound/se/click.mp3");
+        if (onProceed) onProceed();
     }
 }
 

@@ -14,8 +14,8 @@ struct QuickDeck
     std::vector<std::string> cards;         // 固定デッキ（空ならtagから自動で組む）
 };
 
-// クイックプレイ（5分体験）：デッキを選んで 戦闘→報酬 を繰り返し、最後にボス
-// 各シーンはこのモードを知らない。SceneManagerが「フィールドへ戻る」を次の戦闘/結果に読み替える
+// クイックプレイ（5分体験）：デッキを選んで 戦闘→報酬 を繰り返し、休憩をはさんで、最後にボス
+// 各シーンはこのモードを知らない。SceneManagerが「フィールドへ戻る」を次の戦闘/休憩/結果に読み替える
 class QuickPlay
 {
 public:
@@ -28,12 +28,13 @@ public:
     static void End();              // 終了：本編の状態に戻し、セーブを再開（タイトルへ戻る時に必ず呼ばれる）
     static bool Active() { return s_active; }
 
-    static SceneType NextScene();   // 次は戦闘か結果画面か
+    static SceneType NextScene();   // 次は戦闘か、休憩（Field）か、結果画面か
     static void TakeBattle(std::string& encounter, EncCategory& cat);   // 次の戦闘を取り出して1つ進める
+    static void TakeRest();         // 休憩を取り出して1つ進める（部屋に入ると休憩が開く）
 
 private:
     static inline std::vector<QuickDeck>   s_decks;
-    static inline std::vector<std::string> s_battles;   // エンカウントID（この順に戦う）
+    static inline std::vector<std::string> s_battles;   // エンカウントID（この順に戦う）。"rest" は休憩
     static inline int  s_stage = 0;
     static inline bool s_entered = false, s_active = false;
     static inline PlayerData s_before, s_base;          // 本編の退避／デッキを組む前の状態

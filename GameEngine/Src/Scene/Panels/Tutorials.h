@@ -19,7 +19,7 @@ inline const std::vector<TutorialDef>& TutorialDefs()
 {
     static const std::vector<TutorialDef> defs = {
         { TutorialId::Field, &PlayerData::tutorialField, 0.0f, {
-            { L"マスをクリックして進む\n右端のボスを倒すと次の層へ", 170, 130, 940, 540 },
+            { L"マスをクリックして進む\n右端のボスを倒すと次の層へ", 228, 122, 872, 510 },
         } },
         { TutorialId::Battle, &PlayerData::tutorialBattle, 1.2f, {
             { L"カードを掴んで、使いたいマスの上で離す\n左から 移動・アタック・ブロック", 340, 580, 600, 220 },

@@ -89,6 +89,7 @@ public:
     std::function<void(SceneType)> onChangeScene;
     std::function<void()> onRewards;   // 勝った：報酬の一覧（RewardListPanel）を開く
     void LeaveAfterWin();              // 報酬の一覧を終えた：フィールド（最後のボスなら結果画面）へ
+    bool WonNotLast() const { return m_battleResult == BattleResult::Win && !m_lastBoss; }   // 勝った（最後のボスは除く）：マップから先へ進める
 
     int m_battleSeed = 0;
     int m_overflow = 0;
