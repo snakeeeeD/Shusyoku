@@ -1,5 +1,6 @@
 ﻿#include "CardEffect.h"
 #include "BattleScene.h"
+#include "PostLook.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
 #include "EffectManager.h"
@@ -40,14 +41,24 @@ void BattleScene::Draw()
 {
     RequestCellCursor();                 // 使えるマス・手札の上なら指差し
     bool blurScene = (m_awakenCinematic > 0.0f);
+    const PostLook::Layer& look = PostLook::ForLayer(m_themeLayer);   // 層ごとの仕上げ（post_look.json）
+    const bool post = !blurScene && m_renderer3D->BeginHDR();   // 仕上げ（後処理）：ここから UI の前までを HDR に描く（覚醒演出の間は今まで通り）
     if (blurScene) m_renderer3D->BeginOffscreen();   // 覚醒演出：ぼかすためにいったん別の絵に描く
     DrawBackground2D();
 
     m_renderer3D->Begin();
     UpdateCellHeights();                 // 狙うマスを浮かせる＋その上に立つキャラの高さ（描く前に）
     const BattleTheme th = CurrentTheme();
+    EffectManager::SetGlow(look.fxGlow);   // 光る物：エフェクトを何倍の明るさで描くか（HDR の間だけ効く）
+    if (post && look.lights)               // 点光源：エフェクトの一瞬の光を先に、残りの数で光る飾りの光
+    {
+        XMFLOAT4 lp[Renderer3D::MAX_LIGHTS], lc[Renderer3D::MAX_LIGHTS];
+        int n = EffectManager::CollectLights(lp, lc, Renderer3D::MAX_LIGHTS);
+        n += m_stage.GlowLights(th, look.glowDeco.c_str(), look.decoLight, lp + n, lc + n, Renderer3D::MAX_LIGHTS - n);
+        m_renderer3D->SetLights(look.ambient, n, lp, lc, look.lightCap);
+    }
     DrawShadowPass(th);                  // 落ち影：光から見た深さの絵（地面より先に）
-    DrawGround(th);                      // 地面のタイル・装飾と影
+    DrawGround(th, look.glowDeco.c_str(), look.decoGlow);   // 地面のタイル・装飾と影
     DrawCells(th);                       // マス
     DrawFloorMarks();                    // 信仰・敵の範囲と外周線・自分の範囲
     DrawTraps();
@@ -62,6 +73,8 @@ void BattleScene::Draw()
     EffectManager::Draw(m_renderer3D, EffectLayer::Screen);
     m_renderer3D->End();
     m_screenFx.Draw(m_renderer3D, m_spriteRenderer, (float)m_screenWidth, (float)m_screenHeight);   // 画面の演出（3Dの上・UIの下）
+    m_renderer3D->ClearLights();   // 点光源はここまで（UI・他の画面には持ち越さない）
+    if (post) m_renderer3D->EndHDR(look.post);   // ブルーム・明るさ・色・ビネット（数値は post_look.json の層ごと）。UI はこの後なのでかからない
     BattleUIContext ctx = MakeUIContext();
     m_battleUI->Draw(ctx);
     m_battleUI->DrawAddedCardsTop(ctx);

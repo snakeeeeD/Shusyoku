@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 BattleTheme BattleStage::LayerTheme(int layer)
 {
@@ -56,9 +57,13 @@ void BattleStage::DrawShadowCasters(Renderer3D* r, const BattleTheme& th) const
             th.w[dc.type] * dc.scale, th.h[dc.type] * dc.scale);
 }
 
-void BattleStage::DrawGround(Renderer3D* r, const BattleTheme& th, bool shadowMap) const
+// 光る飾り：名前に glowDeco を含む物（空・null なら無し）
+static bool IsGlowDeco(const char* tex, const char* glowDeco) { return glowDeco && *glowDeco && strstr(tex, glowDeco); }
+
+void BattleStage::DrawGround(Renderer3D* r, const BattleTheme& th, bool shadowMap, const char* glowDeco, float decoGlow) const
 {
     // 見下ろしの地面をタイル状に敷く（落ち影を受ける）
+    r->SetLit(1.0f, 1.0f);   // 地面は背景：周りの暗さも近くの光も受ける
     r->SetShadowReceive(shadowMap);
     const float TILE = 6.0f;   // 1枚のワールドサイズ（テクスチャ1回分）
     const int   N = 6;         // 中心から±N枚
@@ -81,8 +86,15 @@ void BattleStage::DrawGround(Renderer3D* r, const BattleTheme& th, bool shadowMa
                 dc.x, dc.z - (lenZ / dl) * tuck, w, lenX, lenZ, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.30f));
         }
     for (auto& dc : m_decos)
+    {
+        const bool glow = IsGlowDeco(th.tex[dc.type], glowDeco);
+        r->SetLit(glow ? 0.0f : 1.0f, glow ? 0.0f : 1.0f);   // 光る飾りは自分が光源なので照らさない
+        r->SetEmissive(glow ? decoGlow : 1.0f);
         r->DrawBillboard(TextureManager::Get(th.tex[dc.type]), dc.x, -0.10f, dc.z,
             th.w[dc.type] * dc.scale, th.h[dc.type] * dc.scale, 0.0f, XMFLOAT4(th.bright, th.bright, th.bright, 1));
+    }
+    r->SetEmissive(1.0f);
+    r->SetLit(0.0f, 0.0f);
 }
 
 void BattleStage::DrawCell(Renderer3D* r, const BattleTheme& th, int col, int row,
@@ -96,4 +108,18 @@ void BattleStage::DrawCell(Renderer3D* r, const BattleTheme& th, int col, int ro
         r->DrawTile(TextureManager::Get("white"), x, z, size,
             XMFLOAT4(color.x * 0.4f, color.y * 0.4f, color.z * 0.4f, 1.0f), 0.005f);
     r->DrawTile(TextureManager::Get(tex), x, z, size, color, lift);
+}
+
+int BattleStage::GlowLights(const BattleTheme& th, const char* glowDeco, const XMFLOAT4& colorRadius, XMFLOAT4* pos, XMFLOAT4* col, int max) const
+{
+    int n = 0;
+    for (auto& dc : m_decos)
+    {
+        if (n >= max) break;
+        if (!IsGlowDeco(th.tex[dc.type], glowDeco)) continue;
+        pos[n] = XMFLOAT4(dc.x, 0.8f, dc.z, colorRadius.w * dc.scale);   // 大きい飾りほど遠くまで
+        col[n] = XMFLOAT4(colorRadius.x, colorRadius.y, colorRadius.z, 0.0f);
+        n++;
+    }
+    return n;
 }

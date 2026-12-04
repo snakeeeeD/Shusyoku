@@ -3,6 +3,7 @@
 #include "EffectKinds.h"
 #include "Se.h"
 #include <fstream>
+#include <iterator>
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
@@ -14,9 +15,12 @@ void EffectDataBase::Load(const std::string& path)
 {
     std::ifstream file(path);
     if (!file.is_open()) return;
+    LoadText(std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()));
+}
 
-    json j;
-    file >> j;
+void EffectDataBase::LoadText(const std::string& text)
+{
+    json j = json::parse(text);
 
     for (auto& e : j["effects"])
     {
@@ -26,6 +30,9 @@ void EffectDataBase::Load(const std::string& path)
         def.thenDelay = e.value("thenDelay", 0.0f);
         def.shake = e.value("shake", 0.0f);
         def.randomSide = e.value("randomSide", false);
+        def.glow = e.value("glow", 1.0f);
+        if (e.contains("light") && e["light"].is_array())
+            for (int i = 0; i < 6 && i < (int)e["light"].size(); i++) def.light[i] = e["light"][i].get<float>();
         def.seVol = e.value("seVol", 1.0f);
         if (e.contains("se") && e["se"].is_array())     // •¡”Fo‚·‚½‚Ñ‚Éƒ‰ƒ“ƒ_ƒ€
             for (auto& s : e["se"]) def.seList.push_back(s.get<std::string>());

@@ -1,0 +1,24 @@
+{
+  "_doc": "glow: effects=エフェクトを何倍の明るさで描くか decoName=光る飾り(テクスチャ名に含む文字) deco=その倍率 / lights(書いた層だけ点光源): ambient=背景の明るさ(マスとキャラは暗くしない) cap=足した光の上限 decoColor,decoRadius=光る飾りの光 / 戦闘の画面の仕上げ（後処理）。layer ごとに1つ。無い層は layer 1 を使う。bloom: threshold=光り始める明るさ knee=やわらかさ strength=にじみ wide=広いにじみ / grade: r,g,b=色の掛け算 saturation=彩度 / tone: exposure=露出 contrast=コントラスト shoulder=これより明るい所をやわらかく1へ / vignette: strength=暗さ inner=暗くし始める距離(端=1) outer=一番暗い距離(四隅=1.41)",
+  "layers": [
+    { "layer": 1, "name": "森",
+      "bloom":    { "threshold": 0.95, "knee": 0.30, "strength": 0.55, "wide": 0.45 },
+      "grade":    { "r": 1.05, "g": 1.00, "b": 0.92, "saturation": 1.08 },
+      "tone":     { "exposure": 1.00, "contrast": 1.05, "shoulder": 0.85 },
+      "vignette": { "strength": 0.35, "inner": 0.75, "outer": 1.50 },
+      "glow":     { "effects": 2.6 } },
+    { "layer": 2, "name": "洞窟",
+      "bloom":    { "threshold": 0.80, "knee": 0.35, "strength": 0.75, "wide": 0.70 },
+      "grade":    { "r": 1.00, "g": 1.00, "b": 1.00, "saturation": 1.00 },
+      "tone":     { "exposure": 1.00, "contrast": 1.00, "shoulder": 0.90 },
+      "vignette": { "strength": 0.50, "inner": 0.68, "outer": 1.45 },
+      "glow":     { "effects": 3.0, "decoName": "crystal", "deco": 1.9 },
+      "lights":   { "ambient": [0.60, 0.63, 0.72], "cap": 1.0, "decoColor": [0.36, 0.66, 1.20], "decoRadius": 3.6 } },
+    { "layer": 3, "name": "遺跡",
+      "bloom":    { "threshold": 0.85, "knee": 0.30, "strength": 0.65, "wide": 0.55 },
+      "grade":    { "r": 0.92, "g": 1.02, "b": 1.08, "saturation": 1.00 },
+      "tone":     { "exposure": 0.90, "contrast": 1.08, "shoulder": 0.82 },
+      "vignette": { "strength": 0.45, "inner": 0.72, "outer": 1.50 },
+      "glow":     { "effects": 2.6, "decoName": "terminal", "deco": 1.6 } }
+  ]
+}

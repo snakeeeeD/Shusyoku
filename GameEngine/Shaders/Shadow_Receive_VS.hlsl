@@ -29,6 +29,7 @@ struct PS_INPUT
     float2 Tex : TEXCOORD;
     float4 Color : COLOR;
     float4 LightPos : POSITION1;    // 光のカメラから見た位置
+    float3 WorldPos : TEXCOORD1;    // 点光源用：世界の位置
 };
 
 PS_INPUT main(VS_INPUT input)
@@ -37,6 +38,7 @@ PS_INPUT main(VS_INPUT input)
     float4 world = mul(float4(input.Pos, 1.0f), World);
     output.Pos = mul(mul(world, View), Projection);              // ゲームのカメラ
     output.LightPos = mul(mul(world, LightView), LightProj);     // 光のカメラ
+    output.WorldPos = world.xyz;
     output.Tex = input.Tex * UvRect.zw + UvRect.xy;
     output.Color = Color;
     return output;

@@ -279,6 +279,7 @@ void BattleScene::DrawThreatGlow()
 // プレイヤーと敵の本体を、奥から手前へ（プレイヤーより手前の敵の前にプレイヤーを描く）
 void BattleScene::DrawCharacters(const std::vector<Enemy*>& drawOrder)
 {
+    m_renderer3D->SetLit(0.0f, 1.0f);   // キャラは暗くしない（背景から浮かせる）。近くの光は受ける
     bool playerDrawn = false;
     for (auto enemy : drawOrder)
     {
@@ -290,6 +291,7 @@ void BattleScene::DrawCharacters(const std::vector<Enemy*>& drawOrder)
         enemy->Draw3D(m_renderer3D);
     }
     if (!playerDrawn) m_player->Draw3D(m_renderer3D);
+    m_renderer3D->SetLit(0.0f, 0.0f);
 }
 
 // 聖地に立っている敵：手前に立ちのぼる光（敵の絵にかぶせて「焼かれる」と一目で分かるように）

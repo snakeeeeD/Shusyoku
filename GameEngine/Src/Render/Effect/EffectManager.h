@@ -28,6 +28,8 @@ public:
     static void Update(float dt);
     static void Draw(Renderer3D* r, EffectLayer layer);   // layer の演出だけ描く（地面→キャラ→上→画面、の順に呼ばれる）
     static void Clear();   // 全部消す（時間差の予約も。次の戦闘へ持ち越さない）
+    static void SetGlow(float k) { s_glow = k; }   // 光る物：エフェクトを何倍の明るさで描くか（層ごと。HDR の間だけ効く）
+    static int CollectLights(XMFLOAT4* pos, XMFLOAT4* col, int max);   // 今光っているエフェクトの光（点光源）。数を返す
 private:
     static void SpawnParts(const std::string& id, SpawnAt at, int handle);   // 部品を全部出す（Play と PlayFrom の共通部分）
     struct PendingPlay { std::string id; float x, y, z, rot; XMFLOAT4 tint; float scale; float delay;
@@ -36,4 +38,7 @@ private:
     static inline std::vector<PendingPlay> s_pending;                 // 時間差で出す予約
     static inline SpawnAt s_cam;                                      // 最後に描いたときのカメラの向き（出すときに渡す）
     static inline int s_nextHandle = 1;
+    struct FlashLight { XMFLOAT3 pos; float r, g, b, radius, power, time, age; };   // エフェクトの一瞬の光
+    static inline std::vector<FlashLight> s_lights;
+    static inline float s_glow = 1.0f;
 };

@@ -19,6 +19,7 @@ struct PS_INPUT
     float4 Pos : SV_POSITION;
     float2 Tex : TEXCOORD;
     float4 Color : COLOR;
+    float3 WorldPos : TEXCOORD1;   // 点光源用：世界の位置
 };
 
 PS_INPUT main(VS_INPUT input)
@@ -26,6 +27,7 @@ PS_INPUT main(VS_INPUT input)
     PS_INPUT output;
     float4 pos = float4(input.Pos, 1.0f);
     pos = mul(pos, World);
+    output.WorldPos = pos.xyz;
     pos = mul(pos, View);
     pos = mul(pos, Projection);
     output.Pos = pos;

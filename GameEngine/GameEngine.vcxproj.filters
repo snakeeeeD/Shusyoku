@@ -589,6 +589,18 @@
     <Filter Include="ソース ファイル\07-デバッグ用\02-Editor\06-RelicEditor\03-編集">
       <UniqueIdentifier>{bd8dbdf7-0e33-4271-88c7-3eb8b7809453}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor">
+      <UniqueIdentifier>{3b7e9c41-52d8-4f6a-a1c3-7d2e8f90b415}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor\01-読み書き・反映">
+      <UniqueIdentifier>{8c2f4a17-e3b9-4d05-96a8-1f7c3e5d2b69}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor\02-一覧・再生">
+      <UniqueIdentifier>{d41e7b93-6a2c-48f1-b5e0-9c38a7f61d24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor\03-編集">
+      <UniqueIdentifier>{5fa9c2e8-1b74-4e3d-8d06-b2e9417c6a53}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\04-Game内関連\05-RunSetup">
       <UniqueIdentifier>{84da6d07-9658-4b71-8660-71f8bd577220}</UniqueIdentifier>
     </Filter>
@@ -627,6 +639,9 @@
     </Filter>
     <Filter Include="ソース ファイル\01-描画関連\11-Hint">
       <UniqueIdentifier>{b219ebc0-0690-430e-a4a7-ad0e00af5677}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\12-PostLook">
+      <UniqueIdentifier>{5c1d7e2a-8f43-4b6e-9a21-3d7f0c6b9e14}</UniqueIdentifier>
     </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\10-種類">
       <UniqueIdentifier>{f8ed9c4f-30e2-4eb7-8c34-693b00546fe8}</UniqueIdentifier>
@@ -1197,6 +1212,15 @@
     <ClInclude Include="Src\Debug\Editor\RelicEditorInternal.h">
       <Filter>ソース ファイル\07-デバッグ用\02-Editor\06-RelicEditor</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Debug\Editor\EffectEditor.h">
+      <Filter>ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Debug\Editor\EffectEditorInternal.h">
+      <Filter>ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\PostLook.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Render\Hint.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1748,6 +1772,18 @@
     <ClCompile Include="Src\Debug\Editor\RelicEditorEdit.cpp">
       <Filter>ソース ファイル\07-デバッグ用\02-Editor\06-RelicEditor\03-編集</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Debug\Editor\EffectEditor.cpp">
+      <Filter>ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Debug\Editor\EffectEditorData.cpp">
+      <Filter>ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor\01-読み書き・反映</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Debug\Editor\EffectEditorList.cpp">
+      <Filter>ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor\02-一覧・再生</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Debug\Editor\EffectEditorTree.cpp">
+      <Filter>ソース ファイル\07-デバッグ用\02-Editor\07-EffectEditor\03-編集</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Game\RunSetup.cpp">
       <Filter>ソース ファイル\04-Game内関連\05-RunSetup</Filter>
     </ClCompile>
@@ -1756,6 +1792,9 @@
     </ClCompile>
     <ClCompile Include="Src\Scene\QuickPlay\QuickSelectScene.cpp">
       <Filter>ソース ファイル\02-Scene\70-QuickPlay\01-QuickSelectScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\PostLook.cpp">
+      <Filter>ソース ファイル\01-描画関連\12-PostLook</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\Hint.cpp">
       <Filter>ソース ファイル\01-描画関連\11-Hint</Filter>
@@ -1923,6 +1962,15 @@
       <Filter>シェーダーファイル</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Dissolve_PS.hlsl">
+      <Filter>シェーダーファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostBright_PS.hlsl">
+      <Filter>シェーダーファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostBlur_PS.hlsl">
+      <Filter>シェーダーファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostFinal_PS.hlsl">
       <Filter>シェーダーファイル</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\MotionBlur_PS.hlsl">

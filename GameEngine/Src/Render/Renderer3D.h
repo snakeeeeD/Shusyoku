@@ -20,7 +20,7 @@ struct ConstantBuffer3D
 	XMMATRIX Projection;
 	XMFLOAT4 Color;
     XMFLOAT4 UvRect = { 0, 0, 1, 1 };
-    XMFLOAT4 Extra = { 0, 0, 0, 0 };   // x=白を混ぜる量（0～1）
+    XMFLOAT4 Extra = { 0, 0, 0, 0 };   // x=白を混ぜる量（0～1） y=周りの暗さを受ける度合い z=近くの光を受ける度合い（SetColor が入れる）
 };
 
 // エフェクト用シェーダー（Fx_PS.hlsl）に渡す数字。シェーダーの FxParams と同じ並び（16バイト単位）
@@ -151,7 +151,19 @@ public:
     void SetAdditive(bool on);   // 加算合成（下の模様を隠さず、上から光らせる描画用）
     void SetWhiteMix(float v) { m_whiteMix = v; }   // DrawTileEx に効く（使ったら0に戻す）
 
+    // 光る物：SetEmissive(k) の間に描く物は、色を k 倍に（HDR の間だけ。1 より明るい所がブルームでにじむ）
+    void SetEmissive(float k) { m_emissive = k; }
+    // 点光源：SetLights で光を渡すと、SetLit の間に描く物だけ照らす（ClearLights で止める）
+    static constexpr int MAX_LIGHTS = 24;   // シェーダーの LightBuffer と同じ数
+    void SetLights(const XMFLOAT3& ambient, int count, const XMFLOAT4* pos, const XMFLOAT4* col, float cap);
+    void ClearLights() { m_lightsOn = false; }
+    void SetLit(float ambient, float add) { m_litAmbient = ambient; m_litAdd = add; }   // ambient=周りの暗さを受ける度合い add=近くの光を受ける度合い（0,0 で受けない）
     bool InitPostProcess();
+    // 後処理（HDR）：BeginHDR から EndHDR までに描いた物を、明るさの幅が広い絵（1 より明るい色も残る）に描き、
+    // EndHDR でブルーム・明るさ・色・ビネットをかけて元の絵へ戻す。数値は PostLook（post_look.json）
+    struct PostParams { XMFLOAT4 bloom, grade, tone, vig, texel; };   // シェーダーの PostCB と同じ並び
+    bool BeginHDR();                     // 使えない時は false（その時は EndHDR を呼ばない）
+    void EndHDR(const PostParams& p);
     void BeginOffscreen();               // 以降の描画をオフスクリーンへ
     void EndOffscreenBlur(float radius); // ぼかしてバックバッファへ合成
 
@@ -212,6 +224,23 @@ private:
     ComPtr<ID3D11Buffer>       m_blurVB;
     ComPtr<ID3D11InputLayout>  m_blurLayout;
     D3D11_VIEWPORT m_savedVP = {};
+    // 後処理（HDR）
+    struct RT { ComPtr<ID3D11Texture2D> tex; ComPtr<ID3D11RenderTargetView> rtv; ComPtr<ID3D11ShaderResourceView> srv; int w = 0, h = 0; };
+    void SetColor(ConstantBuffer3D& cb, const XMFLOAT4& color) const;   // 色＋光る物の倍率＋点光源の受け方を cb に入れる（描く関数は全部これを通す）
+    float m_emissive = 1.0f;                 // 光る物の倍率
+    float m_litAmbient = 0.0f, m_litAdd = 0.0f;
+    bool m_lightsOn = false;
+    ComPtr<ID3D11Buffer> m_lightCB;          // 点光源（b2）
+    bool MakeRT(RT& rt, int w, int h);   // 大きさが変わった時だけ作り直す
+    void PostPass(ID3D11PixelShader* ps, RT& dst, ID3D11ShaderResourceView* src, const PostParams& p);
+    RT m_hdr, m_bloomA, m_bloomB, m_bloomC, m_bloomD;   // 元の大きさ／ブルーム 1/4 ×2／広いブルーム 1/8 ×2
+    ComPtr<ID3D11PixelShader> m_postBrightPS, m_postBlurPS, m_postFinalPS;
+    ComPtr<ID3D11Buffer> m_postCB;
+    bool m_postFailed = false;           // シェーダーが作れなかった（毎フレーム作り直さない）
+    bool m_hdrActive = false;
+    ID3D11RenderTargetView* m_hdrSavedRTV = nullptr;
+    ID3D11DepthStencilView* m_hdrSavedDSV = nullptr;
+    D3D11_VIEWPORT m_hdrSavedVP = {};
 
     // 落ち影
     ComPtr<ID3D11Texture2D>          m_shadowTex;       // 光から見た深さ（R32_FLOAT）

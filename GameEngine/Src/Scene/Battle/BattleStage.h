@@ -27,7 +27,9 @@ public:
     void PlaceDecos(int cols, int rows);                                  // 飾りを盤面の外側に置く
     void SetDecos(std::vector<Deco> decos);                               // 飾りを決めた所に置く（タイトル）
     void DrawShadowCasters(Renderer3D* r, const BattleTheme& th) const;   // 影のパスで、飾りの影を落とす
-    void DrawGround(Renderer3D* r, const BattleTheme& th, bool shadowMap) const;   // 地面のタイルと飾り
+    // 光る飾りの光：テクスチャ名に glowDeco を含む飾りから、colorRadius（rgb＝色×強さ w＝届く距離）の光を出す。数を返す
+    int  GlowLights(const BattleTheme& th, const char* glowDeco, const XMFLOAT4& colorRadius, XMFLOAT4* pos, XMFLOAT4* col, int max) const;
+    void DrawGround(Renderer3D* r, const BattleTheme& th, bool shadowMap, const char* glowDeco = nullptr, float decoGlow = 1.0f) const;   // 地面のタイルと飾り
     static void DrawCell(Renderer3D* r, const BattleTheme& th, int col, int row,
         float x, float z, float lift, const XMFLOAT4& color);             // マス1つ（lift＝浮いた高さ）
 

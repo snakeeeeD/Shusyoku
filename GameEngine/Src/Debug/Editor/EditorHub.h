@@ -32,4 +32,7 @@ namespace EditorHub
     void RequestOpenEvent(const std::string& eventId);
     bool ConsumeOpenEvent(std::string& eventId);
     bool IsOpenEventPending();    // まだ開けていないか（エディタの表示用）
+
+    // エフェクト調整エディタが開いているか。開いている間は、マウスが窓の上でも演出を動かす（BattleScene::Update から呼ぶ）
+    bool KeepEffectsRunning();
 }

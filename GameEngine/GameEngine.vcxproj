@@ -250,6 +250,7 @@
     <ClInclude Include="Src\Card\Hand.h" />
     <ClInclude Include="Src\Scene\Battle\HighlightPalette.h" />
     <ClInclude Include="Src\Render\Hint.h" />
+    <ClInclude Include="Src\Render\PostLook.h" />
     <ClInclude Include="Src\Scene\Battle\HitStop.h" />
     <ClInclude Include="Src\Render\HpBar.h" />
     <ClInclude Include="Src\Input\input.h" />
@@ -266,6 +267,8 @@
     <ClInclude Include="Src\Relic\RelicData.h" />
     <ClInclude Include="Src\Debug\Editor\RelicEditor.h" />
     <ClInclude Include="Src\Debug\Editor\RelicEditorInternal.h" />
+    <ClInclude Include="Src\Debug\Editor\EffectEditor.h" />
+    <ClInclude Include="Src\Debug\Editor\EffectEditorInternal.h" />
     <ClInclude Include="Src\Relic\RelicManager.h" />
     <ClInclude Include="Src\Render\RenderConfig.h" />
     <ClInclude Include="Src\Render\Renderer3D.h" />
@@ -460,6 +463,7 @@
     <ClCompile Include="Src\Card\Hand.cpp" />
     <ClCompile Include="Src\Card\HandMotion.cpp" />
     <ClCompile Include="Src\Render\Hint.cpp" />
+    <ClCompile Include="Src\Render\PostLook.cpp" />
     <ClCompile Include="Src\Input\input.cpp" />
     <ClCompile Include="Src\Main\main.cpp" />
     <ClCompile Include="Src\Card\Material\MaterialDataBase.cpp" />
@@ -472,6 +476,10 @@
     <ClCompile Include="Src\Debug\Editor\RelicEditorData.cpp" />
     <ClCompile Include="Src\Debug\Editor\RelicEditorList.cpp" />
     <ClCompile Include="Src\Debug\Editor\RelicEditorEdit.cpp" />
+    <ClCompile Include="Src\Debug\Editor\EffectEditor.cpp" />
+    <ClCompile Include="Src\Debug\Editor\EffectEditorData.cpp" />
+    <ClCompile Include="Src\Debug\Editor\EffectEditorList.cpp" />
+    <ClCompile Include="Src\Debug\Editor\EffectEditorTree.cpp" />
     <ClCompile Include="Src\Relic\RelicManager.cpp" />
     <ClCompile Include="Src\Render\Renderer3D.cpp" />
     <ClCompile Include="Src\Scene\ResultScene.cpp" />
@@ -519,12 +527,14 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shaders\3D_VS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shaders\Blur_PS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
@@ -554,6 +564,21 @@
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shaders\MotionBlur_PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostBright_PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostBlur_PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shaders\PostFinal_PS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>

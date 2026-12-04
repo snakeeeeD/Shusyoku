@@ -6,8 +6,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <unordered_map>
 
@@ -66,6 +68,112 @@ namespace EditorCommon
             f.write(body.data(), (std::streamsize)body.size());
             return (bool)f;
         }
+
+        // 元の文字列の中の「値（数・文字列・true/false/null）」の場所を、JSON の道順（/effects/0/light/2）と一緒に集める
+        struct LeafSpan { std::string path; size_t begin, end; };
+
+        // {..} 1つぶん：元からあるキーと、キーを足す時に入れる場所（最初の項目の後ろ）
+        struct ObjSpan
+        {
+            std::vector<std::string> keys;
+            size_t insertAt = 0;   // 入れる位置
+            std::string sep;       // 項目の間の空白（改行＋字下げ、または空白1つ）。元の書き方に合わせる
+            bool single = false;   // 項目が1つだけ（"," が無いので、値の後ろに ", キー" を付ける）
+        };
+
+        std::string PointerKey(const std::string& key)   // JSON Pointer の書き方（~ → ~0、/ → ~1）
+        {
+            std::string r;
+            for (char c : key) { if (c == '~') r += "~0"; else if (c == '/') r += "~1"; else r += c; }
+            return r;
+        }
+
+        class LeafScanner
+        {
+        public:
+            LeafScanner(const std::string& t, std::vector<LeafSpan>& out, std::unordered_map<std::string, ObjSpan>& objs)
+                : m_t(t), m_out(out), m_objs(objs) {}
+            bool Run() { if (!Value("")) return false; Skip(); return m_i == m_t.size(); }
+
+        private:
+            const std::string& m_t;
+            std::vector<LeafSpan>& m_out;
+            std::unordered_map<std::string, ObjSpan>& m_objs;
+            size_t m_i = 0;
+
+            char Peek() const { return m_i < m_t.size() ? m_t[m_i] : '\0'; }
+            void Skip() { while (m_i < m_t.size() && strchr(" \t\r\n", m_t[m_i])) m_i++; }
+
+            bool String()   // "..." を読み飛ばす（\" の中の " では止まらない）
+            {
+                if (Peek() != '"') return false;
+                for (m_i++; m_i < m_t.size(); m_i++)
+                {
+                    if (m_t[m_i] == '\\') { m_i++; continue; }
+                    if (m_t[m_i] == '"') { m_i++; return true; }
+                }
+                return false;
+            }
+
+            bool Value(const std::string& path)
+            {
+                Skip();
+                const char c = Peek();
+                if (c == '{' || c == '[')
+                {
+                    const bool obj = (c == '{');
+                    const char close = obj ? '}' : ']';
+                    ObjSpan os;
+                    m_i++;
+                    Skip();
+                    if (Peek() == close) { m_i++; return true; }
+                    for (int n = 0;; n++)
+                    {
+                        std::string child = path + "/";
+                        if (obj)
+                        {
+                            Skip();
+                            const size_t k = m_i;
+                            if (!String()) return false;
+                            os.keys.push_back(m_t.substr(k + 1, m_i - k - 2));
+                            child += PointerKey(os.keys.back());
+                            Skip();
+                            if (Peek() != ':') return false;
+                            m_i++;
+                        }
+                        else child += std::to_string(n);
+                        if (!Value(child)) return false;
+                        const size_t valueEnd = m_i;
+                        Skip();
+                        if (Peek() == ',')
+                        {
+                            m_i++;
+                            if (n == 0) { os.insertAt = m_i; Skip(); os.sep = m_t.substr(os.insertAt, m_i - os.insertAt); }
+                            continue;
+                        }
+                        if (Peek() != close) return false;
+                        m_i++;
+                        if (n == 0) { os.insertAt = valueEnd; os.single = true; }
+                        if (obj) m_objs[path] = std::move(os);
+                        return true;
+                    }
+                }
+                const size_t b = m_i;
+                if (c == '"') { if (!String()) return false; }
+                else while (m_i < m_t.size() && !strchr(",]} \t\r\n", m_t[m_i])) m_i++;
+                if (m_i == b) return false;
+                m_out.push_back({ path, b, m_i });
+                return true;
+            }
+        };
+
+        size_t CountLeaves(const ojson& j)
+        {
+            if (!j.is_structured()) return 1;
+            size_t n = 0;
+            for (const ojson& x : j) n += CountLeaves(x);
+            return n;
+        }
     }
 
     bool JsonFile::Load(const char* path)
@@ -86,6 +194,82 @@ namespace EditorCommon
         if (backupPath)
             std::filesystem::copy_file(path, backupPath, std::filesystem::copy_options::overwrite_existing, ec);
         if (!WriteText(path, doc.dump(indent), bom, crlf)) { error = std::string("cannot write ") + path; return false; }
+        return true;
+    }
+
+    bool JsonFile::SaveKeepFormat(const char* path, const char* backupPath)
+    {
+        std::string text;
+        bool fileBom = false, fileCrlf = false;
+        if (!ReadText(path, text, fileBom, fileCrlf)) { error = std::string("cannot open ") + path; return false; }
+        std::string lf;   // 改行は \n にそろえて読む（書く時に元へ戻す）
+        lf.reserve(text.size());
+        for (char c : text) if (c != '\r') lf += c;
+
+        std::vector<LeafSpan> spans;
+        std::unordered_map<std::string, ObjSpan> objs;
+        if (!LeafScanner(lf, spans, objs).Run()) { error = std::string("parse error: ") + path; return false; }
+
+        struct Edit { size_t begin, end; std::string text; };   // 元の [begin, end) を text に（begin == end なら差し込み）
+        std::vector<Edit> edits;
+
+        // 変わった値だけ書き直す（変わっていない値は元の書き方のまま。0.80 を 0.8 にしない）
+        for (const LeafSpan& sp : spans)
+        {
+            const ojson::json_pointer ptr(sp.path);
+            if (!doc.contains(ptr)) { error = "removed " + sp.path + " (use Save)"; return false; }
+            const ojson& now = doc.at(ptr);
+            const ojson was = ojson::parse(lf.substr(sp.begin, sp.end - sp.begin), nullptr, false);
+            if (!was.is_discarded() && was == now) continue;
+            edits.push_back({ sp.begin, sp.end, now.dump() });
+        }
+
+        // 足したキー：その {..} の最初の項目の後ろに、元の項目の間の空白で入れる
+        size_t added = 0;
+        std::function<bool(const ojson&, const std::string&)> addKeys = [&](const ojson& j, const std::string& p) -> bool
+        {
+            if (j.is_array())
+            {
+                for (size_t i = 0; i < j.size(); i++) if (!addKeys(j[i], p + "/" + std::to_string(i))) return false;
+                return true;
+            }
+            if (!j.is_object() || j.empty()) return true;
+            auto it = objs.find(p);
+            if (it == objs.end()) { error = "cannot add keys into " + p + " (use Save)"; return false; }   // 元が {} だった
+            const ObjSpan& os = it->second;
+            for (auto m = j.begin(); m != j.end(); ++m)
+            {
+                if (std::find(os.keys.begin(), os.keys.end(), m.key()) != os.keys.end())
+                {
+                    if (!addKeys(m.value(), p + "/" + PointerKey(m.key()))) return false;
+                    continue;
+                }
+                const std::string kv = ojson(m.key()).dump() + ": " + m.value().dump();
+                edits.push_back({ os.insertAt, os.insertAt, os.single ? ", " + kv : os.sep + kv + "," });
+                added += CountLeaves(m.value());
+            }
+            return true;
+        };
+        if (!addKeys(doc, "")) return false;
+        if (spans.size() + added != CountLeaves(doc)) { error = "keys were removed (use Save)"; return false; }
+
+        std::stable_sort(edits.begin(), edits.end(), [](const Edit& a, const Edit& b) { return a.begin < b.begin; });
+        std::string out;
+        out.reserve(lf.size() + 256);
+        size_t last = 0;
+        for (const Edit& e : edits)
+        {
+            out.append(lf, last, e.begin - last);
+            out += e.text;
+            last = e.end;
+        }
+        out.append(lf, last, std::string::npos);
+
+        std::error_code ec;
+        if (backupPath)
+            std::filesystem::copy_file(path, backupPath, std::filesystem::copy_options::overwrite_existing, ec);
+        if (!WriteText(path, out, fileBom, fileCrlf)) { error = std::string("cannot write ") + path; return false; }
+        error.clear();
         return true;
     }
 

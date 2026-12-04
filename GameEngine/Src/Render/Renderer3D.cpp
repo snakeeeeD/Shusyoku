@@ -324,7 +324,7 @@ void Renderer3D::DrawTile(ID3D11ShaderResourceView* texture,
     cb.World = XMMatrixTranspose(world);
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
-    cb.Color = color;
+    SetColor(cb, color);
 
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
@@ -345,7 +345,7 @@ void Renderer3D::DrawTileEx(ID3D11ShaderResourceView* texture,
     cb.World = XMMatrixTranspose(world);
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
-    cb.Color = color;
+    SetColor(cb, color);
     cb.Extra.x = m_whiteMix;
 
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
@@ -372,7 +372,7 @@ void Renderer3D::DrawBillboard(ID3D11ShaderResourceView* texture,
     cb.World = XMMatrixTranspose(world);
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
-    cb.Color = color;
+    SetColor(cb, color);
     cb.UvRect = uvRect;
 
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
@@ -408,7 +408,7 @@ void Renderer3D::DrawShadow(ID3D11ShaderResourceView* texture,
     cb.World = XMMatrixTranspose(world);
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
-    cb.Color = color;
+    SetColor(cb, color);
 
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
@@ -444,7 +444,7 @@ void Renderer3D::DrawStreak(ID3D11ShaderResourceView* texture, const XMFLOAT3& h
     cb.World = XMMatrixTranspose(world);
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
-    cb.Color = color;
+    SetColor(cb, color);
 
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
@@ -475,7 +475,7 @@ void Renderer3D::DrawQuad(ID3D11ShaderResourceView* texture,
     cb.World = XMMatrixIdentity();   // 頂点がもうワールドの位置なので、動かさない
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
-    cb.Color = color;
+    SetColor(cb, color);
 
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
@@ -880,7 +880,7 @@ void Renderer3D::DrawDissolveScreen(ID3D11ShaderResourceView* texture, ID3D11Sha
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixIdentity(); cb.View = XMMatrixIdentity(); cb.Projection = XMMatrixIdentity();
-    cb.Color = color;
+    SetColor(cb, color);
     cb.UvRect = XMFLOAT4(x / LOGICAL_WIDTH, y / LOGICAL_HEIGHT, w / LOGICAL_WIDTH, h / LOGICAL_HEIGHT);   // 同じ範囲を読む
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->UpdateSubresource(m_dissolveCB.Get(), 0, nullptr, &dp, 0, 0);
@@ -928,7 +928,7 @@ void Renderer3D::DrawFxScreen(ID3D11ShaderResourceView* shape, ID3D11ShaderResou
     cb.World = XMMatrixIdentity();
     cb.View = XMMatrixIdentity();
     cb.Projection = XMMatrixIdentity();
-    cb.Color = color;
+    SetColor(cb, color);
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
@@ -969,7 +969,7 @@ void Renderer3D::DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, fl
     cb.World = XMMatrixIdentity();
     cb.View = XMMatrixIdentity();
     cb.Projection = XMMatrixIdentity();
-    cb.Color = color;
+    SetColor(cb, color);
     m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
     m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
@@ -980,4 +980,144 @@ void Renderer3D::DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, fl
     m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+}
+
+// ======================================================================
+// 後処理（HDR）
+// 1) BeginHDR：これから描く物を、半精度の浮動小数の絵（m_hdr）へ。深度はそのまま使う
+// 2) EndHDR：明るい所を 1/4 に抜き出してぼかす（ブルーム）＋さらに 1/8 で広くぼかす → 仕上げで元の絵に重ねて、
+//    明るすぎる所をやわらかく1へ・色の調整・ビネット をかけて、元の絵（バックバッファ）に描く
+// ======================================================================
+bool Renderer3D::MakeRT(RT& rt, int w, int h)
+{
+    if (rt.tex && rt.w == w && rt.h == h) return true;
+    rt = RT{};
+    D3D11_TEXTURE2D_DESC td = {};
+    td.Width = w; td.Height = h; td.MipLevels = 1; td.ArraySize = 1;
+    td.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
+    td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_DEFAULT;
+    td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+    if (FAILED(m_device->CreateTexture2D(&td, nullptr, rt.tex.GetAddressOf()))) return false;
+    if (FAILED(m_device->CreateRenderTargetView(rt.tex.Get(), nullptr, rt.rtv.GetAddressOf()))) return false;
+    if (FAILED(m_device->CreateShaderResourceView(rt.tex.Get(), nullptr, rt.srv.GetAddressOf()))) return false;
+    rt.w = w; rt.h = h;
+    return true;
+}
+
+bool Renderer3D::BeginHDR()
+{
+    if (!m_blurCB || m_postFailed) return false;   // InitPostProcess が済んでいない／シェーダーが作れなかった
+    if (!m_postFinalPS)
+    {
+        auto ps = [&](const wchar_t* path, ComPtr<ID3D11PixelShader>& out) {
+            ComPtr<ID3DBlob> b = CompileShaderFile(path, "ps_5_0");
+            return b && SUCCEEDED(m_device->CreatePixelShader(b->GetBufferPointer(), b->GetBufferSize(), nullptr, out.GetAddressOf()));
+        };
+        D3D11_BUFFER_DESC bd = {};
+        bd.ByteWidth = sizeof(PostParams); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        if (!ps(L"Shaders/PostBright_PS.hlsl", m_postBrightPS) || !ps(L"Shaders/PostBlur_PS.hlsl", m_postBlurPS)
+            || !ps(L"Shaders/PostFinal_PS.hlsl", m_postFinalPS)
+            || FAILED(m_device->CreateBuffer(&bd, nullptr, m_postCB.GetAddressOf())))
+        {
+            m_postFinalPS.Reset(); m_postFailed = true;
+            return false;
+        }
+    }
+    const int w = g_renderWidth, h = g_renderHeight;   // 描く解像度（窓の大きさが変わると作り直す）
+    if (!MakeRT(m_hdr, w, h) || !MakeRT(m_bloomA, w / 4, h / 4) || !MakeRT(m_bloomB, w / 4, h / 4)
+        || !MakeRT(m_bloomC, w / 8, h / 8) || !MakeRT(m_bloomD, w / 8, h / 8)) return false;
+    m_context->OMGetRenderTargets(1, &m_hdrSavedRTV, &m_hdrSavedDSV);
+    UINT n = 1; m_context->RSGetViewports(&n, &m_hdrSavedVP);
+    const float clear[4] = { 0, 0, 0, 1 };
+    m_context->ClearRenderTargetView(m_hdr.rtv.Get(), clear);
+    m_context->OMSetRenderTargets(1, m_hdr.rtv.GetAddressOf(), m_hdrSavedDSV);
+    m_hdrActive = true;
+    return true;
+}
+
+// src を読んで dst へ1回描く（ブルームの各段）
+void Renderer3D::PostPass(ID3D11PixelShader* ps, RT& dst, ID3D11ShaderResourceView* src, const PostParams& p)
+{
+    ID3D11ShaderResourceView* nulls[3] = {};
+    m_context->PSSetShaderResources(0, 3, nulls);   // 前の段で書いた絵を、読む側から外す
+    m_context->OMSetRenderTargets(1, dst.rtv.GetAddressOf(), nullptr);
+    const D3D11_VIEWPORT vp = { 0.0f, 0.0f, (float)dst.w, (float)dst.h, 0.0f, 1.0f };
+    m_context->RSSetViewports(1, &vp);
+    m_context->UpdateSubresource(m_postCB.Get(), 0, nullptr, &p, 0, 0);
+    m_context->PSSetShader(ps, nullptr, 0);
+    m_context->PSSetShaderResources(0, 1, &src);
+    m_context->Draw(6, 0);
+}
+
+void Renderer3D::EndHDR(const PostParams& base)
+{
+    if (!m_hdrActive) return;
+    m_hdrActive = false;
+    const float bf[4] = {};
+    m_context->OMSetBlendState(nullptr, bf, 0xffffffff);
+    m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
+    m_context->IASetInputLayout(m_blurLayout.Get());
+    UINT stride = sizeof(BlurVtx), offset = 0;
+    m_context->IASetVertexBuffers(0, 1, m_blurVB.GetAddressOf(), &stride, &offset);
+    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    m_context->VSSetShader(m_blurVS.Get(), nullptr, 0);
+    m_context->PSSetConstantBuffers(0, 1, m_postCB.GetAddressOf());
+    m_context->PSSetSamplers(0, 1, m_ppSampler.GetAddressOf());
+
+    PostParams p = base;
+    p.texel = XMFLOAT4(1.0f / m_hdr.w, 1.0f / m_hdr.h, 0, 0);
+    PostPass(m_postBrightPS.Get(), m_bloomA, m_hdr.srv.Get(), p);                                                          // 明るい所（1/4）
+    p.texel = XMFLOAT4(0, 0, 1.0f / m_bloomA.w, 0); PostPass(m_postBlurPS.Get(), m_bloomB, m_bloomA.srv.Get(), p);         // 横
+    p.texel = XMFLOAT4(0, 0, 0, 1.0f / m_bloomA.h); PostPass(m_postBlurPS.Get(), m_bloomA, m_bloomB.srv.Get(), p);         // 縦
+    p.texel = XMFLOAT4(0, 0, 1.0f / m_bloomA.w, 0); PostPass(m_postBlurPS.Get(), m_bloomC, m_bloomA.srv.Get(), p);         // 広いブルーム（1/8）
+    p.texel = XMFLOAT4(0, 0, 0, 1.0f / m_bloomC.h); PostPass(m_postBlurPS.Get(), m_bloomD, m_bloomC.srv.Get(), p);
+    p.texel = XMFLOAT4(0, 0, 2.0f / m_bloomC.w, 0); PostPass(m_postBlurPS.Get(), m_bloomC, m_bloomD.srv.Get(), p);         // 2倍の幅でもう1回
+    p.texel = XMFLOAT4(0, 0, 0, 2.0f / m_bloomC.h); PostPass(m_postBlurPS.Get(), m_bloomD, m_bloomC.srv.Get(), p);
+
+    // 仕上げ：元の絵（バックバッファ）へ
+    ID3D11ShaderResourceView* nulls[3] = {};
+    m_context->PSSetShaderResources(0, 3, nulls);
+    m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, nullptr);
+    m_context->RSSetViewports(1, &m_hdrSavedVP);
+    p = base; p.texel = XMFLOAT4(1.0f / m_hdr.w, 1.0f / m_hdr.h, 0, 0);
+    m_context->UpdateSubresource(m_postCB.Get(), 0, nullptr, &p, 0, 0);
+    ID3D11ShaderResourceView* srvs[3] = { m_hdr.srv.Get(), m_bloomA.srv.Get(), m_bloomD.srv.Get() };
+    m_context->PSSetShader(m_postFinalPS.Get(), nullptr, 0);
+    m_context->PSSetShaderResources(0, 3, srvs);
+    m_context->Draw(6, 0);
+    m_context->PSSetShaderResources(0, 3, nulls);
+    m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, m_hdrSavedDSV);   // 元の絵と深度に戻す（この後 UI を描く）
+    if (m_hdrSavedRTV) { m_hdrSavedRTV->Release(); m_hdrSavedRTV = nullptr; }
+    if (m_hdrSavedDSV) { m_hdrSavedDSV->Release(); m_hdrSavedDSV = nullptr; }
+}
+
+// ======================================================================
+// 光る物と点光源
+// ======================================================================
+void Renderer3D::SetColor(ConstantBuffer3D& cb, const XMFLOAT4& color) const
+{
+    const float k = (m_hdrActive && m_emissive != 1.0f) ? m_emissive : 1.0f;   // 光る物：HDR の間だけ明るく
+    cb.Color = XMFLOAT4(color.x * k, color.y * k, color.z * k, color.w);
+    cb.Extra.y = m_lightsOn ? m_litAmbient : 0.0f;
+    cb.Extra.z = m_lightsOn ? m_litAdd : 0.0f;
+}
+
+// 点光源を b2 に入れる。並びはシェーダーの LightBuffer と同じ
+struct LightCBData { XMFLOAT4 ambient, info, pos[Renderer3D::MAX_LIGHTS], col[Renderer3D::MAX_LIGHTS]; };
+void Renderer3D::SetLights(const XMFLOAT3& ambient, int count, const XMFLOAT4* pos, const XMFLOAT4* col, float cap)
+{
+    if (!m_lightCB)
+    {
+        D3D11_BUFFER_DESC bd = {};
+        bd.ByteWidth = sizeof(LightCBData); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_lightCB.GetAddressOf()))) return;
+    }
+    LightCBData d = {};
+    const int n = (count < MAX_LIGHTS) ? count : MAX_LIGHTS;
+    d.ambient = XMFLOAT4(ambient.x, ambient.y, ambient.z, 1.0f);
+    d.info = XMFLOAT4((float)n, cap, 0.0f, 0.0f);
+    for (int i = 0; i < n; i++) { d.pos[i] = pos[i]; d.col[i] = col[i]; }
+    m_context->UpdateSubresource(m_lightCB.Get(), 0, nullptr, &d, 0, 0);
+    m_context->PSSetConstantBuffers(2, 1, m_lightCB.GetAddressOf());
+    m_lightsOn = true;
 }

@@ -33,6 +33,7 @@
 
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
+#include "EditorHub.h"
 #endif
 
 // BattleScene は機能ごとにファイルを分けている（どれも同じ BattleScene クラスのメンバー）
@@ -220,7 +221,15 @@ void BattleScene::Update(float deltaTime)
 
 #ifdef _DEBUG
     ImGuiIO& io = ImGui::GetIO();
-    if (io.WantCaptureMouse) return;
+    if (io.WantCaptureMouse)
+    {
+        if (EditorHub::KeepEffectsRunning())   // エフェクト調整中：スライダーを動かしている間も演出は動かす（ゲームは止めたまま）
+        {
+            ScreenShake::Update(deltaTime);
+            EffectManager::Update(deltaTime);
+        }
+        return;
+    }
 #endif
 
     if (HitStop::IsActive()) { HitStop::Update(deltaTime); return; }   // ヒットストップ中はゲームを止める

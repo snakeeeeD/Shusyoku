@@ -425,7 +425,7 @@ private:
     void DrawBackground2D();
     void UpdateCellHeights();           // 狙うマスを浮かせる＋キャラの高さ（描く前に）
     void DrawShadowPass(const BattleTheme& th);   // 落ち影：光から見た深さの絵（DrawShadow.cpp）
-    void DrawGround(const BattleTheme& th);
+    void DrawGround(const BattleTheme& th, const char* glowDeco, float decoGlow);
     void DrawCells(const BattleTheme& th);
     void DrawFloorMarks();
     void DrawTraps();

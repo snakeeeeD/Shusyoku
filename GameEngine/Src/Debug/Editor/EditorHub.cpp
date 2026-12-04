@@ -4,6 +4,7 @@
 
 #include "CardEditor.h"
 #include "CraftEditor.h"
+#include "EffectEditor.h"
 #include "EncounterEditor.h"
 #include "EnemyEditor.h"
 #include "EventEditor.h"
@@ -36,6 +37,8 @@ void EditorHub::DrawMenu()
     if (ImGui::Button("Craft Editor")) CraftEditor::Toggle();
     ImGui::SameLine();
     if (ImGui::Button("Relic Editor")) RelicEditor::Toggle();
+    if (ImGui::Button("Effect Editor")) EffectEditor::Toggle();   // effects.json と post_look.json の数値をその場で調整（窓の幅に入らないので次の行）
+    ImGui::SameLine();
     if (ImGui::Button("Check References")) RefCheck::Toggle();   // 全JSONの参照切れ・重複idを一覧に
 }
 
@@ -47,6 +50,7 @@ void EditorHub::DrawAll()
     EventEditor::Draw();
     CraftEditor::Draw();
     RelicEditor::Draw();
+    EffectEditor::Draw();
     RefCheck::Draw();
 }
 
@@ -100,6 +104,8 @@ bool EditorHub::ConsumeOpenEvent(std::string& eventId)
 
 bool EditorHub::IsOpenEventPending() { return !g_openEvent.empty(); }
 
+bool EditorHub::KeepEffectsRunning() { return EffectEditor::IsOpen(); }
+
 #else   // Release ではすべて何もしない
 
 void EditorHub::DrawMenu() {}
@@ -113,5 +119,6 @@ bool EditorHub::IsCardReloadPending() { return false; }
 void EditorHub::RequestOpenEvent(const std::string&) {}
 bool EditorHub::ConsumeOpenEvent(std::string&) { return false; }
 bool EditorHub::IsOpenEventPending() { return false; }
+bool EditorHub::KeepEffectsRunning() { return false; }
 
 #endif

@@ -32,12 +32,17 @@ struct EffectDef
     const std::string& PickSe() const;
     float seVol = 1.0f;               // そのSEの音量
     bool randomSide = false;          // 出すたびに、左右を逆にするかをランダムで決める（全部の部品が同じ側にそろう）
+    float glow = 1.0f;                // 光る物の倍率をどれだけ掛けるか（1=層の倍率そのまま、0=光らせない。大きい炎は下げて白く飛ばさない）
+    float light[6] = {};              // 出た瞬間の光：r,g,b,届く距離,強さ,秒（秒が 0 なら光らない）
 };
 
 class EffectDataBase
 {
 public:
     static void Load(const std::string& path);
+    // effects.json の中身（文字列）から読む。書いてある id だけ入れ替わる（書いていない id はそのまま）
+    // ※出ている演出は読んだデータを指しているので、読み直す前に EffectManager::Clear() すること（エフェクト調整エディタ用）
+    static void LoadText(const std::string& text);
     static const EffectDef* Get(const std::string& id);
     static const FxMaterial* GetMaterial(const std::string& id);
 private:

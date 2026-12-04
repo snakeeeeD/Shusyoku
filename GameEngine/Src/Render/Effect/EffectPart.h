@@ -40,6 +40,7 @@ public:
     virtual void Stop(float fadeSec) {}         // 途中で止める（止め方がある種類だけ書く）
     virtual void SetEnds(const XMFLOAT3& from, const XMFLOAT3& to) {}   // 両端を後から動かす（つなぐ物だけ。ほかの種類は何もしない）
     int handle = 0;                             // Play が返した番号（Stop で探す用）
+    float glow = 1.0f;                          // 光る物の倍率をどれだけ掛けるか（EffectDef の glow）
 };
 
 // 演出1つぶんのデータ（起動時に effects.json から1回だけ読む）。Spawn で「出ている演出」を作る

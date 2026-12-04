@@ -36,6 +36,9 @@ namespace EditorCommon
         bool Load(const char* path);
         // 直前の状態を backupPath に1つ残してから保存（インデント・BOM・改行コードは元ファイルに合わせる）
         bool Save(const char* path, const char* backupPath);
+        // 値だけ書き換えて保存（手で整えた並び・改行・0.80 のような数の書き方は元のまま。変わった値だけ書き直す）
+        // 足したキーは、その {..} の最初の項目の後ろに入れる（項目の間の空白は元に合わせる）。キーを消した時は失敗する（その時は Save を使う）
+        bool SaveKeepFormat(const char* path, const char* backupPath);
     };
 
     // ==================================================================

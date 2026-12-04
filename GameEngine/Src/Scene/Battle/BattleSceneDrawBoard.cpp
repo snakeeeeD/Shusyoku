@@ -193,9 +193,9 @@ void BattleScene::SyncUnitHeights()
 }
 
 // 地面のタイルと背景の装飾（影つき）
-void BattleScene::DrawGround(const BattleTheme& th)
+void BattleScene::DrawGround(const BattleTheme& th, const char* glowDeco, float decoGlow)
 {
-    m_stage.DrawGround(m_renderer3D, th, m_useShadowMap);
+    m_stage.DrawGround(m_renderer3D, th, m_useShadowMap, glowDeco, decoGlow);
 }
 
 // マス（浮いたマスは暗い台を残して厚みに見せる）
@@ -225,9 +225,12 @@ void BattleScene::DrawCells(const BattleTheme& th)
                 XMFLOAT4 cc = cell.gameObject.color;
                 if (cell.type == CellType::Empty && !shown[row * cols + col])
                     cc = th.cellCol;                                    // 空マスは層の地面に合った色
+                const bool plain = (cell.type == CellType::Empty && !shown[row * cols + col]);
+                m_renderer3D->SetLit(0.0f, plain ? 1.0f : 0.7f);   // マスは暗くしない（背景から浮かせる）。範囲の色のマスは光も控えめに
                 BattleStage::DrawCell(m_renderer3D, th, col, row, x, z, cell.gameObject.worldY, cc);
             }
         m_renderer3D->SetShadowReceive(false);
+        m_renderer3D->SetLit(0.0f, 0.0f);
     }
 }
 

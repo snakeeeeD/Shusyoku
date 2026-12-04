@@ -2,6 +2,7 @@
   "effects": [
     {
       "id": "hit",
+      "light": [1.0, 0.80, 0.55, 2.6, 1.2, 0.22],
       "bursts": [
         { "count": 1, "speed": 0.0, "life": 0.08, "scale": 0.55, "gravity": 0.0, "drag": 0.0,
           "colorStart": [ 0.95, 0.15, 0.1, 1.0 ], "colorEnd": [ 0.95, 0.15, 0.1, 0.6 ],
@@ -30,6 +31,8 @@
     },
     {
       "id": "explosion",
+      "glow": 0.25,
+      "light": [1.0, 0.55, 0.25, 4.0, 1.4, 0.50],
       "se": "explosion.wav",
       "seVol": 0.8,
       "bursts": [
@@ -60,6 +63,7 @@
     },
     {
       "id": "enemy_shock",
+      "glow": 0.13,
       "se": "shock.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.35, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 3.0,
@@ -79,6 +83,7 @@
     },
     {
       "id": "move_dust",
+      "glow": 0.34,
       "bursts": [
         { "count": 7, "speed": 1.8, "life": 0.5, "scale": 0.14, "gravity": -0.4, "drag": 0.1, "dragY": 0.1,
           "colorStart": [ 0.85, 0.8, 0.7, 0.8 ], "colorEnd": [ 0.7, 0.65, 0.56, 0.0 ],
@@ -87,6 +92,7 @@
     },
     {
       "id": "move_land",
+      "glow": 0.47,
       "bursts": [
         { "count": 5, "speed": 2.2, "life": 0.35, "scale": 0.13, "gravity": 0.0, "drag": 0.12, "dragY": 0.12,
           "colorStart": [ 0.85, 0.8, 0.7, 0.75 ], "colorEnd": [ 0.7, 0.65, 0.56, 0.0 ],
@@ -95,6 +101,7 @@
     },
     {
       "id": "dash_dust",
+      "glow": 0.31,
       "bursts": [
         { "count": 3, "speed": 2.4, "life": 0.6, "scale": 0.26, "gravity": -0.5, "drag": 0.08, "dragY": 0.1,
           "colorStart": [ 0.85, 0.8, 0.7, 0.85 ], "colorEnd": [ 0.7, 0.65, 0.56, 0.0 ],
@@ -103,6 +110,7 @@
     },
     {
       "id": "dash_stop",
+      "glow": 0.34,
       "bursts": [
         { "count": 10, "speed": 3.2, "life": 0.55, "scale": 0.28, "gravity": -0.4, "drag": 0.1, "dragY": 0.1,
           "colorStart": [ 0.85, 0.8, 0.7, 0.85 ], "colorEnd": [ 0.7, 0.65, 0.56, 0.0 ],
@@ -111,6 +119,7 @@
     },
     {
       "id": "tile_land",
+      "glow": 0.72,
       "se": "trap_set.wav",
       "bursts": [
         { "count": 8, "speed": 1.6, "life": 0.45, "scale": 0.15, "gravity": -0.3, "drag": 0.1, "dragY": 0.1,
@@ -120,6 +129,7 @@
     },
     {
       "id": "debuff_area_poison",
+      "glow": 0.38,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.45, "sizeStart": 1.25, "sizeEnd": 0.35, "ease": 2.0,
           "color": [ 0.65, 0.35, 0.95, 0.85 ], "additive": false }
@@ -131,6 +141,7 @@
     },
     {
       "id": "debuff_area_bind",
+      "glow": 0.34,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.45, "sizeStart": 1.25, "sizeEnd": 0.35, "ease": 2.0,
           "color": [ 0.45, 0.80, 0.90, 0.85 ], "additive": false }
@@ -142,6 +153,7 @@
     },
     {
       "id": "debuff_area_vuln",
+      "glow": 0.43,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.45, "sizeStart": 1.25, "sizeEnd": 0.35, "ease": 2.0,
           "color": [ 0.80, 0.25, 0.55, 0.85 ], "additive": false }
@@ -153,6 +165,7 @@
     },
     {
       "id": "debuff_area_weak",
+      "glow": 0.43,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.45, "sizeStart": 1.25, "sizeEnd": 0.35, "ease": 2.0,
           "color": [ 0.50, 0.55, 0.75, 0.85 ], "additive": false }
@@ -164,6 +177,7 @@
     },
     {
       "id": "debuff_area_burn",
+      "glow": 0.75,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.45, "sizeStart": 1.25, "sizeEnd": 0.35, "ease": 2.0,
           "color": [ 1.00, 0.55, 0.20, 0.85 ], "additive": false }
@@ -188,15 +202,17 @@
     { "id": "aura_debuff_vuln", "parts": [ { "type": "screen", "material": "fx_aura_fall", "life": 1.2, "fadeIn": 0.12, "color": [ 0.75, 0.2, 0.5, 0.8 ] } ] },
     { "id": "aura_debuff_bind", "parts": [ { "type": "screen", "material": "fx_aura_fall", "life": 1.2, "fadeIn": 0.12, "color": [ 0.4, 0.8, 0.9, 0.8 ] } ] },
     { "id": "aura_debuff_poison", "parts": [ { "type": "screen", "material": "fx_aura_fall", "life": 1.2, "fadeIn": 0.12, "color": [ 0.6, 0.3, 0.9, 0.8 ] } ] },
-    { "id": "aura_debuff_burn", "parts": [ { "type": "screen", "material": "fx_aura_fall", "life": 1.2, "fadeIn": 0.12, "color": [ 1.0, 0.5, 0.15, 0.8 ] } ] },
+    { "id": "aura_debuff_burn", "glow": 1.04, "parts": [ { "type": "screen", "material": "fx_aura_fall", "life": 1.2, "fadeIn": 0.12, "color": [ 1.0, 0.5, 0.15, 0.8 ] } ] },
     {
       "id": "miasma_screen",
+      "glow": 0.94,
       "parts": [
         { "type": "screen", "material": "fx_miasma", "life": 1.8, "fadeIn": 0.12, "color": [ 1.0, 1.0, 1.0, 0.6 ] }
       ]
     },
     {
       "id": "area_burst",
+      "glow": 0.9,
       "bursts": [
         {
           "count": 6,
@@ -213,6 +229,7 @@
     },
     {
       "id": "roar",
+      "glow": 0.0,
       "se": "roar.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.42, "sizeStart": 0.3, "sizeEnd": 2.2, "ease": 3.0, "fadeFrom": 0.25,
@@ -230,6 +247,7 @@
     },
     {
       "id": "shriek",
+      "glow": 0.0,
       "se": "roar.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.3, "sizeStart": 0.2, "sizeEnd": 1.6, "ease": 2.0, "fadeFrom": 0.2,
@@ -251,6 +269,7 @@
     },
     {
       "id": "breath_fire",
+      "glow": 1.59,
       "se": "fire_breath.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_muzzle", "life": 0.45, "sizeStart": 0.5, "sizeEnd": 0.7, "ease": 3.0, "fadeFrom": 0.65,
@@ -267,6 +286,7 @@
     },
     {
       "id": "spit_acid",
+      "glow": 0.53,
       "bursts": [
         { "count": 7, "speed": 9.0, "life": 0.45, "scale": 0.08, "gravity": 6.0, "drag": 0.0,
           "colorStart": [ 0.8, 0.92, 0.25, 1.0 ], "colorEnd": [ 0.6, 0.8, 0.1, 0.6 ],
@@ -275,6 +295,7 @@
     },
     {
       "id": "spit_web",
+      "glow": 0.0,
       "se": "web.mp3",
       "bursts": [
         { "count": 8, "speed": 11.0, "life": 0.35, "scale": 0.05, "gravity": 0.0, "drag": 0.0,
@@ -284,6 +305,7 @@
     },
     {
       "id": "sweep",
+      "glow": 0.0,
       "parts": [
         { "type": "ring", "texture": "fx_sweep", "life": 0.35, "sizeStart": 3.05, "sizeEnd": 3.3, "ease": 3.0, "fadeFrom": 0.5, "spin": 1000, "y": 0.3,
           "color": [ 1.0, 0.97, 0.9, 1.0 ], "additive": true },
@@ -310,6 +332,7 @@
     },
     {
       "id": "breath_poison",
+      "glow": 2.07,
       "se": "gas.mp3",
       "bursts": [
         { "count": 40, "speed": 6.0, "life": 0.6, "scale": 0.6, "gravity": -0.5, "drag": 0.0,
@@ -319,6 +342,7 @@
     },
     {
       "id": "nova_poison",
+      "glow": 2.5,
       "se": "gas.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.5, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 1.0,
@@ -329,6 +353,7 @@
     },
     {
       "id": "scale_stab",
+      "glow": 0.0,
       "then": "scale_stuck", "thenDelay": 0.15,
       "sheets": [
         { "texture": "fx_scale", "cols": 1, "rows": 1, "frames": 1, "fps": 6.67, "scale": 0.5, "aspect": 1.5, "yOffset": 0.3,
@@ -337,6 +362,7 @@
     },
     {
       "id": "scale_stuck",
+      "glow": 0.0,
       "parts": [
         { "type": "flash", "texture": "fx_scale", "life": 0.6, "sizeStart": 0.5, "sizeEnd": 0.5, "aspect": 1.5, "offsetY": 0.3, "fadeFrom": 0.5 },
         { "type": "ring", "texture": "fx_ring", "life": 0.3, "sizeStart": 0.2, "sizeEnd": 0.8, "ease": 3.0,
@@ -349,6 +375,7 @@
     },
     {
       "id": "squeeze",
+      "glow": 2.15,
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.3, "sizeStart": 3.3, "sizeEnd": 1.1, "ease": 3.0, "fadeFrom": 0.3,
           "color": [ 0.35, 0.75, 0.3, 0.9 ], "additive": true },
@@ -358,6 +385,7 @@
     },
     {
       "id": "void_pillar",
+      "glow": 2.57,
       "parts": [
         { "type": "helix", "texture": "fx_trail", "coreTexture": "fx_pillar", "strands": 3, "radius": 0.32, "height": 2.6, "turns": 2.0, "spin": 300,
           "width": 0.1, "backWidth": 0.55, "backBright": 0.4, "outline": 0.06, "outlineColor": [ 0.1, 0.0, 0.16, 0.9 ],
@@ -368,6 +396,7 @@
     },
     {
       "id": "dim_beam",
+      "glow": 0.0,
       "parts": [
         { "type": "flash", "texture": "deco_rift", "atFrom": true, "openTime": 0.12, "holdTime": 0.65, "closeTime": 0.3,
           "sizeStart": 1.4, "aspect": 0.6, "color": [ 0.75, 0.45, 1.0, 1.0 ], "additive": true },
@@ -379,6 +408,7 @@
     },
     {
       "id": "void_implode",
+      "glow": 1.53,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.35, "sizeStart": 9.0, "sizeEnd": 1.0, "ease": 2.0, "color": [ 0.15, 0.05, 0.25, 0.9 ], "additive": false },
         { "type": "flash", "texture": "particle", "life": 0.35, "sizeStart": 0.3, "sizeEnd": 1.6, "ease": 1.0, "fadeFrom": 0.9, "color": [ 0.7, 0.4, 1.0, 1.0 ], "additive": true }
@@ -386,6 +416,7 @@
     },
     {
       "id": "nova_void",
+      "glow": 1.68,
       "shake": 1.0,
       "parts": [
         { "type": "flash", "texture": "particle", "life": 0.2, "sizeStart": 0.8, "sizeEnd": 1.2, "ease": 3.0, "fadeFrom": 0.0, "color": [ 1.0, 0.85, 1.0, 1.0 ], "additive": true },
@@ -395,6 +426,7 @@
     },
     {
       "id": "void_pop",
+      "glow": 1.68,
       "parts": [
         { "type": "flash", "texture": "fx_glitch", "offsetY": 0.3, "life": 0.3, "sizeStart": 0.6, "sizeEnd": 0.8, "ease": 3.0, "fadeFrom": 0.3, "glitch": 0.05,
           "color": [ 0.7, 0.4, 1.0, 1.0 ], "additive": true }
@@ -402,6 +434,7 @@
     },
     {
       "id": "void_crush",
+      "glow": 0.31,
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.3, "sizeStart": 3.3, "sizeEnd": 1.1, "ease": 3.0, "fadeFrom": 0.3, "color": [ 0.1, 0.0, 0.18, 0.85 ] },
         { "type": "flash", "texture": "fx_ring", "life": 0.3, "sizeStart": 3.1, "sizeEnd": 1.0, "ease": 3.0, "fadeFrom": 0.3, "color": [ 0.7, 0.4, 1.0, 0.8 ], "additive": true },
@@ -410,6 +443,7 @@
     },
     {
       "id": "orb_ally",
+      "glow": 2.12,
       "then": "orb_ally_hit", "thenDelay": 0.35,
       "parts": [
         { "type": "projectile", "texture": "particle", "life": 0.35, "size": 0.35, "arc": 0.25, "trailWidth": 0.12, "trailLen": 0.5,
@@ -418,6 +452,7 @@
     },
     {
       "id": "orb_ally_hit",
+      "glow": 1.5,
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.35, "sizeStart": 0.3, "sizeEnd": 1.2, "ease": 3.0, "fadeFrom": 0.3, "color": [ 0.7, 0.4, 1.0, 1.0 ], "additive": true },
         { "type": "flash", "texture": "particle", "life": 0.3, "sizeStart": 0.8, "sizeEnd": 0.9, "fadeFrom": 0.0, "color": [ 1.0, 0.8, 1.0, 0.9 ], "additive": true }
@@ -425,6 +460,7 @@
     },
     {
       "id": "glitch_ring",
+      "glow": 0.0,
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.4, "sizeStart": 1.0, "sizeEnd": 4.5, "ease": 2.0, "fadeFrom": 0.2, "glitch": 0.12,
           "color": [ 1.0, 1.0, 1.0, 0.7 ], "additive": true },
@@ -436,6 +472,7 @@
     },
     {
       "id": "fire_bolt",
+      "glow": 3.0,
       "then": "atk_fire", "thenDelay": 0.25,
       "parts": [
         { "type": "projectile", "texture": "fire", "life": 0.25, "size": 0.45, "arc": 0.15, "spin": 360, "trailWidth": 0.12, "trailLen": 0.5,
@@ -444,6 +481,7 @@
     },
     {
       "id": "charge_fire",
+      "glow": 1.01,
       "se": "fire_breath.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_ring", "life": 0.45, "sizeStart": 3.0, "sizeEnd": 0.2, "ease": 2.0, "fadeFrom": 0.6,
@@ -460,6 +498,7 @@
     },
     {
       "id": "nova_fire",
+      "glow": 3.0,
       "se": "fire_breath.mp3",
       "shake": 1.2,
       "parts": [
@@ -480,6 +519,7 @@
     },
     {
       "id": "breath_nova",
+      "glow": 3.0,
       "se": "fire_breath.mp3",
       "bursts": [
         { "count": 46, "speed": 9.0, "life": 0.6, "scale": 0.8, "gravity": -1.0, "drag": 0.0,
@@ -496,6 +536,7 @@
     },
     {
       "id": "poison",
+      "glow": 0.34,
       "se": "poison.wav",
       "seVol": 0.7,
       "bursts": [
@@ -514,6 +555,7 @@
     },
     {
       "id": "poison_apply",
+      "glow": 0.03,
       "se": "poison.wav",
       "seVol": 0.9,
       "bursts": [
@@ -543,6 +585,7 @@
     },
     {
       "id": "block_deflect",
+      "glow": 0.0,
       "parts": [
         { "type": "flash", "texture": "fx_shield", "life": 0.3, "sizeStart": 0.32, "sizeEnd": 0.36, "aspect": 2.5,
           "fadeFrom": 0.25, "color": [ 0.6, 0.85, 1.0, 0.95 ], "additive": true, "faceRot": true }
@@ -557,6 +600,7 @@
     },
     {
       "id": "block_break",
+      "glow": 0.0,
       "parts": [
         { "type": "flash", "texture": "fx_shield_cracked", "life": 0.14, "sizeStart": 0.34, "sizeEnd": 0.36, "aspect": 2.5,
           "fadeFrom": 0.6, "color": [ 0.7, 0.9, 1.0, 1.0 ], "additive": true, "faceRot": true }
@@ -572,6 +616,7 @@
     },
     {
       "id": "glitch_slash",
+      "glow": 1.71,
       "parts": [
         { "type": "flash", "texture": "deco_rift", "roll": 90, "openTime": 0.05, "holdTime": 0.05, "closeTime": 0.08,
           "sizeStart": 0.6, "aspect": 4.2, "glitch": 0.07, "color": [ 1.0, 1.0, 1.0, 1.0 ] },
@@ -586,6 +631,7 @@
     },
     {
       "id": "void_strike",
+      "glow": 0.37,
       "randomSide": true,
       "parts": [
         { "type": "flash", "texture": "deco_rift", "offsetX": 2.0, "offsetY": 0.5, "openTime": 0.12, "holdTime": 0.35, "closeTime": 0.15,
@@ -600,6 +646,7 @@
     },
     {
       "id": "void_strike_hit",
+      "glow": 0.53,
       "shake": 0.5,
       "parts": [
         { "type": "flash", "texture": "fx_burst", "life": 0.16, "sizeStart": 0.9, "sizeEnd": 1.4, "fadeFrom": 0.2,
@@ -618,6 +665,7 @@
     },
     {
       "id": "proj_arrow",
+      "glow": 0.0,
       "parts": [
         { "type": "projectile", "texture": "fx_arrow", "life": 0.3, "size": 0.2, "aspect": 4.0, "faceTravel": true, "arc": 0.08,
           "trailWidth": 0.07, "trailLen": 0.45, "trailColor": [ 1.0, 1.0, 1.0, 0.85 ] }
@@ -625,6 +673,7 @@
     },
     {
       "id": "proj_arrow_poison",
+      "glow": 0.0,
       "parts": [
         { "type": "projectile", "texture": "fx_arrow", "life": 0.3, "size": 0.2, "aspect": 4.0, "faceTravel": true, "arc": 0.08,
           "trailWidth": 0.07, "trailLen": 0.45, "trailColor": [ 0.7, 0.4, 1.0, 0.85 ] }
@@ -632,6 +681,7 @@
     },
     {
       "id": "proj_rock",
+      "glow": 0.0,
       "parts": [
         { "type": "projectile", "texture": "fx_rock_throw", "life": 0.3, "size": 0.6, "spin": 720, "arc": 0.18,
           "trailWidth": 0.28, "trailLen": 0.3, "trailColor": [ 0.85, 0.8, 0.7, 0.6 ] }
@@ -639,6 +689,7 @@
     },
     {
       "id": "arrow_hit",
+      "glow": 0.0,
       "shake": 0.2,
       "bursts": [
         { "count": 1, "speed": 0.0, "life": 0.08, "scale": 0.13, "gravity": 0.0, "drag": 0.0,
@@ -650,6 +701,7 @@
     },
     {
       "id": "arrow_hit_poison",
+      "glow": 0.59,
       "shake": 0.2,
       "bursts": [
         { "count": 1, "speed": 0.0, "life": 0.08, "scale": 0.13, "gravity": 0.0, "drag": 0.0,
@@ -661,6 +713,7 @@
     },
     {
       "id": "rock_hit",
+      "glow": 0.0,
       "se": "rock_hit.mp3",
       "shake": 0.45,
       "bursts": [
@@ -676,6 +729,7 @@
     },
     {
       "id": "tether_tentacle",
+      "glow": 0.09,
       "then": "pull_latch", "thenDelay": 0.15,
       "parts": [
         { "type": "tether", "texture": "fx_tentacle", "tipTexture": "fx_tentacle_tip", "extendTime": 0.15, "tileLen": 0.3,
@@ -684,6 +738,7 @@
     },
     {
       "id": "tether_tongue",
+      "glow": 0.0,
       "then": "pull_latch", "thenDelay": 0.15,
       "parts": [
         { "type": "tether", "texture": "fx_tongue", "tipTexture": "fx_tongue_tip", "extendTime": 0.15, "tileLen": 0.3,
@@ -692,6 +747,7 @@
     },
     {
       "id": "tether_thread_weaver",
+      "glow": 0.0,
       "then": "pull_latch", "thenDelay": 0.15,
       "parts": [
         { "type": "tether", "texture": "fx_trail", "extendTime": 0.15, "tileLen": 0.25, "widthBase": 0.14, "widthTip": 0.1,
@@ -702,6 +758,7 @@
     },
     {
       "id": "tether_thread_hex",
+      "glow": 0.0,
       "then": "pull_latch", "thenDelay": 0.15,
       "parts": [
         { "type": "tether", "texture": "fx_trail", "extendTime": 0.15, "tileLen": 0.25, "widthBase": 0.14, "widthTip": 0.1,
@@ -712,6 +769,7 @@
     },
     {
       "id": "tether_gravity",
+      "glow": 0.0,
       "then": "pull_latch", "thenDelay": 0.15,
       "parts": [
         { "type": "tether", "texture": "fx_trail", "extendTime": 0.15, "tileLen": 0.25, "widthBase": 0.4, "widthTip": 0.3,
@@ -722,6 +780,7 @@
     },
     {
       "id": "pull_latch",
+      "glow": 0.0,
       "bursts": [
         { "count": 1, "speed": 0.0, "life": 0.08, "scale": 0.12, "gravity": 0.0, "drag": 0.0,
           "colorStart": [ 1.0, 0.95, 1.0, 1.0 ], "colorEnd": [ 0.9, 0.8, 1.0, 0.5 ], "texture": "fx_burst", "center": true }
@@ -729,6 +788,7 @@
     },
     {
       "id": "block_gain",
+      "glow": 2.15,
       "bursts": [
         {
           "count": 16,
@@ -755,6 +815,7 @@
     },
     {
       "id": "burn",
+      "glow": 3.0,
       "bursts": [
         {
           "count": 12,
@@ -772,6 +833,7 @@
     },
     {
       "id": "bind",
+      "glow": 0.38,
       "bursts": [
         {
           "count": 22,
@@ -797,6 +859,7 @@
     },
     {
       "id": "weaken",
+      "glow": 0.76,
       "se": "debuff.wav",
       "seVol": 0.9,
       "bursts": [
@@ -824,6 +887,7 @@
     },
     {
       "id": "expose",
+      "glow": 0.65,
       "se": "debuff.wav",
       "seVol": 0.9,
       "bursts": [
@@ -851,6 +915,7 @@
     },
     {
       "id": "decoy_break",
+      "glow": 0.22,
       "bursts": [
         {
           "count": 30,
@@ -876,6 +941,7 @@
     },
     {
       "id": "summon",
+      "glow": 0.4,
       "bursts": [
         {
           "count": 18,
@@ -923,6 +989,7 @@
     },
     {
       "id": "heal",
+      "glow": 0.0,
       "bursts": [
         {
           "count": 1,
@@ -992,6 +1059,7 @@
     },
     {
       "id": "curse_skull",
+      "glow": 0.0,
       "bursts": [
         {
           "count": 1,
@@ -1019,6 +1087,7 @@
     },
     {
       "id": "fx_test",
+      "glow": 0.0,
       "bursts": [],
       "sheets": [
         {
@@ -1029,12 +1098,13 @@
           "fps": 5,
           "scale": 1.5,
           "yOffset": 0.5,
-          "loop": true
+          "loop": false
         }
       ]
     },
     {
       "id": "slash",
+      "glow": 0.18,
       "se": [ "sword_1.mp3", "sword_2.mp3", "sword_3.mp3", "sword_4.mp3" ],
       "bursts": [],
       "sheets": [
@@ -1051,6 +1121,7 @@
     },
     {
       "id": "bleed",
+      "glow": 0.0,
       "bursts": [],
       "sheets": [
         {
@@ -1066,6 +1137,7 @@
     },
     {
       "id": "defend",
+      "glow": 0.0,
       "bursts": [],
       "sheets": [
         {
@@ -1081,6 +1153,7 @@
     },
     {
       "id": "knife",
+      "glow": 0.21,
       "bursts": [],
       "sheets": [
         {
@@ -1096,6 +1169,8 @@
     },
     {
       "id": "smash",
+      "glow": 0.66,
+      "light": [1.0, 0.75, 0.45, 3.0, 1.6, 0.28],
       "bursts": [],
       "sheets": [
         {
@@ -1178,6 +1253,7 @@
     },
     {
       "id": "meteor_strike",
+      "glow": 0.21,
       "bursts": [],
       "then": "explosion",
       "shake": 0.55,
@@ -1216,6 +1292,7 @@
     },
     {
       "id": "faith_smite",
+      "glow": 3.0,
       "se": "faith_smite.wav",
       "seVol": 0.7,
       "bursts": [
@@ -1287,6 +1364,7 @@
     },
     {
       "id": "faith_smite_big",
+      "glow": 2.6,
       "se": "faith_smite.wav",
       "seVol": 0.9,
       "shake": 0.25,
@@ -1359,6 +1437,7 @@
     },
     {
       "id": "chain_break_sword",
+      "glow": 0.12,
       "bursts": [
         {
           "count": 18,
@@ -1406,6 +1485,7 @@
     },
     {
       "id": "chain_break_venom",
+      "glow": 0.22,
       "bursts": [
         {
           "count": 18,
@@ -1453,6 +1533,7 @@
     },
     {
       "id": "chain_break_shield",
+      "glow": 0.56,
       "bursts": [
         {
           "count": 18,
@@ -1500,6 +1581,7 @@
     },
     {
       "id": "chain_break_hex",
+      "glow": 0.32,
       "bursts": [
         {
           "count": 18,
@@ -1547,6 +1629,7 @@
     },
     {
       "id": "atk_slash",
+      "glow": 0.32,
       "se": [ "sword_1.mp3", "sword_2.mp3", "sword_3.mp3", "sword_4.mp3" ],
       "bursts": [],
       "sheets": [
@@ -1563,6 +1646,8 @@
     },
     {
       "id": "atk_smash",
+      "glow": 0.44,
+      "light": [1.0, 0.75, 0.45, 3.0, 1.6, 0.28],
       "bursts": [
         {
           "count": 6,
@@ -1600,6 +1685,7 @@
     },
     {
       "id": "atk_poison",
+      "glow": 0.03,
       "bursts": [
         {
           "count": 5,
@@ -1626,6 +1712,7 @@
     },
     {
       "id": "atk_fire",
+      "glow": 3.0,
       "bursts": [
         {
           "count": 4,
@@ -1652,6 +1739,7 @@
     },
     {
       "id": "atk_magic",
+      "glow": 1.15,
       "bursts": [
         {
           "count": 1,
@@ -1699,6 +1787,7 @@
     },
     {
       "id": "atk_rock",
+      "glow": 0.0,
       "bursts": [
         {
           "count": 9,
@@ -1725,6 +1814,7 @@
     },
     {
       "id": "atk_shock",
+      "glow": 0.71,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.2, "sizeStart": 0.3, "sizeEnd": 1.0, "ease": 3.0,
           "color": [ 0.6, 0.85, 1.0, 0.9 ] },
@@ -1741,6 +1831,7 @@
     },
     {
       "id": "atk_psi",
+      "glow": 2.25,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.5, "sizeStart": 0.2, "sizeEnd": 1.4, "ease": 2.0, "color": [ 1.0, 0.5, 0.85, 0.85 ] },
         { "type": "ring", "texture": "fx_ring", "delay": 0.1, "life": 0.5, "sizeStart": 0.2, "sizeEnd": 1.4, "ease": 2.0, "color": [ 1.0, 0.5, 0.85, 0.85 ] },
@@ -1754,6 +1845,7 @@
     },
     {
       "id": "atk_void",
+      "glow": 1.87,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.4, "sizeStart": 1.2, "sizeEnd": 0.15, "ease": 2.0,
           "color": [ 0.3, 0.1, 0.5, 0.9 ], "additive": false },
@@ -1767,6 +1859,7 @@
     },
     {
       "id": "atk_glitch",
+      "glow": 0.0,
       "parts": [
         { "type": "flash", "texture": "fx_glitch", "offsetY": 0.4, "life": 0.18, "sizeStart": 1.15, "sizeEnd": 1.2, "aspect": 0.67, "fadeFrom": 0.6,
           "glitch": 0.08, "color": [ 0.6, 1.0, 0.75, 1.0 ], "additive": true },
@@ -1798,6 +1891,7 @@
     },
     {
       "id": "atk_web",
+      "glow": 0.0,
       "se": "web.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_web", "life": 0.7, "sizeStart": 0.45, "sizeEnd": 1.05, "ease": 8.0, "y": 0.03,
@@ -1837,6 +1931,7 @@
     },
     {
       "id": "spore_burst",
+      "glow": 1.0,
       "se": "gas.mp3",
       "parts": [
         { "type": "flash", "texture": "smoke", "offsetY": 0.25, "life": 0.45, "sizeStart": 0.5, "sizeEnd": 1.5, "ease": 2.0,
@@ -1857,6 +1952,7 @@
     },
     {
       "id": "spore_cell",
+      "glow": 1.21,
       "bursts": [
         { "count": 4, "speed": 0.5, "life": 0.8, "scale": 0.4, "gravity": -0.3, "drag": 0.0,
           "colorStart": [ 0.7, 0.45, 1.0, 0.75 ], "colorEnd": [ 0.35, 0.15, 0.55, 0.0 ],
@@ -1865,6 +1961,7 @@
     },
     {
       "id": "claw",
+      "glow": 0.0,
       "se": "claw.mp3",
       "randomSide": true,
       "parts": [
@@ -1886,6 +1983,7 @@
     },
     {
       "id": "quake",
+      "glow": 0.62,
       "se": "quake.mp3",
       "shake": 0.5,
       "parts": [
@@ -1903,6 +2001,7 @@
     },
     {
       "id": "quake_rocks",
+      "glow": 0.65,
       "bursts": [
         { "count": 2, "speed": 4.0, "life": 0.55, "scale": 0.1, "gravity": 8.0, "drag": 0.0,
           "colorStart": [ 0.55, 0.48, 0.42, 1.0 ], "colorEnd": [ 0.35, 0.3, 0.26, 0.0 ],
@@ -1911,6 +2010,7 @@
     },
     {
       "id": "crystal_ring",
+      "glow": 2.66,
       "se": "crystal.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.4, "sizeStart": 0.3, "sizeEnd": 3.3, "ease": 2.0,
@@ -1924,6 +2024,7 @@
     },
     {
       "id": "slime_splat",
+      "glow": 0.28,
       "se": "slime.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_splat", "life": 0.7, "sizeStart": 0.6, "sizeEnd": 1.1, "ease": 8.0, "y": 0.03,
@@ -1942,6 +2043,7 @@
     },
     {
       "id": "slime_splat_dark",
+      "glow": 0.62,
       "se": "slime.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_splat", "life": 0.7, "sizeStart": 0.6, "sizeEnd": 1.1, "ease": 8.0, "y": 0.03,
@@ -1960,6 +2062,7 @@
     },
     {
       "id": "slime_splat_poison",
+      "glow": 0.44,
       "se": "slime.mp3",
       "parts": [
         { "type": "ring", "texture": "fx_splat", "life": 0.7, "sizeStart": 0.6, "sizeEnd": 1.1, "ease": 8.0, "y": 0.03,
@@ -1978,6 +2081,7 @@
     },
     {
       "id": "overdose",
+      "glow": 0.6,
       "se": "gas.mp3",
       "parts": [
         { "type": "flash", "texture": "fx_burst", "life": 0.12, "sizeStart": 0.6, "sizeEnd": 1.0, "fadeFrom": 0.2,
@@ -2001,6 +2105,7 @@
     },
     {
       "id": "egg_hatch",
+      "glow": 0.0,
       "se": "egg_hatch.mp3",
       "parts": [
         { "type": "flash", "texture": "deco_egg", "life": 0.18, "sizeStart": 0.65, "sizeEnd": 0.8, "aspect": 0.62, "fadeFrom": 0.3,
@@ -2030,6 +2135,7 @@
     },
     {
       "id": "egg_lay",
+      "glow": 0.0,
       "bursts": [
         { "count": 6, "speed": 1.5, "life": 0.6, "scale": 0.02, "gravity": 0.4, "drag": 0.0,
           "colorStart": [ 1.0, 1.0, 1.0, 0.9 ], "colorEnd": [ 0.9, 0.9, 0.85, 0.0 ],
@@ -2061,6 +2167,7 @@
     },
     {
       "id": "bite",
+      "glow": 0.0,
       "se": "bite.mp3",
       "sheets": [
         { "texture": "fx_bite", "cols": 3, "rows": 2, "frames": 6, "fps": 30, "scale": 1.4, "rollJitter": 18 }
@@ -2073,6 +2180,7 @@
     },
     {
       "id": "bite_poison",
+      "glow": 0.0,
       "se": "bite.mp3",
       "sheets": [
         { "texture": "fx_bite", "cols": 3, "rows": 2, "frames": 6, "fps": 30, "scale": 1.4, "rollJitter": 18, "color": [ 0.75, 0.5, 1.0, 1.0 ] }
@@ -2085,6 +2193,7 @@
     },
     {
       "id": "floor_fire",
+      "glow": 3.0,
       "bursts": [
         { "count": 4, "speed": 0.5, "life": 0.5, "scale": 0.9, "gravity": -2.5, "drag": 0.03,
           "colorStart": [ 1.0, 0.55, 0.15, 1.0 ], "colorEnd": [ 0.6, 0.1, 0.0, 0.0 ], "texture": "fire" },
@@ -2094,6 +2203,7 @@
     },
     {
       "id": "floor_thorn",
+      "glow": 0.28,
       "sheets": [
         { "texture": "fx_spike", "cols": 4, "rows": 2, "frames": 8, "fps": 30, "scale": 1.0, "yOffset": 0.45, "color": [ 0.62, 0.78, 0.45, 1.0 ] }
       ],
@@ -2104,6 +2214,7 @@
     },
     {
       "id": "floor_swamp",
+      "glow": 0.41,
       "parts": [
         { "type": "ring", "texture": "fx_ring", "life": 0.45, "sizeStart": 0.25, "sizeEnd": 1.3, "ease": 3.0, "y": 0.03,
           "color": [ 0.75, 0.62, 0.38, 0.9 ], "additive": false },
@@ -2117,6 +2228,7 @@
     },
     {
       "id": "floor_ice",
+      "glow": 2.29,
       "parts": [
         { "type": "flash", "texture": "star", "offsetY": 0.25, "life": 0.28, "sizeStart": 0.25, "sizeEnd": 0.7, "ease": 4.0,
           "fadeFrom": 0.3, "spin": 200, "color": [ 0.75, 0.92, 1.0, 1.0 ], "additive": true }
@@ -2128,6 +2240,7 @@
     },
     {
       "id": "buff_attack",
+      "glow": 0.4,
       "bursts": [
         {
           "count": 3,
@@ -2175,6 +2288,7 @@
     },
     {
       "id": "buff_defense",
+      "glow": 0.31,
       "bursts": [
         {
           "count": 3,
@@ -2222,6 +2336,7 @@
     },
     {
       "id": "buff_up",
+      "glow": 0.22,
       "bursts": [
         {
           "count": 3,
