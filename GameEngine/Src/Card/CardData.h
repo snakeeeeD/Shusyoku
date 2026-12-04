@@ -131,6 +131,12 @@ inline bool PicksCell(const CardData& d)
         || t == CardEffectType::DetonateChain || t == CardEffectType::PlaceDecoy
         || (t == CardEffectType::Engrave && d.range > 0);
 }
+// 選んだ時にカメラを真上へ傾けるカード：マスを狙うもの＋盤面の罠を全部見たいもの（一斉起爆）
+inline bool WantsTopView(const CardData& d)
+{
+    return d.type == CardType::Attack || d.type == CardType::Move || PicksCell(d)
+        || d.mainEffect.type == CardEffectType::Detonate;
+}
 // 自分のマスも範囲に含むカードか（足元に置く・刻む・起爆する）
 inline bool CanPickOwnCell(const CardData& d)
 {

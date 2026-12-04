@@ -247,6 +247,7 @@ void BattleScene::AfterCardUsed(const CardExecutor::ExecuteResult& execResult, c
     if (execResult.pendingSelection != CardEffectType::None) OpenPendingSelection(execResult.pendingSelection);
 
     m_camera.SetAimKeep(dataPtr->type == CardType::Move);   // 移動したらカメラは寄せた位置のまま
+    if (WantsTopView(*dataPtr)) m_camera.NotifyCardPlayed();   // 傾き：真上へ傾けたカードだけ、ここから斜めへ戻るまでの待ちを数える
     m_battleUI->OnCardRemoved(m_selectedCardIndex);
     m_selectedCardIndex = -1;
     if (execResult.purgeHandCurses) PurgeHandCurses();   // 浄化：使ったカードのアニメを外してから（先にやると選択が-1になり、アニメの並びがずれる）

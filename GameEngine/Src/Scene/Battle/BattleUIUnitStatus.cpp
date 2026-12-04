@@ -64,7 +64,7 @@ void BattleUI::DrawEnemyHPBar(Enemy* enemy, Renderer3D* renderer3D)
 
 bool BattleUI::GetEnemyScreenPos(Enemy* enemy, Renderer3D* renderer3D, float& outX, float& outY) const
 {
-    float pitch = XMConvertToRadians(-Renderer3D::BILLBOARD_PITCH);
+    float pitch = XMConvertToRadians(-Renderer3D::GetBillboardPitch());
     return WorldToScreen(enemy->worldX,
         enemy->worldY + enemy->height * cos(pitch),
         enemy->worldZ + 0.5f - enemy->height * sin(pitch),
@@ -438,7 +438,7 @@ void BattleUI::DrawUnitStatuses(const BattleUIContext& ctx)
                 URect me = UnitStatusRect(footX, footY, scale, false, ctx.player->GetBuffManager());
                 if (EnemyRightBelow(ctx.player, *ctx.enemies))   // すぐ下に敵：UIの下端を頭のすぐ上へ（敵のUIを上げる時と同じ）
                 {
-                    float pitch = XMConvertToRadians(-Renderer3D::BILLBOARD_PITCH);
+                    float pitch = XMConvertToRadians(-Renderer3D::GetBillboardPitch());
                     float hx, hy;
                     if (WorldToScreen(ctx.player->worldX, ctx.player->worldY + ctx.player->height * cos(pitch),
                         ctx.player->worldZ + 0.5f - ctx.player->height * sin(pitch), ctx.renderer3D, hx, hy))

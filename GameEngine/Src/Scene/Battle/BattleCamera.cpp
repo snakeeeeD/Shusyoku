@@ -9,6 +9,13 @@
 static constexpr float CELL = 1.1f;          // 1マスの大きさ（ワールド座標）
 static constexpr float HOME_BACK = 0.7f;     // 初期位置はプレイヤーの少し奥を見る（手札に隠れない）
 
+// 傾き：注視点からカメラまでの高さと、後ろへの距離（ズームを掛ける前）。tilt 1＝真上寄り（約70度・今まで）、0＝斜め（約50度）
+static constexpr float HIGH_UP = 17.0f, HIGH_BACK = 6.0f;
+static constexpr float LOW_UP = 10.7f, LOW_BACK = 9.0f;
+static constexpr float TILT_SPEED = 14.0f;   // 傾きが変わる速さ（約0.2秒で着く）
+// 使った後、斜めへ戻るまでの待ち（秒。CameraTilt の並び。傾けたまま・Off は使わない）。しっかり＝演出（約0.8秒）＋1秒
+static constexpr float TILT_HOLD[] = { 0.0f, 0.4f, 1.8f, 0.0f, 0.0f };
+
 void BattleCamera::Home(float px, float pz)
 {
     m_x = px;
@@ -16,13 +23,26 @@ void BattleCamera::Home(float px, float pz)
     m_zoom = ZOOM_MAX;
 }
 
-void BattleCamera::ApplyAt(Renderer3D* r, float x, float z, float zoom)
+void BattleCamera::ApplyAt(Renderer3D* r, float x, float z, float zoom, float tilt)
 {
     float sx, sz;
     ScreenShake::GetOffset(sx, sz);
+    const float up = LOW_UP + (HIGH_UP - LOW_UP) * tilt, back = LOW_BACK + (HIGH_BACK - LOW_BACK) * tilt;   // 注視点を軸に回す（見ている所は画面の真ん中のまま）
     XMFLOAT3 target(x + sx, -2.0f, z + sz);
-    XMFLOAT3 pos(x + sx, target.y + 17.0f * zoom, z + sz + 6.0f * zoom);
+    XMFLOAT3 pos(x + sx, target.y + up * zoom, z + sz + back * zoom);
     r->SetCamera(pos, target, XMFLOAT3(0.0f, 1.0f, 0.0f));
+
+    // キャラ・エフェクトの板をカメラの方へ向ける（真上寄りの時に、今までと同じ -60度になるように）
+    static const float LEAN = XMConvertToDegrees(atan2f(HIGH_UP, HIGH_BACK)) + Renderer3D::DEFAULT_BILLBOARD_PITCH;
+    Renderer3D::SetBillboardPitch(-(XMConvertToDegrees(atan2f(up, back)) - LEAN));
+}
+
+void BattleCamera::UpdateTilt(bool aiming, CameraTilt mode, float dt)
+{
+    m_sincePlay += dt;
+    const bool high = (mode == CameraTilt::Off)
+        || (mode != CameraTilt::Tilted && (aiming || m_sincePlay < TILT_HOLD[(int)mode]));   // 傾けたまま：狙う時も斜めのまま
+    m_tilt += ((high ? 1.0f : 0.0f) - m_tilt) * (1.0f - expf(-dt * TILT_SPEED));
 }
 
 void BattleCamera::ClampToBoard(int cols, int rows)

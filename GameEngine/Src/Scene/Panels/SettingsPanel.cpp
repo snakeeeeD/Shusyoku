@@ -3,6 +3,18 @@
 #include "TextureManager.h"
 #include "UiWindow.h"
 #include "Audio.h"
+#include <algorithm>
+#include <string>
+
+// カメラの傾きの見せ方（CameraTilt の並び）
+static const wchar_t* TILT_LABELS[] = { L"即切り替え", L"少し余裕", L"しっかり余裕", L"傾けたまま", L"傾けない" };
+static const wchar_t* TILT_HELP[] = {
+	L"カードを使うと、すぐ斜めに戻る。",
+	L"使ってから少し待って戻る。続けて使う間は真上のまま。",
+	L"演出が終わって1秒たってから戻る。カメラの動きが一番少ない。",
+	L"いつも斜め。狙う時も角度を変えない。",
+	L"いつも真上から。角度を変えない。",
+};
 
 void SettingsPanel::Open(bool canReturnToTitle, const URect& from, bool flip)
 {
@@ -22,7 +34,7 @@ void SettingsPanel::Close()
 SettingsPanel::Layout SettingsPanel::MakeLayout(const UiContext& ui) const
 {
 	Layout u{};
-	float pw = 440.0f, ph = m_canTitle ? 480.0f : 438.0f;   // 「タイトルに戻る」の分だけ縦に伸ばす
+	float pw = 440.0f, ph = m_canTitle ? 522.0f : 480.0f;   // 「タイトルに戻る」の分だけ縦に伸ばす
 	float px = (ui.screenW - pw) / 2.0f, py = (ui.screenH - ph) / 2.0f;
 	u.panel = { px, py, pw, ph };
 	u.disp = { px + 180.0f, py + 54.0f, 200.0f, 34.0f };
@@ -30,7 +42,8 @@ SettingsPanel::Layout SettingsPanel::MakeLayout(const UiContext& ui) const
 	u.seTrack = { px + 180.0f, py + 168.0f, 200.0f, 14.0f };
 	u.shake = { px + 180.0f, py + 208.0f, 120.0f, 34.0f };
 	u.aimCam = { px + 180.0f, py + 250.0f, 120.0f, 34.0f };
-	float by = py + 292.0f;
+	u.tilt = { px + 180.0f, py + 292.0f, 200.0f, 34.0f };
+	float by = py + 334.0f;
 	u.glossary = { px + pw / 2.0f - 90.0f, by, 180.0f, 34.0f }; by += 42.0f;   // 用語集
 	if (m_canTitle) { u.title = { px + pw / 2.0f - 90.0f, by, 180.0f, 34.0f }; by += 42.0f; }   // タイトルに戻る
 	else            u.title = { -1000.0f, -1000.0f, 0.0f, 0.0f };                             // 画面外（押せない）
@@ -92,6 +105,7 @@ SettingsPanel::Action SettingsPanel::HandleInput(UiContext& ui)
 		}
 		else if (su.shake.has(m)) { s.screenShake = !s.screenShake; Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
 		else if (su.aimCam.has(m)) { s.aimCamera = !s.aimCamera; Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
+		else if (su.tilt.has(m)) { s.cameraTilt = (CameraTilt)(((int)s.cameraTilt + 1) % 5); Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
 		else if (su.glossary.has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); return Action::OpenGlossary; }
 		else if (m_canTitle && su.title.has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_confirm = 2; }
 		else if (su.gameEnd.has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_confirm = 1; }
@@ -106,7 +120,7 @@ void SettingsPanel::Draw(UiContext& ui)
 	Layout u = MakeLayout(ui);
 	// 描く位置はホバーで少し持ち上げる（判定と色は元の u のまま）
 	Layout d = u;
-	for (URect* r : { &d.disp, &d.shake, &d.aimCam, &d.glossary, &d.title, &d.gameEnd, &d.close, &d.cfmYes, &d.cfmNo })
+	for (URect* r : { &d.disp, &d.shake, &d.aimCam, &d.tilt, &d.glossary, &d.title, &d.gameEnd, &d.close, &d.cfmYes, &d.cfmNo })
 		*r = ui.Lifted(*r);
 	POINT mp = ui.input->GetMousePos();
 	auto& s = Settings::Get();
@@ -131,6 +145,8 @@ void SettingsPanel::Draw(UiContext& ui)
 		s.screenShake ? XMFLOAT4(0.3f, 0.55f, 0.3f, 1) : XMFLOAT4(0.45f, 0.3f, 0.3f, 1));
 	UiWindow::Button(ui.sprite, white, d.aimCam.x, d.aimCam.y, d.aimCam.w, d.aimCam.h,
 		s.aimCamera ? XMFLOAT4(0.3f, 0.55f, 0.3f, 1) : XMFLOAT4(0.45f, 0.3f, 0.3f, 1));
+	UiWindow::Button(ui.sprite, white, d.tilt.x, d.tilt.y, d.tilt.w, d.tilt.h,
+		u.tilt.has(mp) ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1));
 	UiWindow::Button(ui.sprite, white, d.glossary.x, d.glossary.y, d.glossary.w, d.glossary.h,
 		u.glossary.has(mp) ? XMFLOAT4(0.55f, 0.45f, 0.25f, 1) : XMFLOAT4(0.4f, 0.33f, 0.2f, 1));
 	UiWindow::Button(ui.sprite, white, d.title.x, d.title.y, d.title.w, d.title.h,
@@ -166,6 +182,8 @@ void SettingsPanel::Draw(UiContext& ui)
 	inBtn(s.screenShake ? L"ON" : L"OFF", d.shake, 20, W);
 	rowLabel(L"移動のカメラ追従", u.aimCam, 18);
 	inBtn(s.aimCamera ? L"ON" : L"OFF", d.aimCam, 20, W);
+	rowLabel(L"カメラの傾き", u.tilt, 18);
+	inBtn(TILT_LABELS[(int)s.cameraTilt], d.tilt, 20, W);
 	inBtn(L"用語集", d.glossary, 20, W);
 	inBtn(L"タイトルに戻る", d.title, 20, W);
 	inBtn(L"ゲーム終了", d.gameEnd, 20, D2D1::ColorF(1, 0.9f, 0.9f));
@@ -181,6 +199,7 @@ void SettingsPanel::Draw(UiContext& ui)
 	pct(s.seVolume, u.seTrack);
 	ui.text->End();
 	m_pop.End(ui);
+	if (m_confirm == 0 && !m_pop.Animating()) DrawRowHelp(ui, u);
 
 	if (m_confirm != 0)
 	{
@@ -199,5 +218,38 @@ void SettingsPanel::Draw(UiContext& ui)
 		ui.text->DrawTextCentered(L"はい", d.cfmYes.x + d.cfmYes.w / 2.0f, d.cfmYes.y, d.cfmYes.w, 20, D2D1::ColorF(1, 0.9f, 0.9f), d.cfmYes.h);
 		ui.text->DrawTextCentered(L"いいえ", d.cfmNo.x + d.cfmNo.w / 2.0f, d.cfmNo.y, d.cfmNo.w, 20, D2D1::ColorF(1, 1, 1), d.cfmNo.h);
 		ui.text->End();
+	}
+}
+
+// 行の説明：項目名かボタンにマウスを乗せると、窓の右に出す。説明を足す時は表に1行
+void SettingsPanel::DrawRowHelp(UiContext& ui, const Layout& u) const
+{
+	const auto& s = Settings::Get();
+	const int ti = (int)s.cameraTilt;
+	const std::wstring tilt = std::wstring(L"眺める時は斜めから見て奥行きを出し、カードを選ぶと真上から見て、マスを狙いやすくする。\n\n今：")
+		+ TILT_LABELS[ti] + L"\n" + TILT_HELP[ti];
+	const struct { const URect& row; const wchar_t* title; std::wstring desc; } HELP[] = {
+		{ u.shake,  L"画面シェイク",     L"攻撃が当たった時などに、画面を揺らす。" },
+		{ u.aimCam, L"移動のカメラ追従", L"カードでマスを選んでいる間、カメラが自動で追従する。" },
+		{ u.tilt,   L"カメラの傾き",     tilt },
+	};
+	const POINT mp = ui.input->GetMousePos();
+	for (auto& h : HELP)
+	{
+		const URect row = { u.panel.x + 30.0f, h.row.y, h.row.x + h.row.w - (u.panel.x + 30.0f), h.row.h };   // 項目名からボタンの右端まで
+		if (!row.has(mp)) continue;
+		const float W = 340.0f, PAD = 14.0f, TITLE = 20.0f, BODY = 15.0f;
+		const float bodyH = ui.text->Measure(h.desc.c_str(), BODY, FontRole::Body, W - PAD * 2.0f).height;
+		const float H = PAD + TITLE + 10.0f + bodyH + PAD;
+		const float x = u.panel.x + u.panel.w + 12.0f;
+		const float y = (std::min)(h.row.y - 8.0f, ui.screenH - 8.0f - H);   // 下端で寄せる
+		ui.sprite->Begin();
+		UiWindow::Draw(ui.sprite, TextureManager::Get("white"), x, y, W, H);
+		ui.sprite->End();
+		ui.text->Begin();
+		ui.text->DrawText(h.title, x + PAD, y + PAD - 2.0f, TITLE, D2D1::ColorF(1.0f, 0.9f, 0.6f));
+		ui.text->DrawTextBox(h.desc.c_str(), x + PAD, y + PAD + TITLE + 10.0f, W - PAD * 2.0f, BODY, D2D1::ColorF(0.95f, 0.95f, 0.95f));
+		ui.text->End();
+		return;
 	}
 }

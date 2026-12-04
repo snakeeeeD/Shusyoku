@@ -46,7 +46,7 @@ void BattleUI::DrawArrowIndicator(float sx, float sy, const XMFLOAT4& color, flo
 
 void BattleUI::DrawPlayerOffScreenIndicator(const BattleUIContext& ctx)
 {
-    float pitch = XMConvertToRadians(-Renderer3D::BILLBOARD_PITCH);
+    float pitch = XMConvertToRadians(-Renderer3D::GetBillboardPitch());
     XMVECTOR worldPos = XMVectorSet(
         ctx.player->worldX,
         ctx.player->worldY + ctx.player->height * cos(pitch),
@@ -434,7 +434,7 @@ void BattleUI::DrawSkillTargets(const BattleUIContext& ctx, const CardData* data
         ? XMFLOAT4(0.8f, 0.3f, 0.9f, 1.0f)   // パワー＝紫
         : XMFLOAT4(0.2f, 0.8f, 1.0f, 1.0f);  // スキル＝青
 
-    float pitch = XMConvertToRadians(-Renderer3D::BILLBOARD_PITCH);
+    float pitch = XMConvertToRadians(-Renderer3D::GetBillboardPitch());
     XMVECTOR worldPos = XMVectorSet(
         ctx.player->worldX,
         ctx.player->worldY + ctx.player->height * cos(pitch),

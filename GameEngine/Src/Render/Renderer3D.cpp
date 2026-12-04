@@ -364,7 +364,7 @@ void Renderer3D::DrawBillboard(ID3D11ShaderResourceView* texture,
 {
     XMMATRIX scale = XMMatrixScaling(width, height, 1.0f);
     XMMATRIX rotY = XMMatrixRotationY(rotation);
-    XMMATRIX rotX = XMMatrixRotationX(XMConvertToRadians(BILLBOARD_PITCH));  // 角度をカメラのほうに
+    XMMATRIX rotX = XMMatrixRotationX(XMConvertToRadians(s_billboardPitch));  // 角度をカメラのほうに
     XMMATRIX trans = XMMatrixTranslation(x, y, z);
     XMMATRIX world = scale * rotX * rotY * trans;
 
@@ -833,7 +833,7 @@ void Renderer3D::DrawMotionBlurBillboard(ID3D11ShaderResourceView* texture, floa
     float rotation, const XMFLOAT4& color, const XMFLOAT4& uvRect, float blurX, float blurZ, float strength)
 {
     // 板の右（ax）と上（ay）の向き（DrawBillboard と同じ回し方）
-    XMMATRIX rot = XMMatrixRotationX(XMConvertToRadians(BILLBOARD_PITCH)) * XMMatrixRotationY(rotation);
+    XMMATRIX rot = XMMatrixRotationX(XMConvertToRadians(s_billboardPitch)) * XMMatrixRotationY(rotation);
     XMFLOAT3 ax, ay;
     XMStoreFloat3(&ax, XMVector3TransformNormal(XMVectorSet(1, 0, 0, 0), rot));
     XMStoreFloat3(&ay, XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0), rot));

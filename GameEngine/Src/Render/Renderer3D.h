@@ -142,8 +142,9 @@ public:
     void DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color);
 
     // HPバー用
-    static constexpr float BILLBOARD_PITCH = -60.0f;        // ビルボードの傾き角度
-    static float GetBillboardPitch() { return BILLBOARD_PITCH; }
+    static constexpr float DEFAULT_BILLBOARD_PITCH = -60.0f;   // ビルボードの傾き角度（戦闘のカメラが真上寄りの時）
+    static float GetBillboardPitch() { return s_billboardPitch; }
+    static void  SetBillboardPitch(float deg) { s_billboardPitch = deg; }   // カメラの角度に合わせて、板をカメラの方へ向ける（BattleCamera）
 
     void SetDepthWrite(bool enabled);
     void SetDepthEnabled(bool enabled);
@@ -165,6 +166,7 @@ public:
     bool HasShadowMap() const { return m_shadowSRV != nullptr; }
 
 private:
+    static inline float s_billboardPitch = DEFAULT_BILLBOARD_PITCH;   // 今の板の傾き
     bool CreateShaders();
     bool CreateBuffers();
     bool InitFx();   // エフェクト用シェーダー・定数バッファ・くり返しのサンプラー

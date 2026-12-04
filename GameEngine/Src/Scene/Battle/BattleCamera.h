@@ -2,6 +2,7 @@
 // 戦闘のカメラ：位置・ズーム・手での操作・狙いカメラ・操作デモ
 // 盤面やカードの事情は知らない（知っているのは盤面の大きさだけ）。BattleScene が「どこへ寄せたいか」を渡す
 #include <Windows.h>
+#include "Settings.h"
 
 class Input;
 class Renderer3D;
@@ -17,8 +18,13 @@ public:
     void  Home(float px, float pz);                   // 初期位置（プレイヤーの少し奥・ズーム最大）へすぐ
     void  LookAt(float x, float z) { m_x = x; m_z = z; }
     float Zoom() const { return m_zoom; }
-    void  Apply(Renderer3D* r) const { ApplyAt(r, m_x, m_z, m_zoom); }   // 画面揺れを足してカメラを設定
-    static void ApplyAt(Renderer3D* r, float x, float z, float zoom);    // 覚醒演出など、好きな位置で
+    void  Apply(Renderer3D* r) const { ApplyAt(r, m_x, m_z, m_zoom, m_tilt); }   // 画面揺れを足してカメラを設定
+    static void ApplyAt(Renderer3D* r, float x, float z, float zoom, float tilt = 1.0f);   // 覚醒演出・タイトルなど、好きな位置で（tilt 1＝今までの角度）
+
+    // ---- 傾き（設定のカメラの傾き）。眺める時は斜め、カードを選んでいる間と、使った後の待ちの間は真上寄り
+    void  UpdateTilt(bool aiming, CameraTilt mode, float dt);
+    void  SnapTilt(CameraTilt mode) { m_tilt = (mode == CameraTilt::Off) ? 1.0f : 0.0f; }   // 戦闘の始まり：補間せずに合わせる（傾けたまま・切り替える物は斜めから）
+    void  NotifyCardPlayed() { m_sincePlay = 0.0f; }   // カードを使った（ここから待ちを数える）
 
     // ---- 手での操作（ホイール：ズーム／右ドラッグ：パン／ホイールクリック：初期位置）
     // 戻り値：右クリックをドラッグせずに離した（＝カード選択を解除する合図）
@@ -54,6 +60,8 @@ private:
 
     float m_x = 0.0f, m_z = 0.0f;        // 注視点
     float m_zoom = ZOOM_MAX;
+    float m_tilt = 1.0f;                 // 0＝斜め 1＝真上寄り
+    float m_sincePlay = 99.0f;           // 最後にカードを使ってからの秒
 
     bool  m_dragging = false;            // 右ボタンを押している
     bool  m_dragged = false;             // 押している間に動かした（単押しと区別）

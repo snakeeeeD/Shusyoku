@@ -205,6 +205,9 @@ void BattleScene::UpdateAimCamera(float deltaTime)
     }
     else m_camera.AimEnd();
 
+    const bool topView = m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)m_hand.GetCards().size()
+        && WantsTopView(*m_hand.GetCards()[m_selectedCardIndex]->GetData());   // マスを狙うカード（と一斉起爆）を選んでいる間だけ
+    m_camera.UpdateTilt(topView, Settings::Get().cameraTilt, deltaTime);
     MaybeStartCamDemo();   // カメラ操作の自動デモ（初回の2ターン目）
     m_camera.Update(deltaTime, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ);
 

@@ -87,6 +87,7 @@ BattleScene::~BattleScene()
     EnemyIntentVisual::SetPlayerBuffs(nullptr);
     CardExecutor::SetBattlePlayer(nullptr);
     EnemyIntentVisual::SetHidden(false);   // 目隠しを戦闘の外に持ち越さない
+    Renderer3D::SetBillboardPitch(Renderer3D::DEFAULT_BILLBOARD_PITCH);   // 板の傾きを戦闘の外に持ち越さない
     delete m_battleUI;
     delete m_gridMap;
     delete m_renderer3D;
@@ -194,6 +195,7 @@ void BattleScene::InitBoardAndPlayer()
         (m_playerRow - m_gridMap->GetRows() / 2.0f) * 1.1f);   // 正面を向いて立つ
 
     m_camera.Home(m_player->worldX, m_player->worldZ);
+    m_camera.SnapTilt(Settings::Get().cameraTilt);   // 始まりから設定の角度で
 
     // PlayerDataManagerからHPを引き継ぐ
     m_player->SetMaxHp(playerData.maxHp);   // 最大HPをPlayerDataから同期
