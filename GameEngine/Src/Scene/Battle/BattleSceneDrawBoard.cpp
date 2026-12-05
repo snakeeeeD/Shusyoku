@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "FramePacer.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
@@ -40,12 +41,13 @@ static constexpr float RAISE_H = 0.12f;   // 狙ったマスが浮く高さ（�
 void BattleScene::UpdateCellHeights()
 {
     std::set<std::pair<int, int>> raised = CollectRaisedCells();
+    const float follow = 1.0f - FramePacer::PerFrame(0.8f, m_frameDt);   // 1コマで残りの2割ずつ近づく（コマの速さによらず同じ速さに）
     for (int row = 0; row < m_gridMap->GetRows(); row++)
         for (int col = 0; col < m_gridMap->GetCols(); col++)
         {
             auto& cell = m_gridMap->GetCell(col, row);
             float target = raised.count({ col, row }) ? RAISE_H : 0.0f;
-            cell.gameObject.worldY += (target - cell.gameObject.worldY) * 0.2f;   // 補間
+            cell.gameObject.worldY += (target - cell.gameObject.worldY) * follow;   // 補間
         }
 
     SyncUnitHeights();

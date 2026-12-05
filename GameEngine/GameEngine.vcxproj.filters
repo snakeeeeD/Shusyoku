@@ -1355,6 +1355,12 @@
     <ClCompile Include="Src\Main\main.cpp">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Main\FramePacer.cpp">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClCompile>
+    <ClInclude Include="Src\Main\FramePacer.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
     <ClCompile Include="Src\Game\GridMap.cpp">
       <Filter>ソース ファイル\04-Game内関連\20-GridMap</Filter>
     </ClCompile>

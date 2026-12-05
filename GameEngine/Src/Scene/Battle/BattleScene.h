@@ -282,6 +282,7 @@ private:
     std::vector<std::pair<int, int>> m_wedgeCorners;   // 楔の四隅スロット（初期位置）
     void SwapWedges();                                 // 楔の位置交換（4ターン毎）
     float m_awakenCinematic = 0.0f;   // 覚醒演出の残り時間（>0で操作/ターン停止）
+    float m_frameDt = 1.0f / 60.0f;   // このコマの経過時間（描く側でなめらかに動かす物に使う）
     float m_awakenRingTimer = 0.0f;   // 円を追加する間隔
     std::vector<float> m_awakenRings; // 拡大中の円の経過時間リスト
     void UpdateBossGimmick();      // 楔の生存でボス無敵/覚醒を制御
@@ -422,7 +423,6 @@ private:
     // 描画（BattleSceneDraw.cpp）。Draw は描く順番を並べるだけ
     BattleTheme CurrentTheme() const;   // 層＋ボスで決まる背景テーマ
     void RequestCellCursor();
-    void DrawBackground2D();
     void UpdateCellHeights();           // 狙うマスを浮かせる＋キャラの高さ（描く前に）
     void DrawShadowPass(const BattleTheme& th);   // 落ち影：光から見た深さの絵（DrawShadow.cpp）
     void DrawGround(const BattleTheme& th, const char* glowDeco, float decoGlow);

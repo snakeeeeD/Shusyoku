@@ -168,7 +168,7 @@ public:
     void EndOffscreenBlur(float radius); // ぼかしてバックバッファへ合成
 
     // ---- 落ち影（シャドウマップ）：光から見た深さを影用の絵に書き、地面を描く時に比べる ----
-    bool InitShadowMap(int size = 4096);   // 影用の絵（R32_FLOAT）・その深度・シェーダーを作る
+    bool InitShadowMap(int size = 2048);   // 影用の絵（R32_FLOAT）・その深度・シェーダーを作る。4096 は内蔵GPUで重かった（見た目は同じ）
     void BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize);   // 以降は光のカメラで深さを書く
     void EndShadowPass();                  // 元の画面・カメラへ戻す
     void DrawShadowCaster(ID3D11ShaderResourceView* texture, float x, float y, float z,

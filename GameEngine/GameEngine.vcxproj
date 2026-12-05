@@ -271,6 +271,7 @@
     <ClInclude Include="Src\Debug\Editor\EffectEditorInternal.h" />
     <ClInclude Include="Src\Relic\RelicManager.h" />
     <ClInclude Include="Src\Render\RenderConfig.h" />
+    <ClInclude Include="Src\Main\FramePacer.h" />
     <ClInclude Include="Src\Render\Renderer3D.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="Src\Scene\ResultScene.h" />
@@ -466,6 +467,7 @@
     <ClCompile Include="Src\Render\PostLook.cpp" />
     <ClCompile Include="Src\Input\input.cpp" />
     <ClCompile Include="Src\Main\main.cpp" />
+    <ClCompile Include="Src\Main\FramePacer.cpp" />
     <ClCompile Include="Src\Card\Material\MaterialDataBase.cpp" />
     <ClCompile Include="Src\Object\Player\Player.cpp" />
     <ClCompile Include="Src\Object\Player\PlayerDataManager.cpp" />

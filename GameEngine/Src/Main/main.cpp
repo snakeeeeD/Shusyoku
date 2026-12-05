@@ -8,6 +8,7 @@
 #include "RenderConfig.h"
 #include "ClipRecorder.h"
 #include "Cursor.h"
+#include "FramePacer.h"
 #include "Resource.h"
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
@@ -18,6 +19,14 @@
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "d3dcompiler.lib")
 #pragma comment(lib, "ole32.lib")
+
+// ノートPCで、内蔵GPU（Intel）ではなく高性能なGPU（NVIDIA / AMD）を使うようにドライバに頼む印
+// （exe の外から見える変数を置くだけ。ゲームの中では使わない）
+extern "C"
+{
+    __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
 
 // グローバル変数
 HWND g_hWnd = nullptr;
@@ -345,6 +354,7 @@ void Render()
 #endif
 
     g_pSwapChain->Present(0, 0);
+    FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる）
 }
 
 void CleanupDevice()

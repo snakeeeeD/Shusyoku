@@ -44,7 +44,6 @@ void BattleScene::Draw()
     const PostLook::Layer& look = PostLook::ForLayer(m_themeLayer);   // 層ごとの仕上げ（post_look.json）
     const bool post = !blurScene && m_renderer3D->BeginHDR();   // 仕上げ（後処理）：ここから UI の前までを HDR に描く（覚醒演出の間は今まで通り）
     if (blurScene) m_renderer3D->BeginOffscreen();   // 覚醒演出：ぼかすためにいったん別の絵に描く
-    DrawBackground2D();
 
     m_renderer3D->Begin();
     UpdateCellHeights();                 // 狙うマスを浮かせる＋その上に立つキャラの高さ（描く前に）
@@ -108,18 +107,6 @@ void BattleScene::RequestCellCursor()
         else hov = (m_hoveredCardIndex >= 0);   // 何も持っていない時は手札のカード
         if (hov) Cursor::Request(CursorKind::Hover);
     }
-}
-
-// 2Dの背景（3Dの地面の後ろ）
-void BattleScene::DrawBackground2D()
-{
-    m_spriteRenderer->Begin();
-    m_spriteRenderer->DrawSprite(
-        TextureManager::Get("battle_bg"),
-        0.0f, 0.0f,
-        (float)m_screenWidth, (float)m_screenHeight,
-        0.0f, XMFLOAT4(0.8f, 0.8f, 0.8f, 1.0f));
-    m_spriteRenderer->End();
 }
 
 // 背景テーマ（層＋ボスで地面・装飾・マスの色を決める）。層やボスを足す時はここに1つ

@@ -5,6 +5,8 @@ using json = nlohmann::json;
 
 // カメラの傾きの保存名（CameraTilt の並び）
 static const char* TILT_NAMES[] = { "instant", "short", "long", "tilted", "off" };
+// フレームレートの上限の保存名（FrameLimit の並び）
+static const char* FPS_NAMES[] = { "60", "120", "unlimited" };
 
 SettingsData Settings::s_data;
 const char* Settings::PATH = "Assets/Data/settings.json";
@@ -23,6 +25,8 @@ void Settings::Load()
         s_data.aimCamera = j.value("aimCamera", true);
         std::string tilt = j.value("cameraTilt", "short");
         for (int i = 0; i < 5; i++) if (tilt == TILT_NAMES[i]) s_data.cameraTilt = (CameraTilt)i;
+        std::string fps = j.value("frameLimit", "60");
+        for (int i = 0; i < 3; i++) if (fps == FPS_NAMES[i]) s_data.frameLimit = (FrameLimit)i;
     }
     catch (...) { /* 壊れてたら既定のまま */ }
 }
@@ -36,6 +40,7 @@ void Settings::Save()
     j["screenShake"] = s_data.screenShake;
     j["aimCamera"] = s_data.aimCamera;
     j["cameraTilt"] = TILT_NAMES[(int)s_data.cameraTilt];
+    j["frameLimit"] = FPS_NAMES[(int)s_data.frameLimit];
     std::ofstream file(PATH);
     if (file) file << j.dump(2);
 }

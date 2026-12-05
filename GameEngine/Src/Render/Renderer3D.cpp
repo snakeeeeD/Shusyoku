@@ -994,7 +994,7 @@ bool Renderer3D::MakeRT(RT& rt, int w, int h)
     rt = RT{};
     D3D11_TEXTURE2D_DESC td = {};
     td.Width = w; td.Height = h; td.MipLevels = 1; td.ArraySize = 1;
-    td.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
+    td.Format = DXGI_FORMAT_R11G11B10_FLOAT;   // 明るさ1以上も持てるHDRの絵。透明度は使わないので、半分の大きさの形式で（内蔵GPUで軽い）
     td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_DEFAULT;
     td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
     if (FAILED(m_device->CreateTexture2D(&td, nullptr, rt.tex.GetAddressOf()))) return false;

@@ -1,4 +1,5 @@
 #include "ParticleBurst.h"
+#include "FramePacer.h"
 #include "EffectDataBase.h"   // FxMaterial・GetMaterial
 #include "Renderer3D.h"
 #include "TextureManager.h"
@@ -114,14 +115,15 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
 void ParticleBurst::Update(float dt)
 {
     m_time += dt;
-    float d = 1.0f - m_def.drag;
+    // 空気の抵抗（横・縦）。値は1コマ分なので、コマの速さが変わっても同じ動きになるよう時間で掛ける
+    const float d = FramePacer::PerFrame(1.0f - m_def.drag, dt), dy = FramePacer::PerFrame(1.0f - m_def.dragY, dt);
     for (auto& p : m_particles)
     {
         if (p.wait > 0.0f) { p.wait -= dt; continue; }   // まだ出ていない粒は、年を取らない
         p.life -= dt;
         p.vel.y -= m_def.gravity * dt;
         p.vel.x *= d; p.vel.z *= d;          // 空気の抵抗（横）
-        p.vel.y *= 1.0f - m_def.dragY;       // 縦の空気抵抗（既定0＝今まで通り）
+        p.vel.y *= dy;                      // 縦の空気抵抗（既定0＝今まで通り）
         p.pos.x += p.vel.x * dt;
         p.pos.y += p.vel.y * dt;
         p.pos.z += p.vel.z * dt;

@@ -19,7 +19,7 @@ public:
 
 private:
     // 窓の各部の位置（描画とクリックで共有）
-    struct Layout { URect panel, disp, bgmTrack, seTrack, shake, aimCam, tilt, glossary, title, gameEnd, close, cfmPanel, cfmYes, cfmNo; };
+    struct Layout { URect panel, disp, bgmTrack, seTrack, shake, aimCam, tilt, fps, glossary, title, gameEnd, close, cfmPanel, cfmYes, cfmNo; };
     Layout MakeLayout(const UiContext& ui) const;
     void   DrawRowHelp(UiContext& ui, const Layout& u) const;   // 行（項目名かボタン）にマウスを乗せた時の説明（窓の右）
 

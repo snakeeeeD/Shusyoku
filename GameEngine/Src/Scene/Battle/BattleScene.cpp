@@ -207,6 +207,7 @@ void BattleScene::InitBoardAndPlayer()
 
 void BattleScene::Update(float deltaTime)
 {
+    m_frameDt = deltaTime;
     m_input.Update();
     if (m_player) EnemyIntentVisual::SetPlayerBuffs(&m_player->GetBuffManager());   // 予告表示に被ダメ補正を反映
     UpdateIntentVisibility();                 // 目隠しが手札にある間は敵の予告を隠す
