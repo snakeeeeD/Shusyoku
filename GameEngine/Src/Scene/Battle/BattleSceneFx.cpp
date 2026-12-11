@@ -14,6 +14,7 @@
 #include "ScreenShake.h"
 #include "HitStop.h"
 #include "TurnBanner.h"
+#include "BattleStartFx.h"
 #include "DamageFeedback.h"
 #include "RangeShape.h"
 #include "UiNotice.h"
@@ -226,6 +227,7 @@ void BattleScene::UpdatePresentation(float deltaTime)
         m_battleUI->StartOverflowDiscardEffect();
     ScreenShake::Update(deltaTime);
     TurnBanner::Update(deltaTime);
+    BattleStartFx::Update(deltaTime);
     EffectManager::Update(deltaTime);
     UpdatePullTether();   // 引き寄せの「つなぐ物」をプレイヤーに付いていかせる
     UpdateFloorStepFx();  // 敵の床を踏んだら、足が着いた瞬間に床の演出

@@ -6,6 +6,8 @@ enum class CameraTilt { Instant, Short, Long, Tilted, Off };
 // フレームレートの上限（並び＝設定ボタンの切り替え順）。既定の60は、内蔵GPUでもコマの間隔がそろう
 enum class FrameLimit { Fps60, Fps120, Unlimited };
 inline int FrameLimitFps(FrameLimit f) { return f == FrameLimit::Fps60 ? 60 : f == FrameLimit::Fps120 ? 120 : 0; }   // 0＝上限なし
+// 光の演出（戦闘の画面の仕上げ）：強＝見本どおり／弱＝にじみ・光る物・空気の演出をうすく（何倍かは post_look.json の "weak"）／オフ＝仕上げをしない（一番軽い）
+enum class LightFx { Strong, Weak, Off };
 
 struct SettingsData
 {
@@ -16,6 +18,7 @@ struct SettingsData
     CameraTilt cameraTilt = CameraTilt::Short;
     bool  aimCamera = true;    // 狙い中にカメラが自動で寄る（手札に隠れるマス・移動予定のマス）
     FrameLimit frameLimit = FrameLimit::Fps60;   // 1秒に描く回数の上限
+    LightFx lightFx = LightFx::Strong;           // 光の演出
 };
 
 class Settings

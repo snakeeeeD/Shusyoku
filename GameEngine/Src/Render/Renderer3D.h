@@ -161,7 +161,7 @@ public:
     bool InitPostProcess();
     // 後処理（HDR）：BeginHDR から EndHDR までに描いた物を、明るさの幅が広い絵（1 より明るい色も残る）に描き、
     // EndHDR でブルーム・明るさ・色・ビネットをかけて元の絵へ戻す。数値は PostLook（post_look.json）
-    struct PostParams { XMFLOAT4 bloom, grade, tone, vig, texel; };   // シェーダーの PostCB と同じ並び
+    struct PostParams { XMFLOAT4 bloom, grade, tone, vig, texel, band; };   // シェーダーの PostCB と同じ並び
     bool BeginHDR();                     // 使えない時は false（その時は EndHDR を呼ばない）
     void EndHDR(const PostParams& p);
     void BeginOffscreen();               // 以降の描画をオフスクリーンへ
@@ -234,6 +234,7 @@ private:
     bool MakeRT(RT& rt, int w, int h);   // 大きさが変わった時だけ作り直す
     void PostPass(ID3D11PixelShader* ps, RT& dst, ID3D11ShaderResourceView* src, const PostParams& p);
     RT m_hdr, m_bloomA, m_bloomB, m_bloomC, m_bloomD;   // 元の大きさ／ブルーム 1/4 ×2／広いブルーム 1/8 ×2
+    RT m_bandH, m_bandA, m_bandB;                       // 画面の上下の帯のぼかし：ぼかした場面（1/2 → 1/4 ×2）
     ComPtr<ID3D11PixelShader> m_postBrightPS, m_postBlurPS, m_postFinalPS;
     ComPtr<ID3D11Buffer> m_postCB;
     bool m_postFailed = false;           // シェーダーが作れなかった（毎フレーム作り直さない）

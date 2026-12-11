@@ -1,5 +1,5 @@
 ﻿#pragma once
-// 設定の窓（帯のギア・タイトルの左下から開く）。表示モード・音量・画面シェイク・カメラ追従・カメラの傾き・用語集・タイトルへ・終了。
+// 設定の窓（帯のギア・タイトルの左下から開く）。表示モード・音量・画面シェイク・カメラ追従・カメラの傾き・フレームレート・光の演出・用語集・タイトルへ・終了。
 // 窓の外でやること（用語集を開く・タイトルへ・終了）は HandleInput の戻り値で SceneManager に頼む
 #include "URect.h"
 #include "UiContext.h"
@@ -19,7 +19,7 @@ public:
 
 private:
     // 窓の各部の位置（描画とクリックで共有）
-    struct Layout { URect panel, disp, bgmTrack, seTrack, shake, aimCam, tilt, fps, glossary, title, gameEnd, close, cfmPanel, cfmYes, cfmNo; };
+    struct Layout { URect panel, disp, bgmTrack, seTrack, shake, aimCam, tilt, fps, light, glossary, title, gameEnd, close, cfmPanel, cfmYes, cfmNo; };
     Layout MakeLayout(const UiContext& ui) const;
     void   DrawRowHelp(UiContext& ui, const Layout& u) const;   // 行（項目名かボタン）にマウスを乗せた時の説明（窓の右）
 

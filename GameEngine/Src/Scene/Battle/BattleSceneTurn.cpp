@@ -118,6 +118,7 @@ void BattleScene::OnPlayerTurnStart()
     TickPlayerPoison();
 
     m_turnCount++;
+    TurnBanner::SetTurnNumber(m_turnCount + 1);   // 帯の「◯ターン目」（m_turnCount は1ターン目が0）
     if ((m_turnCount % 4) == 0 && !m_bossAwakened) SwapWedges();   // 3層ボス：4ターン毎に楔が位置交換
     DecideEnemyActions();
     MarkBossAwakenIntent();

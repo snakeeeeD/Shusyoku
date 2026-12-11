@@ -200,6 +200,8 @@
     <ClInclude Include="Src\Render\Effect\Kinds\Tether.h" />
     <ClInclude Include="Src\Render\Effect\CardBurn.h" />
     <ClInclude Include="Src\Render\Effect\ScreenBreakFx.h" />
+    <ClInclude Include="Src\Render\Effect\AmbienceFx.h" />
+    <ClInclude Include="Src\Render\Effect\BattleStartFx.h" />
     <ClInclude Include="Src\Render\Effect\CurtainFx.h" />
     <ClInclude Include="Src\Render\Effect\RelicLabelFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\ForgeFx.h" />
@@ -405,6 +407,8 @@
     <ClCompile Include="Src\Render\Effect\Kinds\Tether.cpp" />
     <ClCompile Include="Src\Render\Effect\CardBurn.cpp" />
     <ClCompile Include="Src\Render\Effect\ScreenBreakFx.cpp" />
+    <ClCompile Include="Src\Render\Effect\AmbienceFx.cpp" />
+    <ClCompile Include="Src\Render\Effect\BattleStartFx.cpp" />
     <ClCompile Include="Src\Render\Effect\CurtainFx.cpp" />
     <ClCompile Include="Src\Render\Effect\RelicLabelFx.cpp" />
     <ClCompile Include="Src\Render\Effect\Gain\ForgeFx.cpp" />

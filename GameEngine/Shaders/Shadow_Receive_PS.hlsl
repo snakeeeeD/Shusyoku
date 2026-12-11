@@ -1,7 +1,7 @@
 // 落ち影 その3：影を受ける地面のピクセルシェーダー
 // 授業の PS_Shadow と同じく、光から見た深さを絵と比べる（授業は step で 0/1、ここは比べてから混ぜる）。違う所：
 //   ・真っ黒ではなく、地面の色を暗くする（影の濃さ ShadowParams.x）
-//   ・周り 3×3 を比べて平均し、影のふちをぼかす（ソフトシャドウ）
+//   ・周り 2×2 を比べて平均し、影のふちをぼかす（ソフトシャドウ）
 Texture2D txDiffuse : register(t0);     // 地面の絵
 Texture2D shadowTex : register(t1);     // 光から見た深さ
 SamplerState samLinear : register(s0);
@@ -44,13 +44,11 @@ float LitAmount(float4 lightPos)
     float depth = lightPos.z / lightPos.w - ShadowParams.y;
 
     float lit = 0.0f;
-    [unroll] for (int y = -1; y <= 1; y++)
-        [unroll] for (int x = -1; x <= 1; x++)
-        {
-            // 絵の深さより手前（＝何もさえぎっていない）なら 1。隣り合う4点の結果を GPU がなめらかに混ぜる
-            lit += shadowTex.SampleCmpLevelZero(samShadow, uv + float2(x, y) * ShadowParams.z, depth);
-        }
-    return lit / 9.0f;
+    // 半ピクセルずらして 2×2 回だけ読む。1回ごとに GPU が隣り合う4点をなめらかに混ぜるので、3×3 回読んだ時とほぼ同じぼけ方で、半分以下の重さ
+    [unroll] for (int y = 0; y < 2; y++)
+        [unroll] for (int x = 0; x < 2; x++)
+            lit += shadowTex.SampleCmpLevelZero(samShadow, uv + (float2(x, y) - 0.5f) * ShadowParams.z, depth);
+    return lit / 4.0f;
 }
 
 // 点光源（b2）：Extra.y = 周りの暗さを受ける度合い、Extra.z = 近くの光を受ける度合い（どちらも 0 なら今まで通り）

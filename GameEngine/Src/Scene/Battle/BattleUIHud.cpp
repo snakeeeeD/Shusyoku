@@ -12,6 +12,7 @@
 #include "RangeShape.h"
 #include "UiNotice.h"
 #include "TurnBanner.h"
+#include "BattleStartFx.h"
 #include "MaterialDataBase.h"
 #include "HighlightPalette.h"
 #include "RelicManager.h"
@@ -337,21 +338,88 @@ void BattleUI::DrawTurnEndButton(const BattleUIContext& ctx)
     }
 }
 
-// ターンのバナー（戦闘開始・プレイヤーターン・敵のターン）。最前面＝全ステータスの後に描く
+// ターンのバナー（戦闘開始・プレイヤーターン・敵のターン）。最前面＝全ステータスの後に描く（敵パネルだけは上に来る）
+namespace
+{
+    // プレイヤー／敵のターン：暗い帯が左から走り込み、文字が右から滑り込む → 最後に帯が右へ抜ける（敵の帯は斜め）
+    constexpr float BAND_H = 92.0f;          // 帯の高さ
+    constexpr float BAND_ALPHA = 0.69f;      // 帯の濃さ
+    constexpr float BAND_IN = 0.18f;         // 帯が走り込む秒
+    constexpr float LINE_IN = 0.13f;         // ふちの線が走り込む秒（帯より少し先に）
+    constexpr float BAND_OUT = 0.20f;        // 最後に右へ抜ける秒
+    constexpr float ENEMY_SLANT = 40.0f;     // 敵の帯の傾き（上の辺を右へ、下の辺を左へずらす量）
+    constexpr float TEXT_IN_AT = 0.06f;      // 文字が出始める秒
+    constexpr float TEXT_SLIDE = 90.0f;      // 文字が右から滑り込む距離
+    constexpr float TEXT_OUT = 0.22f;        // 終わりの何秒前から文字が抜けるか
+    constexpr float TEXT_LEAVE = 50.0f;      // 抜ける時に左へ流れる距離
+    constexpr float TEXT_SIZE = 58.0f;       // 帯の文字の大きさ（戦闘開始は 64）
+    constexpr float TEXT_UP = 5.0f;          // 字が帯の真ん中に見えるように上げる量（字の形の分）
+    constexpr float SUB_ROOM = 15.0f;        // プレイヤーは下に「◯ターン目」を出すので、さらに上げる量
+    constexpr float SUB_Y = 24.0f;           // 「◯ターン目」の真ん中（帯の真ん中から下へ）
+
+    float BandClamp01(float u) { return u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u); }
+    float BandOut3(float u) { const float v = 1.0f - BandClamp01(u); return 1.0f - v * v * v; }   // だんだんゆっくり
+    float BandSmooth(float u) { u = BandClamp01(u); return u * u * (3.0f - 2.0f * u); }
+
+    // 帯と、上下のふちの線。e＝出てからの秒、total＝出している長さ、slant＝斜めのずれ
+    void DrawTurnBand(SpriteRenderer* sr, float screenW, float midY, float e, float total, float slant, const XMFLOAT4& lineCol)
+    {
+        auto white = TextureManager::Get("white");
+        const float L = -slant, R = screenW + slant;                              // 斜めでも画面の端に隙間ができない範囲
+        const float x0 = L + (R - L) * BandSmooth((e - (total - BAND_OUT)) / BAND_OUT);   // 左の端（最後に右へ抜ける）
+        const float y0 = midY - BAND_H / 2.0f, y1 = midY + BAND_H / 2.0f;
+        auto shift = [&](float y) { return slant * (1.0f - 2.0f * (y - y0) / BAND_H); };   // その高さでの横のずれ
+        auto quad = [&](float xa, float xb, float ya, float yb, const XMFLOAT4& c)
+        {
+            if (xb <= xa) return;
+            sr->DrawPolygon(white, { { xa + shift(ya), ya }, { xb + shift(ya), ya }, { xb + shift(yb), yb }, { xa + shift(yb), yb } },
+                XMFLOAT2(0, 0), XMFLOAT2(0, 0), 0.0f, 1.0f, c);
+        };
+        quad(x0, L + (R - L) * BandOut3(e / BAND_IN), y0, y1, XMFLOAT4(0.03f, 0.05f, 0.09f, BAND_ALPHA));
+        const float lx = L + (R - L) * BandOut3(e / LINE_IN);
+        quad(x0, lx, y0 - 4.0f, y0 - 1.0f, lineCol);
+        quad(x0, lx, y1 + 1.0f, y1 + 4.0f, lineCol);
+    }
+}
+
 void BattleUI::DrawTurnBanner()
 {
-    if (TurnBanner::IsActive() && !CardTooltip::s_debugHide)   // 録画用に隠せる
+    if (!TurnBanner::IsActive() || CardTooltip::s_debugHide) return;   // 録画用に隠せる
+    const TurnBannerType t = TurnBanner::GetType();
+    const float e = TurnBanner::GetElapsed(), total = TurnBanner::GetTotal();
+
+    const wchar_t* txt; D2D1::ColorF col(1, 1, 1, 1); float chars; float spacing;
+    if (t == TurnBannerType::BattleStart) { txt = L"戦闘開始";         col = D2D1::ColorF(1.0f, 0.9f, 0.4f); chars = 4.0f; spacing = 14.0f; }
+    else if (t == TurnBannerType::Player) { txt = L"プレイヤーターン"; col = D2D1::ColorF(0.4f, 0.85f, 1.0f); chars = 8.0f; spacing = 18.0f; }
+    else { txt = L"敵のターン";       col = D2D1::ColorF(1.0f, 0.4f, 0.35f); chars = 5.0f; spacing = 18.0f; }
+
+    const float midY = m_screenHeight * 0.28f + 64.0f * 0.55f;   // 文字の真ん中の高さ（剣がぶつかる所・帯の真ん中）
+    float a = 1.0f, ox = 0.0f, fh = 64.0f;
+    m_textRenderer->End();
+    m_spriteRenderer->Begin();
+    if (t == TurnBannerType::BattleStart)   // 戦闘開始：剣がぶつかってから、文字が大きく出て縮む
     {
-        float a = TurnBanner::GetAlpha();
-        float ox = TurnBanner::GetSlideX();
-        TurnBannerType t = TurnBanner::GetType();
+        float scale = 1.0f;
+        BattleStartFx::DrawSprites(m_spriteRenderer, m_screenWidth / 2.0f, midY);
+        BattleStartFx::TextLook(scale, a);
+        fh *= scale; spacing *= scale;
+    }
+    else   // プレイヤー／敵：帯の上に、右から滑り込む
+    {
+        DrawTurnBand(m_spriteRenderer, (float)m_screenWidth, midY, e, total,
+            t == TurnBannerType::Enemy ? ENEMY_SLANT : 0.0f, XMFLOAT4(col.r, col.g, col.b, 0.9f));
+        a = BandClamp01((e - TEXT_IN_AT) / 0.14f) * (1.0f - BandClamp01((e - (total - TEXT_OUT)) / 0.15f));
+        ox = TEXT_SLIDE * (1.0f - BandOut3((e - TEXT_IN_AT) / 0.25f)) - TEXT_LEAVE * BandSmooth((e - (total - TEXT_OUT)) / 0.2f);
+        fh = TEXT_SIZE;
+    }
+    m_spriteRenderer->End();
+    m_textRenderer->Begin();
+    if (a <= 0.0f) return;
+    col.a = a;
 
-        const wchar_t* txt; D2D1::ColorF col(1, 1, 1, a); float chars; float charW; float spacing;
-        if (t == TurnBannerType::BattleStart) { txt = L"戦闘開始";         col = D2D1::ColorF(1.0f, 0.9f, 0.4f, a); chars = 4.0f; charW = 50.0f; spacing = 14.0f; }
-        else if (t == TurnBannerType::Player) { txt = L"プレイヤーターン"; col = D2D1::ColorF(0.4f, 0.85f, 1.0f, a); chars = 8.0f; charW = 30.0f; spacing = 18.0f; }
-        else { txt = L"敵のターン";       col = D2D1::ColorF(1.0f, 0.4f, 0.35f, a); chars = 5.0f; charW = 44.0f; spacing = 18.0f; }
-
-        float fh = 64.0f;
+    const float textMid = (t == TurnBannerType::BattleStart) ? midY
+        : midY - TEXT_UP - (t == TurnBannerType::Player ? SUB_ROOM : 0.0f);   // 帯の真ん中に（プレイヤーは「◯ターン目」の分だけ上へ）
+    {
         TextRenderer::RoleScope heading(*m_textRenderer, FontRole::Heading);   // 見出しのフォント
         auto charWidth = [&](wchar_t c) {                                      // 1文字ずつ実際の幅を測る
             wchar_t s[2] = { c, L'\0' };
@@ -363,9 +431,8 @@ void BattleUI::DrawTurnBanner()
             totalW += charWidth(txt[ci]);
             if (ci < (int)chars - 1) totalW += spacing;
         }
-        float startX = m_screenWidth / 2.0f - totalW / 2.0f + ox;
-        float y = m_screenHeight * 0.28f;
-        float cx = startX;
+        float cx = m_screenWidth / 2.0f - totalW / 2.0f + ox;
+        const float y = textMid - fh * 0.55f;   // 大きさが変わっても真ん中は同じ
         for (int ci = 0; ci < (int)chars; ci++)
         {
             wchar_t ch[2] = { txt[ci], L'\0' };
@@ -373,5 +440,14 @@ void BattleUI::DrawTurnBanner()
             m_textRenderer->DrawOutlinedText(ch, cx, y, fh, col, D2D1::ColorF(0, 0, 0, a), 2.5f);
             cx += w + spacing;
         }
+    }
+    if (t == TurnBannerType::Player)   // 何ターン目か（帯の下の方に小さく）
+    {
+        wchar_t sub[32];
+        swprintf_s(sub, L"%dターン目", TurnBanner::GetTurnNumber());
+        const float sfh = 20.0f;
+        const D2D1_SIZE_F ss = m_textRenderer->Measure(sub, sfh);
+        m_textRenderer->DrawOutlinedText(sub, m_screenWidth / 2.0f - ss.width / 2.0f + ox * 0.6f, midY + SUB_Y - ss.height / 2.0f, sfh,
+            D2D1::ColorF(0.9f, 0.9f, 0.9f, a), D2D1::ColorF(0, 0, 0, a), 2.0f);
     }
 }

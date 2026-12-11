@@ -826,6 +826,12 @@
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\62-ScreenBreakFx">
       <UniqueIdentifier>{e0d06f4f-a5e3-46fb-9f25-a846ee4975ad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\64-BattleStartFx">
+      <UniqueIdentifier>{6a8000e8-fa64-4417-ad30-f30f95e56dfc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\63-AmbienceFx">
+      <UniqueIdentifier>{7c3b2a91-4e6d-4f0a-9b1e-63a5f1c2d8e4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Render\Cursor.h">
@@ -1317,6 +1323,9 @@
     <ClInclude Include="Src\Render\Effect\Gain\RemoveFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Render\Effect\BattleStartFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\64-BattleStartFx</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Render\Effect\CurtainFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\60-CurtainFx</Filter>
     </ClInclude>
@@ -1337,6 +1346,9 @@
     </ClInclude>
     <ClInclude Include="Src\Scene\Title\TitleLogo.h">
       <Filter>ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\AmbienceFx.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\63-AmbienceFx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\ScreenBreakFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\62-ScreenBreakFx</Filter>
@@ -1907,6 +1919,9 @@
     <ClCompile Include="Src\Render\Effect\Gain\RemoveFx.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\41-カードが変わる・手に入る\04-RemoveFx</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Render\Effect\BattleStartFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\64-BattleStartFx</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Render\Effect\CurtainFx.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\60-CurtainFx</Filter>
     </ClCompile>
@@ -1927,6 +1942,9 @@
     </ClCompile>
     <ClCompile Include="Src\Scene\Title\TitleLogo.cpp">
       <Filter>ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Effect\AmbienceFx.cpp">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\63-AmbienceFx</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\Effect\ScreenBreakFx.cpp">
       <Filter>ソース ファイル\01-描画関連\20-Effect\62-ScreenBreakFx</Filter>

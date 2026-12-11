@@ -7,6 +7,8 @@ using json = nlohmann::json;
 static const char* TILT_NAMES[] = { "instant", "short", "long", "tilted", "off" };
 // フレームレートの上限の保存名（FrameLimit の並び）
 static const char* FPS_NAMES[] = { "60", "120", "unlimited" };
+// 光の演出の保存名（LightFx の並び）
+static const char* LIGHT_NAMES[] = { "strong", "weak", "off" };
 
 SettingsData Settings::s_data;
 const char* Settings::PATH = "Assets/Data/settings.json";
@@ -27,6 +29,8 @@ void Settings::Load()
         for (int i = 0; i < 5; i++) if (tilt == TILT_NAMES[i]) s_data.cameraTilt = (CameraTilt)i;
         std::string fps = j.value("frameLimit", "60");
         for (int i = 0; i < 3; i++) if (fps == FPS_NAMES[i]) s_data.frameLimit = (FrameLimit)i;
+        std::string light = j.value("lightFx", "strong");
+        for (int i = 0; i < 3; i++) if (light == LIGHT_NAMES[i]) s_data.lightFx = (LightFx)i;
     }
     catch (...) { /* 壊れてたら既定のまま */ }
 }
@@ -41,6 +45,7 @@ void Settings::Save()
     j["aimCamera"] = s_data.aimCamera;
     j["cameraTilt"] = TILT_NAMES[(int)s_data.cameraTilt];
     j["frameLimit"] = FPS_NAMES[(int)s_data.frameLimit];
+    j["lightFx"] = LIGHT_NAMES[(int)s_data.lightFx];
     std::ofstream file(PATH);
     if (file) file << j.dump(2);
 }

@@ -1025,7 +1025,8 @@ bool Renderer3D::BeginHDR()
     }
     const int w = g_renderWidth, h = g_renderHeight;   // •`‚­‰ð‘œ“xi‘‹‚Ì‘å‚«‚³‚ª•Ï‚í‚é‚Æì‚è’¼‚·j
     if (!MakeRT(m_hdr, w, h) || !MakeRT(m_bloomA, w / 4, h / 4) || !MakeRT(m_bloomB, w / 4, h / 4)
-        || !MakeRT(m_bloomC, w / 8, h / 8) || !MakeRT(m_bloomD, w / 8, h / 8)) return false;
+        || !MakeRT(m_bloomC, w / 8, h / 8) || !MakeRT(m_bloomD, w / 8, h / 8)
+        || !MakeRT(m_bandH, w / 2, h / 2) || !MakeRT(m_bandA, w / 4, h / 4) || !MakeRT(m_bandB, w / 4, h / 4)) return false;
     m_context->OMGetRenderTargets(1, &m_hdrSavedRTV, &m_hdrSavedDSV);
     UINT n = 1; m_context->RSGetViewports(&n, &m_hdrSavedVP);
     const float clear[4] = { 0, 0, 0, 1 };
@@ -1074,18 +1075,28 @@ void Renderer3D::EndHDR(const PostParams& base)
     p.texel = XMFLOAT4(0, 0, 2.0f / m_bloomC.w, 0); PostPass(m_postBlurPS.Get(), m_bloomC, m_bloomD.srv.Get(), p);         // 2”{‚Ì•‚Å‚à‚¤1‰ñ
     p.texel = XMFLOAT4(0, 0, 0, 2.0f / m_bloomC.h); PostPass(m_postBlurPS.Get(), m_bloomD, m_bloomC.srv.Get(), p);
 
+    // ‰æ–Ê‚Ìã‰º‚Ì‘Ñ‚Ì‚Ú‚©‚µFê–Ê‚ð‚Ú‚©‚µ‚½ŠG‚ðì‚éi1/2 ‚Å‰¡ ¨ 1/4 ‚Åc ¨ ‰¡ ¨ cjB“Ç‚ÞŠÔŠu‚ª”¼ƒsƒNƒZƒ‹‚ÌŠ‚É—ˆ‚é‚æ‚¤‚Ék‚ß‚é‚Ì‚ÅA×‚©‚¢–Í—l‚ª‚¿‚ç‚Â‚©‚È‚¢
+    if (base.band.w > 0.0f)
+    {
+        const float k = 1.0f / 1.5f;   // PostBlur ‚Í texel.zw ‚Ì 1.5 ”{‚¸‚Â“Ç‚Þ
+        p.texel = XMFLOAT4(0, 0, 2.0f / m_hdr.w * k, 0); PostPass(m_postBlurPS.Get(), m_bandH, m_hdr.srv.Get(), p);
+        p.texel = XMFLOAT4(0, 0, 0, 4.0f / m_hdr.h * k); PostPass(m_postBlurPS.Get(), m_bandA, m_bandH.srv.Get(), p);
+        p.texel = XMFLOAT4(0, 0, 4.0f / m_hdr.w * k, 0); PostPass(m_postBlurPS.Get(), m_bandB, m_bandA.srv.Get(), p);
+        p.texel = XMFLOAT4(0, 0, 0, 4.0f / m_hdr.h * k); PostPass(m_postBlurPS.Get(), m_bandA, m_bandB.srv.Get(), p);
+    }
+
     // Ždã‚°FŒ³‚ÌŠGiƒoƒbƒNƒoƒbƒtƒ@j‚Ö
-    ID3D11ShaderResourceView* nulls[3] = {};
-    m_context->PSSetShaderResources(0, 3, nulls);
+    ID3D11ShaderResourceView* nulls[4] = {};
+    m_context->PSSetShaderResources(0, 4, nulls);
     m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, nullptr);
     m_context->RSSetViewports(1, &m_hdrSavedVP);
     p = base; p.texel = XMFLOAT4(1.0f / m_hdr.w, 1.0f / m_hdr.h, 0, 0);
     m_context->UpdateSubresource(m_postCB.Get(), 0, nullptr, &p, 0, 0);
-    ID3D11ShaderResourceView* srvs[3] = { m_hdr.srv.Get(), m_bloomA.srv.Get(), m_bloomD.srv.Get() };
+    ID3D11ShaderResourceView* srvs[4] = { m_hdr.srv.Get(), m_bloomA.srv.Get(), m_bloomD.srv.Get(), m_bandA.srv.Get() };
     m_context->PSSetShader(m_postFinalPS.Get(), nullptr, 0);
-    m_context->PSSetShaderResources(0, 3, srvs);
+    m_context->PSSetShaderResources(0, 4, srvs);
     m_context->Draw(6, 0);
-    m_context->PSSetShaderResources(0, 3, nulls);
+    m_context->PSSetShaderResources(0, 4, nulls);
     m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, m_hdrSavedDSV);   // Œ³‚ÌŠG‚Æ[“x‚É–ß‚·i‚±‚ÌŒã UI ‚ð•`‚­j
     if (m_hdrSavedRTV) { m_hdrSavedRTV->Release(); m_hdrSavedRTV = nullptr; }
     if (m_hdrSavedDSV) { m_hdrSavedDSV->Release(); m_hdrSavedDSV = nullptr; }

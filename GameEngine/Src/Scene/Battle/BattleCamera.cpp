@@ -11,7 +11,12 @@ static constexpr float HOME_BACK = 0.7f;     // 初期位置はプレイヤー�
 
 // 傾き：注視点からカメラまでの高さと、後ろへの距離（ズームを掛ける前）。tilt 1＝真上寄り（約70度・今まで）、0＝斜め（約50度）
 static constexpr float HIGH_UP = 17.0f, HIGH_BACK = 6.0f;
-static constexpr float LOW_UP = 10.7f, LOW_BACK = 9.0f;
+static constexpr float LOW_UP = 13.8f, LOW_BACK = 11.6f;   // 傾けても、注視点までの距離は真上寄りと同じ（近づくと一番引いても盤面が入りきらない）
+static constexpr float LOOK_DEPTH = 2.0f;     // 注視点が地面より下にある深さ（target.y = -LOOK_DEPTH）
+// 戦闘開始：低い角度・寄りから始めて、設定の角度・ズームへ滑らかに（着く時は StartIntro で受け取る）
+static constexpr float INTRO_DEG = 40.0f;     // 始まりの角度（注視点までの距離は同じまま）
+static constexpr float INTRO_ZOOM = BattleCamera::ZOOM_MIN;
+static constexpr float INTRO_HOLD = 0.1f;     // 動き出すまで止めておく秒（画面の明転の間）
 static constexpr float TILT_SPEED = 14.0f;   // 傾きが変わる速さ（約0.2秒で着く）
 // 使った後、斜めへ戻るまでの待ち（秒。CameraTilt の並び。傾けたまま・Off は使わない）。しっかり＝演出（約0.8秒）＋1秒
 static constexpr float TILT_HOLD[] = { 0.0f, 0.4f, 1.8f, 0.0f, 0.0f };
@@ -23,18 +28,47 @@ void BattleCamera::Home(float px, float pz)
     m_zoom = ZOOM_MAX;
 }
 
-void BattleCamera::ApplyAt(Renderer3D* r, float x, float z, float zoom, float tilt)
+void BattleCamera::ApplyAt(Renderer3D* r, float x, float z, float zoom, float tilt, float low)
 {
     float sx, sz;
     ScreenShake::GetOffset(sx, sz);
-    const float up = LOW_UP + (HIGH_UP - LOW_UP) * tilt, back = LOW_BACK + (HIGH_BACK - LOW_BACK) * tilt;   // 注視点を軸に回す（見ている所は画面の真ん中のまま）
-    XMFLOAT3 target(x + sx, -2.0f, z + sz);
-    XMFLOAT3 pos(x + sx, target.y + up * zoom, z + sz + back * zoom);
+    float up = LOW_UP + (HIGH_UP - LOW_UP) * tilt, back = LOW_BACK + (HIGH_BACK - LOW_BACK) * tilt;   // 注視点を軸に回す（見ている所は画面の真ん中のまま）
+    float slide = 0.0f;
+    if (low > 0.0f)   // 戦闘開始の低い角度へ寄せる：注視点までの距離は同じまま、角度だけ回す
+    {
+        const float dist = sqrtf(up * up + back * back), a0 = atan2f(up, back);
+        const float a = a0 + (XMConvertToRadians(INTRO_DEG) - a0) * low;
+        const float u = dist * sinf(a), b = dist * cosf(a);
+        slide = LOOK_DEPTH * (b / u - back / up);   // 画面の真ん中に映る地面の点が動かないように、注視点を前後にずらす
+        up = u; back = b;
+    }
+    XMFLOAT3 target(x + sx, -LOOK_DEPTH, z + sz - slide);
+    XMFLOAT3 pos(target.x, target.y + up * zoom, target.z + back * zoom);
     r->SetCamera(pos, target, XMFLOAT3(0.0f, 1.0f, 0.0f));
 
     // キャラ・エフェクトの板をカメラの方へ向ける（真上寄りの時に、今までと同じ -60度になるように）
     static const float LEAN = XMConvertToDegrees(atan2f(HIGH_UP, HIGH_BACK)) + Renderer3D::DEFAULT_BILLBOARD_PITCH;
     Renderer3D::SetBillboardPitch(-(XMConvertToDegrees(atan2f(up, back)) - LEAN));
+}
+
+void BattleCamera::StartIntro(float arrive)
+{
+    m_intro = 0.0f;
+    m_introMove = (std::max)(0.1f, arrive - INTRO_HOLD);
+}
+
+void BattleCamera::Apply(Renderer3D* r) const
+{
+    const float e = IntroLow();
+    ApplyAt(r, m_x, m_z, m_zoom + (INTRO_ZOOM - m_zoom) * e, m_tilt, e);
+}
+
+float BattleCamera::IntroLow() const
+{
+    if (m_intro < 0.0f) return 0.0f;
+    float u = std::clamp((m_intro - INTRO_HOLD) / m_introMove, 0.0f, 1.0f);
+    u = u * u * u * (u * (u * 6.0f - 15.0f) + 10.0f);   // 動き出しと止まり際をゆっくり
+    return 1.0f - u;
 }
 
 void BattleCamera::UpdateTilt(bool aiming, CameraTilt mode, float dt)
@@ -179,6 +213,8 @@ bool BattleCamera::DemoCaption(const wchar_t*& text, const char*& icon, float& a
 
 void BattleCamera::Update(float dt, int cols, int rows, float px, float pz)
 {
+    if (m_intro >= 0.0f && (m_intro += dt) >= INTRO_HOLD + m_introMove) m_intro = -1.0f;   // 戦闘開始の動きが終わった
+
     // 狙いカメラ：寄せる前の位置へ戻す
     if (m_aimReturning)
     {

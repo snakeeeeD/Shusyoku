@@ -22,6 +22,7 @@
 #include "BattleStage.h"
 #include "TimedQueue.h"
 #include "ScreenStatusFx.h"
+#include "AmbienceFx.h"
 #include "TileDropFx.h"
 
 #include <vector>
@@ -389,6 +390,7 @@ private:
     struct FuseBeep { int left = 0; float period = 1.0f; float next = 0.0f; };
     FuseBeep m_fuseBeep;   // 導火線が進んだ時の「ピッ」（点滅に合わせて数回だけ）
     ScreenStatusFx m_screenFx;   // 状態に合わせて出し続ける画面の演出（HPが低いときの赤み など）
+    AmbienceFx m_ambience;       // 空気の演出（漂う光の粒・光の筋・雲の影。数値は post_look.json）
     BattleCamera m_camera;   // 位置・ズーム・手での操作・狙いカメラ・操作デモ
 
     // バフが付いた／増えた時のエフェクト（毎フレーム前の値と比べる＝どこで付いても拾える）

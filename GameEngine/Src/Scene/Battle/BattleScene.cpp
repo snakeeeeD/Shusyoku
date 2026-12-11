@@ -14,6 +14,7 @@
 #include "ScreenShake.h"
 #include "HitStop.h"
 #include "TurnBanner.h"
+#include "BattleStartFx.h"
 #include "DamageFeedback.h"
 #include "RangeShape.h"
 #include "UiNotice.h"
@@ -141,8 +142,10 @@ bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     ClearBattleEffects();
     RunTurnCycle();
     m_turnBurnPending = true;   // 1ターン目も、灰の王冠の廃棄・よろめきを見る（回転の輪が済んでから）
-    m_turnBurnWait = 1.2f;      // 戦闘開始のバナーが出ている間は待つ
-    TurnBanner::ShowThen(TurnBannerType::BattleStart, TurnBannerType::Player);
+    m_turnBurnWait = BattleStartFx::DURATION + 0.1f;   // 戦闘開始の演出（剣がぶつかる）が出ている間は待つ
+    TurnBanner::SetTurnNumber(1);
+    TurnBanner::ShowThen(TurnBannerType::BattleStart, TurnBannerType::Player, BattleStartFx::DURATION);
+    BattleStartFx::Start();
     m_stage.PlaceDecos(m_gridMap->GetCols(), m_gridMap->GetRows());
     LogBattleStart();
     return true;
@@ -197,6 +200,7 @@ void BattleScene::InitBoardAndPlayer()
 
     m_camera.Home(m_player->worldX, m_player->worldZ);
     m_camera.SnapTilt(Settings::Get().cameraTilt);   // 始まりから設定の角度で
+    m_camera.StartIntro(BattleStartFx::CLASH_AT);    // ただし最初は低い角度・寄りから。剣がぶつかる時に設定の角度へ着く
 
     // PlayerDataManagerからHPを引き継ぐ
     m_player->SetMaxHp(playerData.maxHp);   // 最大HPをPlayerDataから同期
@@ -208,6 +212,7 @@ void BattleScene::InitBoardAndPlayer()
 void BattleScene::Update(float deltaTime)
 {
     m_frameDt = deltaTime;
+    m_ambience.Update(deltaTime);
     m_input.Update();
     if (m_player) EnemyIntentVisual::SetPlayerBuffs(&m_player->GetBuffManager());   // 予告表示に被ダメ補正を反映
     UpdateIntentVisibility();                 // 目隠しが手札にある間は敵の予告を隠す

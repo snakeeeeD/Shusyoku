@@ -1,6 +1,7 @@
 ﻿#include "CardEffect.h"
 #include "BattleScene.h"
 #include "PostLook.h"
+#include "Settings.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
 #include "EffectManager.h"
@@ -41,8 +42,10 @@ void BattleScene::Draw()
 {
     RequestCellCursor();                 // 使えるマス・手札の上なら指差し
     bool blurScene = (m_awakenCinematic > 0.0f);
-    const PostLook::Layer& look = PostLook::ForLayer(m_themeLayer);   // 層ごとの仕上げ（post_look.json）
-    const bool post = !blurScene && m_renderer3D->BeginHDR();   // 仕上げ（後処理）：ここから UI の前までを HDR に描く（覚醒演出の間は今まで通り）
+    const LightFx lightFx = Settings::Get().lightFx;   // 光の演出（設定）：弱はうすく、オフは仕上げも空気の演出もしない
+    const PostLook::Layer look = (lightFx == LightFx::Weak) ? PostLook::Weak(PostLook::ForLayer(m_themeLayer)) : PostLook::ForLayer(m_themeLayer);   // 層ごとの仕上げ（post_look.json）
+    const bool ambience = (lightFx != LightFx::Off);   // 空気の演出（光の粒・光の筋・雲の影）
+    const bool post = !blurScene && ambience && m_renderer3D->BeginHDR();   // 仕上げ（後処理）：ここから UI の前までを HDR に描く（覚醒演出の間は今まで通り）
     if (blurScene) m_renderer3D->BeginOffscreen();   // 覚醒演出：ぼかすためにいったん別の絵に描く
 
     m_renderer3D->Begin();
@@ -59,17 +62,20 @@ void BattleScene::Draw()
     DrawShadowPass(th);                  // 落ち影：光から見た深さの絵（地面より先に）
     DrawGround(th, look.glowDeco.c_str(), look.decoGlow);   // 地面のタイル・装飾と影
     DrawCells(th);                       // マス
+    if (ambience) m_ambience.DrawClouds(m_renderer3D, look.ambience);   // 雲の影：地面とマスの上。敵の範囲とキャラはこの後なので暗くならない
     DrawFloorMarks();                    // 信仰・敵の範囲と外周線・自分の範囲
     DrawTraps();
     DrawGroundEffects();                 // 地面の順番のエフェクト（衝撃波の輪、壁の奥半分など）。キャラより先に描いて、キャラの後ろに見せる
     DrawSnakes();
     DrawUnits();                         // 身代わり・×印・注目の枠・背水のオーラ・脅威のグロー・キャラ・聖地の光
+    if (ambience) m_ambience.DrawMotes(m_renderer3D, look.ambience);   // 漂う光の粒（盤面の上の空中）
     DrawOverlays();                      // エフェクト・必中のクロスヘア・移動先のゴースト・L字枠
     m_renderer3D->End();
 
     if (blurScene) DrawAwakenCinematic();   // 集中線・ブラー・ボスだけくっきり・円
     m_renderer3D->Begin();                                   // 画面の順番のエフェクト（瘴気など）。3Dの上・UIの下
     EffectManager::Draw(m_renderer3D, EffectLayer::Screen);
+    if (ambience) m_ambience.DrawShafts(m_renderer3D, look.ambience);   // 光の筋（画面の上から。UI の下）
     m_renderer3D->End();
     m_screenFx.Draw(m_renderer3D, m_spriteRenderer, (float)m_screenWidth, (float)m_screenHeight);   // 画面の演出（3Dの上・UIの下）
     m_renderer3D->ClearLights();   // 点光源はここまで（UI・他の画面には持ち越さない）

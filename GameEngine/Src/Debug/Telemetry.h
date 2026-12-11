@@ -202,7 +202,11 @@ private:
     int m_runId = 0, m_layer = 0, m_floor = 0;
 
     std::string m_payload;      // 送信用にJSONL全文を保持
+#ifdef SUBMIT_BUILD
+    bool m_upload = false;      // 提出用ビルド：審査する人のPCからは送らない
+#else
     bool m_upload = true;       // 自分のPCで送りたくない時は false に
+#endif
 
     std::time_t m_runStart = 0;
 };

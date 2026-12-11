@@ -1,9 +1,10 @@
 {
   "aimCamera": false,
   "bgmVolume": 0.17000000178813934,
-  "cameraTilt": "tilted",
+  "cameraTilt": "instant",
   "displayMode": "borderless",
   "frameLimit": "120",
+  "lightFx": "strong",
   "screenShake": true,
   "seVolume": 0.20499999821186066
 }

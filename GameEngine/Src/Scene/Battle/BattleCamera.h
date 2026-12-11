@@ -18,8 +18,10 @@ public:
     void  Home(float px, float pz);                   // 初期位置（プレイヤーの少し奥・ズーム最大）へすぐ
     void  LookAt(float x, float z) { m_x = x; m_z = z; }
     float Zoom() const { return m_zoom; }
-    void  Apply(Renderer3D* r) const { ApplyAt(r, m_x, m_z, m_zoom, m_tilt); }   // 画面揺れを足してカメラを設定
-    static void ApplyAt(Renderer3D* r, float x, float z, float zoom, float tilt = 1.0f);   // 覚醒演出・タイトルなど、好きな位置で（tilt 1＝今までの角度）
+    void  Apply(Renderer3D* r) const;                 // 画面揺れと戦闘開始の動きを足してカメラを設定
+    // 覚醒演出・タイトルなど、好きな位置で（tilt 1＝今までの角度）。low＝戦闘開始の低い角度へ寄せる割合（0〜1）
+    static void ApplyAt(Renderer3D* r, float x, float z, float zoom, float tilt = 1.0f, float low = 0.0f);
+    void  StartIntro(float arrive);                   // 戦闘開始：低い角度・寄りから、arrive 秒後に設定の角度へ着く
 
     // ---- 傾き（設定のカメラの傾き）。眺める時は斜め、カードを選んでいる間と、使った後の待ちの間は真上寄り
     void  UpdateTilt(bool aiming, CameraTilt mode, float dt);
@@ -54,6 +56,7 @@ public:
 private:
     void  Toward(float gx, float gz, float gzoom, float dt);   // 目標へなめらかに（デモ・戻りで共通の指数補間）
     void  ClampToBoard(int cols, int rows);                    // 盤面の外へ行きすぎない
+    float IntroLow() const;                                    // 戦闘開始の低い角度の割合（1＝始まり → 0＝設定の角度）
 
     static constexpr float AIM_FOLLOW_SPEED = 4.0f;   // ゴーストへ寄る速さ（大きいほど速い。手札に隠れるマスを出す時は 8）
     static constexpr float AIM_FOLLOW_START = 1.6f;   // ゴーストがこれ以上離れたら寄り始める（1マス＝1.1）
@@ -62,6 +65,8 @@ private:
     float m_zoom = ZOOM_MAX;
     float m_tilt = 1.0f;                 // 0＝斜め 1＝真上寄り
     float m_sincePlay = 99.0f;           // 最後にカードを使ってからの秒
+    float m_intro = -1.0f;               // 戦闘開始の動きの経過秒（-1＝していない）
+    float m_introMove = 1.0f;            // 戦闘開始の、動いている秒
 
     bool  m_dragging = false;            // 右ボタンを押している
     bool  m_dragged = false;             // 押している間に動かした（単押しと区別）

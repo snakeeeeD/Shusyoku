@@ -17,6 +17,8 @@ static const wchar_t* TILT_HELP[] = {
 };
 // フレームレートの上限（FrameLimit の並び）
 static const wchar_t* FPS_LABELS[] = { L"60", L"120", L"無制限" };
+// 光の演出（LightFx の並び）
+static const wchar_t* LIGHT_LABELS[] = { L"強", L"弱", L"オフ" };
 
 void SettingsPanel::Open(bool canReturnToTitle, const URect& from, bool flip)
 {
@@ -36,7 +38,7 @@ void SettingsPanel::Close()
 SettingsPanel::Layout SettingsPanel::MakeLayout(const UiContext& ui) const
 {
 	Layout u{};
-	float pw = 440.0f, ph = m_canTitle ? 564.0f : 522.0f;   // 「タイトルに戻る」の分だけ縦に伸ばす
+	float pw = 440.0f, ph = m_canTitle ? 606.0f : 564.0f;   // 「タイトルに戻る」の分だけ縦に伸ばす
 	float px = (ui.screenW - pw) / 2.0f, py = (ui.screenH - ph) / 2.0f;
 	u.panel = { px, py, pw, ph };
 	u.disp = { px + 180.0f, py + 54.0f, 200.0f, 34.0f };
@@ -46,7 +48,8 @@ SettingsPanel::Layout SettingsPanel::MakeLayout(const UiContext& ui) const
 	u.aimCam = { px + 180.0f, py + 250.0f, 120.0f, 34.0f };
 	u.tilt = { px + 180.0f, py + 292.0f, 200.0f, 34.0f };
 	u.fps = { px + 180.0f, py + 334.0f, 200.0f, 34.0f };
-	float by = py + 376.0f;
+	u.light = { px + 180.0f, py + 376.0f, 200.0f, 34.0f };
+	float by = py + 418.0f;
 	u.glossary = { px + pw / 2.0f - 90.0f, by, 180.0f, 34.0f }; by += 42.0f;   // 用語集
 	if (m_canTitle) { u.title = { px + pw / 2.0f - 90.0f, by, 180.0f, 34.0f }; by += 42.0f; }   // タイトルに戻る
 	else            u.title = { -1000.0f, -1000.0f, 0.0f, 0.0f };                             // 画面外（押せない）
@@ -110,6 +113,7 @@ SettingsPanel::Action SettingsPanel::HandleInput(UiContext& ui)
 		else if (su.aimCam.has(m)) { s.aimCamera = !s.aimCamera; Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
 		else if (su.tilt.has(m)) { s.cameraTilt = (CameraTilt)(((int)s.cameraTilt + 1) % 5); Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
 		else if (su.fps.has(m)) { s.frameLimit = (FrameLimit)(((int)s.frameLimit + 1) % 3); Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
+		else if (su.light.has(m)) { s.lightFx = (LightFx)(((int)s.lightFx + 1) % 3); Settings::Save(); Audio::PlaySE("Assets/Sound/se/click.mp3"); }
 		else if (su.glossary.has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); return Action::OpenGlossary; }
 		else if (m_canTitle && su.title.has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_confirm = 2; }
 		else if (su.gameEnd.has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_confirm = 1; }
@@ -124,7 +128,7 @@ void SettingsPanel::Draw(UiContext& ui)
 	Layout u = MakeLayout(ui);
 	// 描く位置はホバーで少し持ち上げる（判定と色は元の u のまま）
 	Layout d = u;
-	for (URect* r : { &d.disp, &d.shake, &d.aimCam, &d.tilt, &d.fps, &d.glossary, &d.title, &d.gameEnd, &d.close, &d.cfmYes, &d.cfmNo })
+	for (URect* r : { &d.disp, &d.shake, &d.aimCam, &d.tilt, &d.fps, &d.light, &d.glossary, &d.title, &d.gameEnd, &d.close, &d.cfmYes, &d.cfmNo })
 		*r = ui.Lifted(*r);
 	POINT mp = ui.input->GetMousePos();
 	auto& s = Settings::Get();
@@ -153,6 +157,8 @@ void SettingsPanel::Draw(UiContext& ui)
 		u.tilt.has(mp) ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1));
 	UiWindow::Button(ui.sprite, white, d.fps.x, d.fps.y, d.fps.w, d.fps.h,
 		u.fps.has(mp) ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1));
+	UiWindow::Button(ui.sprite, white, d.light.x, d.light.y, d.light.w, d.light.h,
+		u.light.has(mp) ? XMFLOAT4(0.35f, 0.5f, 0.7f, 1) : XMFLOAT4(0.25f, 0.28f, 0.4f, 1));
 	UiWindow::Button(ui.sprite, white, d.glossary.x, d.glossary.y, d.glossary.w, d.glossary.h,
 		u.glossary.has(mp) ? XMFLOAT4(0.55f, 0.45f, 0.25f, 1) : XMFLOAT4(0.4f, 0.33f, 0.2f, 1));
 	UiWindow::Button(ui.sprite, white, d.title.x, d.title.y, d.title.w, d.title.h,
@@ -192,6 +198,8 @@ void SettingsPanel::Draw(UiContext& ui)
 	inBtn(TILT_LABELS[(int)s.cameraTilt], d.tilt, 20, W);
 	rowLabel(L"フレームレート", u.fps, 18);
 	inBtn(FPS_LABELS[(int)s.frameLimit], d.fps, 20, W);
+	rowLabel(L"光の演出", u.light, 18);
+	inBtn(LIGHT_LABELS[(int)s.lightFx], d.light, 20, W);
 	inBtn(L"用語集", d.glossary, 20, W);
 	inBtn(L"タイトルに戻る", d.title, 20, W);
 	inBtn(L"ゲーム終了", d.gameEnd, 20, D2D1::ColorF(1, 0.9f, 0.9f));
@@ -241,6 +249,7 @@ void SettingsPanel::DrawRowHelp(UiContext& ui, const Layout& u) const
 		{ u.aimCam, L"移動のカメラ追従", L"カードでマスを選んでいる間、カメラが自動で追従する。" },
 		{ u.tilt,   L"カメラの傾き",     tilt },
 		{ u.fps,    L"フレームレート",   L"1秒に絵を描く回数の上限。\n\n60：おすすめ。ノートPCでもコマの間隔がそろって、なめらかに見える。\n120：速いGPU向け。\n無制限：描けるだけ描く。コマの間隔がばらついて、かくついて見えることがある。" },
+		{ u.light,  L"光の演出",         L"光のにじみ・光る攻撃・漂う光の粒・光の筋・雲の影など、戦闘の画面の仕上げ。\n\n強：おすすめ。\n弱：にじみと空気の演出をうすく。\nオフ：仕上げをしない。一番軽い（内蔵GPUのノートPC向け）。" },
 	};
 	const POINT mp = ui.input->GetMousePos();
 	for (auto& h : HELP)
