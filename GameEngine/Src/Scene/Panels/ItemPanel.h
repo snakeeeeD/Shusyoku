@@ -28,6 +28,14 @@ public:
     void Update(UiContext& ui, float dt, bool dragging);              // スクロールの補間・はみ出した分を戻す
     void Draw(UiContext& ui, bool canCraft);               // 持ち物／合成 を出し分け（canCraft＝戦闘中でない）
 
+    // 合成のチュートリアル用：照らす場所と、今の選び方
+    URect CraftButtonRect() const { float x, y, w, h; GetCraftBtnRect(x, y, w, h); return { x, y, w, h }; }   // 持ち物＝「合成する」、合成＝作るボタン
+    bool  CoreRect(const std::string& id, URect& r) const;   // 合成の下の一覧の、そのコアのマス
+    bool  ModRect(const std::string& id, URect& r) const;    // 合成の下の一覧の、その素材のマス
+    URect SlotRect(int i) const { float x, y, w, h; GetCraftSlotRect(i, x, y, w, h); return { x, y, w, h }; }   // 合成の上の枠（0＝コア、1〜＝素材）
+    const std::string& SelectedCore() const { return m_base; }
+    const std::vector<std::string>& Mods() const { return m_mods; }   // 入れた素材
+
 private:
     enum class Mode { Closed, Inventory, Craft };
     Mode m_mode = Mode::Closed;

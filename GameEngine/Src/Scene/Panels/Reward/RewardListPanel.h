@@ -27,6 +27,8 @@ public:
     bool CardIsRare() const;                               // カードの行が、レアだけか
     int  CardRerolls() const;                              // 引き直した回数
     void SetCardOptions(const std::vector<std::string>& choices);   // 引き直した候補に替えて、回数を増やして保存
+    bool RowRectOf(const std::string& id, URect& r) const;          // その id の行（合成のチュートリアルで照らす）
+    void SetHold(bool on) { m_hold = on; }                          // 合成のチュートリアル中は、全部受け取っても自動で進まない
 
 private:
     static constexpr float ROW_W = 340.0f, ROW_H = 46.0f, GAP = 10.0f, TOP = 250.0f, ICON = 34.0f;
@@ -51,6 +53,7 @@ private:
 
     int   m_sw = 1280, m_sh = 720;
     bool  m_open = false, m_victory = false;
+    bool  m_hold = false;                         // 自動で進まない（合成のチュートリアル中）
     State m_state = State::Open;
     float m_time = 0.0f, m_stateTime = 0.0f, m_emptyTime = 0.0f;
     std::vector<float> m_rowY;                    // 行の今の高さ（受け取ると上へ詰まる）

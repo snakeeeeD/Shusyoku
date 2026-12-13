@@ -289,6 +289,9 @@
     <Filter Include="ソース ファイル\02-Scene\20-BattleScene\00-BattleScene\08-デバッグ">
       <UniqueIdentifier>{82b63d4a-fd05-493f-a209-913245294431}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\02-Scene\20-BattleScene\06-BattleTutorial">
+      <UniqueIdentifier>{b7b80056-9b1d-4a5d-a6da-4eeca4ed64da}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\02-Scene\20-BattleScene\10-BattleHighlighter">
       <UniqueIdentifier>{55a2d2db-1139-41ef-abd4-ff1300ed5b7d}</UniqueIdentifier>
     </Filter>
@@ -796,6 +799,12 @@
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\01-Tutorials">
       <UniqueIdentifier>{9fccbef9-fd63-4c54-be34-284f2064d8c1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\03-ActionGuide">
+      <UniqueIdentifier>{647e2d79-a058-41e8-ab2d-9b8c26219a84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\04-CraftTutorial">
+      <UniqueIdentifier>{48787e9c-8207-41bc-8a45-1ba6f07c0bf5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox">
       <UniqueIdentifier>{d0eeaf45-a41f-474e-93b0-d866d732c929}</UniqueIdentifier>
     </Filter>
@@ -923,6 +932,12 @@
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\RestPanel.h">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\00-RestPanel</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Panels\ActionGuide.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\03-ActionGuide</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Panels\CraftTutorial.h">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\04-CraftTutorial</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Panels\GuideBox.h">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox</Filter>
@@ -1242,6 +1257,12 @@
     <ClInclude Include="Src\Render\HpBar.h">
       <Filter>ソース ファイル\01-描画関連\10-HpBar</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Scene\Battle\CameraTutorial.h">
+      <Filter>ソース ファイル\02-Scene\20-BattleScene\06-BattleTutorial</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Battle\BattleTutorial.h">
+      <Filter>ソース ファイル\02-Scene\20-BattleScene\06-BattleTutorial</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Scene\Battle\BattleCamera.h">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\04-BattleCamera</Filter>
     </ClInclude>
@@ -1406,6 +1427,12 @@
     <ClCompile Include="Src\Scene\Panels\RestPanel.cpp">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\30-マスで開く窓\00-RestPanel</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Scene\Panels\ActionGuide.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\03-ActionGuide</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Panels\CraftTutorial.cpp">
+      <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\04-CraftTutorial</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Scene\Panels\GuideBox.cpp">
       <Filter>ソース ファイル\02-Scene\01-SceneManager\50-説明\02-GuideBox</Filter>
     </ClCompile>
@@ -1498,6 +1525,12 @@
     </ClCompile>
     <ClCompile Include="Src\Card\Buff\BuffManager.cpp">
       <Filter>ソース ファイル\03-Object関連\30-Card\30-Buff\10-BuffManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Battle\CameraTutorial.cpp">
+      <Filter>ソース ファイル\02-Scene\20-BattleScene\06-BattleTutorial</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Battle\BattleTutorial.cpp">
+      <Filter>ソース ファイル\02-Scene\20-BattleScene\06-BattleTutorial</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Battle\BattleCamera.cpp">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\04-BattleCamera</Filter>

@@ -188,7 +188,7 @@ public:
     void StartDiscardEffectAt(int cardIndex, const CardData* data = nullptr, float delay = 0.0f, bool exhaust = false);
     void StartBurnDiscard(const CardData* data, float delay);
     void StartPlayCardEffectFromHand(const CardData* data, int cardIndex, float delay = 0.0f, bool isBurn = false);
-    void StartBurnFromHand(const CardData* data, int cardIndex, int slot);   // 燃やしたカード：手札から真ん中の右（slot 番目）へ飛んで、そこで燃える
+    void StartBurnFromHand(const CardData* data, int cardIndex, int slot, int total);   // 燃やしたカード：真ん中の右（slot 番目）へ。total 枚が画面に収まるよう間を詰める
     static float BurnShowTime();   // 燃やしたカードが真ん中で燃え上がるまでの秒数（追撃の火の玉はここから）
 
     void StartAddedCardEffect(const CardData* data, const std::string& target, int idx, int count);

@@ -96,6 +96,10 @@ namespace CardEditorDetail
         CardData base, upgraded;
         bool hasUpgrade = false;
 
+        // 一覧の「!」（問題のあるカード）。全カードの検証は重いので、カードが変わった時だけ作り直す
+        std::vector<bool> listErr;
+        bool listStale = true;
+
         std::string status;
     };
 
@@ -120,6 +124,7 @@ namespace CardEditorDetail
     void CheckEffect(const ojson& card, const char* key, bool needType, std::vector<std::string>& err);
     void Validate(int index, std::vector<std::string>& err, std::vector<std::string>& warn);
     void UpdateParsed();
+    void RefreshListErrors();   // 一覧の「!」を作り直す（CardEditorData.cpp）
     bool Save();
     bool FlagKey(const char* label, ojson& obj, const char* key);
     bool IntKeyOmitZero(const char* label, ojson& obj, const char* key, float width = 80.0f);

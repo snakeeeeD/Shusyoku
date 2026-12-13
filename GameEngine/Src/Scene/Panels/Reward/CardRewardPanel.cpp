@@ -76,6 +76,21 @@ void CardRewardPanel::CardBase(int i, float& bx, float& by) const
     by = ry + (ch - CardVisual::CARD_H) / 2.0f;
 }
 
+// 並んだカード全部を囲む枠（チュートリアルで照らす）。CardBase と同じ並べ方に、浮く分と少しの余白を足す
+bool CardRewardPanel::CardsRect(float& x, float& y, float& w, float& h) const
+{
+    const int n = (int)m_choices.size();
+    if (!m_open || n <= 0) return false;
+    const float cw = CardVisual::CARD_W * SEL_SCALE, ch = CardVisual::CARD_H * SEL_SCALE;
+    const float totalW = n * cw + (n - 1) * SEL_GAP;
+    const float PAD = 12.0f;
+    x = (m_sw - totalW) / 2.0f - PAD;
+    y = (m_sh - ch) / 2.0f - HOVER_UP - PAD;
+    w = totalW + PAD * 2.0f;
+    h = ch + HOVER_UP + PAD * 2.0f;
+    return true;
+}
+
 int CardRewardPanel::CardAt(POINT p) const
 {
     for (int i = 0; i < (int)m_choices.size(); i++)

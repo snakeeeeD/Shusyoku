@@ -430,6 +430,23 @@ void ItemPanel::DrawCraft(UiContext& ui)
 	ui.text->End();
 }
 
+// 合成のチュートリアル用：下の一覧の、そのコア・素材のマス（クリックの判定と同じ並び）
+bool ItemPanel::CoreRect(const std::string& id, URect& r) const
+{
+	auto bases = CraftBases();
+	for (int i = 0; i < (int)bases.size(); i++)
+		if (bases[i].first == id) { float x, y, w, h; GetCraftBaseRect(i, x, y, w, h); r = { x, y, w, h }; return true; }
+	return false;
+}
+
+bool ItemPanel::ModRect(const std::string& id, URect& r) const
+{
+	auto mods = CraftMods();
+	for (int i = 0; i < (int)mods.size(); i++)
+		if (mods[i].first == id) { float x, y, w, h; GetCraftModRect(i, x, y, w, h); r = { x, y, w, h }; return true; }
+	return false;
+}
+
 std::string ItemPanel::HandleCraftClick(POINT m)
 {
 	// 枠クリックで解除（最初に判定）

@@ -43,18 +43,14 @@ public:
     void  SetAimKeep(bool keep) { m_aimKeep = keep; }   // 移動カードで動いた → 戻さない
     bool  AutoMoving() const { return m_autoMoving; }   // 今フレーム、狙いカメラが自動で動いたか
 
-    // ---- 操作デモ（初回の2ターン目に1回）。始める条件はシーンの事情なので BattleScene が決める
-    void  StartDemo();
-    void  EndDemo() { m_demoStep = -1; m_homing = true; }   // 最後まで見た／クリックで飛ばした → 初期位置へ滑らかに戻す
-    bool  DemoActive() const { return m_demoStep >= 0; }
-    bool  Homing() const { return m_homing; }
-    bool  DemoCaption(const wchar_t*& text, const char*& icon, float& alpha) const;
+    // ---- この1フレームでプレイヤーがしたカメラ操作（カメラ操作のチュートリアルが見る）。HandleInput の最初で空にする
+    struct UserOps { float pan = 0.0f; bool zoom = false, home = false; };   // pan＝右ドラッグで動かした量（ワールド）
+    const UserOps& Ops() const { return m_ops; }
 
-    // 毎フレーム：狙いから元に戻る動き・デモの動き
-    void  Update(float dt, int cols, int rows, float px, float pz);
+    // 毎フレーム：戦闘開始の動き・狙いから元に戻る動き
+    void  Update(float dt);
 
 private:
-    void  Toward(float gx, float gz, float gzoom, float dt);   // 目標へなめらかに（デモ・戻りで共通の指数補間）
     void  ClampToBoard(int cols, int rows);                    // 盤面の外へ行きすぎない
     float IntroLow() const;                                    // 戦闘開始の低い角度の割合（1＝始まり → 0＝設定の角度）
 
@@ -79,7 +75,5 @@ private:
     bool  m_autoMoving = false;
     bool  m_ghostFollowing = false;      // 今、ゴーストへ寄っている途中か
 
-    int   m_demoStep = -1;               // 表示中の手順（-1=していない）
-    float m_demoTime = 0.0f;             // 今の手順の経過時間
-    bool  m_homing = false;              // デモの後、初期の位置へ戻している途中
+    UserOps m_ops;                       // このフレームのプレイヤーのカメラ操作
 };

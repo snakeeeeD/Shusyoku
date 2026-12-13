@@ -164,6 +164,11 @@ bool BattleScene::PlayCard(int targetCol, int targetRow, const std::vector<std::
     const Card* card = m_hand.GetCards()[m_selectedCardIndex];
     CardData dataCopy = *card->GetData();
     ApplyKnifeThrow(dataCopy, m_player);   // ナイフ＋投擲術なら遠距離化
+    {   // 初戦のチュートリアル：言われたマスでなければ使わない（選んだまま。もう一度狙える）
+        const bool path = usePath && !usePath->empty();
+        const int tc = path ? usePath->back().first : targetCol, tr = path ? usePath->back().second : targetRow;
+        if (!m_tutorial.AllowsPlay(dataCopy.type, tc, tr)) { TutorialNotice(L"光っているマスで離そう"); return false; }
+    }
     std::string cardId = card->GetId();
     int newPlayerCol = m_playerCol;
     int newPlayerRow = m_playerRow;
@@ -193,7 +198,11 @@ bool BattleScene::PlayCard(int targetCol, int targetRow, const std::vector<std::
 
     RemoveFirstAttackBonus(faBonus, execResult.cardUsed);
 
-    if (execResult.cardUsed) AfterCardUsed(execResult, dataPtr, dataCopy, newPlayerCol, newPlayerRow, usePath);
+    if (execResult.cardUsed)
+    {
+        AfterCardUsed(execResult, dataPtr, dataCopy, newPlayerCol, newPlayerRow, usePath);
+        m_tutorial.OnCardPlayed(dataCopy.type);   // 初戦のチュートリアル：言われたカードなら OK
+    }
     return execResult.cardUsed;
 }
 

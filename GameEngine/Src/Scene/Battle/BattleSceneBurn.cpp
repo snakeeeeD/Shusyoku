@@ -42,12 +42,13 @@
 std::vector<const CardData*> BattleScene::BurnHandCards(std::vector<int> idx)
 {
     std::sort(idx.rbegin(), idx.rend());
+    const int total = (int)idx.size();   // 並べる枚数（画面に収まるよう間を決める）
     std::vector<const CardData*> burned;
     for (int i : idx)
     {
         if (i < 0 || i >= (int)m_hand.GetCards().size()) continue;
         const CardData* dd = m_hand.GetCards()[i]->GetData();
-        m_battleUI->StartBurnFromHand(dd, i, (int)burned.size());   // 真ん中へ飛んで燃える（どのカードが燃えたか見せる）
+        m_battleUI->StartBurnFromHand(dd, i, (int)burned.size(), total);   // 真ん中へ飛んで燃える（どのカードが燃えたか見せる）
         m_deck.ExhaustCard(m_hand.GetCards()[i]->GetId());
         m_hand.RemoveCard(i);
         m_battleUI->OnCardRemoved(i);
@@ -121,6 +122,7 @@ void BattleScene::ApplyBurnEffect(const CardData* src, const std::vector<const C
     bool targetAlive = false;   // 選んでいる間に倒れて消えた敵には触らない
     for (auto* en : m_enemies) if (en == target && en->GetHp() > 0) targetAlive = true;
     float delay = 0.0f;
+    int made = 0;   // 変容で作った枚数（1枚ずつ少しずらして見せる）
     for (auto* b : burned)
     {
         if (!b) continue;
@@ -135,7 +137,7 @@ void BattleScene::ApplyBurnEffect(const CardData* src, const std::vector<const C
         {
             std::string id = CardDataBase::RandomPoolCard(b->id);
             if (!id.empty() && e.value > 0 && CardDataBase::Get(id + "+")) id += "+";
-            if (!id.empty()) AddToHand(id, -1, BattleUI::BurnShowTime() + 0.15f);   // 廃棄したカードが燃え上がってから見せる
+            if (!id.empty()) AddToHand(id, -1, BattleUI::BurnShowTime() + 0.15f + 0.12f * made++);   // 廃棄したカードが燃え上がってから、1枚ずつ見せる
         }
         else if (e.type == CardEffectType::ByCardType)   // 燃やしたカードの種類で分かれる
             ApplyDiscardEffect(BurnTypeEffect(b->type, e.value));

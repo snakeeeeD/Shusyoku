@@ -103,6 +103,7 @@ void BattleScene::OnVictory()
     LogBattleEnd("win", m_player->GetHp());
     HealOnVictory();
     auto& pd = PlayerDataManager::GetData();
+    pd.battlesWon++;      // このランで勝った数（3戦目からのヒントなど）
     pd.rewards.clear();   // 報酬は一覧に積み、受け取った時に渡す（RewardListPanel）
     pd.rewards.push_back({ "gold", "", 8 + rand() % 8 + (m_category == EncCategory::Elite ? 25 : 0) });   // 一番上（エリートの分もまとめる）
     if (int v = RelicManager::SumValue("stepGold"); v > 0 && m_category == EncCategory::Boss && pd.fieldSteps > 0)   // 砂金の砂時計
@@ -203,7 +204,8 @@ int BattleScene::DropMaterials()
     if (!pd.tutorialCraft)
     {
         pd.rewards.push_back({ "material", "core_slash", 1, true });  matDrops++;
-        pd.rewards.push_back({ "material", "sword_fragment", 1, false }); matDrops++;
+        pd.rewards.push_back({ "material", "sword_fragment", 1, false }); matDrops++;   // 素材2種類＝斬核の2枠（合成のチュートリアルで1枚作る）
+        pd.rewards.push_back({ "material", "iron_shard", 1, false }); matDrops++;
     }
 
     if (m_category == EncCategory::Elite)   // エリートはコアを1つ必ず落とす（今の層までのコアからランダム）

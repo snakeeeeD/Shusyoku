@@ -37,26 +37,18 @@
 
 // シーン側のカメラ（隠れた狙い先・マス→画面・自由に見る・操作のデモ）
 
-// カメラ操作の自動デモ（初回の2ターン目に1回）を始めるか。手順・動きは BattleCamera
-void BattleScene::MaybeStartCamDemo()
+// カメラ操作のチュートリアル（初回の2ターン目に1回）を始めるか。手順と判定は CameraTutorial、終わった時の保存は UpdateTutorial
+void BattleScene::MaybeStartCameraTutorial()
 {
     auto& pd = PlayerDataManager::GetData();
     if (pd.tutorialCamera) { Hint::Hold(false); return; }   // 見終わった：ヒントを出してよい
     if (m_turnCount < 1) return;                             // 1ターン目（0）はカードを使ってもらう（ヒントも普通に出す）
-    Hint::Hold(true);                                        // まだ見ていない：デモを先に見せるため、新しいヒントは待たせる
-    if (m_camera.DemoActive() || m_camera.Homing()) return;
-    // 始める条件：自分の番、ターン表示が消えて、カードを持っていない、出ているヒントが閉じた
+    Hint::Hold(true);                                        // まだ見ていない：説明を先に見せるため、新しいヒントは待たせる
+    if (m_camTut.Active()) return;
+    // 始める条件：自分の番、ターン表示が消えて、カードを持っていない、出ているヒントが閉じた、初戦のチュートリアルが終わった
     if (m_battleResult != BattleResult::None || !m_turnManager.IsPlayerTurn()
-        || TurnBanner::IsActive() || m_selectedCardIndex >= 0 || Hint::Current()) return;
-    pd.tutorialCamera = true;
-    pd.seenHints.insert("camera");   // 同じことをヒントでもう一度言わない
-    PlayerDataManager::Save();
-    m_camera.StartDemo();
-}
-
-bool BattleScene::CamDemoCaption(const wchar_t*& text, const char*& icon, float& alpha) const
-{
-    return m_camera.DemoCaption(text, icon, alpha);
+        || TurnBanner::IsActive() || m_selectedCardIndex >= 0 || Hint::Current() || m_tutorial.Active()) return;
+    m_camTut.Start();
 }
 
 float BattleScene::HiddenTargetsPanZ(const CardData& d) const
@@ -144,11 +136,10 @@ void BattleScene::FreeLookStep(Input& in, float deltaTime)
     if (m_forceHitmark && !m_enemies.empty()) m_enemies[0]->hitsPlayer = true;   // 学習用に強制表示
 }
 
-// カメラの手での操作（ホイール・右ドラッグ・ホイールクリック）。操作のデモ中は動かせない
+// カメラの手での操作（ホイール・右ドラッグ・ホイールクリック）
 void BattleScene::HandleCameraInput()
 {
-    if (!m_camera.DemoActive()
-        && m_camera.HandleInput(m_input, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ))
+    if (m_camera.HandleInput(m_input, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ))
     {
         // ドラッグせずに離した＝単押し→カード選択解除（Moveカードは除く）
         if (m_selectedCardIndex >= 0
@@ -208,8 +199,8 @@ void BattleScene::UpdateAimCamera(float deltaTime)
     const bool topView = m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)m_hand.GetCards().size()
         && WantsTopView(*m_hand.GetCards()[m_selectedCardIndex]->GetData());   // マスを狙うカード（と一斉起爆）を選んでいる間だけ
     m_camera.UpdateTilt(topView, Settings::Get().cameraTilt, deltaTime);
-    MaybeStartCamDemo();   // カメラ操作の自動デモ（初回の2ターン目）
-    m_camera.Update(deltaTime, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ);
+    MaybeStartCameraTutorial();   // カメラ操作のチュートリアル（初回の2ターン目）
+    m_camera.Update(deltaTime);
 
     m_camera.Apply(m_renderer3D);
 

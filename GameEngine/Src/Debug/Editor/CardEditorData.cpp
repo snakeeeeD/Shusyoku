@@ -26,6 +26,7 @@ namespace CardEditorDetail
         s.loaded = true;
         s.dirty = false;
         s.parsedText.clear();
+        s.listStale = true;
         if (s.sel >= (int)Cards().size()) s.sel = -1;
         s.status = "Loaded " + std::to_string(Cards().size()) + " cards";
     }
@@ -116,6 +117,7 @@ namespace CardEditorDetail
         std::string text = Cards()[s.sel].dump();
         if (text == s.parsedText) return;   // 変わっていなければ読み直さない
         s.parsedText = text;
+        s.listStale = true;                  // 中身が変わった（ID の重なりは他のカードにも関わるので、一覧ごと作り直す）
 
         std::vector<std::string> err, warn;
         Validate(s.sel, err, warn);
@@ -124,6 +126,19 @@ namespace CardEditorDetail
         s.base = CardData();
         s.upgraded = CardData();
         s.parseOk = CardDataBase::ParseCardText(text, s.base, s.upgraded, s.hasUpgrade);
+    }
+
+    // 一覧の「!」をまとめて作り直す。毎フレーム全カードを検証すると重いので、カードが変わった時だけ
+    void RefreshListErrors()
+    {
+        s.listErr.assign(Cards().size(), false);
+        for (int i = 0; i < (int)Cards().size(); i++)
+        {
+            std::vector<std::string> err, warn;
+            Validate(i, err, warn);
+            s.listErr[i] = !err.empty();
+        }
+        s.listStale = false;
     }
 
     bool Save()

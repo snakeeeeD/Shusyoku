@@ -159,6 +159,8 @@
     <ClInclude Include="Src\Game\Audio.h" />
     <ClInclude Include="Src\Scene\Battle\BattleHighlighter.h" />
     <ClInclude Include="Src\Scene\Battle\BattleCamera.h" />
+    <ClInclude Include="Src\Scene\Battle\BattleTutorial.h" />
+    <ClInclude Include="Src\Scene\Battle\CameraTutorial.h" />
     <ClInclude Include="Src\Scene\Battle\BattleStage.h" />
     <ClInclude Include="Src\Scene\Battle\BattleScene.h" />
     <ClInclude Include="Src\Scene\Battle\BattleUI.h" />
@@ -294,6 +296,8 @@
     <ClInclude Include="Src\Scene\Panels\ItemPanel.h" />
     <ClInclude Include="Src\Scene\Panels\GuideBox.h" />
     <ClInclude Include="Src\Scene\Panels\TutorialPanel.h" />
+    <ClInclude Include="Src\Scene\Panels\ActionGuide.h" />
+    <ClInclude Include="Src\Scene\Panels\CraftTutorial.h" />
     <ClInclude Include="Src\Scene\Panels\Tutorials.h" />
     <ClInclude Include="Src\Scene\SceneManager.h" />
     <ClInclude Include="Src\Scene\Panels\SettingsPanel.h" />
@@ -325,6 +329,8 @@
     <ClCompile Include="Src\Game\Audio.cpp" />
     <ClCompile Include="Src\Scene\Battle\Battlehighlighter.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleCamera.cpp" />
+    <ClCompile Include="Src\Scene\Battle\BattleTutorial.cpp" />
+    <ClCompile Include="Src\Scene\Battle\CameraTutorial.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleStage.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleScene.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleSceneDraw.cpp" />
@@ -503,6 +509,8 @@
     <ClCompile Include="Src\Scene\Panels\ItemPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\GuideBox.cpp" />
     <ClCompile Include="Src\Scene\Panels\TutorialPanel.cpp" />
+    <ClCompile Include="Src\Scene\Panels\ActionGuide.cpp" />
+    <ClCompile Include="Src\Scene\Panels\CraftTutorial.cpp" />
     <ClCompile Include="Src\Scene\SceneManager.cpp" />
     <ClCompile Include="Src\Scene\Panels\SettingsPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\PanelPop.cpp" />

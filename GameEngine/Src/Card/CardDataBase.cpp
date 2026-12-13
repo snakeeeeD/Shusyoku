@@ -198,6 +198,7 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
             up.description = ToWString(u["description"]);
         if (up.onDiscardEffect.hasEffect) up.onDiscardEffect.value += u.value("onDiscardValue", 0);
         if (u.contains("mainRandom")) up.mainEffect.random = u["mainRandom"];   // Ä‹pF‹­‰»‚Åƒ‰ƒ“ƒ_ƒ€¨‘I‚×‚é
+        if (u.contains("exhaust")) up.exhaust = u["exhaust"];                    // ‘M‚«‚ÌnEpF‹­‰»‚Å”pŠü‚ªŠO‚ê‚é
         if (up.onBurnEffect.hasEffect) up.onBurnEffect.value += u.value("onBurnValue", 0);
         if (up.burnEffect.hasEffect) up.burnEffect.value += u.value("burnValue", 0);
     }

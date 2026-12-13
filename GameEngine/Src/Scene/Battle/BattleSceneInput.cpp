@@ -39,11 +39,13 @@
 // 戦闘の入力。どの操作をどこで受けるかの振り分けだけ（中身は下の関数）
 void BattleScene::HandleInput()
 {
-    if (m_camera.DemoActive())   // カメラのデモ中は操作を止める（左クリックで飛ばす）
+    if (m_camTut.Active())   // カメラ操作のチュートリアル中は、カメラの操作だけ（カード・ターン終了は止める。左クリックはスキップだけ）
     {
-        if (m_input.GetMouseButtonTrigger(0)) m_camera.EndDemo();
+        if (m_input.GetMouseButtonTrigger(0)) m_camTut.SkipClicked(m_input.GetMousePos(), (float)m_screenWidth);
         return;
     }
+    if (m_tutorial.Active() && m_input.GetMouseButtonTrigger(0)
+        && m_tutorial.SkipClicked(m_input.GetMousePos(), (float)m_screenWidth)) return;   // 初戦のチュートリアルのスキップ
     if (HandleBattleEndInput()) return;                                 // 勝敗後：クリックで次へ
     if (!m_turnManager.IsPlayerTurn()) return;                          // プレイヤーターン以外は無視
     if (m_drawSeqRemaining > 0 || m_reshuffleFxTimer > 0.0f) return;    // 時間差ドロー中／リシャッフル演出中は操作不可
@@ -244,6 +246,10 @@ void BattleScene::HandleHandInput()
         {
             m_selectedCardIndex = -1;                       // 同じカード再クリック→解除
         }
+        else if (!m_tutorial.AllowsSelect(m_hand.GetCards()[cardUnder]->GetData()->type))
+        {
+            TutorialNotice(L"光っているカードを使おう");   // 初戦のチュートリアル：言われたカード以外は選ばない
+        }
         else
         {
             int cost = m_player->CostOf(*m_hand.GetCards()[cardUnder]->GetData(), m_hand.GetCards()[cardUnder]->CostThisTurn());
@@ -287,10 +293,16 @@ void BattleScene::HandleTurnEndAndPanel()
             if (mp.x >= btnX && mp.x <= btnX + btnW
                 && mp.y >= btnY && mp.y <= btnY + btnH)
             {
-                Audio::PlaySE("Assets/Sound/se/click.mp3");
-                m_selectedCardIndex = -1;   // 選択解除してからターン終了
-                m_cardSelecting = false;    // ドロー/捨札選択も解除
-                m_turnManager.EndTurn();
+                if (!m_tutorial.AllowsEndTurn())
+                    TutorialNotice(L"まずは光っている所の操作をしよう");   // 初戦のチュートリアル：まだターン終了の手順ではない
+                else
+                {
+                    Audio::PlaySE("Assets/Sound/se/click.mp3");
+                    m_selectedCardIndex = -1;   // 選択解除してからターン終了
+                    m_cardSelecting = false;    // ドロー/捨札選択も解除
+                    m_turnManager.EndTurn();
+                    m_tutorial.OnTurnEnded();
+                }
             }
         }
     }

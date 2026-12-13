@@ -276,12 +276,17 @@ void BattleUI::StartPlayCardEffectFromHand(const CardData* data, int cardIndex, 
 }
 
 // 燃やしたカード：使ったカードと同じく手札から真ん中へ大きく飛び、そこで燃える。使ったカードと重ならないよう右に並べる
-void BattleUI::StartBurnFromHand(const CardData* data, int cardIndex, int slot)
+// 枚数が多い時（混沌の坩堝など）は、右端のカードが画面に収まるように間を詰めて重ねる
+void BattleUI::StartBurnFromHand(const CardData* data, int cardIndex, int slot, int total)
 {
     StartPlayCardEffectFromHand(data, cardIndex, 0.0f, false);
     PlayCardEffect& e = m_playCardEffects.back();
     e.exhaust = true;                                                            // 真ん中に止まって燃える
-    e.offsetX = (slot + 1) * CardVisual::CARD_W * g_animTune.playScale * 1.05f;   // 使ったカードの右から順に
+    const float cw = CardVisual::CARD_W * g_animTune.playScale;                  // 真ん中での大きさ
+    const float room = m_screenWidth / 2.0f - cw / 2.0f - 16.0f;                 // 真ん中から、右端のカードの中心までに使える幅
+    float step = cw * 1.05f;                                                     // 重ならない間隔
+    if (total > 0 && step * total > room) step = room / total;                   // 入りきらない時は詰める
+    e.offsetX = (slot + 1) * step;                                               // 使ったカードの右から順に
 }
 
 // 燃やしたカードが真ん中で燃え上がるまで（真ん中で止まる＋燃え始めて半分）

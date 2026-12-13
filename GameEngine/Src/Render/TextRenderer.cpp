@@ -277,6 +277,17 @@ void TextRenderer::DrawTextCentered(const wchar_t* text, float centerX, float y,
     DrawOutlinedTextCentered(text, centerX, y, width, height, size, color, ol, t);
 }
 
+void TextRenderer::DrawOutlinedTextCenterH(const wchar_t* text, float centerX, float y, float width, float size,
+    D2D1_COLOR_F color, D2D1_COLOR_F outline, float thickness,
+    float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans)
+{
+    auto format = MakeFormat(size, true, false, m_role);
+    m_brush->SetColor(Warm(color));
+    m_outlineBrush->SetColor(outline);
+    DrawLayout(text, format.Get(), D2D1::RectF(centerX - width / 2.0f, y, centerX + width / 2.0f, y + 200.0f),
+        m_brush.Get(), m_outlineBrush.Get(), thickness, rotation, pivotX, pivotY, spans);
+}
+
 void TextRenderer::DrawOutlinedTextCentered(const wchar_t* text, float centerX, float y, float width, float height,
     float size, D2D1_COLOR_F color, D2D1_COLOR_F outline, float thickness)
 {

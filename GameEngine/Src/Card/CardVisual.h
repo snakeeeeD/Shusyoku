@@ -513,6 +513,7 @@ public:
         // 説明文：説明欄（幅約80・高さ約49、カード1倍の単位）に収まるまで文字を小さくする。
         // 小さくするたびに1行の文字数も増やして折り返し直す（行数そのものを減らす）
         const float DESC_W = 80.0f, DESC_H = 49.0f, LINE = 1.25f, MIN_FONT = 7.0f;
+        const float DESC_SCALE = 0.9f;   // 収まる大きさと折り返しを決めた後、描く時だけ少し小さく（折り返しは変えない）
         const bool perm = data->permanent;   // 削除不可は説明の1行目に色を変えて出す（説明文のデータには書かない）
         // 決まった文字サイズは覚えておく（毎フレーム測り直さない）。キー＝最初の説明文（数値が変われば別のキー）
         static std::unordered_map<std::wstring, float> s_fit;
@@ -542,12 +543,12 @@ public:
         float ty = y + 82 * s;
         if (perm)
         {
-            tr->DrawOutlinedText(L"削除不可", x + 12 * s, ty, df * s,
+            tr->DrawOutlinedTextCenterH(L"削除不可", px, ty, w, df * DESC_SCALE * s,
                 D2D1::ColorF(1.0f, 0.45f, 0.4f, alpha), ol, olT, rot, px, py);   // 赤系で目立たせる
-            ty += tr->Measure(L"削除不可", df).height * s;
+            ty += tr->Measure(L"削除不可", df * DESC_SCALE).height * s;
         }
-        tr->DrawOutlinedText(desc.c_str(),
-            x + 12 * s, ty, df * s, dc, ol, olT, rot, px, py, &numSpans);
+        tr->DrawOutlinedTextCenterH(desc.c_str(),   // 各行をカードの真ん中にそろえる（折り返しは GetEffectText 済み。枠はカードの幅）
+            px, ty, w, df * DESC_SCALE * s, dc, ol, olT, rot, px, py, &numSpans);
 
         // 効果の札の数値（アイコンの右）。主な効果が増えている時は説明と同じく緑
         {

@@ -228,6 +228,7 @@ void BattleScene::UpdatePresentation(float deltaTime)
     ScreenShake::Update(deltaTime);
     TurnBanner::Update(deltaTime);
     BattleStartFx::Update(deltaTime);
+    UpdateTutorial(deltaTime);   // 初戦のチュートリアル（戦闘開始の演出の後に始める）
     EffectManager::Update(deltaTime);
     UpdatePullTether();   // 引き寄せの「つなぐ物」をプレイヤーに付いていかせる
     UpdateFloorStepFx();  // 敵の床を踏んだら、足が着いた瞬間に床の演出

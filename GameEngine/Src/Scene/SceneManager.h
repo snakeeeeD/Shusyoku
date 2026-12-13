@@ -27,6 +27,7 @@
 #include "GlossaryPanel.h"
 #include "SettingsPanel.h"
 #include "Tutorials.h"     // TutorialPanel と、チュートリアルの中身の表
+#include "CraftTutorial.h"   // 合成のチュートリアル（行動で進む）
 #include "EventPanel.h"
 #include "ItemPanel.h"
 #include "DeckPanel.h"
@@ -76,7 +77,8 @@ public:
     void DrawImGui();
     void HandleInput();
 
-    bool CamDemoActive() const;   // 今の戦闘でカメラ操作のデモ中か（ヒントを止めて隠す）
+    bool BattleTutorialActive() const;   // 今の戦闘で初戦・カメラ操作のチュートリアル中か（ヒントを止める）
+    std::vector<URect> CraftTutorialSpots(bool clickable = false) const;   // 合成のチュートリアルで今照らす場所（clickable＝押せる所だけ）
     void ShowTutorialOnce(TutorialId id);   // 初めての時に1回だけ（中身は Tutorials.h）
     URect TutorialSpot(const TutorialPanel::Page& pg) const;   // 照らす場所（戦闘の物なら今の位置）
 
@@ -166,6 +168,8 @@ private:
     SettingsPanel m_settings;
     // ページ型のチュートリアル
     TutorialPanel m_tutorial;
+    CraftTutorial m_craftTut;                  // 合成のチュートリアル（初勝利でもらったコアと素材で1枚作る）
+    float m_craftTutWait = -1.0f;              // 出すまでの待ち（-1＝待っていない）
     // イベントの窓（フィールドのイベントマス・エディタから）
     EventPanel m_event;
     // アイテムの窓（持ち物と合成）

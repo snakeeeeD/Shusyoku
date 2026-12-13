@@ -43,6 +43,7 @@ struct PlayerData
     int removeCount = 0;   // カード削除した回数（価格に反映・引き継ぎ）
 
     int layer = 1;   // 現在の層
+    int battlesWon = 0;   // このランで勝った戦闘の数（3戦目からのヒントなど）
 
     std::string lastNormalEnemy;   // 直前に戦った通常敵の敵ID（連続回避・シーンを跨いで保持）
     std::string lastEliteEnemy;    // 直前に戦ったエリートの敵ID

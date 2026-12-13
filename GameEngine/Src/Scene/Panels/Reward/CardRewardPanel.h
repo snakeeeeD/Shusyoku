@@ -14,6 +14,7 @@ public:
     void Open(const std::vector<std::string>& choices, bool canReturn, int rerolls);   // canReturn＝報酬の一覧から（「スキップ」でなく「戻る」）／rerolls＝引き直せる回数
     void Reroll(const std::vector<std::string>& choices);                              // 新しい候補を配り直す
     const std::vector<std::string>& Choices() const { return m_choices; }
+    bool CardsRect(float& x, float& y, float& w, float& h) const;   // 並んだカード全部を囲む枠（チュートリアルで照らす）
     void Close() { m_open = false; }
     bool IsOpen() const { return m_open; }
     Result HandleInput(UiContext& ui);    // 選んだ・スキップした動きが終わったら返す

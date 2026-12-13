@@ -90,13 +90,16 @@ void BattleCamera::ClampToBoard(int cols, int rows)
 
 bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz)
 {
+    m_ops = UserOps();   // このフレームの操作を数え直す
+
     // ズーム（ホイール）
     int wheel = in.GetMouseWheelDelta();
     if (wheel != 0)
     {
-        m_homing = false;   // 自分で触ったらデモ後の戻りはやめる
+        const float before = m_zoom;
         m_zoom -= wheel > 0 ? ZOOM_SPEED : -ZOOM_SPEED;
         m_zoom = (std::max)(ZOOM_MIN, (std::min)(ZOOM_MAX, m_zoom));
+        m_ops.zoom = (m_zoom != before);   // 端で回して何も変わらなかった時は、ズームしたことにしない
     }
 
     // パン（右ドラッグ）
@@ -114,14 +117,12 @@ bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz
         {
             float dx = (float)(mp.x - m_dragStart.x);
             float dy = (float)(mp.y - m_dragStart.y);
-            if (fabsf(dx) > 1.0f || fabsf(dy) > 1.0f)
-            {
-                m_dragged = true;
-                m_homing = false;
-            }
+            if (fabsf(dx) > 1.0f || fabsf(dy) > 1.0f) m_dragged = true;
+            const float bx = m_x, bz = m_z;
             m_x += dx * 0.02f * m_zoom;
             m_z -= dy * 0.02f * m_zoom;
             ClampToBoard(cols, rows);   // クランプはずらした後
+            m_ops.pan += sqrtf((m_x - bx) * (m_x - bx) + (m_z - bz) * (m_z - bz));   // 実際に動いた量（盤面の端で止まった分は数えない）
             m_dragStart = mp;
         }
     }
@@ -134,8 +135,9 @@ bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz
     // 初期位置へ（ホイールクリック）
     if (in.GetMouseButtonTrigger(2))
     {
-        m_homing = false;
+        const float bx = m_x, bz = m_z, bzoom = m_zoom;
         Home(px, pz);
+        m_ops.home = (m_x != bx || m_z != bz || m_zoom != bzoom);   // もう初期の位置なら、戻したことにしない
     }
     return tapped;
 }
@@ -176,42 +178,7 @@ void BattleCamera::AimEnd()
     m_ghostFollowing = false;
 }
 
-void BattleCamera::Toward(float gx, float gz, float gzoom, float dt)
-{
-    float k = 1.0f - expf(-dt * 5.0f);
-    m_x    += (gx - m_x) * k;
-    m_z    += (gz - m_z) * k;
-    m_zoom += (gzoom - m_zoom) * k;
-}
-
-// 操作デモの手順。手順を増やす時は表に1行、動きは DemoGoal に足す
-enum class DemoGoal { Figure8, ZoomIn, Home };
-static constexpr float DEMO8_W = 2.6f;   // 八の字の横の振れ幅（約2マス半）
-static constexpr float DEMO8_H = 1.4f;   // 八の字の縦の振れ幅（盤面の中央から離れすぎない）
-static const struct { const wchar_t* text; const char* icon; float dur; DemoGoal goal; } DEMO[] = {
-    { L"右ドラッグ：カメラを動かす",         "mouse_rdrag",  3.6f, DemoGoal::Figure8 },
-    { L"ホイール：ズーム",                   "mouse_wheel",  2.0f, DemoGoal::ZoomIn },
-    { L"ホイールクリック：自分の位置に戻る", "mouse_mclick", 1.8f, DemoGoal::Home   },
-};
-static constexpr int DEMO_N = (int)(sizeof(DEMO) / sizeof(DEMO[0]));
-
-void BattleCamera::StartDemo()
-{
-    m_demoStep = 0;
-    m_demoTime = 0.0f;
-    m_dragging = false;
-}
-
-bool BattleCamera::DemoCaption(const wchar_t*& text, const char*& icon, float& alpha) const
-{
-    if (m_demoStep < 0) return false;
-    text = DEMO[m_demoStep].text;
-    icon = DEMO[m_demoStep].icon;
-    alpha = (std::min)(1.0f, m_demoTime / 0.2f);   // 手順ごとにふわっと
-    return true;
-}
-
-void BattleCamera::Update(float dt, int cols, int rows, float px, float pz)
+void BattleCamera::Update(float dt)
 {
     if (m_intro >= 0.0f && (m_intro += dt) >= INTRO_HOLD + m_introMove) m_intro = -1.0f;   // 戦闘開始の動きが終わった
 
@@ -228,42 +195,4 @@ void BattleCamera::Update(float dt, int cols, int rows, float px, float pz)
             m_aimReturning = false;
         }
     }
-
-    float hx = px, hz = pz - HOME_BACK;   // 初期位置（ホイールクリックと同じ）
-    if (m_homing)   // デモの後：初期の位置へ滑らかに戻す
-    {
-        Toward(hx, hz, ZOOM_MAX, dt);
-        if (fabsf(hx - m_x) < 0.01f && fabsf(hz - m_z) < 0.01f && fabsf(ZOOM_MAX - m_zoom) < 0.005f)
-        {
-            m_x = hx; m_z = hz; m_zoom = ZOOM_MAX;
-            m_homing = false;
-        }
-        return;
-    }
-    if (m_demoStep < 0) return;
-
-    Cursor::Request(CursorKind::Camera);
-    m_demoTime += dt;
-    if (m_demoTime >= DEMO[m_demoStep].dur)
-    {
-        m_demoTime = 0.0f;
-        if (++m_demoStep >= DEMO_N) { EndDemo(); return; }
-    }
-    float gx = hx, gz = hz, gzoom = ZOOM_MAX;   // Home＝ホイールクリックと同じ位置
-    // 盤面の中央（ホイールクリックの位置と同じく、少し奥に寄せた所）
-    float cx = ((cols - 1) / 2.0f - cols / 2.0f) * CELL;
-    float cz = ((rows - 1) / 2.0f - rows / 2.0f) * CELL - HOME_BACK;
-    switch (DEMO[m_demoStep].goal)
-    {
-    case DemoGoal::Figure8:   // 中央を軸に八の字を1周（中央から始まり中央で終わる）
-    {
-        float t = m_demoTime / DEMO[m_demoStep].dur * 6.2831853f;
-        gx = cx + DEMO8_W * sinf(t);
-        gz = cz + DEMO8_H * sinf(2.0f * t);
-        break;
-    }
-    case DemoGoal::ZoomIn: gx = cx; gz = cz; gzoom = ZOOM_MIN; break;
-    case DemoGoal::Home:   break;
-    }
-    Toward(gx, gz, gzoom, dt);
 }

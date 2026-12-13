@@ -5,7 +5,7 @@
 #include "TutorialPanel.h"
 #include "PlayerData.h"
 
-enum class TutorialId { Field, Battle, CardSelect, Shop, Craft };
+enum class TutorialId { Field, CardSelect, Shop };   // 初戦は BattleTutorial、合成は CraftTutorial（どちらも言われた操作をすると進む）
 
 struct TutorialDef
 {
@@ -18,24 +18,15 @@ struct TutorialDef
 inline const std::vector<TutorialDef>& TutorialDefs()
 {
     static const std::vector<TutorialDef> defs = {
-        { TutorialId::Field, &PlayerData::tutorialField, 0.0f, {
+        { TutorialId::Field, &PlayerData::tutorialField, 0.6f, {   // マップが開いて少し見せてから
             { L"マスをクリックして進む\n右端のボスを倒すと次の層へ", 228, 122, 872, 510 },
-        } },
-        { TutorialId::Battle, &PlayerData::tutorialBattle, 1.2f, {
-            { L"カードを掴んで、使いたいマスの上で離す\n左から 移動・アタック・ブロック", 340, 580, 600, 220 },
-            { L"色付きのマスは敵の攻撃範囲\n移動で避けて、アタックで倒そう",         170, 130, 940, 540 },
+            { L"マスを進めると歩数が減る。\n歩数が０を下回ると敵が強化される。", 0, 0, 0, 0, -1, false, false, false, false, 1 },   // 照らすのは上の帯の歩数（barStat 1）
         } },
         { TutorialId::CardSelect, &PlayerData::tutorialCardSelect, 0.0f, {
-            { L"1枚選ぶとデッキに加わる（スキップも可）", 298, 188, 684, 324 },   // カード3枚（2倍：x310〜970・y220〜500、浮く分20）を少し広めに
+            { L"1枚選ぶとデッキに加わる（スキップも可）", 298, 188, 684, 324, -1, false, false, false, true },   // 照らすのは報酬のカード全部（rewardCards）。数字は窓が無い時の予備（3枚分）
         } },
         { TutorialId::Shop, &PlayerData::tutorialShop, 0.0f, {
             { L"クリックで購入（ゴールドを使う）\n左下でカード削除、SELLで素材を売れる", 180, 120, 920, 470 },
-        } },
-        // 初勝利で初コアが出た時（報酬の一覧を少し見せてから）。スポットライトは一覧の行に一致
-        //（RewardListPanel：行は x470〜810・高さ46・間10、行0=y250 ゴールド・行1=y306 コア・行2=y362 素材）
-        { TutorialId::Craft, &PlayerData::tutorialCraft, 1.0f, {
-            { L"【コア】カードの土台。何を作るかが決まる",                              462, 300, 356, 58 },
-            { L"【素材】コアに足す強化部品\nアイテム画面の「合成する」で組み合わせる", 462, 356, 356, 58 },
         } },
     };
     return defs;

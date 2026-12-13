@@ -55,7 +55,8 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 		ui.sprite->DrawSprite(white, 0, y + h, sw, sh - (y + h), 0.0f, dim);
 		ui.sprite->DrawSprite(white, 0, y, x, h, 0.0f, dim);
 		ui.sprite->DrawSprite(white, x + w, y, sw - (x + w), h, 0.0f, dim);
-		UiWindow::Frame(ui.sprite, white, x, y, w, h, XMFLOAT4(1.0f, 0.85f, 0.2f, 1.0f));
+		const float pulse = 0.5f + 0.5f * sinf(ui.time * 5.0f);   // 戦闘のチュートリアルと同じ明滅
+		UiWindow::Frame(ui.sprite, white, x, y, w, h, XMFLOAT4(1.0f, 0.85f, 0.2f, 0.55f + 0.45f * pulse));
 	}
 	else ui.sprite->DrawSprite(white, 0, 0, sw, sh, 0.0f, dim);
 

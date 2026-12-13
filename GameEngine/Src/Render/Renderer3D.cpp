@@ -4,7 +4,6 @@
 #include <algorithm>
 #include "Renderer3D.h"
 #include "RenderConfig.h"   // 論理座標の大きさ（DrawDissolveScreen）
-#include "RenderConfig.h"
 
 #pragma comment(lib, "d3dcompiler.lib")
 

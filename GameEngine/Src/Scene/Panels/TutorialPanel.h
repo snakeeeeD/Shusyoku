@@ -18,6 +18,8 @@ public:
         bool stepsTip = false;      // 歩数の注記を出す
         bool showHitmark = false;   // 当たりマーカーを強制表示して照らす
         bool enemyPanel = false;    // 敵のパネルを照らす
+        bool rewardCards = false;   // カード報酬のカード全部を照らす（3枚・四つ葉の栞で4枚。並びは報酬の窓に聞く）
+        int  barStat = -1;          // 上の帯の項目を照らす（0=HP 1=歩数 2=層 3=ゴールド。位置は SceneManager::BarStatRect）
     };
 
     void Show(const std::vector<Page>& pages);

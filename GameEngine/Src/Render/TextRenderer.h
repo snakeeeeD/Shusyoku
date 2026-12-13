@@ -52,6 +52,11 @@ public:
         float rotation = 0.0f, float pivotX = 0.0f, float pivotY = 0.0f,   // 手札の傾き用
         const std::vector<TextSpan>* spans = nullptr);                      // この範囲だけ色を変える（カードの上がった数字など）
 
+    // 縁取り＋各行を横の中央に（カードの説明文）。centerX を中心に幅 width の枠で。手札の傾き（回転）と色の範囲も使える
+    void DrawOutlinedTextCenterH(const wchar_t* text, float centerX, float y, float width, float size,
+        D2D1_COLOR_F color, D2D1_COLOR_F outline, float thickness,
+        float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans = nullptr);
+
     // 中央揃え：centerX を中心に幅 width の枠で描く（はみ出す行は折り返し、各行が中央に揃う）
     // height > 0 なら、y~y+height の縦の中央にも揃える
     void DrawTextCentered(const wchar_t* text, float centerX, float y, float width,

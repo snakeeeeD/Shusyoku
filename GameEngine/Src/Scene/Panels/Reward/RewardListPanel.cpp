@@ -155,6 +155,14 @@ void RewardListPanel::Abandon()
     m_state = State::Done;
 }
 
+bool RewardListPanel::RowRectOf(const std::string& id, URect& r) const
+{
+    const auto& rs = PlayerDataManager::GetData().rewards;
+    for (int i = 0; i < (int)rs.size() && i < (int)m_rowY.size(); i++)
+        if (rs[i].id == id) { r = RowRect(i); return true; }
+    return false;
+}
+
 RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
 {
     m_sw = ui.screenW; m_sh = ui.screenH;
@@ -167,7 +175,7 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
     }
     if (m_state == State::Done && ui.input->GetMouseButtonTrigger(0) && NextRect().has(ui.input->GetMousePos())) return Result::Proceed;   // マップを閉じて戻ってきた：もう一度開く
     if (m_state != State::Open || m_time < INPUT_AT) return Result::None;
-    if (rs.empty() && m_emptyTime >= AUTO_NEXT) { m_state = State::Done; return Result::Proceed; }   // 全部受け取った
+    if (rs.empty() && m_emptyTime >= AUTO_NEXT && !m_hold) { m_state = State::Done; return Result::Proceed; }   // 全部受け取った（合成のチュートリアル中は待つ）
     if (!ui.input->GetMouseButtonTrigger(0)) return Result::None;
 
     POINT mp = ui.input->GetMousePos();

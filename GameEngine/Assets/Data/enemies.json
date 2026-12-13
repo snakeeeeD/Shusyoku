@@ -1,6 +1,35 @@
 ﻿{
   "enemies": [
     {
+      "id": "tutorial_dummy",
+      "moveStyle": "hop",
+      "texture": "enemy_slime",
+      "hp": 14,
+      "width": 1.0,
+      "height": 1.0,
+      "immovable": true,
+      "actions": [
+        {
+          "description": "攻撃、{0}ダメージ",
+          "areaVfx": "atk_smash",
+          "hitVfx": "slime_splat",
+          "target": {
+            "rangeType": "Diagonal",
+            "range": 1
+          },
+          "effects": [
+            {
+              "kind": "Damage",
+              "value": 3
+            }
+          ],
+          "select": {
+            "chance": 100
+          }
+        }
+      ]
+    },
+    {
       "id": "slime",
       "moveStyle": "hop",
       "texture": "enemy_slime",

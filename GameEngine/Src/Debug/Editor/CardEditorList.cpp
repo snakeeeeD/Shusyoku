@@ -74,6 +74,7 @@ namespace CardEditorDetail
         }
 
         ImGui::BeginChild("CardList", ImVec2(0, 0), ImGuiChildFlags_Borders);
+        if (s.listStale || s.listErr.size() != Cards().size()) RefreshListErrors();   // 新規・複製・削除は枚数で気づく
         for (int i = 0; i < (int)Cards().size(); i++)
         {
             const ojson& c = Cards()[i];
@@ -85,13 +86,12 @@ namespace CardEditorDetail
             if (s.rarityFilter >= 0 && rar != rars[s.rarityFilter + 1]) continue;
             if (filter[0] && id.find(filter) == std::string::npos && name.find(filter) == std::string::npos) continue;
 
-            std::vector<std::string> err, warn;
-            Validate(i, err, warn);
-            ImU32 col = !err.empty() ? IM_COL32(255, 110, 110, 255)
+            const bool hasErr = s.listErr[i];
+            ImU32 col = hasErr ? IM_COL32(255, 110, 110, 255)
                 : rar == "Rare" ? IM_COL32(255, 215, 80, 255)
                 : rar == "Uncommon" ? IM_COL32(90, 210, 220, 255) : IM_COL32(225, 225, 225, 255);
             char label[200];
-            snprintf(label, sizeof(label), "%s%s  %s  [%s %d]##%d", err.empty() ? "" : "! ",
+            snprintf(label, sizeof(label), "%s%s  %s  [%s %d]##%d", hasErr ? "! " : "",
                 name.c_str(), id.c_str(), type.c_str(), c.value("cost", 0), i);
             ImGui::PushStyleColor(ImGuiCol_Text, col);
             if (ImGui::Selectable(label, s.sel == i)) s.sel = i;

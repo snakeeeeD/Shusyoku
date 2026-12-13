@@ -220,7 +220,7 @@ void BattleScene::ProcessDeadEnemies()
 void BattleScene::SpawnEncounter()
 {
     int layer = PlayerDataManager::GetData().layer;
-    const EncounterData* encounter = EncounterDataBase::GetById(m_battleEnemyId);   // 指名戦（あれば）
+    const EncounterData* encounter = EncounterDataBase::GetById(m_holdForTutorial ? "tutorial" : m_battleEnemyId);   // 初戦のチュートリアルは決まった戦闘／指名戦（あれば）
     if (!encounter)
         encounter = EncounterDataBase::GetEncounter(layer, m_category, m_battleTier, m_battleSeed);
     if (encounter)

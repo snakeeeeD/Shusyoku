@@ -19,6 +19,8 @@
 #include "EncounterData.h"
 #include "EncounterDataBase.h"
 #include "BattleCamera.h"
+#include "BattleTutorial.h"
+#include "CameraTutorial.h"
 #include "BattleStage.h"
 #include "TimedQueue.h"
 #include "ScreenStatusFx.h"
@@ -31,6 +33,8 @@
 #include <unordered_map>
 #include <map>
 #include <set>
+
+struct UiContext;
 
 enum class EnemyTurnPhase 
 {
@@ -169,6 +173,9 @@ public:
     void UpdateEnemyHighlight();                    // Aim：敵の攻撃範囲
     void UpdateReadyPose();                         // Aim：攻撃の構え
     void UpdateHints();                             // Hint：その場ヒント
+    void UpdateTutorial(float dt);                  // 初戦のチュートリアル：始める・終わったら保存
+    void TutorialSpots(std::vector<URect>& spots, DirectX::XMFLOAT2& from, DirectX::XMFLOAT2& to, bool& demo) const;   // 照らす場所と手本の動き
+    void TutorialNotice(const wchar_t* text);       // 言われた操作ではない時の短い知らせ
     void UpdateDrawSequence(float deltaTime);       // Hand：山札を戻す演出・時間差のドロー
     void UpdateOverloadHits(float deltaTime);       // Hand：過負荷のダメージ
     void UpdateHandAnimations(float deltaTime);     // Hand：手札のアニメ
@@ -253,8 +260,8 @@ public:
     void OnCardPlayed(const CardData* d);
 
     bool IsRelicSpent(const std::string& id) const;   // 一度きりレリックが使用済みか
-    bool CamDemoCaption(const wchar_t*& text, const char*& icon, float& alpha) const;
-    bool CamDemoActive() const { return m_camera.DemoActive(); }   // カメラ操作のデモ中か
+    bool TutorialActive() const { return m_tutorial.Active() || m_camTut.Active(); }   // 初戦・カメラ操作のチュートリアル中か（その場ヒントを止める）
+    void DrawTutorial(UiContext& ui) const;                        // 初戦のチュートリアル（SceneManager が UI の上に描く）
     void OnTutorialClosed();   // 初戦チュートリアルを閉じた時（保留していたレリックを発動）
 
 private:
@@ -392,6 +399,9 @@ private:
     ScreenStatusFx m_screenFx;   // 状態に合わせて出し続ける画面の演出（HPが低いときの赤み など）
     AmbienceFx m_ambience;       // 空気の演出（漂う光の粒・光の筋・雲の影。数値は post_look.json）
     BattleCamera m_camera;   // 位置・ズーム・手での操作・狙いカメラ・操作デモ
+    BattleTutorial m_tutorial;           // 初戦のチュートリアル（言われた操作をすると進む）
+    bool m_tutorialStarted = false;      // この戦闘で始めたか
+    CameraTutorial m_camTut;             // カメラ操作のチュートリアル（初回の2ターン目。言われた操作をすると進む）
 
     // バフが付いた／増えた時のエフェクト（毎フレーム前の値と比べる＝どこで付いても拾える）
     struct BuffSnap { int value = 0; int turns = 0; };   // 種類ごとの値の合計と、残りターンの合計（重ねがけでターンだけ延びたのも拾う）
@@ -408,13 +418,14 @@ private:
     bool LineEnds(Enemy* enemy, const TargetSpec& tg, int tC, int tR, int preCol, int preRow, XMFLOAT3& nearEnd, XMFLOAT3& farEnd);   // 縦・横1列の攻撃の、敵に近い端と遠い端
     float WaveArrival(Enemy* enemy, const EnemyAction& a, int tC, int tR, int preCol, int preRow, float x, float z);   // 広がる波がプレイヤーに届くまでの秒数
     void UpdateTrapsAtTurnStart();   // 自分の罠が育つ／敵が隣にいる間だけ導火線が進み、たまったら自分で起爆
-    void  MaybeStartCamDemo();   // カメラ操作の自動デモを始めるか（条件はシーンの事情なので、ここで決める）
+    void  MaybeStartCameraTutorial();   // カメラ操作のチュートリアル（初回の2ターン目）を始めるか
 
     bool SelectedNeedsTarget() const;                  // 選択中のカードがマスを選ぶ種類か（攻撃・移動・罠など）
 
     bool CellToScreen(int col, int row, float& sx, float& sy) const;   // マスの中心が今のカメラで画面のどこに映るか
     bool CellInCardRange(const CardData& d, int c, int r) const;   // カードの射程にマスが入るか（使用時・予測で共通）
     int  AttackTargetEnemy() const;   // 攻撃カードを今離したら当たる敵（無ければ-1）
+    int  SoleTargetInRange(const CardData& d) const;   // 射程の中の敵が1体だけならその番号（自動で狙う判定・ヒントで共通）
     int  EnemyIndexAt(int c, int r) const;   // そのマスにいる敵の番号（いなければ-1。多マス敵・蛇の体も含む）
     bool AimsFreely(const CardData& d) const { return d.dash || d.rangeType == RangeType::Cone; }   // 空きマスを指す意味があるカード（突進先・扇の向き）
     int  FocusEnemy() const;          // 今注目している敵（範囲の点滅・選択枠・パネル強調で共通）

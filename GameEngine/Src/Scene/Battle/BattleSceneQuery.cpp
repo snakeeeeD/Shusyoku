@@ -59,6 +59,20 @@ int BattleScene::EnemyIndexAt(int c, int r) const
     return -1;
 }
 
+// 射程の中にいる生きている敵が1体だけなら、その番号（0体・2体以上は -1）。大きい敵はどこか1マスでも入っていれば射程内
+// 自動で狙う判定（離したら当たる敵の予測・3戦目からのヒント）で共通
+int BattleScene::SoleTargetInRange(const CardData& d) const
+{
+    int sole = -1, count = 0;
+    for (int i = 0; i < (int)m_enemies.size(); i++)
+    {
+        if (m_enemies[i]->GetHp() <= 0) continue;
+        for (auto& [c, r] : m_enemies[i]->OccupiedCells())
+            if (CellInCardRange(d, c, r)) { sole = i; count++; break; }
+    }
+    return count == 1 ? sole : -1;
+}
+
 int BattleScene::AttackTargetEnemy() const
 {
     if (m_selectedCardIndex < 0 || m_selectedCardIndex >= (int)m_hand.GetCards().size()) return -1;
@@ -66,15 +80,9 @@ int BattleScene::AttackTargetEnemy() const
     ApplyKnifeThrow(d, m_player);
     if (d.type != CardType::Attack) return -1;
 
-    auto inRange = [&](const Enemy* e) {
-        for (auto& [c, r] : e->OccupiedCells()) if (CellInCardRange(d, c, r)) return true;
-        return false;
-        };
     // 射程内の敵が1体だけなら自動ターゲット（使用時と同じ判定）
-    int sole = -1, count = 0;
-    for (int i = 0; i < (int)m_enemies.size(); i++)
-        if (m_enemies[i]->GetHp() > 0 && inRange(m_enemies[i])) { sole = i; count++; }
-    bool autoAttack = (count == 1);
+    const int sole = SoleTargetInRange(d);
+    const bool autoAttack = (sole >= 0);
 
     bool hoverInRange = CellInCardRange(d, m_hoveredCell.first, m_hoveredCell.second);
     int hoverEnemy = EnemyIndexAt(m_hoveredCell.first, m_hoveredCell.second);

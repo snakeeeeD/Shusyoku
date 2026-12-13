@@ -300,7 +300,6 @@ void SceneManager::DoChangeScene(SceneType type)
 
 	// 初めての画面のチュートリアル（1回だけ。中身は Tutorials.h）
 	if (type == SceneType::Field)      EnterRoom();
-	if (type == SceneType::Battle)     ShowTutorialOnce(TutorialId::Battle);
 	if (type == SceneType::Shop)       ShowTutorialOnce(TutorialId::Shop);
 }
 
@@ -321,16 +320,14 @@ void SceneManager::Draw()
 	if (m_craftFxTimer > 0.0f) DrawCraftFx();  
 	if (HasTopBar()) { DrawRelicBar(); if (!fading) DrawBarTips(); }
 	if (auto b = dynamic_cast<BattleScene*>(m_currentScene)) b->DrawTopEffects();   // UI・帯より上の演出（まるのみの顎）と、その上の GAME OVER
-	if (!m_tutorial.Active() && !fading && !CamDemoActive()) GuideBox::DrawHint(ui);
-	if (auto b = dynamic_cast<BattleScene*>(m_currentScene))   // カメラ操作のデモの説明
-	{
-		const wchar_t* t; const char* ic; float a;
-		if (!fading && b->CamDemoCaption(t, ic, a)) GuideBox::Draw(ui, t, a, ic, L"クリックで飛ばす");
-	}
+	if (!m_tutorial.Active() && !fading && !BattleTutorialActive()) GuideBox::DrawHint(ui);
+	if (auto b = dynamic_cast<BattleScene*>(m_currentScene))
+		if (!fading) b->DrawTutorial(ui);   // 初戦・カメラ操作のチュートリアル（言われた操作をすると進む）
 	if (m_settings.IsOpen()) m_settings.Draw(ui);
 	if (m_glossary.IsOpen()) m_glossary.Draw(ui);
 
 	if (m_tutorial.IsOpen()) m_tutorial.Draw(ui, TutorialSpot(m_tutorial.Current()));
+	if (m_craftTut.Active()) m_craftTut.Draw(ui, CraftTutorialSpots(), CraftTutorialSpots(true));   // 合成のチュートリアル（一番手前）
 
 	if (!TooltipBlocked()) CardTooltip::EndFrame(m_uiSprite, m_textRenderer, TextureManager::Get("white"));   // 説明を残す
 	else CardTooltip::ClearHeld();
@@ -669,6 +666,14 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 		return true;
 	}
 
+	if (m_craftTut.Active())   // 合成のチュートリアル：スキップと、照らしている所しか押せない
+	{
+		const POINT p = m_uiInput.GetMousePos();
+		const bool press = m_uiInput.GetMouseButtonTrigger(0), rel = m_uiInput.GetMouseButtonRelease(0);
+		if (press && m_craftTut.SkipClicked(p, (float)m_screenWidth)) return true;
+		if ((press || rel) && !m_craftTut.AllowsClick(p, CraftTutorialSpots(true))) return true;
+	}
+
 	// 用語集（キーワードのクリックなど、どこからでも開ける）
 	std::string glossId;
 	POINT gm = ui.input->GetMousePos();
@@ -765,7 +770,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 			{
 				if (BackBtnHit(m)) m_items.BackToInventory();   // 戻る＝持ち物へ
 				else if (std::string made = m_items.HandleClick(ui, m, true); !made.empty())
-				{ StartCardFx(made, true); Se::Play(Se::Upgrade); }   // 合成の音は、強化と同じ（打音に合わせて叩く）   // 作ったカードの出現演出（休憩の強化・イベントと共通）
+				{ StartCardFx(made, true); Se::Play(Se::Upgrade); m_craftTut.OnCrafted(); }   // 合成の音は、強化と同じ（打音に合わせて叩く）   // 作ったカードの出現演出（休憩の強化・イベントと共通）
 			}
 			return true;
 		}
@@ -936,6 +941,11 @@ void SceneManager::ShowTutorialOnce(TutorialId id)
 URect SceneManager::TutorialSpot(const TutorialPanel::Page& pg) const
 {
 	URect r{ pg.hx, pg.hy, pg.hw, pg.hh };
+	{
+		float x, y, w, h;
+		if (pg.rewardCards && m_cardReward.CardsRect(x, y, w, h)) r = { x, y, w, h };   // カード報酬：今の枚数の並び
+	}
+	if (pg.barStat >= 0) r = BarStatRect(pg.barStat);   // 上の帯の項目（描く所と同じ位置）
 	if (auto battle = dynamic_cast<BattleScene*>(m_currentScene))
 	{
 		float x, y, w, h;
@@ -946,10 +956,15 @@ URect SceneManager::TutorialSpot(const TutorialPanel::Page& pg) const
 	return r;
 }
 
-bool SceneManager::CamDemoActive() const
+std::vector<URect> SceneManager::CraftTutorialSpots(bool clickable) const
+{
+	return m_craftTut.Spots(m_rewardList, m_items, BarButtonRect(1), clickable);
+}
+
+bool SceneManager::BattleTutorialActive() const
 {
 	auto b = dynamic_cast<BattleScene*>(m_currentScene);
-	return b && b->CamDemoActive();
+	return b && b->TutorialActive();
 }
 
 
@@ -1032,12 +1047,24 @@ void SceneManager::Update(float deltaTime)
 		return;   // 暗転中はシーンを止める
 	}
 
-	// 初勝利で初コアが報酬に出た時に、合成の説明（一覧を少し見せてから。中身は Tutorials.h）
+	// 初勝利：もらったコアと素材で1枚作る、行動で進む合成のチュートリアル（一覧を少し見せてから。中身は CraftTutorial）
 	{
 		auto& pd = PlayerDataManager::GetData();
-		if (!m_tutorial.IsOpen() && m_rewardList.IsOpen())   // 受け取ると行が消えるので、一覧に出ている間に説明する
+		if (!pd.tutorialCraft && !m_craftTut.Active() && m_craftTutWait < 0.0f && m_rewardList.IsOpen())
 			for (auto& r : pd.rewards)
-				if (r.id == "core_slash") { ShowTutorialOnce(TutorialId::Craft); break; }
+				if (r.id == CraftTutorial::CORE) { m_craftTutWait = 1.0f; break; }
+		if (m_craftTutWait >= 0.0f && (m_craftTutWait -= deltaTime) < 0.0f)
+		{
+			m_craftTut.Start();
+			m_rewardList.SetHold(true);   // 作り終わるまで、報酬の画面から自動で進まない
+		}
+		m_craftTut.Update(deltaTime, m_items);
+		if (m_craftTut.ConsumeFinished())   // 作った／スキップした：もう出さない。報酬の画面も自動で進めるように戻す
+		{
+			pd.tutorialCraft = true;
+			PlayerDataManager::Save();
+			m_rewardList.SetHold(false);
+		}
 	}
 
 	m_tutorial.Update(deltaTime);   // 遅れて出すチュートリアルの待ち時間
@@ -1065,7 +1092,7 @@ void SceneManager::Update(float deltaTime)
 
 	m_uiTime += deltaTime;
 
-	if (!m_tutorial.IsOpen() && !CamDemoActive()) Hint::Update(deltaTime);   // ページ型の説明中・カメラのデモ中は止める
+	if (!m_tutorial.IsOpen() && !BattleTutorialActive()) Hint::Update(deltaTime);   // ページ型の説明中・行動で進むチュートリアル中は止める
 
 	if (std::string up = m_deck.TakeUpgraded(); !up.empty()) StartCardFx(up, true);   // デッキで強化したカードの出現演出
 	for (auto& id : PlayerDataManager::TakeRelicUpgrades()) m_craftFxQueue.push_back({ id, true });   // 磨き石

@@ -87,6 +87,7 @@ void PlayerDataManager::Save()
 	j["relics"] = m_data.relics;
 	j["removeCount"] = m_data.removeCount;
 	j["layer"] = m_data.layer;
+	j["battlesWon"] = m_data.battlesWon;
 
 	j["masterVolume"] = m_data.masterVolume;
 	j["bgmVolume"] = m_data.bgmVolume;
@@ -156,6 +157,7 @@ void PlayerDataManager::Load()
 		m_data.openNode = j.value("openNode", std::string());
 		m_data.removeCount = j.value("removeCount", 0);
 		m_data.layer = j.value("layer", 1);
+		m_data.battlesWon = j.value("battlesWon", 0);
 
 		m_data.masterVolume = j.value("masterVolume", 1.0f); 
 		m_data.bgmVolume = j.value("bgmVolume", 0.5f);
@@ -242,6 +244,7 @@ void PlayerDataManager::StartNewGame()
 	m_data.relics.clear();
 	m_data.removeCount = 0;
 	m_data.layer = 1;
+	m_data.battlesWon = 0;
 	m_data.relicCounters.clear();
 
 	m_data.currentNodeIndex = 0;
