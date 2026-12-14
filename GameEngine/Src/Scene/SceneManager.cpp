@@ -35,6 +35,7 @@
 #include "CardChoices.h"
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
+#include "PerfStats.h"
 extern ID3D11Device* g_pd3dDevice;
 extern ID3D11DeviceContext* g_pImmediateContext;
 
@@ -346,6 +347,7 @@ void SceneManager::Draw()
 		m_uiSprite->End();
 	}
 	EditorHub::DrawGameOverlay(m_uiSprite, m_textRenderer);   // エディタのプレビュー（Release では何もしない）
+	PerfStats::Draw(m_uiSprite, m_textRenderer);              // 重さの計測（F3。一番手前）
 }
 
 // イベント・報酬・休憩の窓（今出ている物だけ）。covered＝帯から開いた窓の後ろ：マウスに反応させない
@@ -566,6 +568,7 @@ void SceneManager::DrawImGui()
 void SceneManager::HandleInput()
 {
 	m_uiInput.Update();
+	if (m_uiInput.GetKeyTrigger(VK_F3)) PerfStats::Toggle();   // 重さの計測（どの画面でも）
 	if (HandleConfirmAndTooltip()) return;   // 強化・削除の確認／閉じたクリックの「離す」／説明の上のクリック
 	if (m_fadeState != Fade::None) return;   // フェード中は入力無効
 	HandleScrollDrag();                      // デッキ・持ち物のホイールとドラッグ（ドラッグしたらクリック扱いしない）

@@ -1,4 +1,5 @@
 #include <d3d11.h>
+#include "PerfStats.h"
 #include <d3dcompiler.h>
 #include <DirectXMath.h>
 #include <algorithm>
@@ -330,6 +331,7 @@ void Renderer3D::DrawTile(ID3D11ShaderResourceView* texture,
     m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_context->PSSetShaderResources(0, 1, &texture);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
 }
 
 void Renderer3D::DrawTileEx(ID3D11ShaderResourceView* texture,
@@ -352,6 +354,7 @@ void Renderer3D::DrawTileEx(ID3D11ShaderResourceView* texture,
     m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_context->PSSetShaderResources(0, 1, &texture);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
 }
 
 void Renderer3D::DrawBillboard(ID3D11ShaderResourceView* texture,
@@ -383,6 +386,7 @@ void Renderer3D::DrawBillboard(ID3D11ShaderResourceView* texture,
     UINT offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
@@ -418,6 +422,7 @@ void Renderer3D::DrawShadow(ID3D11ShaderResourceView* texture,
     UINT offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
@@ -454,6 +459,7 @@ void Renderer3D::DrawStreak(ID3D11ShaderResourceView* texture, const XMFLOAT3& h
     UINT offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
@@ -485,6 +491,7 @@ void Renderer3D::DrawQuad(ID3D11ShaderResourceView* texture,
     UINT offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
@@ -593,6 +600,7 @@ void Renderer3D::EndOffscreenBlur(float radius)
     float bf[4] = {};
     m_context->OMSetBlendState(nullptr, bf, 0xffffffff);
     m_context->Draw(6, 0);
+    PerfStats::CountDraw();
 
     ID3D11ShaderResourceView* nullSRV = nullptr;   // 入力を外す
     m_context->PSSetShaderResources(0, 1, &nullSRV);
@@ -727,6 +735,7 @@ void Renderer3D::DrawShadowCaster(ID3D11ShaderResourceView* texture, float x, fl
     UINT stride = sizeof(Vertex3D), offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
@@ -903,6 +912,7 @@ void Renderer3D::DrawDissolveScreen(ID3D11ShaderResourceView* texture, ID3D11Sha
     m_context->OMSetBlendState(m_blendState.Get(), bf, 0xffffffff);
     m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
 
     ID3D11ShaderResourceView* none[1] = { nullptr };   // 読んだ絵を外す（次にまた描き先にするため）
     m_context->PSSetShaderResources(0, 1, none);
@@ -945,6 +955,7 @@ void Renderer3D::DrawFxScreen(ID3D11ShaderResourceView* shape, ID3D11ShaderResou
     UINT offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);   // いつものシェーダーに戻す
     SetDepthEnabled(true);
@@ -978,6 +989,7 @@ void Renderer3D::DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, fl
     UINT offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
 }
 
@@ -1047,6 +1059,7 @@ void Renderer3D::PostPass(ID3D11PixelShader* ps, RT& dst, ID3D11ShaderResourceVi
     m_context->PSSetShader(ps, nullptr, 0);
     m_context->PSSetShaderResources(0, 1, &src);
     m_context->Draw(6, 0);
+    PerfStats::CountDraw();
 }
 
 void Renderer3D::EndHDR(const PostParams& base)
@@ -1095,6 +1108,7 @@ void Renderer3D::EndHDR(const PostParams& base)
     m_context->PSSetShader(m_postFinalPS.Get(), nullptr, 0);
     m_context->PSSetShaderResources(0, 4, srvs);
     m_context->Draw(6, 0);
+    PerfStats::CountDraw();
     m_context->PSSetShaderResources(0, 4, nulls);
     m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, m_hdrSavedDSV);   // 元の絵と深度に戻す（この後 UI を描く）
     if (m_hdrSavedRTV) { m_hdrSavedRTV->Release(); m_hdrSavedRTV = nullptr; }

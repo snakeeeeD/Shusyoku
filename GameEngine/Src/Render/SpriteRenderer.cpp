@@ -1,4 +1,5 @@
 #include "SpriteRenderer.h"
+#include "PerfStats.h"
 #include "TextureLoader.h"
 #include <d3dcompiler.h>
 #include <wincodec.h>
@@ -254,6 +255,7 @@ void SpriteRenderer::DrawSprite(ID3D11ShaderResourceView* texture,
 
     // •`‰æ
     m_context->DrawIndexed(6, 0, 0);
+    PerfStats::CountDraw();
 
 }
 
@@ -290,6 +292,7 @@ void SpriteRenderer::DrawPolygon(ID3D11ShaderResourceView* texture, const std::v
     UINT stride = sizeof(SpriteVertex), offset = 0;
     m_context->IASetVertexBuffers(0, 1, m_polyBuffer.GetAddressOf(), &stride, &offset);
     m_context->Draw(n, 0);
+    PerfStats::CountDraw();
     m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);   // ‚¢‚Â‚à‚ÌŽlŠp‚É–ß‚·
 }
 

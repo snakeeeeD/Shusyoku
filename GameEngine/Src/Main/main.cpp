@@ -9,6 +9,7 @@
 #include "ClipRecorder.h"
 #include "Cursor.h"
 #include "FramePacer.h"
+#include "PerfStats.h"
 #include "Resource.h"
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
@@ -102,6 +103,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         }
         else
         {
+            PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
             QueryPerformanceCounter(&now);
             float deltaTime = (float)(now.QuadPart - prev.QuadPart) / freq.QuadPart;
             prev = now;
@@ -113,6 +115,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
                 g_game->HandleInput();
                 g_game->Update(deltaTime);
             }
+            PerfStats::EndPhase(PerfStats::Phase::Update);
             Render();                       // 描画中に決まるホバーもあるので、反映は描画の後
             {
                 bool imguiMouse = false;
@@ -353,8 +356,11 @@ void Render()
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 #endif
 
+    PerfStats::EndPhase(PerfStats::Phase::Draw);
     g_pSwapChain->Present(0, 0);
+    PerfStats::EndPhase(PerfStats::Phase::Present);   // GPU が追いついていないと、ここで待たされる
     FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる）
+    PerfStats::EndPhase(PerfStats::Phase::Wait);
 }
 
 void CleanupDevice()
