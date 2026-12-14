@@ -13,7 +13,7 @@ class ScreenBreakFx
 public:
     enum class Kind { None, Slash, Flurry, Burn, Dash };   // 一閃で2つに切る・乱れ切り・燃える・なぎ払う
 
-    void Init(ID3D11Device* device, ID3D11DeviceContext* context) { m_shot.Init(device, context); }
+    void Init(const Gpu& gpu) { m_shot.Init(gpu); }
     void Start(Kind k, DirectX::XMFLOAT2 center);               // center＝燃え始める所（論理座標）
 
     bool Done() const;                                          // 真っ黒になった

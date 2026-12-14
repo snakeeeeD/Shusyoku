@@ -1,6 +1,6 @@
 #include <d3d11.h>
 #include "PerfStats.h"
-#include <d3dcompiler.h>
+#include "ShaderCache.h"   // シェーダーは一度だけ作って使い回す
 #include <DirectXMath.h>
 #include <algorithm>
 #include "Renderer3D.h"
@@ -23,11 +23,11 @@ namespace {
     struct BlurVtx { XMFLOAT2 pos; XMFLOAT2 uv; };
 }
 
-bool Renderer3D::Init(ID3D11Device* device, ID3D11DeviceContext* context,
+bool Renderer3D::Init(const Gpu& gpu,
     int screenWidth, int screenHeight)
 {
-    m_device = device;
-    m_context = context;
+    m_device = gpu.device;
+    m_context = gpu.context;
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
@@ -143,56 +143,15 @@ void Renderer3D::SetCamera(XMFLOAT3 pos, XMFLOAT3 target, XMFLOAT3 up)
 
 bool Renderer3D::CreateShaders()
 {
-    HRESULT hr;
-    ID3DBlob* pVSBlob = nullptr;
-    ID3DBlob* pPSBlob = nullptr;
-    ID3DBlob* pErrorBlob = nullptr;
-
-    hr = D3DCompileFromFile(L"Shaders/3D_VS.hlsl", nullptr, nullptr,
-        "main", "vs_5_0", 0, 0, &pVSBlob, &pErrorBlob);
-    if (FAILED(hr))
-    {
-        if (pErrorBlob) {
-            OutputDebugStringA((char*)pErrorBlob->GetBufferPointer());
-            pErrorBlob->Release();
-        }
-        return false;
-    }
-
-    hr = m_device->CreateVertexShader(pVSBlob->GetBufferPointer(), pVSBlob->GetBufferSize(),
-        nullptr, m_vertexShader.GetAddressOf());
-    if (FAILED(hr)) {
-        pVSBlob->Release();
-        return false;
-    }
-
-    D3D11_INPUT_ELEMENT_DESC layout[] =
+    const D3D11_INPUT_ELEMENT_DESC layout[] =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
         { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
-    hr = m_device->CreateInputLayout(layout, 2, pVSBlob->GetBufferPointer(),
-        pVSBlob->GetBufferSize(), m_inputLayout.GetAddressOf());
-    pVSBlob->Release();
-    if (FAILED(hr)) return false;
-
-    hr = D3DCompileFromFile(L"Shaders/3D_PS.hlsl", nullptr, nullptr,
-        "main", "ps_5_0", 0, 0, &pPSBlob, &pErrorBlob);
-    if (FAILED(hr))
-    {
-        if (pErrorBlob) {
-            OutputDebugStringA((char*)pErrorBlob->GetBufferPointer());
-            pErrorBlob->Release();
-        }
-        return false;
-    }
-
-    hr = m_device->CreatePixelShader(pPSBlob->GetBufferPointer(), pPSBlob->GetBufferSize(),
-        nullptr, m_pixelShader.GetAddressOf());
-    pPSBlob->Release();
-    if (FAILED(hr)) return false;
-
-    return true;
+    m_vertexShader = ShaderCache::VS(m_device, L"Shaders/3D_VS.hlsl");
+    m_inputLayout  = ShaderCache::Layout(m_device, L"Shaders/3D_VS.hlsl", layout, 2);
+    m_pixelShader  = ShaderCache::PS(m_device, L"Shaders/3D_PS.hlsl");
+    return m_vertexShader && m_inputLayout && m_pixelShader;
 }
 
 bool Renderer3D::CreateBuffers()
@@ -520,11 +479,9 @@ bool Renderer3D::InitPostProcess()
     if (FAILED(m_device->CreateRenderTargetView(m_ppTex.Get(), nullptr, m_ppRTV.GetAddressOf()))) return false;
     if (FAILED(m_device->CreateShaderResourceView(m_ppTex.Get(), nullptr, m_ppSRV.GetAddressOf()))) return false;
 
-    ComPtr<ID3DBlob> vs, ps, err;
-    if (FAILED(D3DCompileFromFile(L"Shaders/Blur_VS.hlsl", nullptr, nullptr, "main", "vs_5_0", 0, 0, vs.GetAddressOf(), err.GetAddressOf()))) return false;
-    m_device->CreateVertexShader(vs->GetBufferPointer(), vs->GetBufferSize(), nullptr, m_blurVS.GetAddressOf());
-    if (FAILED(D3DCompileFromFile(L"Shaders/Blur_PS.hlsl", nullptr, nullptr, "main", "ps_5_0", 0, 0, ps.GetAddressOf(), err.GetAddressOf()))) return false;
-    m_device->CreatePixelShader(ps->GetBufferPointer(), ps->GetBufferSize(), nullptr, m_blurPS.GetAddressOf());
+    m_blurVS = ShaderCache::VS(m_device, L"Shaders/Blur_VS.hlsl");
+    m_blurPS = ShaderCache::PS(m_device, L"Shaders/Blur_PS.hlsl");
+    if (!m_blurVS || !m_blurPS) return false;
 
     D3D11_BUFFER_DESC bd = {};
     bd.ByteWidth = sizeof(BlurCB); bd.Usage = D3D11_USAGE_DEFAULT;
@@ -542,8 +499,8 @@ bool Renderer3D::InitPostProcess()
     { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 8, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
-    if (FAILED(m_device->CreateInputLayout(il, 2, vs->GetBufferPointer(), vs->GetBufferSize(),
-        m_blurLayout.GetAddressOf()))) return false;
+    m_blurLayout = ShaderCache::Layout(m_device, L"Shaders/Blur_VS.hlsl", il, 2);
+    if (!m_blurLayout) return false;
 
     BlurVtx verts[6] = {
         {{-1.f,-1.f},{0.f,1.f}}, {{-1.f, 1.f},{0.f,0.f}}, {{ 1.f, 1.f},{1.f,0.f}},
@@ -612,16 +569,6 @@ void Renderer3D::EndOffscreenBlur(float radius)
 // 1) BeginShadowPass～EndShadowPass：影を落とす物を光のカメラから描いて、「光から見た深さ」を影用の絵に書く
 // 2) SetShadowReceive(true) の間に地面を描く：地面の各点の「光から見た深さ」を絵と比べ、奥なら暗くする
 // ======================================================================
-static ComPtr<ID3DBlob> CompileShaderFile(const wchar_t* path, const char* target)
-{
-    ComPtr<ID3DBlob> blob, err;
-    if (FAILED(D3DCompileFromFile(path, nullptr, nullptr, "main", target, 0, 0, blob.GetAddressOf(), err.GetAddressOf())))
-    {
-        if (err) OutputDebugStringA((char*)err->GetBufferPointer());
-        return nullptr;
-    }
-    return blob;
-}
 
 bool Renderer3D::InitShadowMap(int size)
 {
@@ -651,13 +598,10 @@ bool Renderer3D::InitShadowMap(int size)
     sd.MaxLOD = D3D11_FLOAT32_MAX;
     if (FAILED(m_device->CreateSamplerState(&sd, m_shadowSampler.GetAddressOf()))) return false;
 
-    auto ps1 = CompileShaderFile(L"Shaders/Shadow_WriteDepth_PS.hlsl", "ps_5_0");
-    auto vs  = CompileShaderFile(L"Shaders/Shadow_Receive_VS.hlsl", "vs_5_0");
-    auto ps2 = CompileShaderFile(L"Shaders/Shadow_Receive_PS.hlsl", "ps_5_0");
-    if (!ps1 || !vs || !ps2) return false;
-    m_device->CreatePixelShader(ps1->GetBufferPointer(), ps1->GetBufferSize(), nullptr, m_shadowWritePS.GetAddressOf());
-    m_device->CreateVertexShader(vs->GetBufferPointer(), vs->GetBufferSize(), nullptr, m_shadowRecvVS.GetAddressOf());
-    m_device->CreatePixelShader(ps2->GetBufferPointer(), ps2->GetBufferSize(), nullptr, m_shadowRecvPS.GetAddressOf());
+    m_shadowWritePS = ShaderCache::PS(m_device, L"Shaders/Shadow_WriteDepth_PS.hlsl");
+    m_shadowRecvVS  = ShaderCache::VS(m_device, L"Shaders/Shadow_Receive_VS.hlsl");
+    m_shadowRecvPS  = ShaderCache::PS(m_device, L"Shaders/Shadow_Receive_PS.hlsl");
+    if (!m_shadowWritePS || !m_shadowRecvVS || !m_shadowRecvPS) return false;
 
     D3D11_BUFFER_DESC bd = {};
     bd.ByteWidth = sizeof(ShadowCB); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -768,37 +712,22 @@ void Renderer3D::SetShadowReceive(bool on)
 // エフェクト用シェーダー・その定数バッファ・くり返しのサンプラーを作る
 bool Renderer3D::InitFx()
 {
-    ComPtr<ID3DBlob> ps, err;
-    if (FAILED(D3DCompileFromFile(L"Shaders/Fx_PS.hlsl", nullptr, nullptr, "main", "ps_5_0", 0, 0, ps.GetAddressOf(), err.GetAddressOf())))
-    {
-        if (err) OutputDebugStringA((char*)err->GetBufferPointer());
-        return false;
-    }
-    if (FAILED(m_device->CreatePixelShader(ps->GetBufferPointer(), ps->GetBufferSize(), nullptr, m_fxPS.GetAddressOf()))) return false;
+    m_fxPS = ShaderCache::PS(m_device, L"Shaders/Fx_PS.hlsl");
+    if (!m_fxPS) return false;
 
     D3D11_BUFFER_DESC bd = {};
     bd.ByteWidth = sizeof(FxParams); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_fxCB.GetAddressOf()))) return false;
 
     // 溶けるシェーダー（サンプラーと t1・t2 の使い方はエフェクト用シェーダーと同じ）
-    ComPtr<ID3DBlob> dps;
-    if (FAILED(D3DCompileFromFile(L"Shaders/Dissolve_PS.hlsl", nullptr, nullptr, "main", "ps_5_0", 0, 0, dps.GetAddressOf(), err.ReleaseAndGetAddressOf())))
-    {
-        if (err) OutputDebugStringA((char*)err->GetBufferPointer());
-        return false;
-    }
-    if (FAILED(m_device->CreatePixelShader(dps->GetBufferPointer(), dps->GetBufferSize(), nullptr, m_dissolvePS.GetAddressOf()))) return false;
+    m_dissolvePS = ShaderCache::PS(m_device, L"Shaders/Dissolve_PS.hlsl");
+    if (!m_dissolvePS) return false;
     bd.ByteWidth = sizeof(DissolveParams);
     if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_dissolveCB.GetAddressOf()))) return false;
 
     // 動きのブラー（t0 の絵だけを使う）
-    ComPtr<ID3DBlob> mps;
-    if (FAILED(D3DCompileFromFile(L"Shaders/MotionBlur_PS.hlsl", nullptr, nullptr, "main", "ps_5_0", 0, 0, mps.GetAddressOf(), err.ReleaseAndGetAddressOf())))
-    {
-        if (err) OutputDebugStringA((char*)err->GetBufferPointer());
-        return false;
-    }
-    if (FAILED(m_device->CreatePixelShader(mps->GetBufferPointer(), mps->GetBufferSize(), nullptr, m_motionBlurPS.GetAddressOf()))) return false;
+    m_motionBlurPS = ShaderCache::PS(m_device, L"Shaders/MotionBlur_PS.hlsl");
+    if (!m_motionBlurPS) return false;
     bd.ByteWidth = sizeof(MotionBlurParams);
     if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_motionBlurCB.GetAddressOf()))) return false;
 
@@ -1021,8 +950,8 @@ bool Renderer3D::BeginHDR()
     if (!m_postFinalPS)
     {
         auto ps = [&](const wchar_t* path, ComPtr<ID3D11PixelShader>& out) {
-            ComPtr<ID3DBlob> b = CompileShaderFile(path, "ps_5_0");
-            return b && SUCCEEDED(m_device->CreatePixelShader(b->GetBufferPointer(), b->GetBufferSize(), nullptr, out.GetAddressOf()));
+            out = ShaderCache::PS(m_device, path);
+            return out != nullptr;
         };
         D3D11_BUFFER_DESC bd = {};
         bd.ByteWidth = sizeof(PostParams); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;

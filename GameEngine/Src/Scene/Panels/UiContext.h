@@ -8,6 +8,7 @@
 #include "HoverLift.h"
 #include "CardVisual.h"
 #include "TextureManager.h"
+#include "Gpu.h"   // GPU の窓口
 
 struct UiContext
 {
@@ -16,6 +17,7 @@ struct UiContext
     Input*          input = nullptr;
     int   screenW = 0, screenH = 0;
     float time = 0.0f;                        // UIの経過時間（カードのきらめきなど）
+    const Gpu* gpu = nullptr;                 // GPU の窓口（絵や動画をその場で読む窓が使う）
 
     static constexpr float BAR_H = 40.0f;     // 上の帯の高さ（窓はこの下に暗幕を敷く）
 

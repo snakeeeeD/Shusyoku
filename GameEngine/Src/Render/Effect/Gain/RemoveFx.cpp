@@ -73,7 +73,7 @@ namespace
     }
 }
 
-void RemoveFx::Init(ID3D11Device* device, ID3D11DeviceContext* context) { s_capture.Init(device, context); }
+void RemoveFx::Init(const Gpu& gpu) { s_capture.Init(gpu); }
 void RemoveFx::Start(const std::string& id, float cx, float cy, float scale)
 {
     if (!CardDataBase::Get(id)) return;

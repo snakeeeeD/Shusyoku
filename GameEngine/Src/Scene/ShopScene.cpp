@@ -32,14 +32,14 @@ static int SellPriceOf(const std::string& id)
 
 static std::string s_hoverKey;
 
-bool ShopScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool ShopScene::Init(const Gpu& gpu,
+    int screenWidth, int screenHeight, HWND hWnd)
 {
     m_screenWidth = screenWidth; m_screenHeight = screenHeight; m_hWnd = hWnd;
     m_spriteRenderer = new SpriteRenderer();
-    if (!m_spriteRenderer->Init(device, context, screenWidth, screenHeight)) return false;
+    if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
-    if (!m_textRenderer->Init(device, context, swapChain)) return false;
+    if (!m_textRenderer->Init(gpu)) return false;
     m_whiteTexture = TextureManager::Get("white");
     m_input.SetWindowHandle(hWnd);
     GenerateStock();

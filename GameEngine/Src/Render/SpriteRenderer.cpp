@@ -1,7 +1,7 @@
 #include "SpriteRenderer.h"
 #include "PerfStats.h"
 #include "TextureLoader.h"
-#include <d3dcompiler.h>
+#include "ShaderCache.h"   // シェーダーは一度だけ作って使い回す
 
 #pragma comment(lib, "d3dcompiler.lib")
 
@@ -20,10 +20,10 @@ SpriteRenderer::~SpriteRenderer()
     Shutdown();
 }
 
-bool SpriteRenderer::Init(ID3D11Device* device, ID3D11DeviceContext* context, int screenWidth, int screenHeight)
+bool SpriteRenderer::Init(const Gpu& gpu, int screenWidth, int screenHeight)
 {
-    m_device = device;
-    m_context = context;
+    m_device = gpu.device;
+    m_context = gpu.context;
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
@@ -90,58 +90,15 @@ void SpriteRenderer::Shutdown()
 
 bool SpriteRenderer::CreateShaders()
 {
-    HRESULT hr;
-    ID3DBlob* pVSBlob = nullptr;
-    ID3DBlob* pPSBlob = nullptr;
-    ID3DBlob* pErrorBlob = nullptr;
-
-    // 頂点シェーダー
-    hr = D3DCompileFromFile(L"Shaders/Sprite2D_VS.hlsl", nullptr, nullptr,
-        "main", "vs_5_0", 0, 0, &pVSBlob, &pErrorBlob);
-    if (FAILED(hr))
-    {
-        if (pErrorBlob)
-        {
-            OutputDebugStringA((char*)pErrorBlob->GetBufferPointer());
-            pErrorBlob->Release();
-        }
-        return false;
-    }
-
-    // 頂点シェーダー作成
-    hr = m_device->CreateVertexShader(pVSBlob->GetBufferPointer(), pVSBlob->GetBufferSize(),
-        nullptr, m_vertexShader.GetAddressOf());
-    if (FAILED(hr)) { pVSBlob->Release(); return false; }
-
-    // 入力レイアウト
-    D3D11_INPUT_ELEMENT_DESC layout[] =
+    const D3D11_INPUT_ELEMENT_DESC layout[] =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
         { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
-    hr = m_device->CreateInputLayout(layout, 2, pVSBlob->GetBufferPointer(),
-        pVSBlob->GetBufferSize(), m_inputLayout.GetAddressOf());
-    pVSBlob->Release();
-    if (FAILED(hr)) return false;
-
-    hr = D3DCompileFromFile(L"Shaders/Sprite2D_PS.hlsl", nullptr, nullptr,
-        "main", "ps_5_0", 0, 0, &pPSBlob, &pErrorBlob);
-    if (FAILED(hr))
-    {
-        if (pErrorBlob)
-        {
-            OutputDebugStringA((char*)pErrorBlob->GetBufferPointer());
-            pErrorBlob->Release();
-        }
-        return false;
-    }
-
-    hr = m_device->CreatePixelShader(pPSBlob->GetBufferPointer(), pPSBlob->GetBufferSize(),
-        nullptr, m_pixelShader.GetAddressOf());
-    pPSBlob->Release();
-    if (FAILED(hr)) return false;
-
-    return true;
+    m_vertexShader = ShaderCache::VS(m_device, L"Shaders/Sprite2D_VS.hlsl");
+    m_inputLayout  = ShaderCache::Layout(m_device, L"Shaders/Sprite2D_VS.hlsl", layout, 2);
+    m_pixelShader  = ShaderCache::PS(m_device, L"Shaders/Sprite2D_PS.hlsl");
+    return m_vertexShader && m_inputLayout && m_pixelShader;
 }
 
 bool SpriteRenderer::CreateBuffers()

@@ -12,8 +12,8 @@ class RoomScene : public Scene
 {
 public:
     ~RoomScene() override;
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain) override;
+    bool Init(const Gpu& gpu,
+        int screenWidth, int screenHeight, HWND hWnd) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void HandleInput() override;
@@ -28,6 +28,7 @@ private:
     TextRenderer*   m_textRenderer = nullptr;
     Input    m_input;
     EventArt m_art;
+    Gpu m_gpu;   // 挿絵をその場で読む時に使う（Ui() で窓に渡す）
     std::string m_lastHoverKey;
     int   m_screenWidth = 0, m_screenHeight = 0;
     float m_time = 0.0f;

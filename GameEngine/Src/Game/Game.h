@@ -1,4 +1,5 @@
 #pragma once
+#include "Gpu.h"   // GPU ‚Ì‘‹Œû
 #include"SpriteRenderer.h"
 #include <d3d11.h>
 #include "input.h"
@@ -11,9 +12,8 @@ class Game
 public:
     ~Game();
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        	int screenWidth, int screenHeight, HWND hWnd,
-            IDXGISwapChain* swapChain);
+    bool Init(const Gpu& gpu,
+        	int screenWidth, int screenHeight, HWND hWnd);
     void Update(float deltaTime);
     void Draw();
     void DrawImGui();

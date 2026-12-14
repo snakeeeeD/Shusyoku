@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "Gpu.h"   // GPU の窓口
 // タイトルの3Dの舞台：戦闘と同じ盤面・カメラ・影の上に、主人公と敵が居る。落ちてきたカードを使うと、主人公がその通りに動く
 #include <d3d11.h>
 #include <deque>
@@ -18,7 +19,7 @@ public:
     TitleStage();
     ~TitleStage();
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context, int screenW, int screenH);
+    bool Init(const Gpu& gpu, int screenW, int screenH);
     void Update(float dt);
     void Draw();
 

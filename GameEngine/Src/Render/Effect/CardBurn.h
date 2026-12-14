@@ -14,7 +14,7 @@ class Renderer3D;
 class CardBurn
 {
 public:
-    void Init(ID3D11Device* device, ID3D11DeviceContext* context) { m_target.Init(device, context); }
+    void Init(const Gpu& gpu) { m_target.Init(gpu); }
     // ここから EndCapture までの描画（スプライト・文字）を、別の絵に描く（最初に透明で塗りつぶす）
     bool BeginCapture(TextRenderer* text);
     void EndCapture(TextRenderer* text);   // 画面に戻す

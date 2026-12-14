@@ -652,6 +652,9 @@
     <Filter Include="ソース ファイル\01-描画関連\14-DynamicTexture">
       <UniqueIdentifier>{3b8e6f21-9c4d-4a57-b0e2-7d1f5a9c2e63}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\15-ShaderCache">
+      <UniqueIdentifier>{394ac62a-6976-42b5-8ca1-1b173be65c39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\10-種類">
       <UniqueIdentifier>{f8ed9c4f-30e2-4eb7-8c34-693b00546fe8}</UniqueIdentifier>
     </Filter>
@@ -889,6 +892,9 @@
       <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\ImageFile.h">
+      <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\OwnedTexture.h">
       <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
     </ClInclude>
     <ClInclude Include="Src\Input\input.h">
@@ -1176,6 +1182,9 @@
     <ClInclude Include="Src\Render\GpuTypes.h">
       <Filter>ソース ファイル\01-描画関連\07-RenderConfig</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Render\Gpu.h">
+      <Filter>ソース ファイル\01-描画関連\07-RenderConfig</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Card\CardTooltip.h">
       <Filter>ソース ファイル\03-Object関連\30-Card\07-CardTooltip</Filter>
     </ClInclude>
@@ -1259,6 +1268,9 @@
     </ClInclude>
     <ClInclude Include="Src\Render\DynamicTexture.h">
       <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\ShaderCache.h">
+      <Filter>ソース ファイル\01-描画関連\15-ShaderCache</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Hint.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -1900,6 +1912,9 @@
     </ClCompile>
     <ClCompile Include="Src\Render\DynamicTexture.cpp">
       <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\ShaderCache.cpp">
+      <Filter>ソース ファイル\01-描画関連\15-ShaderCache</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\Hint.cpp">
       <Filter>ソース ファイル\01-描画関連\11-Hint</Filter>

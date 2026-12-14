@@ -10,15 +10,16 @@ RoomScene::~RoomScene()
     delete m_textRenderer;
 }
 
-bool RoomScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool RoomScene::Init(const Gpu& gpu,
+    int screenWidth, int screenHeight, HWND hWnd)
 {
+    m_gpu = gpu;
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
     m_spriteRenderer = new SpriteRenderer();
-    if (!m_spriteRenderer->Init(device, context, screenWidth, screenHeight)) return false;
+    if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
-    if (!m_textRenderer->Init(device, context, swapChain)) return false;
+    if (!m_textRenderer->Init(gpu)) return false;
     m_input.SetWindowHandle(hWnd);
 
     const int layer = PlayerDataManager::GetData().layer;
@@ -32,6 +33,7 @@ UiContext RoomScene::Ui()
     UiContext ui;
     ui.sprite = m_spriteRenderer; ui.text = m_textRenderer; ui.input = &m_input;
     ui.screenW = m_screenWidth; ui.screenH = m_screenHeight; ui.time = m_time;
+    ui.gpu = &m_gpu;
     return ui;
 }
 

@@ -277,8 +277,11 @@
     <ClInclude Include="Src\Render\RenderConfig.h" />
     <ClInclude Include="Src\Render\RenderTarget.h" />
     <ClInclude Include="Src\Render\DynamicTexture.h" />
+    <ClInclude Include="Src\Render\ShaderCache.h" />
     <ClInclude Include="Src\Render\ImageFile.h" />
     <ClInclude Include="Src\Render\GpuTypes.h" />
+    <ClInclude Include="Src\Render\Gpu.h" />
+    <ClInclude Include="Src\Render\OwnedTexture.h" />
     <ClInclude Include="Src\Main\FramePacer.h" />
     <ClInclude Include="Src\Main\PerfStats.h" />
     <ClInclude Include="Src\Render\FontRole.h" />
@@ -486,6 +489,7 @@
     <ClCompile Include="Src\Render\PostLook.cpp" />
     <ClCompile Include="Src\Render\RenderTarget.cpp" />
     <ClCompile Include="Src\Render\DynamicTexture.cpp" />
+    <ClCompile Include="Src\Render\ShaderCache.cpp" />
     <ClCompile Include="Src\Render\ImageFile.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
       <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>

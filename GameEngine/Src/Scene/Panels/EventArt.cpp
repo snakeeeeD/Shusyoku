@@ -1,10 +1,7 @@
 ﻿#include "EventArt.h"
-#include "TextureLoader.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
-
-extern ID3D11Device* g_pd3dDevice;
 
 static const float FOCUS = 0.285f;   // 主役の真ん中（絵の左からの割合）
 
@@ -22,14 +19,22 @@ void EventArt::Load(const std::string& name, int layer)
 	std::string use = name;
 	std::wstring path = Find(use);
 	if (path.empty()) { use = "layer" + std::to_string(layer < 1 ? 1 : layer > 3 ? 3 : layer); path = Find(use); }
-	if (use == m_name && m_tex) return;
+	if (use == m_name) return;
 	m_name = use;
 	m_tex.Reset();
-	if (!path.empty()) TextureLoader::LoadFromFile(g_pd3dDevice, path.c_str(), m_tex.GetAddressOf());
+	m_path = path;   // 読むのは描く時（EnsureLoaded）
+}
+
+void EventArt::EnsureLoaded(const UiContext& ui) const
+{
+	if (m_path.empty() || !ui.gpu) return;
+	m_tex.Load(*ui.gpu, m_path);
+	m_path.clear();   // 読めなくても、毎フレーム読み直さない
 }
 
 void EventArt::DrawFull(UiContext& ui, float time, float dx, float dy) const
 {
+	EnsureLoaded(ui);
 	TextureRef white = TextureManager::Get("white");
 	const float w = (float)ui.screenW, h = (float)ui.screenH, top = UiContext::BAR_H;   // 上の帯には重ねない
 	ui.sprite->DrawSprite(white, 0, top, w, h - top, 0.0f, XMFLOAT4(0.04f, 0.035f, 0.07f, 1.0f));
@@ -41,6 +46,7 @@ void EventArt::DrawFull(UiContext& ui, float time, float dx, float dy) const
 
 void EventArt::DrawFramed(UiContext& ui, const URect& r) const
 {
+	EnsureLoaded(ui);
 	if (!m_tex) return;
 	const float s = 1040.0f / 1080.0f, uw = s * 9.0f / 16.0f;   // 高さのほとんどを使う正方形
 	ui.sprite->DrawSprite(m_tex.Get(), r.x, r.y, r.w, r.h, 0.0f, XMFLOAT4(1, 1, 1, 1), XMFLOAT4((std::max)(0.0f, FOCUS - uw / 2.0f), 1.0f - s, uw, s));

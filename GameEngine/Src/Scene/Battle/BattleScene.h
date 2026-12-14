@@ -63,8 +63,8 @@ public:
     BattleScene();
     ~BattleScene();
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain) override;
+    bool Init(const Gpu& gpu,
+        int screenWidth, int screenHeight, HWND hWnd) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void DrawImGui() override;
@@ -216,7 +216,7 @@ public:
     void TriggerTrapsUnder(Enemy* e, int col, int row);   // Trap：体の下の罠を全部踏む
     void TriggerTrapsOnPath(Enemy* enemy);             // Trap：通過したマスの罠
     // ---- 初期化（Init から順に呼ぶ。// の後ろ＝置いてあるファイル） ----
-    bool InitRenderers(ID3D11Device* device, ID3D11DeviceContext* context, int screenWidth, int screenHeight, IDXGISwapChain* swapChain);   // BattleScene
+    bool InitRenderers(const Gpu& gpu, int screenWidth, int screenHeight);   // BattleScene
     void InitBoardAndPlayer();          // BattleScene：盤面・プレイヤーの位置とHP・カメラ
     void InitDeckAndHand();             // Hand：デッキ・最初の手札
     void ApplyStartRelics();            // Relic：戦闘開始時のレリック
@@ -272,8 +272,6 @@ private:
     SpriteRenderer* m_spriteRenderer;
     TextureRef m_whiteTexture;
 
-    ID3D11Device* m_device;
-    ID3D11DeviceContext* m_context;
 
     Input m_input;
 

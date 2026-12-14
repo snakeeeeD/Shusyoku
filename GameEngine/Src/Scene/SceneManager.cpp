@@ -36,8 +36,6 @@
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
 #include "PerfStats.h"
-extern ID3D11Device* g_pd3dDevice;
-extern ID3D11DeviceContext* g_pImmediateContext;
 
 #include <algorithm>
 #include <cmath>
@@ -61,16 +59,14 @@ SceneManager::~SceneManager()
 	Audio::Shutdown();
 }
 
-bool SceneManager::Init(ID3D11Device* device, ID3D11DeviceContext* context, int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool SceneManager::Init(const Gpu& gpu, int screenWidth, int screenHeight, HWND hWnd)
 {
-	m_device = device;
-	m_context = context;
+	m_gpu = gpu;
 	m_screenWidth = screenWidth;
 	m_screenHeight = screenHeight;
 	m_hWnd = hWnd;
-	m_swapChain = swapChain;
 
-	TextureManager::Init(device);
+	TextureManager::Init(gpu);
 	Audio::Init();
 	srand((unsigned int)time(nullptr));   // 乱数の種（起動ごとに変える）
 	EnemyDataBase::Init();
@@ -102,14 +98,14 @@ bool SceneManager::Init(ID3D11Device* device, ID3D11DeviceContext* context, int 
 	RelicManager::LoadIcons();   // レリックのアイコン（relics.json の icon から）
 
 	m_textRenderer = new TextRenderer();
-	if (!m_textRenderer->Init(device, context, swapChain))
+	if (!m_textRenderer->Init(gpu))
 		return false;
 
 	m_uiSprite = new SpriteRenderer();
-	m_uiSprite->Init(device, context, screenWidth, screenHeight);
+	m_uiSprite->Init(gpu, screenWidth, screenHeight);
 	m_uiInput.SetWindowHandle(hWnd);
 	{ URect d = BarButtonRect(2); CardGainFx::SetDeckPos(d.x + d.w / 2.0f, d.y + d.h / 2.0f); }   // 手に入れたカードが飛ぶ先
-	RemoveFx::Init(device, context);
+	RemoveFx::Init(gpu);
 
 	DoChangeScene(SceneType::Title);
 	m_fadeState = Fade::In;
@@ -280,7 +276,7 @@ void SceneManager::DoChangeScene(SceneType type)
 
 	if (m_currentScene)
 	{
-		m_currentScene->Init(m_device, m_context, m_screenWidth, m_screenHeight, m_hWnd, m_swapChain);
+		m_currentScene->Init(m_gpu, m_screenWidth, m_screenHeight, m_hWnd);
 	}
 
 	switch (type)

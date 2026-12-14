@@ -1,7 +1,7 @@
 ﻿#include "SdfText.h"
 #include "PerfStats.h"
 #include "RenderConfig.h"
-#include <d3dcompiler.h>
+#include "ShaderCache.h"   // シェーダーは一度だけ作って使い回す
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -14,17 +14,6 @@ extern ID3D11RenderTargetView* g_pRenderTargetView;   // 画面（バックバ�
 
 namespace
 {
-    ComPtr<ID3DBlob> Compile(const wchar_t* file, const char* target)
-    {
-        ComPtr<ID3DBlob> blob, err;
-        if (FAILED(D3DCompileFromFile(file, nullptr, nullptr, "main", target, 0, 0, blob.GetAddressOf(), err.GetAddressOf())))
-        {
-            if (err) OutputDebugStringA((const char*)err->GetBufferPointer());
-            return nullptr;
-        }
-        return blob;
-    }
-
     // 他の描き方が使っている設定を覚えておき、描き終わったら戻す（文字を描いても周りの描画を壊さない）
     struct StateBackup
     {
@@ -96,11 +85,9 @@ bool SdfText::Init(ID3D11Device* device, ID3D11DeviceContext* context)
     m_atlas.Prewarm(FontRole::Body, "Assets");   // json に出てくる字（約1000字、0.1秒ほど）を先に作る → 初めて出る字で引っかからない
 
     // シェーダー
-    ComPtr<ID3DBlob> vsb = Compile(L"Shaders/SdfText_VS.hlsl", "vs_5_0");
-    ComPtr<ID3DBlob> psb = Compile(L"Shaders/SdfText_PS.hlsl", "ps_5_0");
-    if (!vsb || !psb) return false;
-    if (FAILED(device->CreateVertexShader(vsb->GetBufferPointer(), vsb->GetBufferSize(), nullptr, m_vs.GetAddressOf()))) return false;
-    if (FAILED(device->CreatePixelShader(psb->GetBufferPointer(), psb->GetBufferSize(), nullptr, m_ps.GetAddressOf()))) return false;
+    m_vs = ShaderCache::VS(device, L"Shaders/SdfText_VS.hlsl");
+    m_ps = ShaderCache::PS(device, L"Shaders/SdfText_PS.hlsl");
+    if (!m_vs || !m_ps) return false;
     const D3D11_INPUT_ELEMENT_DESC layout[] =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(Vertex, pos),       D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -109,7 +96,8 @@ bool SdfText::Init(ID3D11Device* device, ID3D11DeviceContext* context)
         { "COLOR",    1, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(Vertex, outline),   D3D11_INPUT_PER_VERTEX_DATA, 0 },
         { "TEXCOORD", 1, DXGI_FORMAT_R32_FLOAT,          0, offsetof(Vertex, outlinePx), D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
-    if (FAILED(device->CreateInputLayout(layout, _countof(layout), vsb->GetBufferPointer(), vsb->GetBufferSize(), m_layoutIA.GetAddressOf()))) return false;
+    m_layoutIA = ShaderCache::Layout(device, L"Shaders/SdfText_VS.hlsl", layout, _countof(layout));
+    if (!m_layoutIA) return false;
 
     // 頂点（毎回書き換える）と、並び順（四角1つ＝三角形2つ。字の数ぶん先に作っておく）
     D3D11_BUFFER_DESC bd = {};

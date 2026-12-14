@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <d3d11.h>
 #include <wrl/client.h>
+#include "Gpu.h"   // GPU の窓口
 #include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // 描ける絵（オフスクリーン）。画面の代わりにここへ描いて、あとで1枚の絵として使う
@@ -9,7 +10,7 @@
 class RenderTarget
 {
 public:
-    void Init(ID3D11Device* device, ID3D11DeviceContext* context) { m_device = device; m_context = context; }
+    void Init(const Gpu& gpu) { m_device = gpu.device; m_context = gpu.context; }
 
     bool Ensure(int w, int h);        // 無い・大きさが違えば作り直す（画面と同じ並び。文字の Direct2D も描ける）
     bool CopyFromCurrent();           // 今の描き先（画面）を、そのままこの絵に写す（大きさ・並びは画面に合わせる）

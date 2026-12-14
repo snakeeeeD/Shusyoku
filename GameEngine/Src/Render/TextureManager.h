@@ -1,4 +1,5 @@
 #pragma once
+#include "Gpu.h"   // GPU の窓口
 #include <d3d11.h>
 #include <string>
 #include <unordered_map>
@@ -10,7 +11,7 @@ class TextureManager
 public:
     struct TextureFile { std::string key; std::wstring path; };   // まとめて読む時の1枚
 
-    static bool Init(ID3D11Device* device);
+    static bool Init(const Gpu& gpu);
     static void Shutdown();
 
     // テクスチャ読み込み
@@ -20,6 +21,7 @@ public:
 
     // テクスチャ取得
     static TextureRef Get(const std::string& name);
+    static bool Size(TextureRef tex, float& w, float& h);   // 画像の大きさ（ピクセル）。tex が空なら false
 
 private:
     static ID3D11Device* m_device;

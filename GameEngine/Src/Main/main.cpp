@@ -10,6 +10,7 @@
 #include "Cursor.h"
 #include "FramePacer.h"
 #include "PerfStats.h"
+#include "ShaderCache.h"
 #include "Resource.h"
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
@@ -310,7 +311,7 @@ bool InitD3D()
 
     // ゲーム初期化
     g_game = new Game();
-    if (!g_game->Init(g_pd3dDevice, g_pImmediateContext, SCREEN_WIDTH, SCREEN_HEIGHT, g_hWnd, g_pSwapChain))
+    if (!g_game->Init(Gpu{ g_pd3dDevice, g_pImmediateContext, g_pSwapChain }, SCREEN_WIDTH, SCREEN_HEIGHT, g_hWnd))
     {
         OutputDebugStringW(L"Game の初期化に失敗\n");
         return false;
@@ -378,6 +379,7 @@ void CleanupDevice()
         delete g_game;
         g_game = nullptr;
     }
+    ShaderCache::Clear();   // 使い回していたシェーダーを手放す（デバイスより先に）
 
     if (g_pRenderTargetView) g_pRenderTargetView->Release();
     if (g_pSwapChain) g_pSwapChain->Release();

@@ -25,14 +25,14 @@ QuickSelectScene::~QuickSelectScene()
     delete m_text;
 }
 
-bool QuickSelectScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool QuickSelectScene::Init(const Gpu& gpu,
+    int screenWidth, int screenHeight, HWND hWnd)
 {
     m_screenWidth = screenWidth; m_screenHeight = screenHeight;
     m_sprite = new SpriteRenderer();
-    if (!m_sprite->Init(device, context, screenWidth, screenHeight)) return false;
+    if (!m_sprite->Init(gpu, screenWidth, screenHeight)) return false;
     m_text = new TextRenderer();
-    if (!m_text->Init(device, context, swapChain)) return false;
+    if (!m_text->Init(gpu)) return false;
     m_white = TextureManager::Get("white");
     m_input.SetWindowHandle(hWnd);
     return true;

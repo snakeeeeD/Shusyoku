@@ -17,9 +17,9 @@ namespace
     const float DEAL_INTERVAL = 0.11f;   // 1枚ずつ配る・戻す間隔
 }
 
-void TitleHand::Init(ID3D11Device* device, ID3D11DeviceContext* context, float screenW, float screenH, bool hasSave)
+void TitleHand::Init(const Gpu& gpu, float screenW, float screenH, bool hasSave)
 {
-    m_burn.Init(device, context);
+    m_burn.Init(gpu);
     m_w = screenW; m_h = screenH;
     m_items = {
         { TitleMenu::NewGame,  CardType::Attack, "intent_attack",  L"はじめから", L"新しい旅に\n出る" },

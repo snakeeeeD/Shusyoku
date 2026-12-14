@@ -56,9 +56,8 @@ public:
         }
     }
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        int screenWidth, int screenHeight, HWND hWnd,
-        IDXGISwapChain* swapChain);
+    bool Init(const Gpu& gpu,
+        int screenWidth, int screenHeight, HWND hWnd);
 
     void ChangeScene(SceneType type);
 
@@ -98,11 +97,9 @@ private:
     Scene* m_currentScene;
     SceneType m_currentType;
 
-    ID3D11Device* m_device;
-    ID3D11DeviceContext* m_context;
+    Gpu m_gpu;   // GPU の窓口（場面を作る時・窓に渡す）
 
     TextRenderer* m_textRenderer = nullptr;
-    IDXGISwapChain* m_swapChain;
 
     int m_screenWidth;
     int m_screenHeight;
@@ -184,7 +181,7 @@ private:
     void OpenCardReward(const std::vector<std::string>& choices, bool canReturn);   // カード獲得の窓を開く（記録・曲・初回の説明も）
     std::string m_cardMode;       // 今のカード獲得の種類（引き直しで、同じ種類を作る）
     // 窓のクラスに渡す描画と入力の道具
-    UiContext Ui() { return { m_textRenderer, m_uiSprite, &m_uiInput, m_screenWidth, m_screenHeight, m_uiTime }; }
+    UiContext Ui() { return { m_textRenderer, m_uiSprite, &m_uiInput, m_screenWidth, m_screenHeight, m_uiTime, &m_gpu }; }
     bool AnyModalOpen() const;
     bool PanelPausesScene() const;        // シーンの Update を止める窓が開いているか
     // 入力（HandleInput は上から順に呼び、受け取った所で止まる）

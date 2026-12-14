@@ -100,11 +100,9 @@ BattleScene::~BattleScene()
     m_enemies.clear();
 }
 
-bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context, 
-                       int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool BattleScene::Init(const Gpu& gpu,
+                       int screenWidth, int screenHeight, HWND hWnd)
 {
-    m_device = device;
-    m_context = context;
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
     m_hWnd = hWnd;
@@ -127,7 +125,7 @@ bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
 
     InitDeckAndHand();                                   // 手札：デッキ・最初の手札
     m_themeLayer = PlayerDataManager::GetData().layer;
-    if (!InitRenderers(device, context, screenWidth, screenHeight, swapChain)) return false;
+    if (!InitRenderers(gpu, screenWidth, screenHeight)) return false;
     InitBoardAndPlayer();                                // 盤面・プレイヤーの位置とHP・カメラ
     ApplyStartRelics();                                  // レリック：戦闘開始時
     m_turnManager.onPlayerTurnStart = [this]() { OnPlayerTurnStart(); };   // ターン（BattleSceneTurn.cpp）
@@ -152,20 +150,20 @@ bool BattleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
 }
 
 // 描画まわり（3D・2D・戦闘UI）
-bool BattleScene::InitRenderers(ID3D11Device* device, ID3D11DeviceContext* context, int screenWidth, int screenHeight, IDXGISwapChain* swapChain)
+bool BattleScene::InitRenderers(const Gpu& gpu, int screenWidth, int screenHeight)
 {
     m_renderer3D = new Renderer3D();
-    if (!m_renderer3D->Init(device, context, screenWidth, screenHeight))
+    if (!m_renderer3D->Init(gpu, screenWidth, screenHeight))
         return false;
 
     m_renderer3D->InitPostProcess();
     m_renderer3D->InitShadowMap();   // 落ち影。作れなければ前のにせ影のまま
 
     m_spriteRenderer = new SpriteRenderer();
-    m_spriteRenderer->Init(device, context, screenWidth, screenHeight);
+    m_spriteRenderer->Init(gpu, screenWidth, screenHeight);
 
     m_battleUI = new BattleUI();
-    if (!m_battleUI->Init(device, context, screenWidth, screenHeight, swapChain))
+    if (!m_battleUI->Init(gpu, screenWidth, screenHeight))
         return false;
 
     m_whiteTexture = TextureManager::Get("white");

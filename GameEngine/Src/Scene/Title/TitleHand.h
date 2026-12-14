@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "Gpu.h"   // GPU の窓口
 // タイトルのメニュー。手札のカードとして並べる（並びと動きは戦闘の手札と同じ HandMotion）
 #include <Windows.h>
 #include <vector>
@@ -15,7 +16,7 @@ enum class TitleMenu { None, NewGame, Continue, Quick, Settings, Quit };
 class TitleHand
 {
 public:
-    void Init(ID3D11Device* device, ID3D11DeviceContext* context, float screenW, float screenH, bool hasSave);   // セーブが無ければ「つづきから」を出さない
+    void Init(const Gpu& gpu, float screenW, float screenH, bool hasSave);   // セーブが無ければ「つづきから」を出さない
     void Deal()     { m_goalOut = (int)m_items.size(); }     // 山札から1枚ずつ配る
     void DealNow();                                          // 配り終わった形にする（登場を飛ばした）
     void TakeBack() { m_goalOut = 0; }                       // 1枚ずつ山札へ戻す

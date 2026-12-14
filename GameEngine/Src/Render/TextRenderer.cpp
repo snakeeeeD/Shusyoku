@@ -18,8 +18,7 @@ static std::shared_ptr<SdfText> SharedSdf(ID3D11Device* device, ID3D11DeviceCont
 }
 TextRenderer::~TextRenderer() { Shutdown(); }
 
-bool TextRenderer::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    IDXGISwapChain* swapChain)
+bool TextRenderer::Init(const Gpu& gpu)
 {
     HRESULT hr;
 
@@ -29,7 +28,7 @@ bool TextRenderer::Init(ID3D11Device* device, ID3D11DeviceContext* context,
 
 
     ComPtr<IDXGISurface> dxgiSurface;
-    hr = swapChain->GetBuffer(0, IID_PPV_ARGS(dxgiSurface.GetAddressOf()));
+    hr = gpu.swapChain->GetBuffer(0, IID_PPV_ARGS(dxgiSurface.GetAddressOf()));
     if (FAILED(hr)) return false; 
 
 
@@ -72,7 +71,7 @@ bool TextRenderer::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     );
     if (FAILED(hr)) return false;
 
-    m_sdf = SharedSdf(device, context);   // Ž¸”s‚µ‚Ä‚à DirectWrite ‚Å•`‚¯‚é
+    m_sdf = SharedSdf(gpu.device, gpu.context);   // Ž¸”s‚µ‚Ä‚à DirectWrite ‚Å•`‚¯‚é
     m_sdfReady = (m_sdf != nullptr);
 
     return true;

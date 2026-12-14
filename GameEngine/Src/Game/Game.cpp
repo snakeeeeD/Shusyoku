@@ -6,11 +6,11 @@ Game::~Game()
     delete m_sceneManager;
 }
 
-bool Game::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool Game::Init(const Gpu& gpu,
+    int screenWidth, int screenHeight, HWND hWnd)
 {
     m_sceneManager = new SceneManager();
-    bool ok = m_sceneManager->Init(device, context, screenWidth, screenHeight, hWnd, swapChain);
+    bool ok = m_sceneManager->Init(gpu, screenWidth, screenHeight, hWnd);
     Telemetry::Instance().Init("v0.1");
     return ok;
 }

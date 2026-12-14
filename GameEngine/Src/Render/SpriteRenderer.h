@@ -1,4 +1,5 @@
 #pragma once
+#include "Gpu.h"   // GPU の窓口
 #include <d3d11.h>
 #include <DirectXMath.h>
 #include <string>
@@ -23,7 +24,7 @@ public:
     SpriteRenderer();
     ~SpriteRenderer();
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context, int screenWidth, int screenHeight);
+    bool Init(const Gpu& gpu, int screenWidth, int screenHeight);
     void Shutdown();
 
     // テクスチャ読み込み

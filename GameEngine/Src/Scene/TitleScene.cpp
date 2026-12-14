@@ -20,20 +20,20 @@ TitleScene::~TitleScene()
     delete m_textRenderer;
 }
 
-bool TitleScene::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain)
+bool TitleScene::Init(const Gpu& gpu,
+    int screenWidth, int screenHeight, HWND hWnd)
 {
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
     m_spriteRenderer = new SpriteRenderer();
-    if (!m_spriteRenderer->Init(device, context, screenWidth, screenHeight)) return false;
+    if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
-    if (!m_textRenderer->Init(device, context, swapChain)) return false;
-    if (!m_stage.Init(device, context, screenWidth, screenHeight)) return false;
+    if (!m_textRenderer->Init(gpu)) return false;
+    if (!m_stage.Init(gpu, screenWidth, screenHeight)) return false;
 
-    m_break.Init(device, context);
-    m_hand.Init(device, context, (float)screenWidth, (float)screenHeight,
+    m_break.Init(gpu);
+    m_hand.Init(gpu, (float)screenWidth, (float)screenHeight,
         PlayerDataManager::HasSaveData() && !PlayerDataManager::IsRunOver());
     m_input.SetWindowHandle(hWnd);
     m_fall.Init((float)screenWidth, (float)screenHeight);

@@ -36,11 +36,11 @@ float TitleStage::CellX(int col) { return (col - (COLS - 1) / 2.0f) * CELL; }
 float TitleStage::CellZ(int row) { return (row - (ROWS - 1) / 2.0f) * CELL; }
 bool  TitleStage::InBoard(int c, int r) { return c >= COL_MIN && c <= COL_MAX && r >= ROW_MIN && r <= ROW_MAX; }
 
-bool TitleStage::Init(ID3D11Device* device, ID3D11DeviceContext* context, int screenW, int screenH)
+bool TitleStage::Init(const Gpu& gpu, int screenW, int screenH)
 {
     m_w = screenW; m_h = screenH;
     m_r = std::make_unique<Renderer3D>();
-    if (!m_r->Init(device, context, screenW, screenH)) return false;
+    if (!m_r->Init(gpu, screenW, screenH)) return false;
     m_r->InitShadowMap();
     m_theme = BattleStage::LayerTheme(1);
     m_stage.SetDecos({

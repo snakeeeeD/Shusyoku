@@ -7,9 +7,6 @@
 #include "VideoClip.h"
 #include <algorithm>
 
-extern ID3D11Device* g_pd3dDevice;
-extern ID3D11DeviceContext* g_pImmediateContext;
-
 GlossaryPanel::GlossaryPanel() = default;
 GlossaryPanel::~GlossaryPanel() = default;   // VideoClip の中身が見えるここで消す
 
@@ -215,13 +212,13 @@ void GlossaryPanel::Draw(UiContext& ui)
 	if (m_video->Path() != clipPath)
 	{
 		m_video->Close();
-		if (!clipPath.empty()) m_video->Open(g_pd3dDevice, clipPath);
+		if (!clipPath.empty() && ui.gpu) m_video->Open(*ui.gpu, clipPath);
 		m_videoTick = GetTickCount64();
 	}
 	if (!clipPath.empty())
 	{
 		ULONGLONG now = GetTickCount64();
-		m_video->Update(g_pImmediateContext, (now - m_videoTick) / 1000.0);
+		if (ui.gpu) m_video->Update(*ui.gpu, (now - m_videoTick) / 1000.0);
 		m_videoTick = now;
 		URect v = lay.video;
 		ui.sprite->DrawSprite(white, v.x - 2.0f, v.y - 2.0f, v.w + 4.0f, v.h + 4.0f, 0.0f, XMFLOAT4(0.8f, 0.66f, 0.32f, 1));   // 金の縁

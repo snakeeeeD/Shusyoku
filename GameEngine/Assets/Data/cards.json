@@ -284,7 +284,9 @@
       "description": "直線{value}ダメージ 毒{onhit}",
       "pierce": true,
       "upgrade": {
-        "range": 1
+        "range": 1,
+        "mainValue": 2,
+        "onHitValue": 2
       },
       "mainEffect": {
         "type": "Damage",

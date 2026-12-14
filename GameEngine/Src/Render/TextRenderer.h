@@ -1,4 +1,5 @@
 #pragma once
+#include "Gpu.h"   // GPU の窓口
 #include <d3d11.h>
 #include <d2d1.h>
 #include <dwrite.h>
@@ -30,8 +31,7 @@ public:
     TextRenderer();
     ~TextRenderer();
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        IDXGISwapChain* swapChain);
+    bool Init(const Gpu& gpu);
     void Shutdown();
 
     // テキスト描画

@@ -36,20 +36,20 @@ BattleUI::~BattleUI()
     delete m_textRenderer;
 }
 
-bool BattleUI::Init(ID3D11Device* device, ID3D11DeviceContext* context,
-    int screenWidth, int screenHeight, IDXGISwapChain* swapChain)
+bool BattleUI::Init(const Gpu& gpu,
+    int screenWidth, int screenHeight)
 {
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
     m_spriteRenderer = new SpriteRenderer();
-    if (!m_spriteRenderer->Init(device, context, screenWidth, screenHeight))
+    if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight))
         return false;
 
     m_textRenderer = new TextRenderer();
-    if (!m_textRenderer->Init(device, context, swapChain))
+    if (!m_textRenderer->Init(gpu))
         return false;
-    m_cardBurn.Init(device, context);
+    m_cardBurn.Init(gpu);
 
     m_whiteTexture = TextureManager::Get("white");
     return true;

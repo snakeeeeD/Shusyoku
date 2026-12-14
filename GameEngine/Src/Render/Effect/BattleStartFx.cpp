@@ -103,12 +103,7 @@ void BattleStartFx::DrawSprites(SpriteRenderer* sr, float cx, float cy)
     auto tex = TextureManager::Get("battle_sword");
     if (!tex) return;
     static float texW = 0.0f, texH = 0.0f;
-    if (texW <= 0.0f)
-    {
-        ID3D11Resource* res = nullptr; tex->GetResource(&res);
-        D3D11_TEXTURE2D_DESC td{}; static_cast<ID3D11Texture2D*>(res)->GetDesc(&td); res->Release();
-        texW = (float)td.Width; texH = (float)td.Height;
-    }
+    if (texW <= 0.0f) TextureManager::Size(tex, texW, texH);
     const float w = texW * SCALE, h = texH * SCALE, fade = Fade();
 
     // 剣（飛んでいる間は、少し前の位置に薄い残像）

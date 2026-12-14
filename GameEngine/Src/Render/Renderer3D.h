@@ -1,4 +1,5 @@
 #pragma once
+#include "Gpu.h"   // GPU ‚Ì‘‹Œû
 #include<d3d11.h>
 #include<DirectXMath.h>
 #include<wrl/client.h>
@@ -76,7 +77,7 @@ public:
 	Renderer3D();
 	~Renderer3D();
 
-	bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
+	bool Init(const Gpu& gpu,
 		int screenWidth, int screenHeight);
 
     void Begin();

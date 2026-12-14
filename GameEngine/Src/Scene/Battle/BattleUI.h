@@ -126,8 +126,8 @@ class BattleUI
 {
 public:
     ~BattleUI();
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        int screenWidth, int screenHeight, IDXGISwapChain* swapChain);
+    bool Init(const Gpu& gpu,
+        int screenWidth, int screenHeight);
 
     void Draw(const BattleUIContext& ctx);
 

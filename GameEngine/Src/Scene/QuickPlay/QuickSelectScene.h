@@ -15,8 +15,8 @@ class QuickSelectScene : public Scene
 {
 public:
     ~QuickSelectScene();
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context,
-        int screenWidth, int screenHeight, HWND hWnd, IDXGISwapChain* swapChain) override;
+    bool Init(const Gpu& gpu,
+        int screenWidth, int screenHeight, HWND hWnd) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void HandleInput() override;

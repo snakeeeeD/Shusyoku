@@ -8,9 +8,9 @@
 ID3D11Device* TextureManager::m_device = nullptr;
 std::unordered_map<std::string, ID3D11ShaderResourceView*> TextureManager::m_textures;
 
-bool TextureManager::Init(ID3D11Device* device)
+bool TextureManager::Init(const Gpu& gpu)
 {
-    m_device = device;
+    m_device = gpu.device;
     return true;
 }
 
@@ -50,6 +50,16 @@ ID3D11ShaderResourceView* TextureManager::Get(const std::string& name)
         return nullptr;
     }
     return it->second;
+}
+
+bool TextureManager::Size(TextureRef tex, float& w, float& h)
+{
+    w = h = 0.0f;
+    if (!tex) return false;
+    ID3D11Resource* res = nullptr; tex->GetResource(&res);
+    D3D11_TEXTURE2D_DESC td{}; static_cast<ID3D11Texture2D*>(res)->GetDesc(&td); res->Release();
+    w = (float)td.Width; h = (float)td.Height;
+    return true;
 }
 // 画像の一覧をまとめて読む。{ "groups": [ { "name": ..., "textures": [ { "key": ..., "path": ... } ] } ] }
 // （パスは ASCII だけ。読み込み済みの key は Load が飛ばす）

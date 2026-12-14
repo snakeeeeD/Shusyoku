@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "Gpu.h"   // GPU の窓口
 #include <string>
 struct ID3D11Device;
 struct ID3D11DeviceContext;
@@ -11,7 +12,7 @@ namespace RemoveFx
     constexpr float COME = 0.28f, HOLD = 0.14f, SLASH = 0.07f, PAUSE = 0.13f, FALL = 0.64f;   // 真ん中へ来る・止まる・斬撃が走る・間・落ちて消える（秒）
     constexpr float DUR = COME + HOLD + SLASH + PAUSE + FALL;
 
-    void Init(ID3D11Device* device, ID3D11DeviceContext* context);
+    void Init(const Gpu& gpu);
     void Start(const std::string& id, float cx, float cy, float scale);   // (cx, cy)＝今のカードの中心
     bool Active();
     void Update(float dt);

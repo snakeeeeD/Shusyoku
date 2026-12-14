@@ -86,9 +86,8 @@ void TitleLogo::DrawImage(SpriteRenderer* sr, const char* key, float cx, float c
 {
     auto tex = TextureManager::Get(key);
     if (!tex || alpha <= 0.0f) return;
-    ID3D11Resource* res = nullptr; tex->GetResource(&res);
-    D3D11_TEXTURE2D_DESC td{}; static_cast<ID3D11Texture2D*>(res)->GetDesc(&td); res->Release();
-    const float w = td.Width * scale * sx, h = td.Height * scale * sy;
+    float tw, th; TextureManager::Size(tex, tw, th);
+    const float w = tw * scale * sx, h = th * scale * sy;
     sr->DrawSprite(tex, cx - w / 2.0f, cy - h / 2.0f, w, h, rot, XMFLOAT4(1, 1, 1, alpha));
 }
 
