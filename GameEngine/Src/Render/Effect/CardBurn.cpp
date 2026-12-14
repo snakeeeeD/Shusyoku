@@ -32,7 +32,7 @@ bool CardBurn::BeginCapture(TextRenderer* text)
     float clear[4] = { 0, 0, 0, 0 };
     m_context->ClearRenderTargetView(m_rtv.Get(), clear);
     m_context->OMSetRenderTargets(1, m_rtv.GetAddressOf(), nullptr);   // ビューポートは画面と同じ大きさなので、そのまま
-    text->SetTarget(m_textTarget.Get());
+    text->SetTarget(m_textTarget.Get(), m_rtv.Get());   // SDF の字も同じ絵に描く
     m_capturing = true;
     return true;
 }

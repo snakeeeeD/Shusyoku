@@ -1,7 +1,21 @@
 #include "TextRenderer.h"
 #include "RenderConfig.h"
+#include "PerfStats.h"
 
 TextRenderer::TextRenderer() {}
+
+// SDF の描き手（アトラス・シェーダー）は1つだけ作り、全部の TextRenderer で使い回す
+//   TextRenderer は場面ごとに作り直されるので、各自で持つと、場面が変わるたびに
+//   フォントの読み込み・シェーダーのコンパイル・字の形づくりをやり直してしまう
+static std::shared_ptr<SdfText> SharedSdf(ID3D11Device* device, ID3D11DeviceContext* context)
+{
+    static std::weak_ptr<SdfText> s_shared;   // 誰も使わなくなったら消える（終了時に D3D より先に片付く）
+    if (auto p = s_shared.lock()) return p;
+    auto p = std::make_shared<SdfText>();
+    if (!p->Init(device, context)) return nullptr;
+    s_shared = p;
+    return p;
+}
 TextRenderer::~TextRenderer() { Shutdown(); }
 
 bool TextRenderer::Init(ID3D11Device* device, ID3D11DeviceContext* context,
@@ -58,6 +72,9 @@ bool TextRenderer::Init(ID3D11Device* device, ID3D11DeviceContext* context,
     );
     if (FAILED(hr)) return false;
 
+    m_sdf = SharedSdf(device, context);   // 失敗しても DirectWrite で描ける
+    m_sdfReady = (m_sdf != nullptr);
+
     return true;
 }
 
@@ -68,12 +85,29 @@ void TextRenderer::Shutdown()
 
 void TextRenderer::Begin()
 {
+    PerfStats::TextBegin();
+    m_d2dBegun = false;   // BeginDraw は Direct2D で描く時まで待つ（BeginD2D）
+}
+
+// Direct2D で描く最初の1回だけ BeginDraw。1つも描かなければ、End で EndDraw（送り出して待つ）ごと省ける
+void TextRenderer::BeginD2D()
+{
+    if (m_d2dBegun) return;
     m_d2dRenderTarget->BeginDraw();
+    m_d2dBegun = true;
 }
 
 void TextRenderer::End()
 {
-    m_d2dRenderTarget->EndDraw();
+    if (m_d2dBegun)
+    {
+        PerfStats::TextEndDrawBegin();
+        m_d2dRenderTarget->EndDraw();
+        PerfStats::TextEndDrawEnd();   // EndDraw（Direct2D が GPU へ送り出して待つ）だけの時間
+        m_d2dBegun = false;
+    }
+    if (m_sdf) m_sdf->Flush(m_sdfTarget.Get());   // ためた SDF の文字を1回で描く
+    PerfStats::TextEnd();
 }
 
 ComPtr<ID2D1RenderTarget> TextRenderer::CreateTextureTarget(ID3D11Texture2D* texture)
@@ -88,9 +122,12 @@ ComPtr<ID2D1RenderTarget> TextRenderer::CreateTextureTarget(ID3D11Texture2D* tex
     return rt;
 }
 
-void TextRenderer::SetTarget(ID2D1RenderTarget* target)
+void TextRenderer::SetTarget(ID2D1RenderTarget* target, ID3D11RenderTargetView* rtv)
 {
+    if (m_d2dBegun) { m_d2dRenderTarget->EndDraw(); m_d2dBegun = false; }   // 描いている途中で切り替えたら、前の描き先を閉じる
+    if (m_sdf) m_sdf->Flush(m_sdfTarget.Get());                             // ためた SDF の字も、前の描き先へ
     m_d2dRenderTarget = target ? target : m_screenTarget.Get();
+    m_sdfTarget = target ? rtv : nullptr;
     m_brush.Reset(); m_outlineBrush.Reset();   // ブラシは描き先で作ったものを使う
     m_d2dRenderTarget->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::White), m_brush.GetAddressOf());
     m_d2dRenderTarget->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::Black), m_outlineBrush.GetAddressOf());
@@ -126,6 +163,11 @@ bool TextRenderer::LoadFonts()
 // 描いた時の大きさ（論理座標）
 D2D1_SIZE_F TextRenderer::Measure(const wchar_t* text, float size, FontRole role, float maxWidth)
 {
+    if (UsingSdf())   // SDF で描いている時は SDF の並べ方で測る（描いた位置と合うように）
+    {
+        const DirectX::XMFLOAT2 m = m_sdf->Measure(text, size, role, maxWidth);
+        return D2D1::SizeF(m.x, m.y);
+    }
     auto format = MakeFormat(size, false, false, role);
     ComPtr<IDWriteTextLayout> layout;
     if (!text || !format || FAILED(m_dwriteFactory->CreateTextLayout(text, (UINT32)wcslen(text), format.Get(),
@@ -174,6 +216,7 @@ void TextRenderer::DrawLayout(const wchar_t* text, IDWriteTextFormat* format, co
     float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans)
 {
     if (!text || !format) return;
+    BeginD2D();
     ComPtr<IDWriteTextLayout> layout;
     if (FAILED(m_dwriteFactory->CreateTextLayout(text, (UINT32)wcslen(text), format,
         rect.right - rect.left, rect.bottom - rect.top, layout.GetAddressOf()))) return;
@@ -208,6 +251,27 @@ void TextRenderer::DrawLayout(const wchar_t* text, IDWriteTextFormat* format, co
     m_d2dRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
 }
 
+static DirectX::XMFLOAT4 ToF4(const D2D1_COLOR_F& c) { return { c.r, c.g, c.b, c.a }; }
+
+// SDF で描く時の共通部分：色・縁取り・伸び縮みを入れて並べる。s には置き方（枠・揃え・回転・種類）を入れて渡す
+void TextRenderer::AddSdf(const wchar_t* text, float x, float y, float size, D2D1_COLOR_F color,
+    D2D1_COLOR_F outline, float thickness, SdfText::Style s, const std::vector<TextSpan>* spans, bool warm)
+{
+    s.fill = ToF4(warm ? Warm(color) : color);
+    s.outline = ToF4(outline);
+    s.outlineWidth = thickness;
+    s.stretch = m_sdfStretch;
+    if (s_sdfMode == 2)   // 目印：SDF で描いた字は水色（範囲の色も付けない）
+        s.fill = { 0.3f, 0.95f, 1.0f, s.fill.w };
+    else if (spans && !spans->empty())
+    {
+        m_sdfSpans.clear();
+        for (const TextSpan& sp : *spans) m_sdfSpans.push_back({ sp.start, sp.length, ToF4(Warm(sp.color)) });
+        s.spans = &m_sdfSpans;
+    }
+    m_sdf->AddText(text, x, y, size, s);
+}
+
 void TextRenderer::DrawText(const wchar_t* text,
     float x, float y, float size, D2D1_COLOR_F color,
     float rotation, float pivotX, float pivotY)
@@ -222,6 +286,14 @@ void TextRenderer::DrawOutlinedText(const wchar_t* text,
     D2D1_COLOR_F color, D2D1_COLOR_F outline, float thickness,
     float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans)
 {
+    if (ToSdf())
+    {
+        SdfText::Style s;
+        s.role = m_role;   // 枠の幅は 500（下の DirectWrite と同じ）
+        s.rotation = rotation; s.pivotX = pivotX; s.pivotY = pivotY;
+        AddSdf(text, x, y, size, color, outline, thickness, s, spans);
+        return;
+    }
     auto format = MakeFormat(size, false, false, m_role);
     m_brush->SetColor(Warm(color));
     m_outlineBrush->SetColor(outline);
@@ -234,6 +306,13 @@ void TextRenderer::DrawTextSpans(const wchar_t* text, float x, float y, float wi
 {
     D2D1_COLOR_F ol; float th;
     AutoOutline(color, size, ol, th);
+    if (ToSdf())
+    {
+        SdfText::Style s;
+        s.role = m_role; s.boxWidth = width;
+        AddSdf(text, x, y, size, color, ol, th, s, &spans);
+        return;
+    }
     auto format = MakeFormat(size, false, false, m_role);
     m_brush->SetColor(Warm(color));
     m_outlineBrush->SetColor(ol);
@@ -245,6 +324,14 @@ int TextRenderer::HitTestSpans(const wchar_t* text, float x, float y, float widt
     const std::vector<TextSpan>& spans, float mx, float my)
 {
     if (!text || spans.empty()) return -1;
+    if (UsingSdf())   // SDF で描いている時は SDF の並べ方で判定（描いた位置と合うように）
+    {
+        const int pos = m_sdf->HitTest(text, size, m_role, width, mx - x, my - y);
+        if (pos < 0) return -1;
+        for (int i = 0; i < (int)spans.size(); i++)
+            if ((UINT32)pos >= spans[i].start && (UINT32)pos < spans[i].start + spans[i].length) return i;
+        return -1;
+    }
     auto format = MakeFormat(size, false, false, m_role);
     ComPtr<IDWriteTextLayout> layout;
     if (!format || FAILED(m_dwriteFactory->CreateTextLayout(text, (UINT32)wcslen(text), format.Get(),
@@ -262,6 +349,13 @@ void TextRenderer::DrawTextBox(const wchar_t* text, float x, float y, float widt
 {
     D2D1_COLOR_F ol; float th;
     AutoOutline(color, size, ol, th);
+    if (ToSdf())
+    {
+        SdfText::Style s;
+        s.role = m_role; s.boxWidth = width;
+        AddSdf(text, x, y, size, color, ol, th, s, nullptr);
+        return;
+    }
     auto format = MakeFormat(size, false, false, m_role);
     m_brush->SetColor(Warm(color));
     m_outlineBrush->SetColor(ol);
@@ -281,6 +375,14 @@ void TextRenderer::DrawOutlinedTextCenterH(const wchar_t* text, float centerX, f
     D2D1_COLOR_F color, D2D1_COLOR_F outline, float thickness,
     float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans)
 {
+    if (ToSdf())
+    {
+        SdfText::Style s;
+        s.role = m_role; s.boxWidth = width; s.centerH = true;
+        s.rotation = rotation; s.pivotX = pivotX; s.pivotY = pivotY;
+        AddSdf(text, centerX - width / 2.0f, y, size, color, outline, thickness, s, spans);
+        return;
+    }
     auto format = MakeFormat(size, true, false, m_role);
     m_brush->SetColor(Warm(color));
     m_outlineBrush->SetColor(outline);
@@ -292,6 +394,15 @@ void TextRenderer::DrawOutlinedTextCentered(const wchar_t* text, float centerX, 
     float size, D2D1_COLOR_F color, D2D1_COLOR_F outline, float thickness)
 {
     // 枠の中央に置く文字（ボタン・バナー・タイトル）は見出しのフォント
+    if (ToSdf())
+    {
+        SdfText::Style s;
+        s.role = height > 0.0f ? FontRole::Heading : m_role;
+        s.boxWidth = width; s.centerH = true;
+        s.centerV = height > 0.0f; s.boxHeight = height;
+        AddSdf(text, centerX - width / 2.0f, y, size, color, outline, thickness, s, nullptr);
+        return;
+    }
     auto format = MakeFormat(size, true, height > 0.0f, height > 0.0f ? FontRole::Heading : m_role);
     m_brush->SetColor(Warm(color));
     m_outlineBrush->SetColor(outline);
@@ -316,6 +427,14 @@ void TextRenderer::DrawTextGradientV(const wchar_t* text, float x, float y, floa
 
     D2D1_COLOR_F ol; float t;
     AutoOutline(color, size, ol, t);
+    if (ToSdf())
+    {
+        SdfText::Style s;
+        s.role = m_role;
+        s.alphaTop = aTop; s.alphaBot = aBot; s.gradY0 = y; s.gradY1 = y + size;
+        AddSdf(text, x, y, size, color, ol, t, s, nullptr, false);   // ここは今も温かい白にしていない（下と同じ）
+        return;
+    }
     ComPtr<ID2D1LinearGradientBrush> fill, edge;
     if (!makeGrad(color, fill)) return;
     if (t > 0.0f && !makeGrad(ol, edge)) t = 0.0f;

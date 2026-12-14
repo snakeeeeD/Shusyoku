@@ -1505,6 +1505,27 @@
     <ClCompile Include="Src\Render\TextRenderer.cpp">
       <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
     </ClCompile>
+    <ClInclude Include="Src\Render\FontRole.h">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\GlyphAtlas.h">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\Render\GlyphAtlas.cpp">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClCompile>
+    <ClInclude Include="Src\Render\TextLayout.h">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\Render\TextLayout.cpp">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClCompile>
+    <ClInclude Include="Src\Render\SdfText.h">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\Render\SdfText.cpp">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Game\Game.cpp">
       <Filter>ソース ファイル\04-Game内関連\01-Game</Filter>
     </ClCompile>
@@ -2004,6 +2025,12 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shaders\Sprite2D_VS.hlsl">
+      <Filter>シェーダーファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SdfText_VS.hlsl">
+      <Filter>シェーダーファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="Shaders\SdfText_PS.hlsl">
       <Filter>シェーダーファイル</Filter>
     </FxCompile>
     <FxCompile Include="Shaders\Sprite2D_PS.hlsl">

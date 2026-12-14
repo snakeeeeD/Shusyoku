@@ -569,6 +569,7 @@ void SceneManager::HandleInput()
 {
 	m_uiInput.Update();
 	if (m_uiInput.GetKeyTrigger(VK_F3)) PerfStats::Toggle();   // 重さの計測（どの画面でも）
+	if (m_uiInput.GetKeyTrigger(VK_F4)) m_textRenderer->ToggleSdf();   // 文字の描き方を切り替え（新旧の見比べ）
 	if (HandleConfirmAndTooltip()) return;   // 強化・削除の確認／閉じたクリックの「離す」／説明の上のクリック
 	if (m_fadeState != Fade::None) return;   // フェード中は入力無効
 	HandleScrollDrag();                      // デッキ・持ち物のホイールとドラッグ（ドラッグしたらクリック扱いしない）

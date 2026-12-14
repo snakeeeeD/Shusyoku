@@ -4,13 +4,14 @@
 #include <dwrite.h>
 #include <dwrite_3.h>
 #include <wrl/client.h>
+#include <memory>
 #include <vector>
+#include "FontRole.h"   // 本文＝M PLUS 1p、見出し＝Noto Serif JP（文字のアトラスと共通）
+#include "SdfText.h"
 #pragma comment(lib, "d2d1.lib")
 #pragma comment(lib, "dwrite.lib")
 
 using Microsoft::WRL::ComPtr;
-
-enum class FontRole { Body, Heading };   // 本文＝M PLUS 1p、見出し＝Noto Serif JP
 
 // 文の一部だけ色を変える範囲（用語のハイライトなど）
 struct TextSpan { UINT32 start = 0, length = 0; D2D1_COLOR_F color; };
@@ -98,8 +99,14 @@ public:
     void SetAutoOutline(bool on) { m_autoOutline = on; }
 
     // ここから ClearStretch まで、(cx, cy) を中心に縦横別に伸び縮みさせて描く（SpriteRenderer と同じ）
-    void SetStretch(float cx, float cy, float sx, float sy) { m_stretch = D2D1::Matrix3x2F::Scale(sx, sy, D2D1::Point2F(cx, cy)); }
-    void ClearStretch() { m_stretch = D2D1::Matrix3x2F::Identity(); }
+    void SetStretch(float cx, float cy, float sx, float sy) { m_stretch = D2D1::Matrix3x2F::Scale(sx, sy, D2D1::Point2F(cx, cy)); m_sdfStretch = { cx, cy, sx, sy }; }
+    void ClearStretch() { m_stretch = D2D1::Matrix3x2F::Identity(); m_sdfStretch = { 0, 0, 1, 1 }; }
+
+    // F4：文字の描き方を切り替える（DirectWrite → SDF → SDF に色を付けて目印 → …。新旧の見比べ用）
+    //   切り替えは全部の TextRenderer で共通（場面ごとに別の TextRenderer があるため）
+    void ToggleSdf() { s_sdfMode = m_sdfReady ? (s_sdfMode + 1) % 3 : 0; }
+    bool UsingSdf() const { return m_sdfReady && s_sdfMode != 0; }
+    const wchar_t* SdfModeName() const { return !UsingSdf() ? L"DirectWrite" : (s_sdfMode == 1 ? L"SDF" : L"SDF（水色＝SDF で描いた字）"); }
 
     void Begin();
     void End();
@@ -107,7 +114,8 @@ public:
     // 別の絵（テクスチャ）に文字を描くための描き先を作る（カードを1枚の絵にまとめるときなど）
     ComPtr<ID2D1RenderTarget> CreateTextureTarget(ID3D11Texture2D* texture);
     // 描き先を切り替える（nullptr で画面に戻す）。ブラシは描き先ごとに作り直す
-    void SetTarget(ID2D1RenderTarget* target);
+    //   rtv：同じ絵の D3D の描き先。渡せば SDF の字もその絵に描く（渡さなければ DirectWrite で描く）
+    void SetTarget(ID2D1RenderTarget* target, ID3D11RenderTargetView* rtv = nullptr);
 
 private:
     ComPtr<IDWriteTextFormat> MakeFormat(float size, bool centerH, bool centerV, FontRole role);
@@ -117,6 +125,10 @@ private:
     void DrawLayout(const wchar_t* text, IDWriteTextFormat* format, const D2D1_RECT_F& rect,
         ID2D1Brush* fill, ID2D1Brush* outline, float thickness,
         float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans = nullptr);
+    bool ToSdf() const { return UsingSdf() && (m_d2dRenderTarget == m_screenTarget || m_sdfTarget); }   // SDF で描けるか（絵に描く時は D3D の描き先があれば）
+    void AddSdf(const wchar_t* text, float x, float y, float size, D2D1_COLOR_F color,
+        D2D1_COLOR_F outline, float thickness, SdfText::Style s, const std::vector<TextSpan>* spans, bool warm = true);
+    void BeginD2D();                                // Direct2D で描く最初の1回だけ BeginDraw する
 
     ComPtr<ID2D1Factory>        m_d2dFactory;
     ComPtr<ID2D1RenderTarget>   m_d2dRenderTarget;   // 今の描き先
@@ -129,4 +141,12 @@ private:
     D2D1::Matrix3x2F m_stretch = D2D1::Matrix3x2F::Identity();   // 伸び縮み
     ComPtr<IDWriteFontCollection1> m_fonts;          // 同梱フォント（読めなければ空）
     FontRole m_role = FontRole::Body;
+
+    std::shared_ptr<SdfText> m_sdf;                  // 新しい描き方（SDF）。全部の TextRenderer で1つを使い回す
+    bool m_sdfReady = false;                         // 準備できたか（失敗したら DirectWrite のまま）
+    static inline int s_sdfMode = 1;                 // 0=DirectWrite / 1=SDF / 2=SDF＋目印の色（F4。全部で共通。最初から SDF）
+    ComPtr<ID3D11RenderTargetView> m_sdfTarget;      // SDF の描き先（nullptr＝画面）
+    DirectX::XMFLOAT4 m_sdfStretch = { 0, 0, 1, 1 }; // 伸び縮み（SDF 用。中心x, 中心y, 横, 縦）
+    std::vector<SdfText::Span> m_sdfSpans;           // 色の範囲（SDF 用に作り直す。使い回す）
+    bool m_d2dBegun = false;                         // この Begin～End で Direct2D の BeginDraw をしたか
 };

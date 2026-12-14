@@ -277,6 +277,10 @@
     <ClInclude Include="Src\Render\RenderConfig.h" />
     <ClInclude Include="Src\Main\FramePacer.h" />
     <ClInclude Include="Src\Main\PerfStats.h" />
+    <ClInclude Include="Src\Render\FontRole.h" />
+    <ClInclude Include="Src\Render\GlyphAtlas.h" />
+    <ClInclude Include="Src\Render\TextLayout.h" />
+    <ClInclude Include="Src\Render\SdfText.h" />
     <ClInclude Include="Src\Render\Renderer3D.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="Src\Scene\ResultScene.h" />
@@ -480,6 +484,9 @@
     <ClCompile Include="Src\Main\main.cpp" />
     <ClCompile Include="Src\Main\FramePacer.cpp" />
     <ClCompile Include="Src\Main\PerfStats.cpp" />
+    <ClCompile Include="Src\Render\GlyphAtlas.cpp" />
+    <ClCompile Include="Src\Render\TextLayout.cpp" />
+    <ClCompile Include="Src\Render\SdfText.cpp" />
     <ClCompile Include="Src\Card\Material\MaterialDataBase.cpp" />
     <ClCompile Include="Src\Object\Player\Player.cpp" />
     <ClCompile Include="Src\Object\Player\PlayerDataManager.cpp" />
@@ -590,6 +597,16 @@
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shaders\PostBlur_PS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shaders\SdfText_VS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shaders\SdfText_PS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>

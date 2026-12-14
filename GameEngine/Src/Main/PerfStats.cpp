@@ -19,13 +19,20 @@ namespace
     // 今のコマ
     float s_cur[PHASES] = {};
     int   s_curDraws = 0;
+    Clock::time_point s_textMark;
+    float s_curText = 0.0f;        // 文字にかかった時間（描画の内訳）
+    int   s_curTextBatches = 0;    // 文字の Begin〜End の回数（End のたびに GPU へ送り出す）
+    Clock::time_point s_endDrawMark;
+    float s_curEndDraw = 0.0f;     // うち EndDraw の時間
 
     // 0.5秒ぶんの合計
     float s_sum[PHASES] = {}, s_sumFrame = 0.0f, s_maxFrame = 0.0f, s_elapsed = 0.0f;
     int   s_frames = 0, s_sumDraws = 0, s_maxDraws = 0;
+    float s_sumText = 0.0f, s_sumEndDraw = 0.0f;
+    int   s_sumTextBatches = 0;
 
     // 表示する数字（0.5秒ごとに確定）
-    struct Report { float phase[PHASES]; float frame, maxFrame, fps; int draws, maxDraws; };
+    struct Report { float phase[PHASES]; float frame, maxFrame, fps; int draws, maxDraws; float text; int textBatches; float endDraw; };
     Report s_report = {};
 
     float Ms(Clock::duration d) { return std::chrono::duration<float, std::milli>(d).count(); }
@@ -38,10 +45,13 @@ namespace
         s_report.fps      = s_frames / s_elapsed;
         s_report.draws    = s_sumDraws / s_frames;
         s_report.maxDraws = s_maxDraws;
+        s_report.text        = s_sumText / s_frames;
+        s_report.textBatches = s_sumTextBatches / s_frames;
+        s_report.endDraw     = s_sumEndDraw / s_frames;
 
         for (float& v : s_sum) v = 0.0f;
-        s_sumFrame = s_maxFrame = s_elapsed = 0.0f;
-        s_frames = s_sumDraws = s_maxDraws = 0;
+        s_sumFrame = s_maxFrame = s_elapsed = s_sumText = s_sumEndDraw = 0.0f;
+        s_frames = s_sumDraws = s_maxDraws = s_sumTextBatches = 0;
     }
 }
 
@@ -56,6 +66,9 @@ void PerfStats::BeginFrame()
         s_maxFrame  = (std::max)(s_maxFrame, frame);
         s_sumDraws += s_curDraws;
         s_maxDraws  = (std::max)(s_maxDraws, s_curDraws);
+        s_sumText        += s_curText;
+        s_sumTextBatches += s_curTextBatches;
+        s_sumEndDraw     += s_curEndDraw;
         s_elapsed  += frame / 1000.0f;
         ++s_frames;
         if (s_elapsed >= REPORT_SEC) Publish();
@@ -64,6 +77,9 @@ void PerfStats::BeginFrame()
     s_frameStart = s_mark = now;
     for (float& v : s_cur) v = 0.0f;
     s_curDraws = 0;
+    s_curText = 0.0f;
+    s_curTextBatches = 0;
+    s_curEndDraw = 0.0f;
 }
 
 void PerfStats::EndPhase(Phase p)
@@ -74,6 +90,10 @@ void PerfStats::EndPhase(Phase p)
 }
 
 void PerfStats::CountDraw() { ++s_curDraws; }
+void PerfStats::TextBegin() { s_textMark = Clock::now(); }
+void PerfStats::TextEnd()   { s_curText += Ms(Clock::now() - s_textMark); ++s_curTextBatches; }
+void PerfStats::TextEndDrawBegin() { s_endDrawMark = Clock::now(); }
+void PerfStats::TextEndDrawEnd()   { s_curEndDraw += Ms(Clock::now() - s_endDrawMark); }
 void PerfStats::Toggle()    { s_visible = !s_visible; }
 bool PerfStats::Visible()   { return s_visible; }
 
@@ -90,16 +110,19 @@ void PerfStats::Draw(SpriteRenderer* sprite, TextRenderer* text)
         L"1コマ %.1fms（最大 %.1f）\n"
         L"  更新    %.2f\n"
         L"  描画    %.2f\n"
+        L"    うち文字 %.2f（%d回）\n"
+        L"      うち EndDraw %.2f\n"
         L"  Present %.2f\n"
         L"  待ち    %.2f\n"
         L"  その他  %.2f\n"
-        L"描画呼び出し %d回（最大 %d）",
+        L"描画呼び出し %d回（最大 %d）\n"
+        L"文字 %s（F4）",
         r.fps, r.frame, r.maxFrame,
-        r.phase[(int)Phase::Update], r.phase[(int)Phase::Draw],
+        r.phase[(int)Phase::Update], r.phase[(int)Phase::Draw], r.text, r.textBatches, r.endDraw,
         r.phase[(int)Phase::Present], r.phase[(int)Phase::Wait], (std::max)(other, 0.0f),
-        r.draws, r.maxDraws);
+        r.draws, r.maxDraws, text->SdfModeName());
 
-    const float x = 8.0f, y = 70.0f, w = 260.0f, h = 190.0f;   // 帯の下、左端
+    const float x = 8.0f, y = 70.0f, w = 330.0f, h = 256.0f;   // 帯の下、左端（目印の説明が入る幅）
     sprite->Begin();
     sprite->DrawSprite(TextureManager::Get("white"), x, y, w, h, 0.0f, XMFLOAT4(0, 0, 0, 0.65f));
     sprite->End();
