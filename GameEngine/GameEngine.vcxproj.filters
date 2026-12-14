@@ -646,6 +646,12 @@
     <Filter Include="ソース ファイル\01-描画関連\12-PostLook">
       <UniqueIdentifier>{5c1d7e2a-8f43-4b6e-9a21-3d7f0c6b9e14}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\13-RenderTarget">
+      <UniqueIdentifier>{967ff7b7-6ab2-4a9d-8ce8-d1722d635d3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\14-DynamicTexture">
+      <UniqueIdentifier>{3b8e6f21-9c4d-4a57-b0e2-7d1f5a9c2e63}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\10-種類">
       <UniqueIdentifier>{f8ed9c4f-30e2-4eb7-8c34-693b00546fe8}</UniqueIdentifier>
     </Filter>
@@ -880,6 +886,9 @@
       <Filter>ソース ファイル\01-描画関連\01-SpriteRenderer</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\TextureLoader.h">
+      <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\ImageFile.h">
       <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
     </ClInclude>
     <ClInclude Include="Src\Input\input.h">
@@ -1164,6 +1173,9 @@
     <ClInclude Include="Src\Render\RenderConfig.h">
       <Filter>ソース ファイル\01-描画関連\07-RenderConfig</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Render\GpuTypes.h">
+      <Filter>ソース ファイル\01-描画関連\07-RenderConfig</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Card\CardTooltip.h">
       <Filter>ソース ファイル\03-Object関連\30-Card\07-CardTooltip</Filter>
     </ClInclude>
@@ -1241,6 +1253,12 @@
     </ClInclude>
     <ClInclude Include="Src\Render\PostLook.h">
       <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\RenderTarget.h">
+      <Filter>ソース ファイル\01-描画関連\13-RenderTarget</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\DynamicTexture.h">
+      <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Hint.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -1380,6 +1398,9 @@
       <Filter>ソース ファイル\01-描画関連\01-SpriteRenderer</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\TextureLoader.cpp">
+      <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\ImageFile.cpp">
       <Filter>ソース ファイル\01-描画関連\04-TextureLoader</Filter>
     </ClCompile>
     <ClCompile Include="Src\Input\input.cpp">
@@ -1873,6 +1894,12 @@
     </ClCompile>
     <ClCompile Include="Src\Render\PostLook.cpp">
       <Filter>ソース ファイル\01-描画関連\12-PostLook</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\RenderTarget.cpp">
+      <Filter>ソース ファイル\01-描画関連\13-RenderTarget</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\DynamicTexture.cpp">
+      <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\Hint.cpp">
       <Filter>ソース ファイル\01-描画関連\11-Hint</Filter>

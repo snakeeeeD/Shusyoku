@@ -12,6 +12,7 @@
 #include <vector>
 #include <string>
 #include <set>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 class CardTooltip
 {
@@ -139,7 +140,7 @@ public:
     }
     static void ClearHeld() { s_hasHeld = false; s_drawn = false; s_heldSrc = nullptr; }
     // フレームの最後に呼ぶ：このフレームで出ていなくても、マウスが説明の上なら出し続ける
-    static void EndFrame(SpriteRenderer* sr, TextRenderer* tr, ID3D11ShaderResourceView* white)
+    static void EndFrame(SpriteRenderer* sr, TextRenderer* tr, TextureRef white)
     {
         if (!s_drawn && MouseInHold())
             Draw(sr, tr, white, &s_held, s_args[0], s_args[1], s_args[2], s_args[3],
@@ -150,7 +151,7 @@ public:
     }
 
     // カード上端中央あたりに解説パネルを出す。シーンDrawの最後（パス外）で呼ぶ
-    static void Draw(SpriteRenderer* sr, TextRenderer* tr, ID3D11ShaderResourceView* white,
+    static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white,
         const CardData* d, float ccx, float cty, float cardW, float cardH, int sw, int sh,
         float topLimit = 46.0f)
     {

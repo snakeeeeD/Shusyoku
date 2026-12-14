@@ -11,6 +11,7 @@
 #include <set>
 #include <vector>
 #include <utility>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 using namespace DirectX;
 
@@ -293,7 +294,7 @@ public:
     }
 
     // アイコン1つを描く（テクスチャがあれば絵、無ければ色付き四角）
-    static void DrawIcon(SpriteRenderer* sr, ID3D11ShaderResourceView* white,
+    static void DrawIcon(SpriteRenderer* sr, TextureRef white,
         const Effect& e, float x, float y, float size)
     {
         auto tex = TextureManager::Get(GetIconTexture(e));

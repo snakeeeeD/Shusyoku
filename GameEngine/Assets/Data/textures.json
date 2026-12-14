@@ -77,7 +77,6 @@
       { "key": "fx_meteor2", "path": "Assets/Particles/meteor2.png" }
     ] },
     { "name": "フィールド・背景", "textures": [
-      { "key": "battle_bg", "path": "Assets/Field/GrassField.jpg" },
       { "key": "ground_grass", "path": "Assets/Field/ground_grass.png" },
       { "key": "cell_stone_0", "path": "Assets/Field/cell_stone_0.png" },
       { "key": "cell_stone_1", "path": "Assets/Field/cell_stone_1.png" },

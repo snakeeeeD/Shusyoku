@@ -211,7 +211,7 @@ float ItemPanel::DrawItemIcons(UiContext& ui, const std::vector<const char*>& ic
 
 void ItemPanel::DrawItemBadge(UiContext& ui, float x, float y, float w, float a)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	float bx, by; ItemBadgePos(x, y, w, bx, by);
 	ui.sprite->DrawSprite(white, bx, by, ITEM_BADGE_W, ITEM_BADGE_H, 0.0f, XMFLOAT4(0.10f, 0.08f, 0.06f, a));
 	UiWindow::Frame(ui.sprite, white, bx, by, ITEM_BADGE_W, ITEM_BADGE_H, XMFLOAT4(0.85f, 0.65f, 0.25f, a));
@@ -227,7 +227,7 @@ void ItemPanel::DrawItemBadgeText(UiContext& ui, int count, float x, float y, fl
 // マスを1つ描く（ホバーで浮いて金の縁。持ち物・合成で共通）。戻り値＝浮いた分
 float ItemPanel::DrawTile(UiContext& ui, float x, float y, float w, float h, XMFLOAT4 col, bool hov)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	float lift = hov ? 3.0f : 0.0f;
 	UiWindow::Button(ui.sprite, white, x, y - lift, w, h, col);
 	if (hov) UiWindow::Frame(ui.sprite, white, x, y - lift, w, h, XMFLOAT4(1.0f, 0.85f, 0.2f, 1.0f));
@@ -244,7 +244,7 @@ void ItemPanel::DrawItemName(UiContext& ui, const wchar_t* s, float left, float 
 
 void ItemPanel::DrawCraft(UiContext& ui)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	POINT mp = ui.input->GetMousePos();
 	const XMFLOAT4 gold(1.0f, 0.85f, 0.2f, 1.0f);
 	const URect panel = CraftPanelRect(), card = PreviewCardRect(), desc = DescRect();
@@ -660,14 +660,14 @@ std::string ItemPanel::HoveredItem(POINT mp) const
 
 void ItemPanel::DrawItemTooltip(UiContext& ui, const std::string& id, POINT mp)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	ItemTooltip::Draw(ui.sprite, ui.text, white, id,
 		(float)mp.x + 16.0f, (float)mp.y + 8.0f, m_sw, m_sh, false);
 }
 
 void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	POINT mp = ui.input->GetMousePos();
 	std::string hid = HoveredItem(mp);
 	auto bases = CraftBases();

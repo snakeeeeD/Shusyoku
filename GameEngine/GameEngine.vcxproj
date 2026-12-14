@@ -115,7 +115,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;windowscodecs.lib;user32.lib;ole32.lib</AdditionalDependencies>
+      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;user32.lib;ole32.lib</AdditionalDependencies>
     </Link>
     <FxCompile>
       <ObjectFileOutput>$(IntDir)%(Filename).cso</ObjectFileOutput>
@@ -139,7 +139,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;windowscodecs.lib;user32.lib;ole32.lib</AdditionalDependencies>
+      <AdditionalDependencies>d3d11.lib;d3dcompiler.lib;dxgi.lib;user32.lib;ole32.lib</AdditionalDependencies>
     </Link>
     <FxCompile>
       <ObjectFileOutput>$(IntDir)%(Filename).cso</ObjectFileOutput>
@@ -275,6 +275,10 @@
     <ClInclude Include="Src\Debug\Editor\EffectEditorInternal.h" />
     <ClInclude Include="Src\Relic\RelicManager.h" />
     <ClInclude Include="Src\Render\RenderConfig.h" />
+    <ClInclude Include="Src\Render\RenderTarget.h" />
+    <ClInclude Include="Src\Render\DynamicTexture.h" />
+    <ClInclude Include="Src\Render\ImageFile.h" />
+    <ClInclude Include="Src\Render\GpuTypes.h" />
     <ClInclude Include="Src\Main\FramePacer.h" />
     <ClInclude Include="Src\Main\PerfStats.h" />
     <ClInclude Include="Src\Render\FontRole.h" />
@@ -480,6 +484,12 @@
     <ClCompile Include="Src\Card\HandMotion.cpp" />
     <ClCompile Include="Src\Render\Hint.cpp" />
     <ClCompile Include="Src\Render\PostLook.cpp" />
+    <ClCompile Include="Src\Render\RenderTarget.cpp" />
+    <ClCompile Include="Src\Render\DynamicTexture.cpp" />
+    <ClCompile Include="Src\Render\ImageFile.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
+      <BasicRuntimeChecks Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Default</BasicRuntimeChecks>
+    </ClCompile>
     <ClCompile Include="Src\Input\input.cpp" />
     <ClCompile Include="Src\Main\main.cpp" />
     <ClCompile Include="Src\Main\FramePacer.cpp" />

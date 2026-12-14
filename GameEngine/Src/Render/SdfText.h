@@ -5,6 +5,7 @@
 #include <vector>
 #include "GlyphAtlas.h"
 #include "TextLayout.h"
+#include "DynamicTexture.h"
 
 // SDF の文字をまとめて描く（D3D11 の部分）
 //   ・Begin〜End の間に足した文字を、Flush で1回の描画呼び出しで描く
@@ -72,8 +73,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11PixelShader> m_ps;
     Microsoft::WRL::ComPtr<ID3D11InputLayout> m_layoutIA;
     Microsoft::WRL::ComPtr<ID3D11Buffer> m_vb, m_ib, m_cb;
-    Microsoft::WRL::ComPtr<ID3D11Texture2D> m_atlasTex;
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_atlasSrv;
+    DynamicTexture m_atlasTex;               // 字の一覧表（新しく作った字の行だけ送る）
     Microsoft::WRL::ComPtr<ID3D11SamplerState> m_sampler;
     Microsoft::WRL::ComPtr<ID3D11BlendState> m_blend;
     Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depth;

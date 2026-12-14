@@ -64,7 +64,7 @@ RestPanel::Action RestPanel::HandleInput(UiContext& ui)
 
 void RestPanel::Draw(UiContext& ui)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	POINT mp = ui.input->GetMousePos();
 	const int heal = HealAmount();
 	const std::wstring labels[2] = { L"回復する", L"カードを鍛える" };

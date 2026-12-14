@@ -191,7 +191,7 @@ void ShopScene::Draw()
                 : XMFLOAT4(0.20f, 0.35f, 0.35f, 1.0f);
             UiWindow::Button(m_spriteRenderer, m_whiteTexture, x, y, w, h, col);   // 9スライス枠＋種類色の下地
             // 左上にアイコン（コア=金の宝石／素材=青い結晶／レリック=個別アイコンをレア度の色で）
-            ID3D11ShaderResourceView* icon = nullptr;
+            TextureRef icon = nullptr;
             XMFLOAT4 iconCol(1, 1, 1, 1);
             if (m_items[i].kind == ShopKind::Core) icon = TextureManager::Get("mat_core");
             else if (m_items[i].kind == ShopKind::Material) icon = TextureManager::Get("mat_material");

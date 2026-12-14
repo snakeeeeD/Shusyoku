@@ -52,13 +52,14 @@ void RelicManager::Reload(const std::string& path)
 
 void RelicManager::LoadIcons()
 {
+    std::vector<TextureManager::TextureFile> files;
     for (auto& kv : s_defs)
     {
         const std::string& icon = kv.second.icon;
         if (icon.empty() || TextureManager::Get(icon)) continue;
-        std::wstring path = L"Assets/UI/" + std::wstring(icon.begin(), icon.end()) + L".png";   // アイコン名は英数字のみ
-        TextureManager::Load(icon, path.c_str());
+        files.push_back({ icon, L"Assets/UI/" + std::wstring(icon.begin(), icon.end()) + L".png" });   // アイコン名は英数字のみ
     }
+    TextureManager::LoadMany(files);   // まとめて読む（複数のコアで同時に）
 }
 
 DirectX::XMFLOAT4 RelicManager::RarityColor(const std::string& r)

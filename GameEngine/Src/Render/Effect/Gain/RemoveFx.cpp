@@ -37,7 +37,7 @@ namespace
     }
 
     // 斬撃：右上から左下へ走る、先の尖った光（k＝頭の進み。1 を超えると尾が追いついて消える）
-    void DrawSlash(SpriteRenderer* sr, ID3D11ShaderResourceView* tex, float cx, float cy, float ux, float uy, float k)
+    void DrawSlash(SpriteRenderer* sr, TextureRef tex, float cx, float cy, float ux, float uy, float k)
     {
         const int N = 24;
         float head = Clamp01(k), tail = Clamp01(k - 0.55f);

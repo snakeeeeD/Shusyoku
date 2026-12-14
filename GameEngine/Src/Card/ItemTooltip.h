@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <set>
+#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
 
 class ItemTooltip
 {
@@ -55,7 +56,7 @@ public:
         return out;
     }
 
-    static void Draw(SpriteRenderer* sr, TextRenderer* tr, ID3D11ShaderResourceView* white,
+    static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white,
         const std::string& id, float ax, float ay, int sw, int sh, bool above = false)
     {
         std::wstring name, desc, tag;

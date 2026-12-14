@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // 画面に絵を1枚貼って、決めた所から動かして止める種類のデータ（effects.json の "parts" の "type": "screenImage"）。
 // 位置は画面の割合（左上0,0～右下1,1）。出す場所（Play の x, y, z）は使わない。まるのみの顎（画面の上下から迫る）など
@@ -35,7 +36,7 @@ public:
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
     const ScreenImageDef& m_def;         // 位置・寿命などはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
+    TextureRef m_tex = nullptr;
     XMFLOAT4 m_color = { 1, 1, 1, 1 };   // データの色×呼んだ側の色
     float m_elapsed = 0.0f;              // マイナスの間は待ち（delay）
 };

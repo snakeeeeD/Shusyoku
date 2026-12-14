@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // 地面に広がる輪（衝撃波）の種類のデータ（effects.json の "parts" の "type": "ring"）
 struct GroundRingDef : EffectPartDef
@@ -33,7 +34,7 @@ public:
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
     const GroundRingDef& m_def;          // 大きさ・寿命などはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
+    TextureRef m_tex = nullptr;
     float m_x = 0.0f, m_z = 0.0f;
     XMFLOAT4 m_color = { 1, 1, 1, 1 };   // データの色×呼んだ側の色
     float m_scale = 1.0f;                // 呼んだ側の大きさの倍率（直径に掛ける）

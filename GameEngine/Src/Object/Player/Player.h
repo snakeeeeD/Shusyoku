@@ -3,6 +3,7 @@
 #include "BuffManager.h"
 #include "DamageFeedback.h"
 #include "CardType.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 struct CardData;
 
@@ -13,7 +14,7 @@ public:
     void Update(float deltaTime) override;
     void Draw3D(class Renderer3D* renderer) override;
     void DrawShadowCaster(class Renderer3D* renderer);   // 落ち影：今のコマを立てた板で深さの絵に描く
-    struct SpriteFrame { ID3D11ShaderResourceView* tex; float x, y, z, w, h, rot; XMFLOAT4 uv; };
+    struct SpriteFrame { TextureRef tex; float x, y, z, w, h, rot; XMFLOAT4 uv; };
     SpriteFrame GetSprite(float scale = 1.0f) const;   // 今の向き・アニメのコマ（本体・残像・オーラで共通）
 
     // ゲッター

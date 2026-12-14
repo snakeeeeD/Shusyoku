@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // カメラに向いた絵を1枚、少しふくらませながら出して消す種類のデータ（effects.json の "parts" の "type": "flash"）。
 // faceRot にすると、絵の右側が Play の rot の向き（(sin rot, 0, cos rot)）を指すように、画面の中で回す（ブロックの盾など）
@@ -49,7 +50,7 @@ private:
     float OpenAmount() const;            // 幅だけ開閉する時の開き具合（0→1→0）
     void DrawQuadAt(Renderer3D* r, float ox, float w, float h, const XMFLOAT4& c);   // 右へ ox ずらした所に、幅 w・高さ h で1枚
     const FlashSpriteDef& m_def;         // 寿命・大きさなどはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
+    TextureRef m_tex = nullptr;
     XMFLOAT3 m_pos = { 0, 0, 0 };
     XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 };   // 絵の右と上（カメラに向けて、rot の向きに回したもの）
     EffectLayer m_layer = EffectLayer::Overlay;

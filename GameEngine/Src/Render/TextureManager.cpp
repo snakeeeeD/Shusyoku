@@ -1,6 +1,8 @@
 #include "TextureManager.h"
 #include "TextureLoader.h"
+#include "ImageFile.h"
 #include <fstream>
+#include <unordered_set>
 #include <nlohmann/json.hpp>
 
 ID3D11Device* TextureManager::m_device = nullptr;
@@ -58,14 +60,37 @@ int TextureManager::LoadList(const std::string& jsonPath)
     nlohmann::json j;
     try { f >> j; }
     catch (const std::exception& e) { OutputDebugStringA(("TextureManager: list parse error " + std::string(e.what()) + "\n").c_str()); return 0; }
-    int n = 0;
+    std::vector<TextureFile> files;
     for (auto& g : j.value("groups", nlohmann::json::array()))
         for (auto& tx : g.value("textures", nlohmann::json::array()))
         {
             std::string key = tx.value("key", ""), path = tx.value("path", "");
             if (key.empty() || path.empty()) continue;
-            std::wstring wpath(path.begin(), path.end());
-            if (Load(key, wpath.c_str())) n++;
+            files.push_back({ key, std::wstring(path.begin(), path.end()) });
         }
+    return LoadMany(files);
+}
+
+// 画像を読む（ファイル→画素）のは複数のコアで同時に、GPU に置くのはここ（呼んだスレッド）で1枚ずつ
+//   GPU に置く所は1つのスレッドに決めておく（ブラウザ・スマホの GL は、別のスレッドから触れない）
+int TextureManager::LoadMany(const std::vector<TextureFile>& files)
+{
+    int n = 0;
+    std::vector<const TextureFile*> todo;   // まだ読んでいない key（同じ key は最初の1つだけ）
+    std::unordered_set<std::string> seen;
+    for (auto& f : files)
+    {
+        if (m_textures.count(f.key) > 0) { n++; continue; }   // 読み込み済み（Load と同じく、読めた数に入れる）
+        if (seen.insert(f.key).second) todo.push_back(&f);
+    }
+    std::vector<std::filesystem::path> paths;
+    for (auto* f : todo) paths.push_back(f->path);
+
+    ImageFile::LoadMany(paths, [&](size_t i, ImageRGBA& img, bool ok) {
+        const std::string& key = todo[i]->key;
+        ID3D11ShaderResourceView* texture = nullptr;
+        if (ok && TextureLoader::CreateFromImage(m_device, img, &texture)) { m_textures[key] = texture; n++; }
+        else OutputDebugStringA(("TextureManager: 読み込み失敗 " + key + "\n").c_str());
+    });
     return n;
 }

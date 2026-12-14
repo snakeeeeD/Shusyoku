@@ -92,7 +92,7 @@ void BattleScene::DrawThreatStripes()
         {
             if (!(mk.patterns & (1 << k))) continue;
             const auto& st = STRIPES[k];
-            ID3D11ShaderResourceView* tex = TextureManager::Get(st.tex);
+            TextureRef tex = TextureManager::Get(st.tex);
             if (st.cross)   // 格子：＼と／を少し薄くして重ねる
             {
                 XMFLOAT4 c = col; c.w *= 0.6f;

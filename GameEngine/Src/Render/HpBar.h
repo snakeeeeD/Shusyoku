@@ -2,6 +2,7 @@
 #include "SpriteRenderer.h"
 #include <DirectXMath.h>
 #include <cmath>
+#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
 
 struct HPBarInfo
 {
@@ -32,7 +33,7 @@ public:
         return display;
     }
 
-    static void Draw(SpriteRenderer* sr, ID3D11ShaderResourceView* white,
+    static void Draw(SpriteRenderer* sr, TextureRef white,
         float x, float y, float w, float h, const HPBarInfo& info, float time)
     {
         using namespace DirectX;

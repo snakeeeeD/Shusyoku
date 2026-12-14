@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // コマ送りの絵の種類のデータ（effects.json の "sheets" の1つ）
 struct SheetDef : EffectPartDef
@@ -43,7 +44,7 @@ public:
     void Stop(float fadeSec) override;   // フェードして消す（fadeSec<=0で即消し）
 private:
     const SheetDef& m_def;            // コマ数・速さなどはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
+    TextureRef m_tex = nullptr;
     XMFLOAT3 m_pos = { 0, 0, 0 }, m_vel = { 0, 0, 0 };
     XMFLOAT4 m_color = { 1, 1, 1, 1 };   // データの色×呼んだ側の色
     float m_rot = 0.0f;

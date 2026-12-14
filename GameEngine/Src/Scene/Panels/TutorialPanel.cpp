@@ -43,7 +43,7 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 	if (m_page >= (int)m_pages.size()) { m_open = false; return; }
 	const auto& pg = m_pages[m_page];
 	float hx = spot.x, hy = spot.y, hw = spot.w, hh = spot.h;   // 照らす場所（戦闘の物なら今の位置。外で調べて渡す）
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	float sw = (float)ui.screenW, sh = (float)ui.screenH;
 	XMFLOAT4 dim(0, 0, 0, 0.7f);
 

@@ -8,6 +8,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // クイックプレイのデッキ選択：左でデッキを選ぶ → 右に中身（ホバーで拡大＋詳細）→ 開始
 class QuickSelectScene : public Scene
@@ -36,7 +37,7 @@ private:
 
     SpriteRenderer* m_sprite = nullptr;
     TextRenderer* m_text = nullptr;
-    ID3D11ShaderResourceView* m_white = nullptr;
+    TextureRef m_white = nullptr;
     Input m_input;
     int m_screenWidth = 0, m_screenHeight = 0;
 

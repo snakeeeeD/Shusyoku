@@ -61,37 +61,16 @@ void ScreenBreakFx::Update(float dt)
 // 今の描き先（画面）を、同じ大きさの絵に写す
 bool ScreenBreakFx::Capture(SpriteRenderer* sr, float sw, float sh)
 {
-    Microsoft::WRL::ComPtr<ID3D11RenderTargetView> rtv; Microsoft::WRL::ComPtr<ID3D11DepthStencilView> dsv;
-    m_context->OMGetRenderTargets(1, rtv.GetAddressOf(), dsv.GetAddressOf());
-    if (!rtv) return false;
-    Microsoft::WRL::ComPtr<ID3D11Resource> res; rtv->GetResource(res.GetAddressOf());
-    Microsoft::WRL::ComPtr<ID3D11Texture2D> screen; if (FAILED(res.As(&screen))) return false;
-
-    D3D11_TEXTURE2D_DESC td; screen->GetDesc(&td);
-    D3D11_TEXTURE2D_DESC have{}; if (m_tex) m_tex->GetDesc(&have);
-    if (!m_tex || have.Width != td.Width || have.Height != td.Height)   // まだ無い・画面の大きさが変わった
-    {
-        td.Usage = D3D11_USAGE_DEFAULT; td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE; td.CPUAccessFlags = 0; td.MiscFlags = 0;
-        m_tex.Reset(); m_srv.Reset(); m_rtv.Reset();
-        if (FAILED(m_device->CreateTexture2D(&td, nullptr, m_tex.GetAddressOf()))) return false;
-        if (FAILED(m_device->CreateShaderResourceView(m_tex.Get(), nullptr, m_srv.GetAddressOf()))) return false;
-        if (FAILED(m_device->CreateRenderTargetView(m_tex.Get(), nullptr, m_rtv.GetAddressOf()))) return false;
-    }
-    if (!m_alphaOnly)
-    {
-        D3D11_BLEND_DESC bd = {};
-        bd.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALPHA;
-        if (FAILED(m_device->CreateBlendState(&bd, m_alphaOnly.GetAddressOf()))) return false;
-    }
-    m_context->CopyResource(m_tex.Get(), screen.Get());
+    if (!m_shot.CopyFromCurrent()) return false;
 
     // 画面の透明度はまちまちなので、写した絵は全部不透明にする（色はそのまま）
-    m_context->OMSetRenderTargets(1, m_rtv.GetAddressOf(), nullptr);
+    m_shot.Begin(false);
     sr->Begin();
-    float bf[4] = {}; m_context->OMSetBlendState(m_alphaOnly.Get(), bf, 0xffffffff);
-    sr->DrawSprite(TextureManager::Get("white"), 0, 0, sw, sh);
+    const bool ok = m_shot.SetAlphaOnlyBlend();
+    if (ok) sr->DrawSprite(TextureManager::Get("white"), 0, 0, sw, sh);
     sr->End();
-    ID3D11RenderTargetView* back = rtv.Get(); m_context->OMSetRenderTargets(1, &back, dsv.Get());
+    m_shot.End();
+    if (!ok) return false;
     m_captured = true;
     return true;
 }
@@ -128,7 +107,7 @@ void ScreenBreakFx::DrawHalf(SpriteRenderer* sr, float sw, float sh, int side, f
         if (y1 - y0 < 0.5f) continue;
         XMFLOAT2 c = place(lx + STEP / 2.0f, (y0 + y1) / 2.0f);
         const float w = STEP + 0.6f;                          // 少し重ねて、帯のすき間を消す
-        sr->DrawSprite(m_srv.Get(), c.x - w / 2.0f, c.y - (y1 - y0) / 2.0f, w, y1 - y0, rot, XMFLOAT4(1, 1, 1, 1),
+        sr->DrawSprite(m_shot.Texture(), c.x - w / 2.0f, c.y - (y1 - y0) / 2.0f, w, y1 - y0, rot, XMFLOAT4(1, 1, 1, 1),
             XMFLOAT4((sw / 2.0f + lx - 0.3f) / sw, (sh / 2.0f + y0) / sh, w / sw, (y1 - y0) / sh));
     }
     if (auto tex = TextureManager::Get("fx_trail"))           // 切り口の光
@@ -152,7 +131,7 @@ void ScreenBreakFx::DrawSlash(SpriteRenderer* sr, float sw, float sh)
         }
     }
     sr->Begin();
-    if (c < 0.0f) sr->DrawSprite(m_srv.Get(), 0, 0, sw, sh);
+    if (c < 0.0f) sr->DrawSprite(m_shot.Texture(), 0, 0, sw, sh);
     else { Black(sr, sw, sh); DrawHalf(sr, sw, sh, -1, c / S_FALL); DrawHalf(sr, sw, sh, 1, c / S_FALL); }
 
     // 剣の光：左下から右上へ走る、先の尖った光
@@ -272,7 +251,7 @@ void ScreenBreakFx::DrawFlurry(SpriteRenderer* sr, float sw, float sh)
         const float u = (std::max)(0.0f, c - q.delay), e = u / CUT_FALL;
         const float dark = 0.70f * (1.0f - Clamp01(e * 0.9f));    // 落ちながら暗く
         const XMFLOAT2 move(q.v.x * u * (1.0f + 1.2f * u), q.v.y * u + 1500.0f * u * u);
-        sr->DrawPolygon(m_srv.Get(), q.pts, q.c, move, q.spin * u * u, (0.985f - 0.25f * Clamp01(e)), XMFLOAT4(dark, dark, dark, 1));
+        sr->DrawPolygon(m_shot.Texture(), q.pts, q.c, move, q.spin * u * u, (0.985f - 0.25f * Clamp01(e)), XMFLOAT4(dark, dark, dark, 1));
     }
     DrawSparks(sr);
     sr->End();
@@ -290,7 +269,7 @@ void ScreenBreakFx::DrawBurn(SpriteRenderer* sr, Renderer3D* r3d, float sw, floa
         dp.edge = 0.10f; dp.bias = 0.0f; dp.seed = 3.0f;
         dp.noiseScale = mat->noiseScale * 1.6f; dp.glow = mat->glow;
         dp.radial = XMFLOAT4(0.62f, m_center.x / sw, m_center.y / sh, sw / sh);
-        r3d->DrawDissolveScreen(m_srv.Get(), TextureManager::Get(mat->noise), TextureManager::Get(mat->ramp), dp, 0, 0, sw, sh, XMFLOAT4(1, 1, 1, 1));
+        r3d->DrawDissolveScreen(m_shot.Texture(), TextureManager::Get(mat->noise), TextureManager::Get(mat->ramp), dp, 0, 0, sw, sh, XMFLOAT4(1, 1, 1, 1));
     }
     if (m_t < B_BURN && Rnd(0, 1) < 0.75f)   // 火の粉：燃えている輪のあたりから上へ
         for (int i = 0; i < 3; i++)
@@ -307,7 +286,7 @@ void ScreenBreakFx::DrawDash(SpriteRenderer* sr, float sw, float sh)
     const float u = Clamp01(m_t / D_CROSS), X = -320.0f + (sw + 1000.0f) * u * u * (1.6f - 0.6f * u);
     auto white = TextureManager::Get("white");
     sr->Begin();
-    sr->DrawSprite(m_srv.Get(), 0, 0, sw, sh);
+    sr->DrawSprite(m_shot.Texture(), 0, 0, sw, sh);
     const float TILT = 0.16f, ch = cosf(TILT), sn = sinf(TILT);   // 境目の傾き
     auto wall = [&](float left, float right, const XMFLOAT4& c) {   // 右の縁の真ん中が (right, 画面の真ん中) を通る板
         const float w = right - left, h = sh + 2200.0f;

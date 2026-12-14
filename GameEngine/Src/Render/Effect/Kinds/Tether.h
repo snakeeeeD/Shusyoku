@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // 敵とプレイヤーをつなぐ物（引き寄せの触手・舌・糸。effects.json の "parts" の "type": "tether"）。EffectManager::PlayFrom で出す。
 // 伸びる（extendTime）→ くっついたまま（EffectManager::SetEnds で両端を動かせる）→ Stop で敵の方へ戻る。
@@ -39,10 +40,10 @@ public:
     void SetEnds(const XMFLOAT3& from, const XMFLOAT3& to) override;   // 両端を動かす（引っぱられて動くプレイヤーに付いていく）
 private:
     float Reach() const;                 // 根元から先までの伸び具合（0から1）
-    void DrawSegment(Renderer3D* r, ID3D11ShaderResourceView* tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb);   // a→b の帯1枚
+    void DrawSegment(Renderer3D* r, TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb);   // a→b の帯1枚
     const TetherDef& m_def;              // 太さなどはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
-    ID3D11ShaderResourceView* m_tipTex = nullptr;
+    TextureRef m_tex = nullptr;
+    TextureRef m_tipTex = nullptr;
     XMFLOAT3 m_from = { 0, 0, 0 }, m_to = { 0, 0, 0 };
     XMFLOAT3 m_fwd = { 0, 0, 1 };        // カメラの前（帯の横向きを決める）
     XMFLOAT4 m_color = { 1, 1, 1, 1 };   // データの色×呼んだ側の色

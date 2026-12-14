@@ -116,7 +116,7 @@ void Tether::Draw(Renderer3D* r, EffectLayer layer)
 }
 
 // a から b へ、太さ wa → wb の帯を1枚（絵の上が b の側）
-void Tether::DrawSegment(Renderer3D* r, ID3D11ShaderResourceView* tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb)
+void Tether::DrawSegment(Renderer3D* r, TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb)
 {
     r->DrawBand(tex, a, b, wa, wb, m_fwd, m_color);   // 帯の作り方は Renderer3D に1つ（らせんと共通）
 }

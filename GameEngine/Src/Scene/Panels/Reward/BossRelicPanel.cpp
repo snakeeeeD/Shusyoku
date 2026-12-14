@@ -48,7 +48,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 	auto& choices = m_choices;
 	const float a = m_time < FADE_IN ? m_time / FADE_IN : 1.0f;   // ふわっと出る濃さ
 	int n = (int)choices.size();
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	POINT mp = ui.input->GetMousePos();
 	const float bnW = 520.0f, bnH = 90.0f, bnX = m_sw / 2.0f - bnW / 2.0f, bnY = 78.0f;
 

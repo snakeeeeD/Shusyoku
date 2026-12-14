@@ -33,7 +33,7 @@ void MapPanel::Draw(UiContext& ui, bool canTravel, const wchar_t* note)
 {
 	const int sw = ui.screenW, sh = ui.screenH;
 	auto& pd = PlayerDataManager::GetData();
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	const int layer = (std::max)(1, (std::min)(3, pd.layer));
 
 	const int COLS = FieldMap::COLS, ROWS = FieldMap::ROWS;

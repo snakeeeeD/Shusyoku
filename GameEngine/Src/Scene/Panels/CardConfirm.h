@@ -8,6 +8,7 @@
 #include "CardDataBase.h"
 #include "URect.h"
 #include "Audio.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 enum class ConfirmKind { Upgrade, Remove };
 
@@ -40,7 +41,7 @@ public:
         }
     }
 
-    static void Draw(SpriteRenderer* sr, TextRenderer* tr, ID3D11ShaderResourceView* white, POINT m, int sw, int sh)
+    static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white, POINT m, int sw, int sh)
     {
         if (!s_active) return;
         URect panel, yes, no; Layout(sw, sh, panel, yes, no);

@@ -4,6 +4,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 struct FxMaterial;
 
@@ -50,9 +51,9 @@ private:
         float wait = 0.0f;           // 出るまでの待ち（emitTime）。待っている間は動かさず描かない
     };
     const BurstDef& m_def;           // 色・重力などは全部の粒で同じなので、データを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
+    TextureRef m_tex = nullptr;
     const FxMaterial* m_mat = nullptr;
-    ID3D11ShaderResourceView *m_shape = nullptr, *m_noise = nullptr, *m_ramp = nullptr;   // 材質の画像（毎フレーム探さない）
+    TextureRef m_shape = nullptr, m_noise = nullptr, m_ramp = nullptr;   // 材質の画像（毎フレーム探さない）
     std::vector<Particle> m_particles;
     float m_time = 0.0f;             // 出てからの時間（エフェクト用シェーダーのノイズを流す）
 };

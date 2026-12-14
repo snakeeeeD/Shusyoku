@@ -30,7 +30,7 @@ void EventArt::Load(const std::string& name, int layer)
 
 void EventArt::DrawFull(UiContext& ui, float time, float dx, float dy) const
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	const float w = (float)ui.screenW, h = (float)ui.screenH, top = UiContext::BAR_H;   // 上の帯には重ねない
 	ui.sprite->DrawSprite(white, 0, top, w, h - top, 0.0f, XMFLOAT4(0.04f, 0.035f, 0.07f, 1.0f));
 	const float z = 1.03f + 0.04f * (1.0f - expf(-time * 0.25f));   // 主役へゆっくり寄る（揺れても端が見えないよう、少し大きく描く）

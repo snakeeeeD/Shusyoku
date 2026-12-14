@@ -172,7 +172,7 @@ void GlossaryPanel::HandleInput(UiContext& ui)
 
 void GlossaryPanel::Draw(UiContext& ui)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	GlossUI g = GlossLayout(ui.screenW, ui.screenH);
 	POINT mp = ui.input->GetMousePos();
 	auto& cats = Glossary::Categories();

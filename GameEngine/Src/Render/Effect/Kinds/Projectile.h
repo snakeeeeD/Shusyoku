@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // 飛び道具（effects.json の "parts" の "type": "projectile"）。EffectManager::PlayFrom で出す。
 // 飛び始めから着く所まで、決まった秒数で少し弧を描いて飛ぶ一枚絵と、その後ろに伸びる軌跡。
@@ -39,8 +40,8 @@ private:
     void DrawTrail(Renderer3D* r, float u);
     void DrawHead(Renderer3D* r, float u);
     const ProjectileDef& m_def;          // 大きさなどはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
-    ID3D11ShaderResourceView* m_trailTex = nullptr;
+    TextureRef m_tex = nullptr;
+    TextureRef m_trailTex = nullptr;
     XMFLOAT3 m_from = { 0, 0, 0 }, m_to = { 0, 0, 0 };
     float m_arcH = 0.0f;                 // 弧の高さ（ワールド）＝距離×arc
     XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 }, m_fwd = { 0, 0, 1 };   // カメラの右・上・前

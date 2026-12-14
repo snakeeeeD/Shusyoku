@@ -2,7 +2,6 @@
 #include "PerfStats.h"
 #include "TextureLoader.h"
 #include <d3dcompiler.h>
-#include <wincodec.h>
 
 #pragma comment(lib, "d3dcompiler.lib")
 

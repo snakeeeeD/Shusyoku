@@ -2,16 +2,17 @@
 #include "SpriteRenderer.h"
 #include "TextureManager.h"
 #include <DirectXMath.h>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 class UiWindow
 {
 public:
-    static void Draw(SpriteRenderer* sr, ID3D11ShaderResourceView* white,
+    static void Draw(SpriteRenderer* sr, TextureRef white,
         float x, float y, float w, float h,
         const DirectX::XMFLOAT4& tint = DirectX::XMFLOAT4(1, 1, 1, 1))
     {
         using namespace DirectX;
-        ID3D11ShaderResourceView* tex = TextureManager::Get("ui_window");
+        TextureRef tex = TextureManager::Get("ui_window");
         if (!tex)   // 未ロード時フォールバック
         {
             sr->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(0.09f, 0.10f, 0.16f, 0.95f));
@@ -33,7 +34,7 @@ public:
                     XMFLOAT4(us[c], us[r], uw[c], uw[r]));
     }
 
-    static void Button(SpriteRenderer* sr, ID3D11ShaderResourceView* white,
+    static void Button(SpriteRenderer* sr, TextureRef white,
         float x, float y, float w, float h, const DirectX::XMFLOAT4& color)
     {
         Draw(sr, white, x, y, w, h);
@@ -41,7 +42,7 @@ public:
     }
 
     // 枠線だけ（選択中・スポットライトの強調）
-    static void Frame(SpriteRenderer* sr, ID3D11ShaderResourceView* white,
+    static void Frame(SpriteRenderer* sr, TextureRef white,
         float x, float y, float w, float h, const DirectX::XMFLOAT4& c, float t = 3.0f)
     {
         sr->DrawSprite(white, x - t, y - t, w + t * 2, t, 0.0f, c);

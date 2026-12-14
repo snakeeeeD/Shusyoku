@@ -1,10 +1,9 @@
 ﻿#pragma once
 // 画面の終わらせ方：今の画面を1枚の絵に写して、切る・乱れ切り・燃やす・なぎ払う。
 // どれも最後は真っ黒になる。場面の切り替えは、Done になってから呼ぶ側がする
-#include <d3d11.h>
 #include <DirectXMath.h>
-#include <wrl/client.h>
 #include <vector>
+#include "RenderTarget.h"   // 写した画面（描ける絵）
 
 class SpriteRenderer;
 class Renderer3D;
@@ -14,7 +13,7 @@ class ScreenBreakFx
 public:
     enum class Kind { None, Slash, Flurry, Burn, Dash };   // 一閃で2つに切る・乱れ切り・燃える・なぎ払う
 
-    void Init(ID3D11Device* device, ID3D11DeviceContext* context) { m_device = device; m_context = context; }
+    void Init(ID3D11Device* device, ID3D11DeviceContext* context) { m_shot.Init(device, context); }
     void Start(Kind k, DirectX::XMFLOAT2 center);               // center＝燃え始める所（論理座標）
 
     bool Done() const;                                          // 真っ黒になった
@@ -37,12 +36,7 @@ private:
     void DrawDash(SpriteRenderer* sr, float sw, float sh);
     void DrawSparks(SpriteRenderer* sr);
 
-    ID3D11Device* m_device = nullptr;
-    ID3D11DeviceContext* m_context = nullptr;
-    Microsoft::WRL::ComPtr<ID3D11Texture2D> m_tex;              // 写した画面
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv;
-    Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_rtv;
-    Microsoft::WRL::ComPtr<ID3D11BlendState> m_alphaOnly;       // 透明度だけ書く（写した絵を不透明にする）
+    RenderTarget m_shot;                                        // 写した画面
 
     Kind m_kind = Kind::None;
     DirectX::XMFLOAT2 m_center{ 640.0f, 360.0f };

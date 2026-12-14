@@ -186,7 +186,7 @@ void TitleHand::DrawOne(SpriteRenderer* sr, TextRenderer* tr, const Item& it, fl
     CardVisual::GetRect(a.currentX, a.currentY, a.currentScale, x, y, w, h);
     const float s = a.currentScale, px = x + w / 2.0f, py = y + h / 2.0f;
     const float cs = cosf(a.currentRot), sn = sinf(a.currentRot);
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     auto put = [&](const char* key, float cx, float cy, float size) {   // カードの中の点を中心に、正方形の絵
         float rx = px + (cx - px) * cs - (cy - py) * sn, ry = py + (cx - px) * sn + (cy - py) * cs;
         if (auto tex = TextureManager::Get(key)) sr->DrawSprite(tex, rx - size / 2.0f, ry - size / 2.0f, size, size, a.currentRot, XMFLOAT4(1, 1, 1, 1));

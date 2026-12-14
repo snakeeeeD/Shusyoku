@@ -8,6 +8,7 @@
 #include "input.h"
 #include "URect.h"
 #include <functional>
+#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
 
 class ResultScene : public Scene
 {
@@ -27,7 +28,7 @@ private:
     SpriteRenderer* m_spriteRenderer = nullptr;
     TextRenderer* m_textRenderer = nullptr;
     Input m_input;
-    ID3D11ShaderResourceView* m_whiteTexture = nullptr;
+    TextureRef m_whiteTexture = nullptr;
     int m_screenWidth = 0, m_screenHeight = 0;
     HWND m_hWnd = nullptr;
     bool m_cleared = false;

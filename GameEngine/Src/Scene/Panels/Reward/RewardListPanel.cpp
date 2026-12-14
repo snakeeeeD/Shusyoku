@@ -221,7 +221,7 @@ void RewardListPanel::Update(float deltaTime)
 
 void RewardListPanel::DrawRow(UiContext& ui, const Reward& r, float x, float y, float a, bool hover, bool textPass) const
 {
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     if (!textPass)
     {
         if (r.rare)   // コア・レア素材：後ろで光る帯
@@ -252,7 +252,7 @@ void RewardListPanel::Draw(UiContext& ui)
 {
     m_sw = ui.screenW; m_sh = ui.screenH;
     auto& rs = PlayerDataManager::GetData().rewards;
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     POINT mp = ui.input->GetMousePos();
     const bool active = (m_state == State::Open && m_time >= INPUT_AT);
     float dim = DIM * Clamp01(m_time / FADE_IN), all = 1.0f;

@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <climits>
 #include <unordered_map>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 using namespace DirectX;
 
@@ -286,7 +287,7 @@ public:
     }
 
     // スプライトパスで呼ぶ
-    static void DrawBase(SpriteRenderer* sr, ID3D11ShaderResourceView* white,
+    static void DrawBase(SpriteRenderer* sr, TextureRef white,
         float baseX, float baseY, float scale, float rot, const XMFLOAT4& color,
         const CardData* data = nullptr, float time = 0.0f)
     {
@@ -441,7 +442,7 @@ public:
             auto badges = GetEffectBadges(data, nullptr);
             float rowH = BadgeRowH((int)badges.size());
             float bcs = cosf(rot), bsn = sinf(rot), ccx = x + w / 2.0f, ccy = y + h / 2.0f;
-            auto place = [&](float ux, float uy, float bw, float bh, ID3D11ShaderResourceView* tex, const XMFLOAT4& col) {
+            auto place = [&](float ux, float uy, float bw, float bh, TextureRef tex, const XMFLOAT4& col) {
                 float cx = ux + bw / 2.0f, cy = uy + bh / 2.0f;
                 float rx = ccx + (cx - ccx) * bcs - (cy - ccy) * bsn, ry = ccy + (cx - ccx) * bsn + (cy - ccy) * bcs;
                 sr->DrawSprite(tex, rx - bw / 2.0f, ry - bh / 2.0f, bw, bh, rot, col);

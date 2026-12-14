@@ -166,7 +166,7 @@ void ScreenStatusFx::DrawMist(Renderer3D* r, const char* material, float life, f
 // 火の粉：画面の下から、左右にゆらゆらしながら昇り、ちらつきながら消える（外側の淡い光＋明るい芯）
 void ScreenStatusFx::DrawEmbers(SpriteRenderer* sr, float screenW, float screenH) const
 {
-    ID3D11ShaderResourceView* tex = TextureManager::Get("particle");
+    TextureRef tex = TextureManager::Get("particle");
     float fade = (std::min)(1.0f, m_burn * 2.0f);   // やけどが治ったら、残っている火の粉も早めに薄く
     for (const Ember& e : m_embers)
     {
@@ -185,7 +185,7 @@ void ScreenStatusFx::DrawEmbers(SpriteRenderer* sr, float screenW, float screenH
 // しずく：上の帯の下の端でふくらんでから、重力で落ちる。落ちる間は速さの向き（下）に伸ばし、途中で薄くなって消える
 void ScreenStatusFx::DrawDrips(SpriteRenderer* sr, float screenW) const
 {
-    ID3D11ShaderResourceView* tex = TextureManager::Get("fx_drop_poison");
+    TextureRef tex = TextureManager::Get("fx_drop_poison");
     const float TOP_Y = UiContext::BAR_H;
     for (const Drip& d : m_drips)
     {

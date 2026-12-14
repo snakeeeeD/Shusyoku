@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <wrl/client.h>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 using namespace DirectX;
 using Microsoft::WRL::ComPtr;
@@ -26,10 +27,10 @@ public:
     void Shutdown();
 
     // テクスチャ読み込み
-    bool LoadTexture(const wchar_t* filename, ID3D11ShaderResourceView** texture);
+    bool LoadTexture(const wchar_t* filename, TextureRef* texture);
 
     // スプライト描画
-    void DrawSprite(ID3D11ShaderResourceView* texture,
+    void DrawSprite(TextureRef texture,
         float x, float y, float width, float height,
         float rotation = 0.0f,
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1),
@@ -37,7 +38,7 @@ public:
 
     // 多角形（画面を切り分けた破片など）。pts＝画面の座標で時計回り。絵は画面と同じ範囲（pts / 画面の大きさ）を読む。
     // pivot を中心に rot 回して scale 倍し、move だけ動かす
-    void DrawPolygon(ID3D11ShaderResourceView* texture, const std::vector<XMFLOAT2>& pts, const XMFLOAT2& pivot,
+    void DrawPolygon(TextureRef texture, const std::vector<XMFLOAT2>& pts, const XMFLOAT2& pivot,
         const XMFLOAT2& move, float rot, float scale, const XMFLOAT4& color);
 
     void SetCardFade(float topY, float bottomY, float progress, float feather);

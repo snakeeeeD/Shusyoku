@@ -3,6 +3,7 @@
 #include <cmath>
 #include <d3d11.h>
 #include <DirectXMath.h>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 using namespace DirectX;
 class SpriteRenderer;
 
@@ -55,7 +56,7 @@ namespace PileFx
     void Update(float dt);
     void Draw(SpriteRenderer* sr, float sw, float sh);   // 帯と光の輪（スプライトの描画の中で呼ぶ）
     void Clear();
-    void DrawSeg(SpriteRenderer* sr, ID3D11ShaderResourceView* tex, XMFLOAT2 a, XMFLOAT2 b, float w, const XMFLOAT4& c);   // a→b の帯を1枚（カード獲得の光の帯でも使う）
+    void DrawSeg(SpriteRenderer* sr, TextureRef tex, XMFLOAT2 a, XMFLOAT2 b, float w, const XMFLOAT4& c);   // a→b の帯を1枚（カード獲得の光の帯でも使う）
 
     constexpr float SHUFFLE_DUR = 0.75f;   // シャッフルの全部の帯が着くまで（この間はドローを待たせる）
 }

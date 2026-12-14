@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // らせんが回りながら昇る柱（effects.json の "parts" の "type": "helix"）。虚無の柱など。
 // 線は区切りごとにカメラへ向いた帯（Renderer3D::DrawBand）。奥の線→真ん中の柱→手前の線、の順に描いて前後を出す
@@ -43,8 +44,8 @@ public:
 private:
     void DrawStrands(Renderer3D* r, bool front, float top, float thin, float fade, float rot);   // 奥（front=false）か手前の区切りだけ描く
     const HelixDef& m_def;               // 太さなどはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
-    ID3D11ShaderResourceView* m_coreTex = nullptr;
+    TextureRef m_tex = nullptr;
+    TextureRef m_coreTex = nullptr;
     XMFLOAT3 m_pos = { 0, 0, 0 };        // 根もと（地面）
     XMFLOAT3 m_fwd = { 0, 0, 1 };        // カメラの前（帯の向きと、手前／奥を決める）
     float m_elapsed = 0.0f;

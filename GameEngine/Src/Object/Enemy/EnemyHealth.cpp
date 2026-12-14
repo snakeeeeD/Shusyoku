@@ -40,8 +40,8 @@ void Enemy::DrawDeath(Renderer3D* renderer)
         return;
     }
     dp.noiseScale = mat->noiseScale; dp.glow = mat->glow;
-    ID3D11ShaderResourceView* noise = TextureManager::Get(mat->noise);
-    ID3D11ShaderResourceView* ramp = TextureManager::Get(mat->ramp);
+    TextureRef noise = TextureManager::Get(mat->noise);
+    TextureRef ramp = TextureManager::Get(mat->ramp);
     renderer->DrawDissolveBillboard(TextureManager::Get(m_textureName), noise, ramp, dp,
         worldX, worldY, worldZ + m_drawZ, w, h, 0.0f, c, FacingUV());
     for (auto& o : m_overlays)   // 重ねる絵も同じ模様で一緒に溶かす

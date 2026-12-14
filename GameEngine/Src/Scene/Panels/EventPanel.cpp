@@ -358,7 +358,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 {
 	const EventDef* e = Def();
 	if (!e) { m_open = false; return; }
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	POINT mp = ui.input->GetMousePos();
 	int n = (int)e->choices.size();
 	bool result = (m_result >= 0);
@@ -606,7 +606,7 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 		return m_pickScroll.AlphaOfRect(y, h); };
 	bool anim = (m_animIdx >= 0);
 	int hov = anim ? -1 : CardAt(ui.input->GetMousePos());
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	float t = anim ? (1.0f - m_animTimer / AnimDur()) : 0.0f;
 
 	const bool forge  = anim && m_pick == Pick::UpgradeCard   && m_animIdx < (int)deck.size();   // 鍛冶（強化）
@@ -786,7 +786,7 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 	int n = (int)relics.size();
 	bool anim = (m_animIdx >= 0);
 	int hov = anim ? -1 : RelicAt(ui.input->GetMousePos());
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	const float fel = anim ? FxEl() : 0.0f;   // 変化の演出が始まってからの秒
 	URect pn = RelicPanel();
 	const float bnW = 480.0f, bnH = 84.0f, bnX = m_sw / 2.0f - bnW / 2.0f, bnY = pn.y - 86.0f;

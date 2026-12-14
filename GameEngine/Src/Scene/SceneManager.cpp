@@ -367,7 +367,7 @@ void SceneManager::DrawBehindPanels(UiContext& ui, bool covered)
 
 void SceneManager::DrawOverlay()
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	int deckCount = (int)PlayerDataManager::GetData().deck.size() - CardGainFx::Pending();
 
 	// === スプライト ===
@@ -1005,7 +1005,7 @@ void SceneManager::DrawBarTips()
 	float x = hit->x0;
 	if (x + w > m_screenWidth - 6.0f) x = m_screenWidth - 6.0f - w;   // 右端はみ出し防止
 
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	m_uiSprite->Begin();
 	UiWindow::Draw(m_uiSprite, white, x, ty, w, h);
 	m_uiSprite->End();
@@ -1155,7 +1155,7 @@ void SceneManager::Update(float deltaTime)
 
 void SceneManager::DrawItemTooltip(const std::string& id, POINT mp)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	ItemTooltip::Draw(m_uiSprite, m_textRenderer, white, id,
 		(float)mp.x + 16.0f, (float)mp.y + 8.0f, m_screenWidth, m_screenHeight, false);
 }
@@ -1245,7 +1245,7 @@ void SceneManager::StartCardFx(const std::string& id, bool forge)
 // 鍛冶の演出（ForgeFx）：カードが叩かれて傾き、火花が飛ぶ
 void SceneManager::DrawForgeFx(const CardData* card)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	float el = ForgeFx::DURATION - m_craftFxTimer;
 	float cx = m_screenWidth / 2.0f, cy = 280.0f + ForgeFx::Jolt(el);   // プレビューと同じ中心（叩かれて少し下へ）
 	float pop = el < 0.06f ? 0.8f + 0.2f * (el / 0.06f) : 1.0f;           // 出る瞬間に少し大きく
@@ -1274,7 +1274,7 @@ void SceneManager::DrawForgeFx(const CardData* card)
 void SceneManager::DrawCraftFx()
 {
 	if (m_craftFxForge) { DrawForgeFx(CardDataBase::Get(m_craftFxCard)); return; }   // 強化・合成
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	const CardData* card = CardDataBase::Get(m_craftFxCard);
 	float t = 1.0f - m_craftFxTimer / CRAFT_FX_DURATION;   // 0→1
 	if (t < 0) t = 0; if (t > 1) t = 1;
@@ -1344,7 +1344,7 @@ bool SceneManager::BackBtnHit(POINT m) const
 
 void SceneManager::DrawBackButton()
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	float x, y, w, h; GetBackBtnRect(x, y, w, h);
 	float dy = BackBtnHit(m_uiInput.GetMousePos()) ? -3.0f : 0.0f;
 	m_uiSprite->Begin();
@@ -1380,7 +1380,7 @@ void SceneManager::DrawRelicBar()
 {
 	auto& relics = PlayerDataManager::GetData().relics;
 	if (relics.empty()) return;
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 
 	BattleScene* battle = (m_currentType == SceneType::Battle)
 		? dynamic_cast<BattleScene*>(m_currentScene) : nullptr;
@@ -1418,7 +1418,7 @@ void SceneManager::DrawRelicBar()
 			: XMFLOAT4(0.45f + 0.55f * frame.x, 0.45f + 0.55f * frame.y, 0.45f + 0.55f * frame.z, 1.0f);
 		UiWindow::Draw(m_uiSprite, white, x, y, w, h, winTint);
 
-		ID3D11ShaderResourceView* icon = (rd && !rd->icon.empty()) ? TextureManager::Get(rd->icon) : nullptr;
+		TextureRef icon = (rd && !rd->icon.empty()) ? TextureManager::Get(rd->icon) : nullptr;
 		if (icon)   // アイコン：影で輪郭を立たせ、レア度の色で染める
 		{
 			float is = h - 8.0f * z, ix = x + (w - is) / 2.0f, iy = y + 4.0f * z;

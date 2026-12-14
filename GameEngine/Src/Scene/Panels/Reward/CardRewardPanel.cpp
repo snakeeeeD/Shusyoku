@@ -161,7 +161,7 @@ CardRewardPanel::Result CardRewardPanel::HandleInput(UiContext& ui)
 void CardRewardPanel::Draw(UiContext& ui)
 {
     m_sw = ui.screenW; m_sh = ui.screenH;
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     const float in = m_time < FADE_IN ? m_time / FADE_IN : 1.0f;
     float a = in, dim = DIM * in;   // a＝見出し・スキップの濃さ／dim＝後ろの暗さ
     if (m_state == State::Closing) { a *= 1.0f - m_stateTime / CLOSE; if (a < 0.0f) a = 0.0f; }

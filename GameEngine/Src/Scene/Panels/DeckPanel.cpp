@@ -137,7 +137,7 @@ void DeckPanel::Update(UiContext& ui, float deltaTime)
 void DeckPanel::DrawGrid(UiContext& ui)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	ui.sprite->DrawSprite(white, 0.0f, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H,
 		0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.8f * m_pop.Grow()));          // 暗幕
 	m_pop.Begin(ui, { 0.0f, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H });   // 画面いっぱいの一覧
@@ -195,7 +195,7 @@ int DeckPanel::DeckHoverIndex(UiContext& ui)
 void DeckPanel::DrawCards(UiContext& ui, bool textPass)
 {
 	auto& deck = PlayerDataManager::GetData().deck;
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	auto vis = VisibleDeckIndices();
 
 	int hovIdx = (m_previewIdx >= 0) ? -1 : DeckHoverIndex(ui); // ホバー中のデッキindex
@@ -230,7 +230,7 @@ void DeckPanel::DrawPreview(UiContext& ui)
 	auto& deck = PlayerDataManager::GetData().deck;
 	if (m_previewIdx < 0 || m_previewIdx >= (int)deck.size()) return;
 
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	const float PS = 2.0f;
 	float cw = CardVisual::CARD_W * PS, chh = CardVisual::CARD_H * PS;
 	std::string baseId = deck[m_previewIdx];

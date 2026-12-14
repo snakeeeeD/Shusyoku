@@ -6,7 +6,7 @@
 
 void GuideBox::Draw(UiContext& ui, const wchar_t* text, float a, const char* icon, const wchar_t* note)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	const float ICON = 56.0f, NOTE_H = 18.0f;
 	float w = 520.0f;
 	float tx = 22.0f + (icon ? ICON + 12.0f : 0.0f);   // 文の左端（アイコンがあればその右）

@@ -124,7 +124,7 @@ SettingsPanel::Action SettingsPanel::HandleInput(UiContext& ui)
 
 void SettingsPanel::Draw(UiContext& ui)
 {
-	ID3D11ShaderResourceView* white = TextureManager::Get("white");
+	TextureRef white = TextureManager::Get("white");
 	Layout u = MakeLayout(ui);
 	// 描く位置はホバーで少し持ち上げる（判定と色は元の u のまま）
 	Layout d = u;

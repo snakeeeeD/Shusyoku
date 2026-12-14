@@ -26,7 +26,7 @@ namespace
 }
 
 // a→b の帯を1枚（帯の絵は横がやわらかく消える。長さ方向を a→b に向けて回す）
-void PileFx::DrawSeg(SpriteRenderer* sr, ID3D11ShaderResourceView* tex, XMFLOAT2 a, XMFLOAT2 b, float w, const XMFLOAT4& c)
+void PileFx::DrawSeg(SpriteRenderer* sr, TextureRef tex, XMFLOAT2 a, XMFLOAT2 b, float w, const XMFLOAT4& c)
 {
     float dx = b.x - a.x, dy = b.y - a.y;
     float len = sqrtf(dx * dx + dy * dy) + 1.0f;   // 1ピクセル重ねて、つなぎ目のすき間を消す
@@ -79,7 +79,7 @@ void PileFx::Update(float dt)
 
 void PileFx::Draw(SpriteRenderer* sr, float sw, float sh)
 {
-    ID3D11ShaderResourceView* trail = TextureManager::Get("fx_trail");
+    TextureRef trail = TextureManager::Get("fx_trail");
     if (trail)
         for (auto& s : s_streaks)
         {
@@ -99,7 +99,7 @@ void PileFx::Draw(SpriteRenderer* sr, float sw, float sh)
                 a = b;
             }
         }
-    ID3D11ShaderResourceView* ring = TextureManager::Get("fx_ring");
+    TextureRef ring = TextureManager::Get("fx_ring");
     if (ring)
         for (int p = 0; p < 3; p++)   // 着いた山の光の輪
         {

@@ -166,7 +166,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
         }
 
         // アイコン
-        ID3D11ShaderResourceView* tex = TextureManager::Get(enemy->GetTextureName());
+        TextureRef tex = TextureManager::Get(enemy->GetTextureName());
         if (tex)
         {
             m_spriteRenderer->DrawSprite(tex, panelX + 5.0f, entryY + 5.0f,

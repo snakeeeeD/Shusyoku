@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 // 輪から立ち上がる衝撃波の壁の種類のデータ（effects.json の "parts" の "type": "wall"）。
 // 上の縁がとげとげの円柱を、外へ傾けながら広げ、最後は割れて縁から破片を散らす
@@ -40,7 +41,7 @@ private:
     void Shape(float t, float& radius, float& height) const;   // 寿命の進み具合 t（0→1）での根もとの半径と高さ
     void Break();                                              // 割れる：縁の breakCount か所から breakFx を外向きに出す
     const ShockWallDef& m_def;           // 大きさ・寿命などはデータを見に行く（データは起動中ずっと残る）
-    ID3D11ShaderResourceView* m_tex = nullptr;
+    TextureRef m_tex = nullptr;
     float m_x = 0.0f, m_z = 0.0f;
     XMFLOAT4 m_color = { 1, 1, 1, 1 };   // データの色×呼んだ側の色
     float m_scale = 1.0f;                // 呼んだ側の大きさの倍率（半径と破片の数に掛ける。高さはそのまま）

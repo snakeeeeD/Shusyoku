@@ -33,6 +33,7 @@
 #include <unordered_map>
 #include <map>
 #include <set>
+#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
 
 struct UiContext;
 
@@ -269,7 +270,7 @@ private:
     GridMap* m_gridMap;
     Renderer3D* m_renderer3D;
     SpriteRenderer* m_spriteRenderer;
-    ID3D11ShaderResourceView* m_whiteTexture;
+    TextureRef m_whiteTexture;
 
     ID3D11Device* m_device;
     ID3D11DeviceContext* m_context;

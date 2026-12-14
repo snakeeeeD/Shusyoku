@@ -20,7 +20,7 @@ namespace
     float Smooth(float u) { u = Clamp01(u); return u * u * (3.0f - 2.0f * u); }
 
     // 画面を暗くする（spots の所だけ抜く）。横の帯に分けて、帯ごとに spots の無い所を塗る
-    void DimExcept(SpriteRenderer* sr, ID3D11ShaderResourceView* white, float sw, float sh,
+    void DimExcept(SpriteRenderer* sr, TextureRef white, float sw, float sh,
         const std::vector<URect>& spots, const XMFLOAT4& c)
     {
         std::vector<float> ys = { 0.0f, sh };
@@ -44,7 +44,7 @@ namespace
     }
 
     // 手本の手（矢印のカーソル）。黒いふち → 白
-    void DrawPointer(SpriteRenderer* sr, ID3D11ShaderResourceView* white, float x, float y, bool press)
+    void DrawPointer(SpriteRenderer* sr, TextureRef white, float x, float y, bool press)
     {
         const float s = press ? 0.85f : 1.0f;
         auto shape = [&](float scale, const XMFLOAT4& c) {
@@ -123,7 +123,7 @@ void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URe
     const char* icon, const wchar_t* note) const
 {
     if (!Active()) return;
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     const float sw = (float)ui.screenW, sh = (float)ui.screenH;
     const float pulse = 0.5f + 0.5f * sinf(m_time * 5.0f);
 

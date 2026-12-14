@@ -7,6 +7,7 @@
 #include <DirectXMath.h>
 #include <vector>
 #include <utility>
+#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
 using namespace DirectX;
 
 class GameObject
@@ -29,7 +30,7 @@ public:
     int gridCol, gridRow;
 
     // ‹¤’Ê
-    ID3D11ShaderResourceView* texture;
+    TextureRef texture;
     XMFLOAT4 color;
     bool isActive;
 

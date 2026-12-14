@@ -21,6 +21,7 @@
 #include <vector>
 #include <utility>
 #include <string>
+#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
 
 enum class BattleResult
 {
@@ -216,7 +217,7 @@ public:
 private:
     SpriteRenderer* m_spriteRenderer = nullptr;
     TextRenderer* m_textRenderer = nullptr;
-    ID3D11ShaderResourceView* m_whiteTexture = nullptr;
+    TextureRef m_whiteTexture = nullptr;
 
     int m_screenWidth = 0;
     int m_screenHeight = 0;

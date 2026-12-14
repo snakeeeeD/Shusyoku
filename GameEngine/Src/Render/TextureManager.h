@@ -2,19 +2,24 @@
 #include <d3d11.h>
 #include <string>
 #include <unordered_map>
+#include <vector>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 class TextureManager
 {
 public:
+    struct TextureFile { std::string key; std::wstring path; };   // まとめて読む時の1枚
+
     static bool Init(ID3D11Device* device);
     static void Shutdown();
 
     // テクスチャ読み込み
     static bool Load(const std::string& name, const wchar_t* filepath);
     static int  LoadList(const std::string& jsonPath);   // 画像の一覧（JSON）をまとめて読む。読めた数を返す
+    static int  LoadMany(const std::vector<TextureFile>& files);   // まとめて読む（複数のコアで同時に）。読めた数を返す
 
     // テクスチャ取得
-    static ID3D11ShaderResourceView* Get(const std::string& name);
+    static TextureRef Get(const std::string& name);
 
 private:
     static ID3D11Device* m_device;

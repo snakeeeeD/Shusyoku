@@ -3,6 +3,7 @@
 #include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 struct FxMaterial;
 
@@ -30,9 +31,9 @@ public:
 private:
     const ScreenOverlayDef& m_def;       // 寿命などはデータを見に行く（データは起動中ずっと残る）
     const FxMaterial* m_mat = nullptr;   // 材質（無ければ何も描かない）
-    ID3D11ShaderResourceView* m_shape = nullptr;
-    ID3D11ShaderResourceView* m_noise = nullptr;
-    ID3D11ShaderResourceView* m_ramp = nullptr;
+    TextureRef m_shape = nullptr;
+    TextureRef m_noise = nullptr;
+    TextureRef m_ramp = nullptr;
     XMFLOAT4 m_color = { 1, 1, 1, 1 };   // データの色×呼んだ側の色
     float m_seed = 0.0f;                 // 出すたびに模様を変える
     float m_elapsed = 0.0f;

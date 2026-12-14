@@ -48,7 +48,7 @@ void RelicLabelFx::Update(float dt, TextRenderer* tr, float screenW, const std::
 void RelicLabelFx::Draw(SpriteRenderer* sr, TextRenderer* tr, float top)
 {
     if (s_labels.empty()) return;
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     sr->Begin();
     for (auto& l : s_labels)
     {

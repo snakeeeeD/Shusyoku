@@ -2,6 +2,7 @@
 #include<d3d11.h>
 #include<DirectXMath.h>
 #include<wrl/client.h>
+#include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 using namespace DirectX;
 using Microsoft::WRL::ComPtr;
@@ -82,11 +83,11 @@ public:
     void End();
 
     // 床タイル描画
-    void DrawTile(ID3D11ShaderResourceView* texture,
+    void DrawTile(TextureRef texture,
         float x, float z, float size,
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1), float y = 0.0f);
 
-    void DrawTileEx(ID3D11ShaderResourceView* texture,
+    void DrawTileEx(TextureRef texture,
         float x, float z, float width, float depth,
         float rotationY,
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1),
@@ -98,48 +99,48 @@ public:
     XMMATRIX GetViewMatrix() const { return m_viewMatrix; }
     XMMATRIX GetProjectionMatrix() const { return m_projectionMatrix; }
 
-    void DrawBillboard(ID3D11ShaderResourceView* texture,
+    void DrawBillboard(TextureRef texture,
         float x, float y, float z,
         float width, float height,
         float rotation,
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1),
         const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));
 
-    void DrawShadow(ID3D11ShaderResourceView* texture,
+    void DrawShadow(TextureRef texture,
         float baseX, float baseZ, float width, float lenX, float lenZ,
         const XMFLOAT4& color = XMFLOAT4(0.0f, 0.0f, 0.0f, 0.3f));
 
     // 速さの向きに伸ばした板（火花・しずく）。head＝頭（粒の位置）、尾は dir の逆へ length。板の面はカメラに向ける
-    void DrawStreak(ID3D11ShaderResourceView* texture, const XMFLOAT3& head, const XMFLOAT3& dir,
+    void DrawStreak(TextureRef texture, const XMFLOAT3& head, const XMFLOAT3& dir,
         float length, float width, const XMFLOAT4& color);
 
     // 四隅を自由に決めた板（台形など）。tl/tr/bl/br＝左上・右上・左下・右下（ワールド）、uv＝(左のu, 上のv, 右のu, 下のv)
-    void DrawQuad(ID3D11ShaderResourceView* texture,
+    void DrawQuad(TextureRef texture,
         const XMFLOAT3& tl, const XMFLOAT3& tr, const XMFLOAT3& bl, const XMFLOAT3& br,
         const XMFLOAT4& uv, const XMFLOAT4& color);
     // a→b の帯1枚（カメラの方を向く。太さは a 側 wa、b 側 wb）。つなぐ物・らせんで共通
-    void DrawBand(ID3D11ShaderResourceView* tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb,
+    void DrawBand(TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb,
         const XMFLOAT3& camFwd, const XMFLOAT4& color);
 
     // エフェクト用シェーダーで板を描く（t0=形 t1=ノイズ t2=色の帯）。位置の基準と傾きは DrawBillboard と同じ
-    void DrawFxBillboard(ID3D11ShaderResourceView* shape, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+    void DrawFxBillboard(TextureRef shape, TextureRef noise, TextureRef ramp,
         const FxParams& fx, float x, float y, float z, float size, const XMFLOAT4& color);
     // 溶けるシェーダーで板を描く（t0=溶かす絵 t1=ノイズ t2=色の帯）。位置・大きさ・uv は DrawBillboard と同じ
-    void DrawDissolveBillboard(ID3D11ShaderResourceView* texture, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+    void DrawDissolveBillboard(TextureRef texture, TextureRef noise, TextureRef ramp,
         const DissolveParams& dp, float x, float y, float z, float width, float height, float rotation,
         const XMFLOAT4& color, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));
     // 溶けるシェーダーで、画面の (x, y, w, h)（論理座標）に描く。texture は画面と同じ大きさの絵で、同じ範囲を読む。
     // UI を描いている途中でも呼べるように、必要な設定はこの中で全部する
-    void DrawDissolveScreen(ID3D11ShaderResourceView* texture, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+    void DrawDissolveScreen(TextureRef texture, TextureRef noise, TextureRef ramp,
         const DissolveParams& dp, float x, float y, float w, float h, const XMFLOAT4& color);
     // 動きのブラーで板を描く。位置・大きさ・uv は DrawBillboard と同じ。(blurX, blurZ)＝後ろへ伸ばすワールドの向きと長さ
-    void DrawMotionBlurBillboard(ID3D11ShaderResourceView* texture, float x, float y, float z, float width, float height,
+    void DrawMotionBlurBillboard(TextureRef texture, float x, float y, float z, float width, float height,
         float rotation, const XMFLOAT4& color, const XMFLOAT4& uvRect, float blurX, float blurZ, float strength);
     // エフェクト用シェーダーで、画面いっぱいに1枚描く（Begin～End の間で呼ぶ。奥行きは見ない）
-    void DrawFxScreen(ID3D11ShaderResourceView* shape, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+    void DrawFxScreen(TextureRef shape, TextureRef noise, TextureRef ramp,
         const FxParams& fx, const XMFLOAT4& color);
     // 画面に絵を1枚貼る（x0,y0～x1,y1＝画面の割合。左上が0,0、右下が1,1。はみ出してもよい）。いつものシェーダーで描く。奥行きの設定は変えない
-    void DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color);
+    void DrawScreenImage(TextureRef texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color);
 
     // HPバー用
     static constexpr float DEFAULT_BILLBOARD_PITCH = -60.0f;   // ビルボードの傾き角度（戦闘のカメラが真上寄りの時）
@@ -171,7 +172,7 @@ public:
     bool InitShadowMap(int size = 2048);   // 影用の絵（R32_FLOAT）・その深度・シェーダーを作る。4096 は内蔵GPUで重かった（見た目は同じ）
     void BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize);   // 以降は光のカメラで深さを書く
     void EndShadowPass();                  // 元の画面・カメラへ戻す
-    void DrawShadowCaster(ID3D11ShaderResourceView* texture, float x, float y, float z,
+    void DrawShadowCaster(TextureRef texture, float x, float y, float z,
         float width, float height, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));   // 影を落とす板（光の方へ立てて描く）
     void SetShadowReceive(bool on);        // on の間の DrawTile / DrawTileEx は影を受ける
     void SetShadowStrength(float s) { m_shadowParams.x = s; }

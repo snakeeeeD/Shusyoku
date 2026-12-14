@@ -143,15 +143,7 @@ bool SdfText::Init(ID3D11Device* device, ID3D11DeviceContext* context)
     if (FAILED(device->CreateBuffer(&bd, &init, m_cb.GetAddressOf()))) return false;
 
     // アトラス（1byte の白黒画像。値＝ふちからの距離）
-    D3D11_TEXTURE2D_DESC td = {};
-    td.Width = td.Height = GlyphAtlas::SIZE;
-    td.MipLevels = td.ArraySize = 1;
-    td.Format = DXGI_FORMAT_R8_UNORM;
-    td.SampleDesc.Count = 1;
-    td.Usage = D3D11_USAGE_DEFAULT;
-    td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-    if (FAILED(device->CreateTexture2D(&td, nullptr, m_atlasTex.GetAddressOf()))) return false;
-    if (FAILED(device->CreateShaderResourceView(m_atlasTex.Get(), nullptr, m_atlasSrv.GetAddressOf()))) return false;
+    if (!m_atlasTex.Create(device, GlyphAtlas::SIZE, GlyphAtlas::SIZE, DynamicTexture::Format::R8)) return false;
 
     D3D11_SAMPLER_DESC sd = {};
     sd.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;   // 距離はなめらかに補間できる（SDF が拡大に強い理由）
@@ -274,10 +266,7 @@ void SdfText::PushQuad(const Glyph& g, float penX, float baseline, float k, cons
 void SdfText::UploadAtlas()
 {
     if (!m_atlas.Dirty()) return;
-    const int y0 = m_atlas.DirtyY0(), y1 = m_atlas.DirtyY1();
-    const D3D11_BOX box = { 0, (UINT)y0, 0, (UINT)GlyphAtlas::SIZE, (UINT)y1, 1 };
-    m_context->UpdateSubresource(m_atlasTex.Get(), 0, &box,
-        m_atlas.Pixels() + (size_t)y0 * GlyphAtlas::SIZE, GlyphAtlas::SIZE, 0);
+    m_atlasTex.Upload(m_context, m_atlas.Pixels(), GlyphAtlas::SIZE, m_atlas.DirtyY0(), m_atlas.DirtyY1());
     m_atlas.ClearDirty();
 }
 
@@ -302,7 +291,8 @@ void SdfText::Draw(ID3D11RenderTargetView* target)
     m_context->VSSetShader(m_vs.Get(), nullptr, 0);
     m_context->PSSetShader(m_ps.Get(), nullptr, 0);
     m_context->VSSetConstantBuffers(0, 1, m_cb.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, m_atlasSrv.GetAddressOf());
+    TextureRef atlas = m_atlasTex.Texture();
+    m_context->PSSetShaderResources(0, 1, &atlas);
     m_context->PSSetSamplers(0, 1, m_sampler.GetAddressOf());
     const float factor[4] = {};
     m_context->OMSetBlendState(m_blend.Get(), factor, 0xffffffff);
