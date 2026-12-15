@@ -1,5 +1,13 @@
-﻿#include <windows.h>
+﻿// アプリの入口：SDL3 の「4つの関数」の形（SDL_MAIN_USE_CALLBACKS）
+//   SDL_AppInit（最初に1回）→ SDL_AppEvent（知らせが来るたび）／SDL_AppIterate（1コマに1回）→ SDL_AppQuit（最後に1回）
+//   while でぐるぐる回すのは SDL の役目。Windows では SDL が回し、ブラウザでは「画面を描きかえる時」にブラウザが呼ぶ
+//   （ブラウザは、ゲームが while で回り続けると画面を描けず固まる。だから「1コマ分だけ動いて、すぐ返す」形にしておく）
+#define SDL_MAIN_USE_CALLBACKS 1
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>   // WinMain（Windows）や main（ブラウザ）は SDL が用意して、上の4つを呼ぶ
 #include <string>
+#include <cmath>
+#include <filesystem>
 #include "Game.h"
 #include "DebugLog.h"
 #include "input.h"
@@ -13,12 +21,13 @@
 #ifndef GFX_GL
 #include "Gfx_D3D11.h"   // ImGui（D3D11 版）と録画に、デバイスを渡す（Debug）
 #endif
-#include "Resource.h"
 #include "App.h"
-#include <SDL3/SDL.h>
-#include <cmath>
-#include <filesystem>
 #include "TextConv.h"   // ToWString（exe の場所は UTF-8 で来る）
+#ifdef _WIN32
+#include <windows.h>
+#include "Resource.h"   // 窓のアイコンの番号（GameEngine.rc）
+#pragma comment(lib, "ole32.lib")
+#endif
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
 #include "External/imgui/backends/imgui_impl_sdl3.h"
@@ -30,8 +39,7 @@
 #endif
 #endif
 
-#pragma comment(lib, "ole32.lib")
-
+#ifdef _WIN32
 // ノートPCで、内蔵GPU（Intel）ではなく高性能なGPU（NVIDIA / AMD）を使うようにドライバに頼む印
 // （exe の外から見える変数を置くだけ。ゲームの中では使わない）
 extern "C"
@@ -39,10 +47,13 @@ extern "C"
     __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
     __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 }
+#endif
 
 // グローバル変数
-SDL_Window* g_window = nullptr;   // 窓（SDL3 が作る）
-HWND g_hWnd = nullptr;            // 同じ窓の Windows の番号（録画が使う。D3D11 は Gfx が自分で受け取る）
+SDL_Window* g_window = nullptr;   // 窓（SDL3 が作る。ブラウザでは画面の canvas）
+#ifdef _WIN32
+static HWND g_hWnd = nullptr;     // 同じ窓の Windows の番号（録画が使う。D3D11 は Gfx が自分で受け取る）
+#endif
 
 int g_renderWidth = LOGICAL_WIDTH;
 int g_renderHeight = LOGICAL_HEIGHT;
@@ -51,6 +62,14 @@ Game* g_game = nullptr;
 
 const int SCREEN_WIDTH = 1280;
 const int SCREEN_HEIGHT = 720;
+
+namespace
+{
+    constexpr int WHEEL_STEP = 120;   // ホイール1目盛り（今までの Windows の値にそろえる）
+    double s_freq = 1.0;              // 細かい時計の、1秒あたりの目盛り
+    Uint64 s_prev = 0;                // 前のコマの時刻（細かい時計）
+    bool s_shown = false;             // 窓を見せたか
+}
 
 // 前方宣言
 bool InitWindow();
@@ -72,88 +91,88 @@ static void UseGameDataFolder()
         std::filesystem::current_path(dir, ec);
 }
 
-int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
-    _In_ LPSTR lpCmdLine, _In_ int nCmdShow)
+// 最初に1回：窓・描画・ゲームを用意する（失敗したら SDL が SDL_AppQuit を呼んで終わる）
+SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 {
-    UNREFERENCED_PARAMETER(hInstance);
-    UNREFERENCED_PARAMETER(hPrevInstance);
-    UNREFERENCED_PARAMETER(lpCmdLine);
-    UNREFERENCED_PARAMETER(nCmdShow);
-
+    (void)appstate; (void)argc; (void)argv;
+#ifdef _WIN32
     SetProcessDPIAware();   // 今まで通り（SDL3 より先に決めておく＝窓の大きさの数え方を変えない）
+#endif
     UseGameDataFolder();   // 設定やアセットを読む前に
 
     Settings::Load();
 
     if (!InitWindow())
-        return 0;
+        return SDL_APP_FAILURE;
     Cursor::Load();
 
     if (!InitGraphics())
-    {
-        CleanupDevice();
-        CoUninitialize();
-        return 0;
-    }
+        return SDL_APP_FAILURE;
 
-    // メインループ
-    const double freq = (double)SDL_GetPerformanceFrequency();   // 細かい時計の、1秒あたりの目盛り
-    Uint64 prev = SDL_GetPerformanceCounter();
-
-    bool running = true;
-    bool shown = false;
-    while (running)
-    {
-        // 窓への知らせ（閉じる・ホイールなど）を、たまっている分だけ全部受け取る
-        SDL_Event e;
-        while (SDL_PollEvent(&e))
-        {
-#ifdef _DEBUG
-            ImGui_ImplSDL3_ProcessEvent(&e);
-#endif
-            if (e.type == SDL_EVENT_QUIT) running = false;   // 閉じるボタン・Alt+F4・App::RequestQuit
-            else if (e.type == SDL_EVENT_MOUSE_WHEEL)
-            {
-                const float y = (e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -e.wheel.y : e.wheel.y;
-                Input::SetWheelDelta((int)std::lround(y * WHEEL_DELTA));   // 1目盛り＝120（今までの Windows の値にそろえる）
-            }
-        }
-        if (!running) break;
-
-        PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
-        const Uint64 now = SDL_GetPerformanceCounter();
-        float deltaTime = (float)((now - prev) / freq);
-        prev = now;
-        if (deltaTime > 0.1f) deltaTime = 0.1f;   // ブレークポイントで飛ばないよう上限
-
-        Cursor::Begin();                // このフレームのカーソルは「通常」から
-        if (g_game)
-        {
-            g_game->HandleInput();
-            g_game->Update(deltaTime);
-        }
-        PerfStats::EndPhase(PerfStats::Phase::Update);
-        Render();                       // 描画中に決まるホバーもあるので、反映は描画の後
-        if (!shown) { SDL_ShowWindow(g_window); shown = true; }   // 最初の1コマ（起動ロゴ）を描いてから見せる＝黒い窓を出さない
-        {
-            bool imguiMouse = false;
-#ifdef _DEBUG
-            imguiMouse = ImGui::GetIO().WantCaptureMouse;
-#endif
-            if (imguiMouse) Cursor::Reset();   // ImGui の窓の上は ImGui に任せる
-            else Cursor::Apply();
-        }
-    }
-
-    CleanupDevice();
-    Cursor::Unload();
-    SDL_DestroyWindow(g_window);
-    SDL_Quit();
-    CoUninitialize();
-    return 0;
+    s_freq = (double)SDL_GetPerformanceFrequency();
+    s_prev = SDL_GetPerformanceCounter();
+    return SDL_APP_CONTINUE;
 }
 
-// ゲームを終える：SDL3 に「閉じる」の知らせを送る（メインループが受け取って止まる）
+// 窓への知らせ（閉じる・ホイールなど）が来るたびに1回。SDL が1コマの前に、たまっている分を全部渡してくる
+SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* e)
+{
+    (void)appstate;
+#ifdef _DEBUG
+    ImGui_ImplSDL3_ProcessEvent(e);
+#endif
+    if (e->type == SDL_EVENT_QUIT) return SDL_APP_SUCCESS;   // 閉じるボタン・Alt+F4・App::RequestQuit → SDL_AppQuit へ
+    if (e->type == SDL_EVENT_MOUSE_WHEEL)
+    {
+        const float y = (e->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -e->wheel.y : e->wheel.y;
+        Input::SetWheelDelta((int)std::lround(y * WHEEL_STEP));
+    }
+    return SDL_APP_CONTINUE;
+}
+
+// 1コマ分：動かす → 描く → 見せる（前の while の中身そのまま）
+SDL_AppResult SDL_AppIterate(void* appstate)
+{
+    (void)appstate;
+    PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
+    const Uint64 now = SDL_GetPerformanceCounter();
+    float deltaTime = (float)((now - s_prev) / s_freq);
+    s_prev = now;
+    if (deltaTime > 0.1f) deltaTime = 0.1f;   // ブレークポイントで飛ばないよう上限
+
+    Cursor::Begin();                // このフレームのカーソルは「通常」から
+    if (g_game)
+    {
+        g_game->HandleInput();
+        g_game->Update(deltaTime);
+    }
+    PerfStats::EndPhase(PerfStats::Phase::Update);
+    Render();                       // 描画中に決まるホバーもあるので、反映は描画の後
+    if (!s_shown) { SDL_ShowWindow(g_window); s_shown = true; }   // 最初の1コマ（起動ロゴ）を描いてから見せる＝黒い窓を出さない
+    {
+        bool imguiMouse = false;
+#ifdef _DEBUG
+        imguiMouse = ImGui::GetIO().WantCaptureMouse;
+#endif
+        if (imguiMouse) Cursor::Reset();   // ImGui の窓の上は ImGui に任せる
+        else Cursor::Apply();
+    }
+    return SDL_APP_CONTINUE;
+}
+
+// 最後に1回：後片付け（SDL_Quit は、この後に SDL が呼ぶ）
+void SDL_AppQuit(void* appstate, SDL_AppResult result)
+{
+    (void)appstate; (void)result;
+    CleanupDevice();
+    Cursor::Unload();
+    if (g_window) SDL_DestroyWindow(g_window);
+#ifdef _WIN32
+    CoUninitialize();
+#endif
+}
+
+// ゲームを終える：SDL3 に「閉じる」の知らせを送る（SDL_AppEvent が受け取って止まる）
 void App::RequestQuit()
 {
     SDL_Event e{};
@@ -184,22 +203,26 @@ void SetDisplayMode(DisplayMode mode)
 
 bool InitWindow()
 {
+#ifdef _WIN32
     // タスクバー・Alt+Tab とタイトルバーのアイコン（GameEngine.rc の GameEngine.ico / small.ico）
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, std::to_string(IDI_GAMEENGINE).c_str());
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, std::to_string(IDI_SMALL).c_str());
+#endif
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");   // 窓を前に出すクリックも、そのままゲームのクリックにする（今まで通り）
     if (!SDL_Init(SDL_INIT_VIDEO))
         return false;
 
-    // 隠したまま作って、窓 or ボーダーレスに整える。見せるのは最初の1コマを描いてから（メインループ）
+    // 隠したまま作って、窓 or ボーダーレスに整える。見せるのは最初の1コマを描いてから（SDL_AppIterate）
     g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN | Gfx::PrepareWindow());   // GL 版は GL の印も
     if (!g_window)
         return false;
 
+#ifdef _WIN32
     // Windows の窓の番号（HWND）。録画（Debug）が使う
     g_hWnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(g_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
     if (!g_hWnd)
         return false;
+#endif
 
     ApplyDisplayMode(Settings::Get().displayMode);   // 窓 or ボーダーレス
     return true;
@@ -238,8 +261,9 @@ bool InitGraphics()
     ImGui_ImplDX11_Init(Gfx::NativeDevice(), Gfx::NativeContext());
 #endif
     ImGui::StyleColorsDark();
-    // エディタで日本語（敵の説明文など）を表示するためのフォント
-    if (GetFileAttributesA("C:\\Windows\\Fonts\\meiryo.ttc") != INVALID_FILE_ATTRIBUTES)
+    // エディタで日本語（敵の説明文など）を表示するためのフォント（無い所＝ブラウザなどでは英数字だけ）
+    std::error_code ec;
+    if (std::filesystem::exists("C:\\Windows\\Fonts\\meiryo.ttc", ec))
         ImGui::GetIO().Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\meiryo.ttc", 16.0f);
 #endif
 
@@ -287,20 +311,23 @@ void Render()
     PerfStats::EndPhase(PerfStats::Phase::Draw);
     Gfx::Present();
     PerfStats::EndPhase(PerfStats::Phase::Present);   // GPU が追いついていないと、ここで待たされる
-    FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる）
+    FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる。ブラウザでは待たない）
     PerfStats::EndPhase(PerfStats::Phase::Wait);
 }
 
 void CleanupDevice()
 {
 #ifdef _DEBUG
+    if (ImGui::GetCurrentContext())   // 用意する前に失敗した時は、ImGui は作っていない
+    {
 #ifdef GFX_GL
-    ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplOpenGL3_Shutdown();
 #else
-    ImGui_ImplDX11_Shutdown();
+        ImGui_ImplDX11_Shutdown();
 #endif
-    ImGui_ImplSDL3_Shutdown();
-    ImGui::DestroyContext();
+        ImGui_ImplSDL3_Shutdown();
+        ImGui::DestroyContext();
+    }
 #endif
 
     if (g_game)

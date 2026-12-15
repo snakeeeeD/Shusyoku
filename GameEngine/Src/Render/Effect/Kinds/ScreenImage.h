@@ -1,41 +1,41 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ‰æ–Ê‚ÉŠG‚ğ1–‡“\‚Á‚ÄAŒˆ‚ß‚½Š‚©‚ç“®‚©‚µ‚Ä~‚ß‚éí—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "parts" ‚Ì "type": "screenImage"jB
-// ˆÊ’u‚Í‰æ–Ê‚ÌŠ„‡i¶ã0,0`‰E‰º1,1jBo‚·êŠiPlay ‚Ì x, y, zj‚Íg‚í‚È‚¢B‚Ü‚é‚Ì‚İ‚ÌŠ{i‰æ–Ê‚Ìã‰º‚©‚ç”—‚éj‚È‚Ç
+// ç”»é¢ã«çµµã‚’1æšè²¼ã£ã¦ã€æ±ºã‚ãŸæ‰€ã‹ã‚‰å‹•ã‹ã—ã¦æ­¢ã‚ã‚‹ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "parts" ã® "type": "screenImage"ï¼‰ã€‚
+// ä½ç½®ã¯ç”»é¢ã®å‰²åˆï¼ˆå·¦ä¸Š0,0ï½å³ä¸‹1,1ï¼‰ã€‚å‡ºã™å ´æ‰€ï¼ˆPlay ã® x, y, zï¼‰ã¯ä½¿ã‚ãªã„ã€‚ã¾ã‚‹ã®ã¿ã®é¡ï¼ˆç”»é¢ã®ä¸Šä¸‹ã‹ã‚‰è¿«ã‚‹ï¼‰ãªã©
 struct ScreenImageDef : EffectPartDef
 {
-    std::string texture;               // ŠGitextures.json ‚ÌƒL[j
-    XMFLOAT4 rect = { 0, 0, 1, 1 };    // ~‚Ü‚éŠix0, y0, x1, y1B‰æ–Ê‚ÌŠ„‡B‚Í‚İo‚µ‚Ä‚à‚æ‚¢j
-    XMFLOAT2 from = { 0, 0 };          // “®‚«n‚ß‚Ì‚¸‚êi‰æ–Ê‚ÌŠ„‡B~‚Ü‚éŠ‚©‚ç‚±‚ê‚¾‚¯‚¸‚ê‚½Š‚©‚ç“®‚­B0,0“®‚©‚È‚¢j
-    float delay = 0.0f;                // o‚é‚Ü‚Å‚Ì•b”
-    float moveTime = 0.0f;             // ~‚Ü‚éŠ‚Ü‚Å“®‚­•b”
-    float ease = 1.0f;                 // “®‚«•ûi1ˆê’è‚Ì‘¬‚³B‘å‚«‚¢‚Ù‚ÇAÅ‰‚ä‚Á‚­‚è¨ÅŒã‚Éˆê‹C‚Éj
-    float life = 1.0f;                 // o‚Ä‚©‚çÁ‚¦‚é‚Ü‚Å‚Ì•b”idelay ‚ÌŒã‚©‚ç”‚¦‚éj
-    float fadeIn = 0.0f;               // o‚¾‚µ‚É”Z‚­‚È‚é•b”
-    float fadeOut = 0.0f;              // ÅŒã‚É”–‚­‚È‚é•b”
+    std::string texture;               // çµµï¼ˆtextures.json ã®ã‚­ãƒ¼ï¼‰
+    XMFLOAT4 rect = { 0, 0, 1, 1 };    // æ­¢ã¾ã‚‹æ‰€ï¼ˆx0, y0, x1, y1ã€‚ç”»é¢ã®å‰²åˆã€‚ã¯ã¿å‡ºã—ã¦ã‚‚ã‚ˆã„ï¼‰
+    XMFLOAT2 from = { 0, 0 };          // å‹•ãå§‹ã‚ã®ãšã‚Œï¼ˆç”»é¢ã®å‰²åˆã€‚æ­¢ã¾ã‚‹æ‰€ã‹ã‚‰ã“ã‚Œã ã‘ãšã‚ŒãŸæ‰€ã‹ã‚‰å‹•ãã€‚0,0ï¼å‹•ã‹ãªã„ï¼‰
+    float delay = 0.0f;                // å‡ºã‚‹ã¾ã§ã®ç§’æ•°
+    float moveTime = 0.0f;             // æ­¢ã¾ã‚‹æ‰€ã¾ã§å‹•ãç§’æ•°
+    float ease = 1.0f;                 // å‹•ãæ–¹ï¼ˆ1ï¼ä¸€å®šã®é€Ÿã•ã€‚å¤§ãã„ã»ã©ã€æœ€åˆã‚†ã£ãã‚Šâ†’æœ€å¾Œã«ä¸€æ°—ã«ï¼‰
+    float life = 1.0f;                 // å‡ºã¦ã‹ã‚‰æ¶ˆãˆã‚‹ã¾ã§ã®ç§’æ•°ï¼ˆdelay ã®å¾Œã‹ã‚‰æ•°ãˆã‚‹ï¼‰
+    float fadeIn = 0.0f;               // å‡ºã ã—ã«æ¿ƒããªã‚‹ç§’æ•°
+    float fadeOut = 0.0f;              // æœ€å¾Œã«è–„ããªã‚‹ç§’æ•°
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    bool additive = false;             // ‰ÁZ‡¬‚ÅŒõ‚ç‚¹‚é
-    bool overUI = false;               // true ‚È‚ç UIE‘Ñ‚æ‚èã‚É•`‚­i‚Ü‚é‚Ì‚İ‚ÌŠ{‚È‚ÇjBfalse ‚È‚ç3D‚ÌãEUI‚Ì‰º
+    bool additive = false;             // åŠ ç®—åˆæˆã§å…‰ã‚‰ã›ã‚‹
+    bool overUI = false;               // true ãªã‚‰ UIãƒ»å¸¯ã‚ˆã‚Šä¸Šã«æãï¼ˆã¾ã‚‹ã®ã¿ã®é¡ãªã©ï¼‰ã€‚false ãªã‚‰3Dã®ä¸Šãƒ»UIã®ä¸‹
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚é‰æ–Ê‚ÌŠG1–‡
+// å‡ºã¦ã„ã‚‹ç”»é¢ã®çµµ1æš
 class ScreenImage : public EffectPart
 {
 public:
     ScreenImage(const ScreenImageDef& def, const SpawnAt& at);
     void Update(float dt) override { m_elapsed += dt; }
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ‰æ–Ê‚Ì‡”Ô‚Å‚¾‚¯•`‚­i3D‚ÌãEUI‚Ì‰ºj
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // ç”»é¢ã®é †ç•ªã§ã ã‘æãï¼ˆ3Dã®ä¸Šãƒ»UIã®ä¸‹ï¼‰
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    const ScreenImageDef& m_def;         // ˆÊ’uEõ–½‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    const ScreenImageDef& m_def;         // ä½ç½®ãƒ»å¯¿å‘½ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
-    float m_elapsed = 0.0f;              // ƒ}ƒCƒiƒX‚ÌŠÔ‚Í‘Ò‚¿idelayj
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
+    float m_elapsed = 0.0f;              // ãƒã‚¤ãƒŠã‚¹ã®é–“ã¯å¾…ã¡ï¼ˆdelayï¼‰
 };

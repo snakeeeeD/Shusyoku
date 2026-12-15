@@ -1,4 +1,4 @@
-#include "EffectManager.h"
+ï»¿#include "EffectManager.h"
 #include "EffectDataBase.h"
 #include "Renderer3D.h"
 #include "ScreenShake.h"
@@ -27,7 +27,7 @@ int EffectManager::PlayAround(const std::string& id, float x, float y, float z, 
 
 int EffectManager::PlayFrom(const std::string& id, const XMFLOAT3& from, const XMFLOAT3& to, float delay)
 {
-    if (delay > 0.0f)   // ŠÔ·F—\–ñ‚µ‚ÄAŠÔ‚ª—ˆ‚½‚ç”ò‚Î‚·
+    if (delay > 0.0f)   // æ™‚é–“å·®ï¼šäºˆç´„ã—ã¦ã€æ™‚é–“ãŒæ¥ãŸã‚‰é£›ã°ã™
     {
         PendingPlay p{ id, to.x, to.y, to.z, 0.0f, XMFLOAT4(1, 1, 1, 1), 1.0f, delay };
         p.hasFrom = true; p.from = from;
@@ -42,18 +42,18 @@ int EffectManager::PlayFrom(const std::string& id, const XMFLOAT3& from, const X
     return handle;
 }
 
-// •”•i‚ğ‘S•”o‚·iPlay ‚Æ PlayFrom ‚Ì‹¤’Ê•”•ªj
+// éƒ¨å“ã‚’å…¨éƒ¨å‡ºã™ï¼ˆPlay ã¨ PlayFrom ã®å…±é€šéƒ¨åˆ†ï¼‰
 void EffectManager::SpawnParts(const std::string& id, SpawnAt at, int handle)
 {
     const EffectDef* def = EffectDataBase::Get(id);
     if (!def) return;
-    Se::Play(def->PickSe());   // effects.json ‚Ì "se"iŠÔ·‚Ì‚Æ‚«‚ÍAo‚é‚Æ‚«‚É–Â‚éŒ©‚½–Ú‚Æ“¯j
+    Se::Play(def->PickSe());   // effects.json ã® "se"ï¼ˆæ™‚é–“å·®ã®ã¨ãã¯ã€å‡ºã‚‹ã¨ãã«é³´ã‚‹ï¼è¦‹ãŸç›®ã¨åŒæ™‚ï¼‰
     if (def->shake > 0.0f) ScreenShake::Add(def->shake);
-    if (def->light[5] > 0.0f)   // ˆêu‚ÌŒõieffects.json ‚Ì "light"j
+    if (def->light[5] > 0.0f)   // ä¸€ç¬ã®å…‰ï¼ˆeffects.json ã® "light"ï¼‰
         s_lights.push_back({ XMFLOAT3(at.x, at.y, at.z), def->light[0], def->light[1], def->light[2], def->light[3], def->light[4], def->light[5], 0.0f });
 
-    at.mirror = def->randomSide && (rand() & 1);   // ¶‰E‚Í1‰ñ‚¾‚¯Œˆ‚ß‚ÄA‘S•”‚Ì•”•i‚É“¯‚¶Œü‚«‚ğ“n‚·
-    for (auto& partDef : def->parts)   // í—Ş‚ğ‹C‚É‚¹‚¸Aƒf[ƒ^‚Éuo‚µ‚Äv‚Æ—Š‚Ş
+    at.mirror = def->randomSide && (rand() & 1);   // å·¦å³ã¯1å›ã ã‘æ±ºã‚ã¦ã€å…¨éƒ¨ã®éƒ¨å“ã«åŒã˜å‘ãã‚’æ¸¡ã™
+    for (auto& partDef : def->parts)   // ç¨®é¡ã‚’æ°—ã«ã›ãšã€ãƒ‡ãƒ¼ã‚¿ã«ã€Œå‡ºã—ã¦ã€ã¨é ¼ã‚€
     {
         std::unique_ptr<EffectPart> part = partDef->Spawn(at);
         part->handle = handle;
@@ -61,7 +61,7 @@ void EffectManager::SpawnParts(const std::string& id, SpawnAt at, int handle)
         s_parts.push_back(std::move(part));
     }
     if (!def->then.empty())
-        Play(def->then, at.x, at.y, at.z, at.rot, def->thenDelay, at.tint, at.scale);   // ’…’eŒã‚É˜A½i”ò‚Ñn‚ß‚Í“n‚³‚È‚¢j
+        Play(def->then, at.x, at.y, at.z, at.rot, def->thenDelay, at.tint, at.scale);   // ç€å¼¾å¾Œã«é€£é–ï¼ˆé£›ã³å§‹ã‚ã¯æ¸¡ã•ãªã„ï¼‰
 }
 
 void EffectManager::Stop(int handle, float fadeSec)
@@ -80,9 +80,9 @@ void EffectManager::SetEnds(int handle, const XMFLOAT3& from, const XMFLOAT3& to
 
 void EffectManager::Update(float dt)
 {
-    for (auto& l : s_lights) l.age += dt;   // ˆêu‚ÌŒõFŠÔ‚ª—ˆ‚½‚çÁ‚·
+    for (auto& l : s_lights) l.age += dt;   // ä¸€ç¬ã®å…‰ï¼šæ™‚é–“ãŒæ¥ãŸã‚‰æ¶ˆã™
     s_lights.erase(std::remove_if(s_lights.begin(), s_lights.end(), [](const FlashLight& l) { return l.age >= l.time; }), s_lights.end());
-    for (size_t i = 0; i < s_pending.size(); )   // ŠÔ·‚Ì—\–ñFŠÔ‚ª—ˆ‚½‚ço‚·
+    for (size_t i = 0; i < s_pending.size(); )   // æ™‚é–“å·®ã®äºˆç´„ï¼šæ™‚é–“ãŒæ¥ãŸã‚‰å‡ºã™
     {
         s_pending[i].delay -= dt;
         if (s_pending[i].delay <= 0.0f)
@@ -94,7 +94,7 @@ void EffectManager::Update(float dt)
         }
         else ++i;
     }
-    for (size_t i = 0, n = s_parts.size(); i < n; ++i)   // ”Ô†‚Å‰ñ‚·FUpdate ‚Ì’†‚©‚ç Play ‚µ‚Ä‚æ‚¢i‘‚¦‚½‰‰o‚ÍŸ‚ÌƒtƒŒ[ƒ€‚©‚ç“®‚­j
+    for (size_t i = 0, n = s_parts.size(); i < n; ++i)   // ç•ªå·ã§å›ã™ï¼šUpdate ã®ä¸­ã‹ã‚‰ Play ã—ã¦ã‚ˆã„ï¼ˆå¢—ãˆãŸæ¼”å‡ºã¯æ¬¡ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã‹ã‚‰å‹•ãï¼‰
         s_parts[i]->Update(dt);
     s_parts.erase(std::remove_if(s_parts.begin(), s_parts.end(),
         [](const std::unique_ptr<EffectPart>& p) { return p->IsDone(); }), s_parts.end());
@@ -102,15 +102,15 @@ void EffectManager::Update(float dt)
 
 void EffectManager::Draw(Renderer3D* r, EffectLayer layer)
 {
-    XMMATRIX inv = XMMatrixInverse(nullptr, r->GetViewMatrix());   // ‹tƒrƒ…[ƒJƒƒ‰‚Ìp¨
+    XMMATRIX inv = XMMatrixInverse(nullptr, r->GetViewMatrix());   // é€†ãƒ“ãƒ¥ãƒ¼ï¼ã‚«ãƒ¡ãƒ©ã®å§¿å‹¢
     XMStoreFloat3(&s_cam.camRight, inv.r[0]);
     XMStoreFloat3(&s_cam.camUp, inv.r[1]);
     XMStoreFloat3(&s_cam.camFwd, inv.r[2]);
     XMStoreFloat3(&s_cam.camPos, inv.r[3]);
     s_cam.hasCam = true;
-    r->SetDepthEnabled(false);   // ‰‰o‚Í‰œs‚«‚Å‰B‚µ‡‚í‚È‚¢i‘OŒã‚Í•`‚­‡”Ô‚Æ‘w‚ÅŒˆ‚ß‚éjBí—Ş‚²‚Æ‚ÉØ‚è‘Ö‚¦‚È‚¢
-    const float glow = (layer == EffectLayer::Screen) ? 1.0f : s_glow;   // ‰æ–Ê‚¢‚Á‚Ï‚¢‚Ì‰‰oiá‹C‚È‚Çj‚ÍŒõ‚ç‚¹‚È‚¢
-    for (auto& p : s_parts)   // ‚Ç‚Ì‡”Ô‚Å‰½‚ğ•`‚­‚©‚ÍAí—Ş‚ªŒˆ‚ß‚é
+    r->SetDepthEnabled(false);   // æ¼”å‡ºã¯å¥¥è¡Œãã§éš ã—åˆã‚ãªã„ï¼ˆå‰å¾Œã¯æãé †ç•ªã¨å±¤ã§æ±ºã‚ã‚‹ï¼‰ã€‚ç¨®é¡ã”ã¨ã«åˆ‡ã‚Šæ›¿ãˆãªã„
+    const float glow = (layer == EffectLayer::Screen) ? 1.0f : s_glow;   // ç”»é¢ã„ã£ã±ã„ã®æ¼”å‡ºï¼ˆç˜´æ°—ãªã©ï¼‰ã¯å…‰ã‚‰ã›ãªã„
+    for (auto& p : s_parts)   // ã©ã®é †ç•ªã§ä½•ã‚’æãã‹ã¯ã€ç¨®é¡ãŒæ±ºã‚ã‚‹
     {
         r->SetEmissive(1.0f + (glow - 1.0f) * p->glow);
         p->Draw(r, layer);
@@ -125,7 +125,7 @@ void EffectManager::Clear()
     s_pending.clear();
 }
 
-// ¡Œõ‚Á‚Ä‚¢‚éƒGƒtƒFƒNƒg‚ÌŒõBˆêu‚Å–¾‚é‚­‚È‚èi0.03•bjAc‚è‚ÌŠÔ‚Å‚È‚ß‚ç‚©‚ÉÁ‚¦‚é
+// ä»Šå…‰ã£ã¦ã„ã‚‹ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®å…‰ã€‚ä¸€ç¬ã§æ˜ã‚‹ããªã‚Šï¼ˆ0.03ç§’ï¼‰ã€æ®‹ã‚Šã®æ™‚é–“ã§ãªã‚ã‚‰ã‹ã«æ¶ˆãˆã‚‹
 int EffectManager::CollectLights(XMFLOAT4* pos, XMFLOAT4* col, int max)
 {
     int n = 0;

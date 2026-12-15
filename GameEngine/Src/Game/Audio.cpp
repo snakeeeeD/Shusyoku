@@ -1,36 +1,37 @@
-#include "Audio.h"
+ï»¿#include "Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <unordered_map>
+#include <vector>
 
-#pragma warning(push, 0)   // ŠO•”ƒ‰ƒCƒuƒ‰ƒŠ‚ÌŒx‚Ío‚³‚È‚¢i’†g‚ÍG‚ç‚È‚¢j
+#pragma warning(push, 0)   // å¤–éƒ¨ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®è­¦å‘Šã¯å‡ºã•ãªã„ï¼ˆä¸­èº«ã¯è§¦ã‚‰ãªã„ï¼‰
 #define MINIAUDIO_IMPLEMENTATION
 #include "External/miniaudio/miniaudio.h"
 #pragma warning(pop)
 
-static const int SE_VOICES = 10;   // “¯‚¶SE‚ğ“¯‚É‰½ŒÂ‚Ü‚Åd‚Ë‚é‚©
+static const int SE_VOICES = 10;   // åŒã˜SEã‚’åŒæ™‚ã«ä½•å€‹ã¾ã§é‡ã­ã‚‹ã‹
 struct SeVoicePool { std::vector<ma_sound*> voices; int next = 0; };
 static std::unordered_map<std::string, SeVoicePool> g_seCache;
 static std::unordered_map<std::string, float> g_seVol;
-static std::unordered_map<std::string, float> g_bgmVolMap;   // ‹È‚²‚Æ‚Ì”{—¦
+static std::unordered_map<std::string, float> g_bgmVolMap;   // æ›²ã”ã¨ã®å€ç‡
 
 static ma_engine g_engine;
 static ma_sound  g_bgm;
 static bool g_inited = false, g_bgmActive = false;
-static bool g_bgmFading = false;   // Á‚¦‚Ä‚¢‚­“r’†EÁ‚¦‚½iFadeOutBGMj
+static bool g_bgmFading = false;   // æ¶ˆãˆã¦ã„ãé€”ä¸­ãƒ»æ¶ˆãˆãŸï¼ˆFadeOutBGMï¼‰
 static std::string g_bgmPath;
 static float g_bgmVol = 0.5f;
 static float g_seMaster = 1.0f;
 
-// oŒû‚ÌƒŠƒ~ƒbƒ^[FãŒÀ‚ğ’´‚¦‚»‚¤‚È‚¾‚¯A‘S‘Ì‚Ì‰¹—Ê‚ğ‚·‚Î‚â‚­‰º‚°‚ÄA”gŒ`‚ª‚Â‚Ô‚ê‚éi‚¿‚è‚¿‚è‚·‚éj‚Ì‚ğ–h‚®B
-// ’´‚¦‚È‚¢‚Í‰½‚à‚µ‚È‚¢i‰¹‚Í‚»‚Ì‚Ü‚ÜjBƒI[ƒfƒBƒI‚ÌƒXƒŒƒbƒh‚©‚çŒÄ‚Î‚ê‚é‚Ì‚ÅAƒƒ‚ƒŠ‚ÌŠm•Û‚âƒƒbƒN‚Í‚µ‚È‚¢
+// å‡ºå£ã®ãƒªãƒŸãƒƒã‚¿ãƒ¼ï¼šä¸Šé™ã‚’è¶…ãˆãã†ãªæ™‚ã ã‘ã€å…¨ä½“ã®éŸ³é‡ã‚’ã™ã°ã‚„ãä¸‹ã’ã¦ã€æ³¢å½¢ãŒã¤ã¶ã‚Œã‚‹ï¼ˆã¡ã‚Šã¡ã‚Šã™ã‚‹ï¼‰ã®ã‚’é˜²ãã€‚
+// è¶…ãˆãªã„æ™‚ã¯ä½•ã‚‚ã—ãªã„ï¼ˆéŸ³ã¯ãã®ã¾ã¾ï¼‰ã€‚ã‚ªãƒ¼ãƒ‡ã‚£ã‚ªã®ã‚¹ãƒ¬ãƒƒãƒ‰ã‹ã‚‰å‘¼ã°ã‚Œã‚‹ã®ã§ã€ãƒ¡ãƒ¢ãƒªã®ç¢ºä¿ã‚„ãƒ­ãƒƒã‚¯ã¯ã—ãªã„
 static void LimitOutput(void* user, float* frames, ma_uint64 frameCount)
 {
     static float s_gain = 1.0f;
-    const float CEIL = 0.92f;                 // ‚±‚±‚ğ’´‚¦‚³‚¹‚È‚¢
+    const float CEIL = 0.92f;                 // ã“ã“ã‚’è¶…ãˆã•ã›ãªã„
     ma_engine* engine = (ma_engine*)user;
     const ma_uint32 ch = ma_engine_get_channels(engine);
-    const float release = 1.0f / (0.25f * (float)ma_engine_get_sample_rate(engine));   // 0.25•b‚©‚¯‚ÄŒ³‚Ì‰¹—Ê‚Ö–ß‚·
+    const float release = 1.0f / (0.25f * (float)ma_engine_get_sample_rate(engine));   // 0.25ç§’ã‹ã‘ã¦å…ƒã®éŸ³é‡ã¸æˆ»ã™
     for (ma_uint64 i = 0; i < frameCount; i++, frames += ch)
     {
         float pk = 0.0f;
@@ -44,8 +45,8 @@ static void LimitOutput(void* user, float* frames, ma_uint64 frameCount)
 bool Audio::Init()
 {
     ma_engine_config cfg = ma_engine_config_init();
-    cfg.sampleRate = 48000;                    // ‰¹‚Ìƒtƒ@ƒCƒ‹‚Æ“¯‚¶ü”g”i•ÏŠ·‚Ì‚´‚ç‚Â‚«‚ğo‚³‚È‚¢j
-    cfg.onProcess = LimitOutput;               // oŒû‚ÌƒŠƒ~ƒbƒ^[
+    cfg.sampleRate = 48000;                    // éŸ³ã®ãƒ•ã‚¡ã‚¤ãƒ«ã¨åŒã˜å‘¨æ³¢æ•°ï¼ˆå¤‰æ›ã®ã–ã‚‰ã¤ãã‚’å‡ºã•ãªã„ï¼‰
+    cfg.onProcess = LimitOutput;               // å‡ºå£ã®ãƒªãƒŸãƒƒã‚¿ãƒ¼
     cfg.pProcessUserData = &g_engine;
     if (ma_engine_init(&cfg, &g_engine) != MA_SUCCESS) return false;
     g_inited = true; return true;
@@ -78,12 +79,12 @@ void Audio::PlaySE(const std::string& path, float volume)
     }
     const int n = (int)pool.voices.size();
     ma_sound* s = nullptr;
-    for (int k = 0; k < n && !s; k++)   // ‹ó‚¢‚Ä‚¢‚éº‚ğ’T‚·
+    for (int k = 0; k < n && !s; k++)   // ç©ºã„ã¦ã„ã‚‹å£°ã‚’æ¢ã™
     {
         ma_sound* c = pool.voices[(pool.next + k) % n];
         if (!ma_sound_is_playing(c) || ma_sound_at_end(c)) { s = c; pool.next = (pool.next + k + 1) % n; }
     }
-    if (!s) return;   // ‘S•”–Â‚Á‚Ä‚¢‚éF“r’†‚Ì‰¹‚ğØ‚Á‚Ä–Â‚ç‚µ’¼‚·‚Æu‚Õ‚Â‚Áv‚Æ‚È‚é‚Ì‚ÅA¡‰ñ‚Í–Â‚ç‚³‚È‚¢
+    if (!s) return;   // å…¨éƒ¨é³´ã£ã¦ã„ã‚‹ï¼šé€”ä¸­ã®éŸ³ã‚’åˆ‡ã£ã¦é³´ã‚‰ã—ç›´ã™ã¨ã€Œã·ã¤ã£ã€ã¨ãªã‚‹ã®ã§ã€ä»Šå›ã¯é³´ã‚‰ã•ãªã„
 
     float v = (g_seVol.count(path) ? g_seVol[path] : 1.0f) * g_seMaster * volume;
     ma_sound_set_volume(s, v);
@@ -94,7 +95,7 @@ void Audio::PlaySE(const std::string& path, float volume)
 void Audio::PlayBGM(const std::string& path, float volume)
 {
     if (!g_inited) return;
-    if (g_bgmActive && g_bgmPath == path && !g_bgmFading) return;                        // “¯‚¶BGM‚È‚çŒp‘±
+    if (g_bgmActive && g_bgmPath == path && !g_bgmFading) return;                        // åŒã˜BGMãªã‚‰ç¶™ç¶š
     if (g_bgmActive) { ma_sound_uninit(&g_bgm); g_bgmActive = false; }
     if (ma_sound_init_from_file(&g_engine, path.c_str(), MA_SOUND_FLAG_STREAM, NULL, NULL, &g_bgm) != MA_SUCCESS) return;
     float tv = g_bgmVolMap.count(path) ? g_bgmVolMap[path] : 1.0f;
@@ -106,7 +107,7 @@ void Audio::PlayBGM(const std::string& path, float volume)
 void Audio::FadeOutBGM(float seconds)
 {
     if (!g_bgmActive || g_bgmFading) return;
-    ma_sound_set_fade_in_milliseconds(&g_bgm, -1.0f, 0.0f, (ma_uint64)(seconds * 1000.0f));   // -1¡‚Ì‘å‚«‚³‚©‚ç
+    ma_sound_set_fade_in_milliseconds(&g_bgm, -1.0f, 0.0f, (ma_uint64)(seconds * 1000.0f));   // -1ï¼ä»Šã®å¤§ãã•ã‹ã‚‰
     g_bgmFading = true;
 }
 void Audio::StopBGM()

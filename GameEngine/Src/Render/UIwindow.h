@@ -1,8 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include "SpriteRenderer.h"
 #include "TextureManager.h"
 #include <DirectXMath.h>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 class UiWindow
 {
@@ -13,7 +13,7 @@ public:
     {
         using namespace DirectX;
         TextureRef tex = TextureManager::Get("ui_window");
-        if (!tex)   // –¢ƒ[ƒhƒtƒH[ƒ‹ƒoƒbƒN
+        if (!tex)   // æœªãƒ­ãƒ¼ãƒ‰æ™‚ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯
         {
             sr->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(0.09f, 0.10f, 0.16f, 0.95f));
             return;
@@ -41,7 +41,7 @@ public:
         sr->DrawSprite(white, x + 6, y + 6, w - 12, h - 12, 0.0f, color);
     }
 
-    // ˜gü‚¾‚¯i‘I‘ğ’†EƒXƒ|ƒbƒgƒ‰ƒCƒg‚Ì‹­’²j
+    // æ ç·šã ã‘ï¼ˆé¸æŠä¸­ãƒ»ã‚¹ãƒãƒƒãƒˆãƒ©ã‚¤ãƒˆã®å¼·èª¿ï¼‰
     static void Frame(SpriteRenderer* sr, TextureRef white,
         float x, float y, float w, float h, const DirectX::XMFLOAT4& c, float t = 3.0f)
     {

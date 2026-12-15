@@ -23,11 +23,12 @@ namespace
 	constexpr float NAME_GAP    = 1.0f;    // 文字の間（足す分）
 
 	// 時間（秒）
-	constexpr float FADE_IN = 0.6f;                      // ロゴがゆっくり出る（出し終わってから読み込みを始める）
-	constexpr float SHINE_AT = 0.05f, SHINE_DUR = 0.25f; // 読み込みが終わってから：光が顎を奥から先へ走る（キラー）
+	constexpr float FADE_IN = 0.6f;                      // ロゴがゆっくり出る
+	constexpr float SHINE_AT = 0.05f, SHINE_DUR = 0.25f; // ロゴが出きってから：光が顎を奥から先へ走る（キラー）
 	constexpr float LETTER_FADE = 0.1f;                  // 光が通ってから、文字が出きるまで
 	constexpr float STAR_AT = 0.3f, STAR_DUR = 0.6f;     // 顎の先で星（ん）
-	constexpr float OUT_AT = 1.6f, OUT_DUR = 0.5f;       // 暗転してタイトルへ
+	constexpr float LOAD_AT = STAR_AT + STAR_DUR;        // 星が終わったら読み込みを始める（動いている間は読まない＝カクつきを見せない）
+	constexpr float OUT_AT = 1.6f, OUT_DUR = 0.5f;       // 暗転してタイトルへ（読み込みが終わるまでは、この手前で名前を出したまま待つ）
 
 	// 光
 	constexpr float SHINE_SIZE = 90.0f;    // 先頭の光の大きさ
@@ -115,18 +116,19 @@ void Splash::Update(float deltaTime, bool loaded)
 {
 	deltaTime = (std::min)(deltaTime, 1.0f / 30.0f);   // 読み込みで長く止まったコマの後でも、動きを飛ばさない
 	m_in += deltaTime;
-	if (!loaded) return;
+	if (m_in < FADE_IN) return;   // ロゴが出きるまでは光らせない
 	m_t = (m_t < 0.0f) ? (m_skip ? OUT_AT : 0.0f) : m_t + deltaTime;   // 飛ばされていたら、光らせずに暗転から
+	if (!loaded) m_t = (std::min)(m_t, OUT_AT);   // 読み込み中は暗転の手前で待つ（光・名前・星は出し終わっている）
 }
 
 void Splash::Skip()
 {
 	m_skip = true;                                  // 読み込み中なら、終わりしだい暗転へ
-	m_in = (std::max)(m_in, FADE_IN);               // ロゴは出しきる（すぐ読み込みを始める）
+	m_in = (std::max)(m_in, FADE_IN);               // ロゴは出しきる
 	if (m_t >= 0.0f && m_t < OUT_AT) m_t = OUT_AT;
 }
 
-bool Splash::ReadyToLoad() const { return m_in >= FADE_IN; }
+bool Splash::ReadyToLoad() const { return m_skip || m_t >= LOAD_AT; }   // 星が終わった（飛ばされたら、すぐ）
 bool Splash::Finished() const { return m_t >= OUT_AT + OUT_DUR; }
 
 void Splash::Draw(SpriteRenderer* sprite, TextRenderer* text) const
@@ -134,7 +136,7 @@ void Splash::Draw(SpriteRenderer* sprite, TextRenderer* text) const
 	if (m_shine.empty()) return;
 	const TextureRef white = TextureManager::Get("white");
 	const TextureRef dot = TextureManager::Get("fx_softdot");
-	const float t = m_t;   // 読み込みが終わってからの時間（-1＝まだ）
+	const float t = m_t;   // ロゴが出きってからの時間（-1＝まだ）
 
 	sprite->Begin();
 	sprite->DrawSprite(white, 0, 0, SCREEN_W, SCREEN_H, 0.0f, XMFLOAT4(0, 0, 0, 1));   // 黒地

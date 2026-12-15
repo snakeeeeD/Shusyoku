@@ -1,13 +1,13 @@
-#pragma once
+ï»¿#pragma once
 #include "CardType.h"
 #include "CardData.h"
 #include "EnemyAction.h"
 #include "BuffType.h"
 #include "GridMap.h"
 #include <string>
-#include "TextConv.h"   // ToWStringiUTF-8 ¨ ƒƒCƒh•¶šj
+#include "TextConv.h"   // ToWStringï¼ˆUTF-8 â†’ ãƒ¯ã‚¤ãƒ‰æ–‡å­—ï¼‰
 
-// •¶š—ñ‚©‚çRangeType‚É•ÏŠ·
+// æ–‡å­—åˆ—ã‹ã‚‰RangeTypeã«å¤‰æ›
 inline RangeType StringToRangeType(const std::string& str)
 {
     if (str == "Adjacent") return RangeType::Adjacent;
@@ -26,7 +26,7 @@ inline RangeType StringToRangeType(const std::string& str)
     return RangeType::None;
 }
 
-// •¶š—ñ‚©‚çCardType‚É•ÏŠ·
+// æ–‡å­—åˆ—ã‹ã‚‰CardTypeã«å¤‰æ›
 inline CardType StringToCardType(const std::string& str)
 {
     if (str == "Attack") return CardType::Attack;
@@ -82,7 +82,7 @@ inline CardEffectType StringToCardEffectType(const std::string& str)
 
 inline BuffType StringToBuffType(const std::string& str)
 {
-    // ƒoƒt
+    // ãƒãƒ•
     if (str == "AttackUp")    return BuffType::AttackUp;
     if (str == "RangeUp") return BuffType::RangeUp;
     if (str == "DefenseUp")   return BuffType::DefenseUp;
@@ -93,7 +93,7 @@ inline BuffType StringToBuffType(const std::string& str)
     if (str == "Charge")      return BuffType::Charge;
     if (str == "HitAndRun")   return BuffType::HitAndRun;
     if (str == "Reposition")  return BuffType::Reposition;
-    // ƒfƒoƒt
+    // ãƒ‡ãƒãƒ•
     if (str == "AttackDown")  return BuffType::AttackDown;
     if (str == "Weak")        return BuffType::Weak;
     if (str == "DefenseDown") return BuffType::DefenseDown;

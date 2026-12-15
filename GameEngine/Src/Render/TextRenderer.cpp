@@ -1,15 +1,15 @@
-#include "TextRenderer.h"
+ï»¿#include "TextRenderer.h"
 #include "PerfStats.h"
-#include "DWriteText.h"   // ‘O‚Ì•`‚«•ûiDirectWriteBD3D11 ”Å‚¾‚¯j
+#include "DWriteText.h"   // å‰ã®æãæ–¹ï¼ˆDirectWriteã€‚D3D11 ç‰ˆã ã‘ï¼‰
 
 TextRenderer::TextRenderer() {}
 
-// SDF ‚Ì•`‚«èiƒAƒgƒ‰ƒXEƒVƒF[ƒ_[j‚Í1‚Â‚¾‚¯ì‚èA‘S•”‚Ì TextRenderer ‚Åg‚¢‰ñ‚·
-//   TextRenderer ‚Íê–Ê‚²‚Æ‚Éì‚è’¼‚³‚ê‚é‚Ì‚ÅAŠe©‚Å‚Â‚ÆAê–Ê‚ª•Ï‚í‚é‚½‚Ñ‚É
-//   ƒtƒHƒ“ƒg‚Ì“Ç‚İ‚İEƒVƒF[ƒ_[‚ÌƒRƒ“ƒpƒCƒ‹Eš‚ÌŒ`‚Ã‚­‚è‚ğ‚â‚è’¼‚µ‚Ä‚µ‚Ü‚¤
+// SDF ã®æãæ‰‹ï¼ˆã‚¢ãƒˆãƒ©ã‚¹ãƒ»ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼‰ã¯1ã¤ã ã‘ä½œã‚Šã€å…¨éƒ¨ã® TextRenderer ã§ä½¿ã„å›ã™
+//   TextRenderer ã¯å ´é¢ã”ã¨ã«ä½œã‚Šç›´ã•ã‚Œã‚‹ã®ã§ã€å„è‡ªã§æŒã¤ã¨ã€å ´é¢ãŒå¤‰ã‚ã‚‹ãŸã³ã«
+//   ãƒ•ã‚©ãƒ³ãƒˆã®èª­ã¿è¾¼ã¿ãƒ»ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«ãƒ»å­—ã®å½¢ã¥ãã‚Šã‚’ã‚„ã‚Šç›´ã—ã¦ã—ã¾ã†
 static std::shared_ptr<SdfText> SharedSdf()
 {
-    static std::weak_ptr<SdfText> s_shared;   // ’N‚àg‚í‚È‚­‚È‚Á‚½‚çÁ‚¦‚éiI—¹‚É D3D ‚æ‚èæ‚É•Ğ•t‚­j
+    static std::weak_ptr<SdfText> s_shared;   // èª°ã‚‚ä½¿ã‚ãªããªã£ãŸã‚‰æ¶ˆãˆã‚‹ï¼ˆçµ‚äº†æ™‚ã« D3D ã‚ˆã‚Šå…ˆã«ç‰‡ä»˜ãï¼‰
     if (auto p = s_shared.lock()) return p;
     auto p = std::make_shared<SdfText>();
     if (!p->Init()) return nullptr;
@@ -20,14 +20,14 @@ TextRenderer::~TextRenderer() { Shutdown(); }
 
 bool TextRenderer::Init(const Gpu&)
 {
-    if (DWriteText::Supported())   // D3D11 ”Å‚¾‚¯
+    if (DWriteText::Supported())   // D3D11 ç‰ˆã ã‘
     {
         m_dw = std::make_unique<DWriteText>();
-        if (!m_dw->Init()) return false;   // ‘O‚Æ“¯‚¶FDirectWrite ‚ªì‚ê‚È‚¯‚ê‚Î¸”s
+        if (!m_dw->Init()) return false;   // å‰ã¨åŒã˜ï¼šDirectWrite ãŒä½œã‚Œãªã‘ã‚Œã°å¤±æ•—
     }
-    m_sdf = SharedSdf();   // ¸”s‚µ‚Ä‚à DirectWrite ‚Å•`‚¯‚éiGL ”Å‚Í DirectWrite ‚ª–³‚¢‚Ì‚ÅA•¶š‚ªo‚È‚¢j
+    m_sdf = SharedSdf();   // å¤±æ•—ã—ã¦ã‚‚ DirectWrite ã§æã‘ã‚‹ï¼ˆGL ç‰ˆã¯ DirectWrite ãŒç„¡ã„ã®ã§ã€æ–‡å­—ãŒå‡ºãªã„ï¼‰
     m_sdfReady = (m_sdf != nullptr);
-    if (!m_dw && s_sdfMode == 0) s_sdfMode = 1;   // DirectWrite ‚ª–³‚¯‚ê‚Î SDF ‚Å
+    if (!m_dw && s_sdfMode == 0) s_sdfMode = 1;   // DirectWrite ãŒç„¡ã‘ã‚Œã° SDF ã§
     return m_sdfReady || m_dw != nullptr;
 }
 
@@ -45,14 +45,14 @@ void TextRenderer::Begin()
 void TextRenderer::End()
 {
     if (m_dw) m_dw->End();
-    if (m_sdf) m_sdf->Flush(m_sdfTarget);   // ‚½‚ß‚½ SDF ‚Ì•¶š‚ğ1‰ñ‚Å•`‚­
+    if (m_sdf) m_sdf->Flush(m_sdfTarget);   // ãŸã‚ãŸ SDF ã®æ–‡å­—ã‚’1å›ã§æã
     PerfStats::TextEnd();
 }
 
 void TextRenderer::SetTarget(TextureRef target)
 {
-    if (m_dw) m_dw->SetTarget(target);      // •`‚¢‚Ä‚¢‚é“r’†‚ÅØ‚è‘Ö‚¦‚½‚çA‘O‚Ì•`‚«æ‚ğ•Â‚¶‚é
-    if (m_sdf) m_sdf->Flush(m_sdfTarget);   // ‚½‚ß‚½ SDF ‚Ìš‚àA‘O‚Ì•`‚«æ‚Ö
+    if (m_dw) m_dw->SetTarget(target);      // æã„ã¦ã„ã‚‹é€”ä¸­ã§åˆ‡ã‚Šæ›¿ãˆãŸã‚‰ã€å‰ã®æãå…ˆã‚’é–‰ã˜ã‚‹
+    if (m_sdf) m_sdf->Flush(m_sdfTarget);   // ãŸã‚ãŸ SDF ã®å­—ã‚‚ã€å‰ã®æãå…ˆã¸
     m_sdfTarget = target;
 }
 
@@ -60,7 +60,7 @@ void TextRenderer::ToggleSdf()
 {
     if (!m_sdfReady) { s_sdfMode = 0; return; }
     s_sdfMode = (s_sdfMode + 1) % 3;
-    if (s_sdfMode == 0 && !m_dw) s_sdfMode = 1;   // DirectWrite ‚ª–³‚¢iGL ”ÅjF”ò‚Î‚·
+    if (s_sdfMode == 0 && !m_dw) s_sdfMode = 1;   // DirectWrite ãŒç„¡ã„ï¼ˆGL ç‰ˆï¼‰ï¼šé£›ã°ã™
 }
 
 void TextRenderer::SetStretch(float cx, float cy, float sx, float sy)
@@ -75,10 +75,10 @@ void TextRenderer::ClearStretch()
     if (m_dw) m_dw->ClearStretch();
 }
 
-// •`‚¢‚½‚Ì‘å‚«‚³i˜_—À•Wj
+// æã„ãŸæ™‚ã®å¤§ãã•ï¼ˆè«–ç†åº§æ¨™ï¼‰
 TextSize TextRenderer::Measure(const wchar_t* text, float size, FontRole role, float maxWidth)
 {
-    if (UsingSdf())   // SDF ‚Å•`‚¢‚Ä‚¢‚é‚Í SDF ‚Ì•À‚×•û‚Å‘ª‚éi•`‚¢‚½ˆÊ’u‚Æ‡‚¤‚æ‚¤‚Éj
+    if (UsingSdf())   // SDF ã§æã„ã¦ã„ã‚‹æ™‚ã¯ SDF ã®ä¸¦ã¹æ–¹ã§æ¸¬ã‚‹ï¼ˆæã„ãŸä½ç½®ã¨åˆã†ã‚ˆã†ã«ï¼‰
     {
         const DirectX::XMFLOAT2 m = m_sdf->Measure(text, size, role, maxWidth);
         return TextSize{ m.x, m.y };
@@ -86,25 +86,25 @@ TextSize TextRenderer::Measure(const wchar_t* text, float size, FontRole role, f
     return m_dw ? m_dw->Measure(text, size, role, maxWidth) : TextSize{};
 }
 
-// ^‚Á”’‚Í­‚µ‰·‚©‚¢”’‚Éi‹à‰‚Ì UI ‚É‚È‚¶‚Ü‚¹‚éj
+// çœŸã£ç™½ã¯å°‘ã—æ¸©ã‹ã„ç™½ã«ï¼ˆé‡‘ç¸ã® UI ã«ãªã˜ã¾ã›ã‚‹ï¼‰
 Rgba TextRenderer::Warm(Rgba c)
 {
     if (c.r >= 0.999f && c.g >= 0.999f && c.b >= 0.999f) { c.r = 0.95f; c.g = 0.9f; c.b = 0.8f; }
     return c;
 }
 
-// ©“®‚Ì‰æ‚èF•¶šF‚Ìƒ¿‚É‡‚í‚¹‚½•BˆÃ‚¢•¶ši–¾‚é‚¢†‚Ìã‚ÌƒCƒ“ƒN•¶š‚È‚Çj‚É‚Í•t‚¯‚È‚¢
+// è‡ªå‹•ã®ç¸å–ã‚Šï¼šæ–‡å­—è‰²ã®Î±ã«åˆã‚ã›ãŸé»’ã€‚æš—ã„æ–‡å­—ï¼ˆæ˜ã‚‹ã„ç´™ã®ä¸Šã®ã‚¤ãƒ³ã‚¯æ–‡å­—ãªã©ï¼‰ã«ã¯ä»˜ã‘ãªã„
 void TextRenderer::AutoOutline(const Rgba& color, float size, Rgba& outline, float& thickness) const
 {
     outline = Rgba(0.0f, 0.0f, 0.0f, color.a * 0.85f);
     float luma = color.r * 0.299f + color.g * 0.587f + color.b * 0.114f;
     if (!m_autoOutline || luma < 0.35f) { thickness = 0.0f; return; }
-    thickness = (size * 0.06f > 1.0f) ? size * 0.06f : 1.0f;   // ‘å‚«‚¢•¶š‚Ù‚Ç‘¾‚­
+    thickness = (size * 0.06f > 1.0f) ? size * 0.06f : 1.0f;   // å¤§ãã„æ–‡å­—ã»ã©å¤ªã
 }
 
 static DirectX::XMFLOAT4 ToF4(const Rgba& c) { return { c.r, c.g, c.b, c.a }; }
 
-// SDF ‚Å•`‚­‚Ì‹¤’Ê•”•ªFFE‰æ‚èEL‚Ñk‚İ‚ğ“ü‚ê‚Ä•À‚×‚éBs ‚É‚Í’u‚«•ûi˜gE‘µ‚¦E‰ñ“]Eí—Şj‚ğ“ü‚ê‚Ä“n‚·
+// SDF ã§æãæ™‚ã®å…±é€šéƒ¨åˆ†ï¼šè‰²ãƒ»ç¸å–ã‚Šãƒ»ä¼¸ã³ç¸®ã¿ã‚’å…¥ã‚Œã¦ä¸¦ã¹ã‚‹ã€‚s ã«ã¯ç½®ãæ–¹ï¼ˆæ ãƒ»æƒãˆãƒ»å›è»¢ãƒ»ç¨®é¡ï¼‰ã‚’å…¥ã‚Œã¦æ¸¡ã™
 void TextRenderer::AddSdf(const wchar_t* text, float x, float y, float size, Rgba color,
     Rgba outline, float thickness, SdfText::Style s, const std::vector<TextSpan>* spans, bool warm)
 {
@@ -112,7 +112,7 @@ void TextRenderer::AddSdf(const wchar_t* text, float x, float y, float size, Rgb
     s.outline = ToF4(outline);
     s.outlineWidth = thickness;
     s.stretch = m_sdfStretch;
-    if (s_sdfMode == 2)   // –ÚˆóFSDF ‚Å•`‚¢‚½š‚Í…Fi”ÍˆÍ‚ÌF‚à•t‚¯‚È‚¢j
+    if (s_sdfMode == 2)   // ç›®å°ï¼šSDF ã§æã„ãŸå­—ã¯æ°´è‰²ï¼ˆç¯„å›²ã®è‰²ã‚‚ä»˜ã‘ãªã„ï¼‰
         s.fill = { 0.3f, 0.95f, 1.0f, s.fill.w };
     else if (spans && !spans->empty())
     {
@@ -140,7 +140,7 @@ void TextRenderer::DrawOutlinedText(const wchar_t* text,
     if (UsingSdf())
     {
         SdfText::Style s;
-        s.role = m_role;   // ˜g‚Ì•‚Í 500i‰º‚Ì DirectWrite ‚Æ“¯‚¶j
+        s.role = m_role;   // æ ã®å¹…ã¯ 500ï¼ˆä¸‹ã® DirectWrite ã¨åŒã˜ï¼‰
         s.rotation = rotation; s.pivotX = pivotX; s.pivotY = pivotY;
         AddSdf(text, x, y, size, color, outline, thickness, s, spans);
         return;
@@ -170,7 +170,7 @@ int TextRenderer::HitTestSpans(const wchar_t* text, float x, float y, float widt
 {
     if (!text || spans.empty()) return -1;
     int pos = -1;
-    if (UsingSdf())   // SDF ‚Å•`‚¢‚Ä‚¢‚é‚Í SDF ‚Ì•À‚×•û‚Å”»’èi•`‚¢‚½ˆÊ’u‚Æ‡‚¤‚æ‚¤‚Éj
+    if (UsingSdf())   // SDF ã§æã„ã¦ã„ã‚‹æ™‚ã¯ SDF ã®ä¸¦ã¹æ–¹ã§åˆ¤å®šï¼ˆæã„ãŸä½ç½®ã¨åˆã†ã‚ˆã†ã«ï¼‰
         pos = m_sdf->HitTest(text, size, m_role, width, mx - x, my - y);
     else if (m_dw)
         pos = m_dw->HitTest(text, size, m_role, width, mx - x, my - y);
@@ -222,7 +222,7 @@ void TextRenderer::DrawOutlinedTextCenterH(const wchar_t* text, float centerX, f
 void TextRenderer::DrawOutlinedTextCentered(const wchar_t* text, float centerX, float y, float width, float height,
     float size, Rgba color, Rgba outline, float thickness)
 {
-    // ˜g‚Ì’†‰›‚É’u‚­•¶šiƒ{ƒ^ƒ“Eƒoƒi[Eƒ^ƒCƒgƒ‹j‚ÍŒ©o‚µ‚ÌƒtƒHƒ“ƒg
+    // æ ã®ä¸­å¤®ã«ç½®ãæ–‡å­—ï¼ˆãƒœã‚¿ãƒ³ãƒ»ãƒãƒŠãƒ¼ãƒ»ã‚¿ã‚¤ãƒˆãƒ«ï¼‰ã¯è¦‹å‡ºã—ã®ãƒ•ã‚©ãƒ³ãƒˆ
     const FontRole role = height > 0.0f ? FontRole::Heading : m_role;
     if (UsingSdf())
     {
@@ -241,7 +241,7 @@ void TextRenderer::DrawOutlinedTextCentered(const wchar_t* text, float centerX, 
 void TextRenderer::DrawTextGradientV(const wchar_t* text, float x, float y, float size,
     Rgba color, float aTop, float aBot)
 {
-    // –{‘Ì‚Æ‰æ‚è‚Å“¯‚¶ã‰ºƒOƒ‰ƒf[ƒVƒ‡ƒ“i‰æ‚è‚àˆê‚ÉÁ‚¦‚Ä‚¢‚­j
+    // æœ¬ä½“ã¨ç¸å–ã‚Šã§åŒã˜ä¸Šä¸‹ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ï¼ˆç¸å–ã‚Šã‚‚ä¸€ç·’ã«æ¶ˆãˆã¦ã„ãï¼‰
     Rgba ol; float t;
     AutoOutline(color, size, ol, t);
     if (UsingSdf())
@@ -249,7 +249,7 @@ void TextRenderer::DrawTextGradientV(const wchar_t* text, float x, float y, floa
         SdfText::Style s;
         s.role = m_role;
         s.alphaTop = aTop; s.alphaBot = aBot; s.gradY0 = y; s.gradY1 = y + size;
-        AddSdf(text, x, y, size, color, ol, t, s, nullptr, false);   // ‚±‚±‚Í¡‚à‰·‚©‚¢”’‚É‚µ‚Ä‚¢‚È‚¢i‰º‚Æ“¯‚¶j
+        AddSdf(text, x, y, size, color, ol, t, s, nullptr, false);   // ã“ã“ã¯ä»Šã‚‚æ¸©ã‹ã„ç™½ã«ã—ã¦ã„ãªã„ï¼ˆä¸‹ã¨åŒã˜ï¼‰
         return;
     }
     if (m_dw) m_dw->DrawGradientV(text, x, y, size, m_role, color, ol, t, aTop, aBot);

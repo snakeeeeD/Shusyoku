@@ -1,4 +1,4 @@
-#include "EffectDataBase.h"
+ï»¿#include "EffectDataBase.h"
 #include <cstdlib>
 #include "EffectKinds.h"
 #include "Se.h"
@@ -34,13 +34,13 @@ void EffectDataBase::LoadText(const std::string& text)
         if (e.contains("light") && e["light"].is_array())
             for (int i = 0; i < 6 && i < (int)e["light"].size(); i++) def.light[i] = e["light"][i].get<float>();
         def.seVol = e.value("seVol", 1.0f);
-        if (e.contains("se") && e["se"].is_array())     // •¡”Fo‚·‚½‚Ñ‚Éƒ‰ƒ“ƒ_ƒ€
+        if (e.contains("se") && e["se"].is_array())     // è¤‡æ•°ï¼šå‡ºã™ãŸã³ã«ãƒ©ãƒ³ãƒ€ãƒ 
             for (auto& s : e["se"]) def.seList.push_back(s.get<std::string>());
         else
             def.se = e.value("se", "");                 // sound effect file in Assets/Sound/se/
         if (!def.se.empty()) Audio::SetSeVolume(Se::Path(def.se), def.seVol);
         for (auto& s : def.seList) Audio::SetSeVolume(Se::Path(s), def.seVol);
-        // •”•iF¡‚Ü‚Å‚Ì "bursts" "sheets" ‚ÍA‚»‚ê‚¼‚ê "burst" "sheet" ‚Ìí—Ş‚Ì•À‚ÑBV‚µ‚¢í—Ş‚Í "parts" ‚É "type" ‚ğ•t‚¯‚Ä‘‚­
+        // éƒ¨å“ï¼šä»Šã¾ã§ã® "bursts" "sheets" ã¯ã€ãã‚Œãã‚Œ "burst" "sheet" ã®ç¨®é¡ã®ä¸¦ã³ã€‚æ–°ã—ã„ç¨®é¡ã¯ "parts" ã« "type" ã‚’ä»˜ã‘ã¦æ›¸ã
         auto addParts = [&](const char* key, const std::string& fixedType)
         {
             if (!e.contains(key)) return;
@@ -56,7 +56,7 @@ void EffectDataBase::LoadText(const std::string& text)
         std::string id = def.id;
         s_effects[id] = std::move(def);
     }
-    // ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚ÌŞ¿iŒ`EƒmƒCƒYEF‚Ì‘Ñ‚ÆAÁ‚¦•û‚È‚Ç‚Ì”šj
+    // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®æè³ªï¼ˆå½¢ãƒ»ãƒã‚¤ã‚ºãƒ»è‰²ã®å¸¯ã¨ã€æ¶ˆãˆæ–¹ãªã©ã®æ•°å­—ï¼‰
     if (j.contains("materials"))
         for (auto& [id, m] : j["materials"].items())
         {
@@ -71,7 +71,7 @@ void EffectDataBase::LoadText(const std::string& text)
         }
 }
 
-// –Â‚ç‚·‰¹‚ğ‘I‚ÔF•¡”‚ ‚ê‚Îƒ‰ƒ“ƒ_ƒ€i’¼‘O‚Æ“¯‚¶‚à‚Ì‚Í”ğ‚¯‚éjA1‚Â‚È‚ç‚»‚ê
+// é³´ã‚‰ã™éŸ³ã‚’é¸ã¶ï¼šè¤‡æ•°ã‚ã‚Œã°ãƒ©ãƒ³ãƒ€ãƒ ï¼ˆç›´å‰ã¨åŒã˜ã‚‚ã®ã¯é¿ã‘ã‚‹ï¼‰ã€1ã¤ãªã‚‰ãã‚Œ
 const std::string& EffectDef::PickSe() const
 {
     if (seList.empty()) return se;

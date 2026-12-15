@@ -1,5 +1,5 @@
-#pragma once
-#include "Gpu.h"   // GPU ‚Ì‘‹Œû
+ï»¿#pragma once
+#include "Gpu.h"   // GPU ã®çª“å£
 
 class Scene
 {
@@ -10,7 +10,7 @@ public:
 	virtual void Update(float deltaTime) = 0;
 	virtual void Draw() = 0;
 	virtual void DrawImGui() {};
-	virtual const char* DebugName() const { return nullptr; }   // ƒfƒoƒbƒOƒ^ƒu–¼inullptrƒ^ƒu–³‚µj
+	virtual const char* DebugName() const { return nullptr; }   // ãƒ‡ãƒãƒƒã‚°ã‚¿ãƒ–åï¼ˆnullptrï¼ã‚¿ãƒ–ç„¡ã—ï¼‰
 	virtual void HandleInput() = 0;
 
 };

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "EnemyAction.h"
 #include "TerrainDataBase.h"
 #include "BuffManager.h"
@@ -11,16 +11,16 @@
 #include <set>
 #include <vector>
 #include <utility>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 using namespace DirectX;
 
-// “G‚Ìs“®—\‚ÌuŒ©‚¹•ûv‚ğ1‰ÓŠ‚ÉW–ñ
+// æ•µã®è¡Œå‹•äºˆå‘Šã®ã€Œè¦‹ã›æ–¹ã€ã‚’1ç®‡æ‰€ã«é›†ç´„
 class EnemyIntentVisual
 {
 public:
-    // —\‚Éo‚·Œø‰Ê‚©
-    // —\‚Éo‚·Œø‰Ê‚©iƒAƒCƒRƒ“‚ğo‚·j
+    // äºˆå‘Šã«å‡ºã™åŠ¹æœã‹
+    // äºˆå‘Šã«å‡ºã™åŠ¹æœã‹ï¼ˆã‚¢ã‚¤ã‚³ãƒ³ã‚’å‡ºã™ï¼‰
     static bool ShouldShow(const Effect& e)
     {
         return e.value > 0 || !e.buff.empty()
@@ -31,7 +31,7 @@ public:
             || e.kind == EffectKind::AddCard;
     }
 
-    // ”’l‚ğo‚·Œø‰Ê‚©
+    // æ•°å€¤ã‚’å‡ºã™åŠ¹æœã‹
     static bool HasValue(const Effect& e)
     {
         if (e.kind == EffectKind::MoveToward || e.kind == EffectKind::MoveAway) return false;
@@ -59,27 +59,27 @@ public:
         }
     }
 
-    // ƒvƒŒƒCƒ„[‘¤‚Ì”íƒ_ƒ•â³‚ğ•\¦‚É”½‰f‚·‚é‚½‚ß‚ÌQÆi–ˆƒtƒŒ[ƒ€İ’èj
+    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å´ã®è¢«ãƒ€ãƒ¡è£œæ­£ã‚’è¡¨ç¤ºã«åæ˜ ã™ã‚‹ãŸã‚ã®å‚ç…§ï¼ˆæ¯ãƒ•ãƒ¬ãƒ¼ãƒ è¨­å®šï¼‰
     static inline const BuffManager* s_playerBuffs = nullptr;
     static void SetPlayerBuffs(const BuffManager* pb) { s_playerBuffs = pb; }
 
-    // ô‚¢E–Ú‰B‚µFèD‚É‚ ‚éŠÔ‚Í“G‚Ì—\‚ğ‰B‚·iŒ©‚½–Ú‚Ì—\‚Í‘S•”‚±‚±‚ğŒ©‚éB“G‚Ìs“®‚»‚Ì‚à‚Ì‚Í•Ï‚¦‚È‚¢j
+    // å‘ªã„ãƒ»ç›®éš ã—ï¼šæ‰‹æœ­ã«ã‚ã‚‹é–“ã¯æ•µã®äºˆå‘Šã‚’éš ã™ï¼ˆè¦‹ãŸç›®ã®äºˆå‘Šã¯å…¨éƒ¨ã“ã“ã‚’è¦‹ã‚‹ã€‚æ•µã®è¡Œå‹•ãã®ã‚‚ã®ã¯å¤‰ãˆãªã„ï¼‰
     static inline bool s_hidden = false;
     static void SetHidden(bool h) { s_hidden = h; }
     static bool Hidden() { return s_hidden; }
 
-    // Player::TakeDamage ‚Æ“¯‚¶•â³‚ğ•\¦—p‚É“K—p
+    // Player::TakeDamage ã¨åŒã˜è£œæ­£ã‚’è¡¨ç¤ºç”¨ã«é©ç”¨
     static int ApplyIncoming(int dmg)
     {
         const BuffManager* pb = s_playerBuffs;
         if (!pb) return dmg;
         if (pb->HasBuff(BuffType::Vulnerable)) dmg = dmg * 150 / 100;
         if (int fr = pb->GetBuffValue(BuffType::Frenzy)) dmg = dmg * (100 + 50 * fr) / 100;
-        if (pb->HasBuff(BuffType::Sanctuary)) dmg /= 2;   // ¹ˆæF—\‚Ì”’l‚à”¼•ª‚ÅŒ©‚¹‚é
+        if (pb->HasBuff(BuffType::Sanctuary)) dmg /= 2;   // è–åŸŸï¼šäºˆå‘Šã®æ•°å€¤ã‚‚åŠåˆ†ã§è¦‹ã›ã‚‹
         return dmg;
     }
 
-    // ƒoƒt“K—pŒã‚Ì•\¦’l
+    // ãƒãƒ•é©ç”¨å¾Œã®è¡¨ç¤ºå€¤
     static int GetDisplayValue(const Effect& e, const BuffManager& buffs)
     {
         if (e.kind == EffectKind::Damage) return ApplyIncoming(buffs.GetFinalAttack(e.value));
@@ -87,7 +87,7 @@ public:
         return e.value;
     }
 
-    // ƒAƒCƒRƒ“‚Ì‰¡‚Éo‚·•¶ši˜A‘±UŒ‚‚Í 5*3A°‚Íc‚èƒ^[ƒ“j
+    // ã‚¢ã‚¤ã‚³ãƒ³ã®æ¨ªã«å‡ºã™æ–‡å­—ï¼ˆé€£ç¶šæ”»æ’ƒã¯ 5*3ã€åºŠã¯æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ï¼‰
     static std::wstring GetDisplayText(const Effect& e, const BuffManager& buffs)
     {
         if (e.kind == EffectKind::Hazard) return std::to_wstring(e.duration) + L"T";
@@ -96,10 +96,10 @@ public:
         return s;
     }
 
-    // à–¾•¶‚Ì {0} {1} ... ‚ğ effects[i] ‚Ìƒoƒt“K—pŒã‚Ì’l‚É·‚µ‘Ö‚¦‚é
+    // èª¬æ˜æ–‡ã® {0} {1} ... ã‚’ effects[i] ã®ãƒãƒ•é©ç”¨å¾Œã®å€¤ã«å·®ã—æ›¿ãˆã‚‹
     static std::wstring GetActionText(const EnemyAction& a, const BuffManager& buffs)
     {
-        if (s_hidden) return L"HHH";   // –Ú‰B‚µ’†‚Ís“®‚Ì•¶š‚à•š‚¹‚é
+        if (s_hidden) return L"ï¼Ÿï¼Ÿï¼Ÿ";   // ç›®éš ã—ä¸­ã¯è¡Œå‹•ã®æ–‡å­—ã‚‚ä¼ã›ã‚‹
         std::wstring result = a.description;
         for (int i = 0; i < (int)a.effects.size(); i++)
         {
@@ -112,35 +112,35 @@ public:
         return result;
     }
 
-    // UŒ‚”ÍˆÍ/Ú‹ß/•K’†‚ğ“ú–{Œê‚É
+    // æ”»æ’ƒç¯„å›²/æ¥è¿‘/å¿…ä¸­ã‚’æ—¥æœ¬èªã«
     static std::wstring RangeText(const TargetSpec& tg) 
     {
-        // “Ëi‚ÍuŒo˜H‚Ì’¼üv‚ª‹ºˆĞBrangeType‚Íg‚í‚ê‚È‚¢‚Ì‚Åê—p•\‹L‚É‚·‚é
+        // çªé€²ã¯ã€ŒçµŒè·¯ã®ç›´ç·šã€ãŒè„…å¨ã€‚rangeTypeã¯ä½¿ã‚ã‚Œãªã„ã®ã§å°‚ç”¨è¡¨è¨˜ã«ã™ã‚‹
         if (tg.approach == ApproachType::Dash) {
-            std::wstring s = L"“Ëi";
-            if (tg.moveRange > 0) s += L" Å‘å" + std::to_wstring(tg.moveRange) + L"ƒ}ƒX";
-            if (tg.unavoidable) s += L" / •K’†";
+            std::wstring s = L"çªé€²";
+            if (tg.moveRange > 0) s += L" æœ€å¤§" + std::to_wstring(tg.moveRange) + L"ãƒã‚¹";
+            if (tg.unavoidable) s += L" / å¿…ä¸­";
             return s;
         }
 
         std::wstring s;
         switch (tg.rangeType) {
-        case RangeType::Adjacent: s = L"—×Ú"; break;
-        case RangeType::Cross:         s = L"\š"; break;
-        case RangeType::Area:          s = L"”ÍˆÍ"; break;
-        case RangeType::Diamond:       s = L"‚Ğ‚µŒ`"; break;
-        case RangeType::DiagonalCross: s = L"”ª•û"; break;
-        case RangeType::Line:          s = L"’¼ü"; break;
-        case RangeType::Cone:          s = L"î"; break;
+        case RangeType::Adjacent: s = L"éš£æ¥"; break;
+        case RangeType::Cross:         s = L"åå­—"; break;
+        case RangeType::Area:          s = L"ç¯„å›²"; break;
+        case RangeType::Diamond:       s = L"ã²ã—å½¢"; break;
+        case RangeType::DiagonalCross: s = L"å…«æ–¹"; break;
+        case RangeType::Line:          s = L"ç›´ç·š"; break;
+        case RangeType::Cone:          s = L"æ‰‡"; break;
         default:                       return L"";   // None
         }
-        if (tg.range > 0) s += L" Ë’ö" + std::to_wstring(tg.range);
-        if (tg.approach == ApproachType::Toward) s += L" / Ú‹ß";
-        if (tg.unavoidable) s += L" / •K’†";
+        if (tg.range > 0) s += L" å°„ç¨‹" + std::to_wstring(tg.range);
+        if (tg.approach == ApproachType::Toward) s += L" / æ¥è¿‘";
+        if (tg.unavoidable) s += L" / å¿…ä¸­";
         return s;
     }
 
-    // ƒAƒCƒRƒ“1ŒÂ‚Ô‚ñ‚Ìà–¾iƒ^ƒCƒgƒ‹{–{•¶B–{•¶‚ÍÅ‘å2sA‹æØ‚è‚Í\nj
+    // ã‚¢ã‚¤ã‚³ãƒ³1å€‹ã¶ã‚“ã®èª¬æ˜ï¼ˆã‚¿ã‚¤ãƒˆãƒ«ï¼‹æœ¬æ–‡ã€‚æœ¬æ–‡ã¯æœ€å¤§2è¡Œã€åŒºåˆ‡ã‚Šã¯\nï¼‰
     static void GetEffectDesc(const Effect& e, const EnemyAction& a, const BuffManager& buffs,
         std::wstring& title, std::wstring& body)
     {
@@ -148,60 +148,60 @@ public:
         switch (e.kind)
         {
         case EffectKind::Damage:
-            title = (e.hits > 1) ? L"˜A‘±UŒ‚" : L"UŒ‚";
+            title = (e.hits > 1) ? L"é€£ç¶šæ”»æ’ƒ" : L"æ”»æ’ƒ";
             if (e.hits > 1)
-                body = std::to_wstring(v) + L" ƒ_ƒ[ƒW ~" + std::to_wstring(e.hits)
-                + L"\n‡Œv " + std::to_wstring(v * e.hits) + L" ƒ_ƒ[ƒW";
+                body = std::to_wstring(v) + L" ãƒ€ãƒ¡ãƒ¼ã‚¸ Ã—" + std::to_wstring(e.hits)
+                + L"\nåˆè¨ˆ " + std::to_wstring(v * e.hits) + L" ãƒ€ãƒ¡ãƒ¼ã‚¸";
             else
-                body = std::to_wstring(v) + L" ƒ_ƒ[ƒW";
-            { std::wstring r = RangeText(a.target); if (!r.empty()) body += L"\n”ÍˆÍ: " + r; }
+                body = std::to_wstring(v) + L" ãƒ€ãƒ¡ãƒ¼ã‚¸";
+            { std::wstring r = RangeText(a.target); if (!r.empty()) body += L"\nç¯„å›²: " + r; }
             break;
         case EffectKind::Block:
-            title = L"–hŒä"; body = L"©g‚É " + std::to_wstring(v) + L" ƒuƒƒbƒN"; break;
+            title = L"é˜²å¾¡"; body = L"è‡ªèº«ã« " + std::to_wstring(v) + L" ãƒ–ãƒ­ãƒƒã‚¯"; break;
         case EffectKind::Buff:
         {
             BuffType bt = StringToBuffType(e.buff);
             title = BuffInfo::Get(bt).name;
-            body = L"©g: " + BuffInfo::GetDescription(bt, e.value);
+            body = L"è‡ªèº«: " + BuffInfo::GetDescription(bt, e.value);
             break;
         }
         case EffectKind::Debuff:
         {
             BuffType bt = StringToBuffType(e.buff);
             title = BuffInfo::Get(bt).name;
-            body = L"ƒvƒŒƒCƒ„[‚É•t—^\n" + BuffInfo::GetDescription(bt, e.value);
+            body = L"ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«ä»˜ä¸\n" + BuffInfo::GetDescription(bt, e.value);
             break;
         }
-        case EffectKind::MoveToward:      title = L"Ú‹ß"; body = std::to_wstring(e.value) + L" ƒ}ƒX‹ß‚Ã‚­"; break;
-        case EffectKind::MoveAway:        title = L"Œã‘Ş"; body = std::to_wstring(e.value) + L" ƒ}ƒX—£‚ê‚é"; break;
-        case EffectKind::PullPlayer:      title = L"ˆø‚«Šñ‚¹"; body = L"ƒvƒŒƒCƒ„[‚ğ " + std::to_wstring(e.value) + L" ƒ}ƒXˆø‚«Šñ‚¹‚é"; break;
-        case EffectKind::KnockbackPlayer: title = L"“Ë‚«”ò‚Î‚µ"; body = L"ƒvƒŒƒCƒ„[‚ğ " + std::to_wstring(e.value) + L" ƒ}ƒX“Ë‚«”ò‚Î‚·"; break;
-        case EffectKind::Summon:          title = L"¢Š«"; body = L"’‡ŠÔ‚ğ " + std::to_wstring(e.value) + L" ‘ÌŒÄ‚Ô"; break;
-        case EffectKind::Hatch:           title = L"›z‰»"; body = L"Ÿ‚Ìs“®‚ÅA‚»‚Ìê‚Å•Ê‚Ì“G‚É‚È‚é\n¡‚Ì‚¤‚¿‚É‰ó‚¹‚Îo‚Ä‚±‚È‚¢"; break;
+        case EffectKind::MoveToward:      title = L"æ¥è¿‘"; body = std::to_wstring(e.value) + L" ãƒã‚¹è¿‘ã¥ã"; break;
+        case EffectKind::MoveAway:        title = L"å¾Œé€€"; body = std::to_wstring(e.value) + L" ãƒã‚¹é›¢ã‚Œã‚‹"; break;
+        case EffectKind::PullPlayer:      title = L"å¼•ãå¯„ã›"; body = L"ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’ " + std::to_wstring(e.value) + L" ãƒã‚¹å¼•ãå¯„ã›ã‚‹"; break;
+        case EffectKind::KnockbackPlayer: title = L"çªãé£›ã°ã—"; body = L"ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’ " + std::to_wstring(e.value) + L" ãƒã‚¹çªãé£›ã°ã™"; break;
+        case EffectKind::Summon:          title = L"å¬å–š"; body = L"ä»²é–“ã‚’ " + std::to_wstring(e.value) + L" ä½“å‘¼ã¶"; break;
+        case EffectKind::Hatch:           title = L"å­µåŒ–"; body = L"æ¬¡ã®è¡Œå‹•ã§ã€ãã®å ´ã§åˆ¥ã®æ•µã«ãªã‚‹\nä»Šã®ã†ã¡ã«å£Šã›ã°å‡ºã¦ã“ãªã„"; break;
         case EffectKind::Coil:
-            title = L"‚Æ‚®‚ë";
-            body = L"’†‰›‚ÖŠª‚«‚Â‚Â " + std::to_wstring(e.value) + L" ƒ}ƒXL‚Ñ‚é\n‘Ì‚É‰Ÿ‚µ‚Ü‚ê‚é‚Æç€‚©‚ê‚é";
+            title = L"ã¨ãã‚";
+            body = L"ä¸­å¤®ã¸å·»ãã¤ã¤ " + std::to_wstring(e.value) + L" ãƒã‚¹ä¼¸ã³ã‚‹\nä½“ã«æŠ¼ã—è¾¼ã¾ã‚Œã‚‹ã¨è½¢ã‹ã‚Œã‚‹";
             break;
         case EffectKind::AddCard:
         {
-            const wchar_t* where = (e.buff == "hand") ? L"èD" : (e.buff == "discard") ? L"Ì‚ÄD" : L"RD";
-            title = L"‚¨×–‚¶¬";
-            body = std::wstring(where) + L"‚É ‚¨×–‚ƒJ[ƒh‚ğ " + std::to_wstring(e.value) + L" –‡’Ç‰Á";
+            const wchar_t* where = (e.buff == "hand") ? L"æ‰‹æœ­" : (e.buff == "discard") ? L"æ¨ã¦æœ­" : L"å±±æœ­";
+            title = L"ãŠé‚ªé­”ç”Ÿæˆ";
+            body = std::wstring(where) + L"ã« ãŠé‚ªé­”ã‚«ãƒ¼ãƒ‰ã‚’ " + std::to_wstring(e.value) + L" æšè¿½åŠ ";
             break;
         }
         case EffectKind::Hazard:
         {
             const TerrainDef* def = TerrainDataBase::Get(e.buff.empty() ? "fire" : e.buff);
-            title = def ? def->name : L"’nŒ`";
-            body = L"ƒ}ƒX‚É°‚ğİ’ui" + std::to_wstring(e.duration) + L"ƒ^[ƒ“j\n“¥‚Ş‚ÆŒø‰Ê‚ğó‚¯‚é";
-            { std::wstring r = RangeText(a.target); if (!r.empty()) body += L"\n”ÍˆÍ: " + r; }
+            title = def ? def->name : L"åœ°å½¢";
+            body = L"ãƒã‚¹ã«åºŠã‚’è¨­ç½®ï¼ˆ" + std::to_wstring(e.duration) + L"ã‚¿ãƒ¼ãƒ³ï¼‰\nè¸ã‚€ã¨åŠ¹æœã‚’å—ã‘ã‚‹";
+            { std::wstring r = RangeText(a.target); if (!r.empty()) body += L"\nç¯„å›²: " + r; }
             break;
         }
         default: title = L""; body = L""; break;
         }
     }
 
-    // s“®‚ÉŠÜ‚Ü‚ê‚éƒL[ƒ[ƒhi–¼‘O, à–¾j‚ğd•¡‚È‚­W‚ß‚éiƒJ[ƒh‚ÌGetKeywords‘Š“–j
+    // è¡Œå‹•ã«å«ã¾ã‚Œã‚‹ã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰ï¼ˆåå‰, èª¬æ˜ï¼‰ã‚’é‡è¤‡ãªãé›†ã‚ã‚‹ï¼ˆã‚«ãƒ¼ãƒ‰ã®GetKeywordsç›¸å½“ï¼‰
     static std::vector<std::pair<std::wstring, std::wstring>> GetKeywords(const EnemyAction& a)
     {
         std::vector<std::pair<std::wstring, std::wstring>> out;
@@ -212,9 +212,9 @@ public:
 
         const TargetSpec& tg = a.target;
         if (tg.approach == ApproachType::Dash)
-            push(L"“Ëi", L"‘_‚Á‚½•ûŒü‚Ö“Ë‚Á‚İAŒo˜Hã‚Ìƒ}ƒX‚ğUŒ‚‚·‚é");
+            push(L"çªé€²", L"ç‹™ã£ãŸæ–¹å‘ã¸çªã£è¾¼ã¿ã€çµŒè·¯ä¸Šã®ãƒã‚¹ã‚’æ”»æ’ƒã™ã‚‹");
         if (tg.unavoidable)
-            push(L"•K’†", L"ˆÊ’u‚ÉŠÖŒW‚È‚­•K‚¸–½’†‚·‚é");
+            push(L"å¿…ä¸­", L"ä½ç½®ã«é–¢ä¿‚ãªãå¿…ãšå‘½ä¸­ã™ã‚‹");
 
         for (auto& e : a.effects)
         {
@@ -225,20 +225,20 @@ public:
             }
             switch (e.kind)
             {
-            case EffectKind::Damage:          if (e.hits > 1) push(L"˜AŒ‚", L"1‰ñ‚Ìs“®‚Å•¡”‰ñƒqƒbƒg‚·‚é"); break;
-            case EffectKind::PullPlayer:      push(L"ˆø‚«Šñ‚¹", L"ƒvƒŒƒCƒ„[‚ğ“G‚Ì•û‚Öˆø‚«Šñ‚¹‚é"); break;
-            case EffectKind::KnockbackPlayer: push(L"ƒmƒbƒNƒoƒbƒN", L"ƒvƒŒƒCƒ„[‚ğ“Ë‚«”ò‚Î‚·"); break;
-            case EffectKind::Summon:          push(L"¢Š«", L"V‚½‚È“G‚ğŒÄ‚Ño‚·"); break;
-            case EffectKind::Hatch:           push(L"›z‰»", L"‚»‚Ìê‚Å•Ê‚Ì“G‚É‚È‚é"); break;
-            case EffectKind::Coil:            push(L"‚Æ‚®‚ë", L"‘Ì‚ªL‚ÑA’Ê‚è“¹‚ÌƒvƒŒƒCƒ„[‚ğ‰Ÿ‚µo‚·"); break;
-            case EffectKind::AddCard:         push(L"‚¨×–‚", L"ƒfƒbƒLEèDEÌ‚ÄD‚É‚¨×–‚ƒJ[ƒh‚ğ‰Á‚¦‚Ä‚­‚é"); break;
+            case EffectKind::Damage:          if (e.hits > 1) push(L"é€£æ’ƒ", L"1å›ã®è¡Œå‹•ã§è¤‡æ•°å›ãƒ’ãƒƒãƒˆã™ã‚‹"); break;
+            case EffectKind::PullPlayer:      push(L"å¼•ãå¯„ã›", L"ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’æ•µã®æ–¹ã¸å¼•ãå¯„ã›ã‚‹"); break;
+            case EffectKind::KnockbackPlayer: push(L"ãƒãƒƒã‚¯ãƒãƒƒã‚¯", L"ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’çªãé£›ã°ã™"); break;
+            case EffectKind::Summon:          push(L"å¬å–š", L"æ–°ãŸãªæ•µã‚’å‘¼ã³å‡ºã™"); break;
+            case EffectKind::Hatch:           push(L"å­µåŒ–", L"ãã®å ´ã§åˆ¥ã®æ•µã«ãªã‚‹"); break;
+            case EffectKind::Coil:            push(L"ã¨ãã‚", L"ä½“ãŒä¼¸ã³ã€é€šã‚Šé“ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’æŠ¼ã—å‡ºã™"); break;
+            case EffectKind::AddCard:         push(L"ãŠé‚ªé­”", L"ãƒ‡ãƒƒã‚­ãƒ»æ‰‹æœ­ãƒ»æ¨ã¦æœ­ã«ãŠé‚ªé­”ã‚«ãƒ¼ãƒ‰ã‚’åŠ ãˆã¦ãã‚‹"); break;
             default: break;
             }
         }
         return out;
     }
 
-    // ‚±‚Ìs“®‚ÍƒvƒŒƒCƒ„[‚ğŠQ‚·‚é‚©iŠëŒ¯•\¦‚Ì‘ÎÛ‚©j
+    // ã“ã®è¡Œå‹•ã¯ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’å®³ã™ã‚‹ã‹ï¼ˆå±é™ºè¡¨ç¤ºã®å¯¾è±¡ã‹ï¼‰
     static bool IsHarmful(const EnemyAction& a)
     {
         for (auto& e : a.effects)
@@ -249,7 +249,7 @@ public:
         return false;
     }
 
-    // ”ÍˆÍ‚ğŒ©‚¹‚és“®‚©iŠQ‚Í‚È‚¢‚ªA¶¬ˆÊ’u‚ÍŒ©‚¹‚éj
+    // ç¯„å›²ã‚’è¦‹ã›ã‚‹è¡Œå‹•ã‹ï¼ˆå®³ã¯ãªã„ãŒã€ç”Ÿæˆä½ç½®ã¯è¦‹ã›ã‚‹ï¼‰
     static bool ShowsRange(const EnemyAction& a)
     {
         if (IsHarmful(a)) return true;
@@ -257,7 +257,7 @@ public:
         return false;
     }
 
-    // ‚±‚Ìs“®‚ªƒvƒŒƒCƒ„[‚É—^‚¦‚éƒ_ƒ[ƒW‡Œviƒoƒt“K—pŒãj
+    // ã“ã®è¡Œå‹•ãŒãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«ä¸ãˆã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸åˆè¨ˆï¼ˆãƒãƒ•é©ç”¨å¾Œï¼‰
     static int GetTotalDamage(const EnemyAction& a, const BuffManager& buffs)
     {
         int sum = 0;
@@ -270,7 +270,7 @@ public:
     static constexpr float ICON_SIZE = 18.0f;
     static constexpr float STEP = ICON_SIZE + 24.0f;
 
-    // Œø‰Ê ¨ ƒAƒCƒRƒ“‚ÌƒeƒNƒXƒ`ƒƒ–¼i–¢—pˆÓ‚È‚ç‹ó‚ÅƒtƒH[ƒ‹ƒoƒbƒNj
+    // åŠ¹æœ â†’ ã‚¢ã‚¤ã‚³ãƒ³ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£åï¼ˆæœªç”¨æ„ãªã‚‰ç©ºã§ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯ï¼‰
     static std::string GetIconTexture(const Effect& e)
     {
         switch (e.kind)
@@ -293,7 +293,7 @@ public:
         }
     }
 
-    // ƒAƒCƒRƒ“1‚Â‚ğ•`‚­iƒeƒNƒXƒ`ƒƒ‚ª‚ ‚ê‚ÎŠGA–³‚¯‚ê‚ÎF•t‚«lŠpj
+    // ã‚¢ã‚¤ã‚³ãƒ³1ã¤ã‚’æãï¼ˆãƒ†ã‚¯ã‚¹ãƒãƒ£ãŒã‚ã‚Œã°çµµã€ç„¡ã‘ã‚Œã°è‰²ä»˜ãå››è§’ï¼‰
     static void DrawIcon(SpriteRenderer* sr, TextureRef white,
         const Effect& e, float x, float y, float size)
     {
@@ -305,7 +305,7 @@ public:
         else
         {
             sr->DrawSprite(white, x - 1.0f, y - 1.0f, size + 2.0f, size + 2.0f,
-                0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));          // ˜g
+                0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f));          // æ 
             sr->DrawSprite(white, x, y, size, size, 0.0f, GetIconColor(e));
         }
     }

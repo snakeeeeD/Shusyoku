@@ -1,12 +1,12 @@
-#pragma once
+ï»¿#pragma once
 
-// ƒqƒbƒgƒXƒgƒbƒvF–½’†‚Éˆêu‚¾‚¯ƒQ[ƒ€‚ğ~‚ß‚Äè‰‚¦‚ğo‚·
+// ãƒ’ãƒƒãƒˆã‚¹ãƒˆãƒƒãƒ—ï¼šå‘½ä¸­æ™‚ã«ä¸€ç¬ã ã‘ã‚²ãƒ¼ãƒ ã‚’æ­¢ã‚ã¦æ‰‹å¿œãˆã‚’å‡ºã™
 class HitStop
 {
 public:
     static void Add(float duration)
     {
-        if (duration > m_timer) m_timer = duration;   // ’·‚¢•û‚ğÌ—pi˜A‘±ƒqƒbƒg‚ÅL‚Ñ‚·‚¬‚È‚¢j
+        if (duration > m_timer) m_timer = duration;   // é•·ã„æ–¹ã‚’æ¡ç”¨ï¼ˆé€£ç¶šãƒ’ãƒƒãƒˆã§ä¼¸ã³ã™ããªã„ï¼‰
     }
     static void Update(float dt)
     {

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Se.h"
 
 enum class TurnBannerType { None, Player, Enemy, BattleStart };
@@ -6,16 +6,16 @@ enum class TurnBannerType { None, Player, Enemy, BattleStart };
 class TurnBanner
 {
 public:
-    static constexpr float DEFAULT_TIME = 1.0f;   // ƒvƒŒƒCƒ„[^“G‚Ìƒ^[ƒ“‚Ì‘Ñ‚ğo‚·’·‚³
+    static constexpr float DEFAULT_TIME = 1.0f;   // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼æ•µã®ã‚¿ãƒ¼ãƒ³ã®å¸¯ã‚’å‡ºã™é•·ã•
     static void Show(TurnBannerType type, float duration = DEFAULT_TIME)
     {
         m_type = type; m_timer = duration; m_total = duration; m_next = TurnBannerType::None;
-        if (type == TurnBannerType::Player) Se::Play(Se::TurnPlayer);   // ‘Ñ‚ªo‚½uŠÔBí“¬ŠJn‚Ì‘Ñ‚Í–Â‚ç‚³‚È‚¢
+        if (type == TurnBannerType::Player) Se::Play(Se::TurnPlayer);   // å¸¯ãŒå‡ºãŸç¬é–“ã€‚æˆ¦é—˜é–‹å§‹ã®å¸¯ã¯é³´ã‚‰ã•ãªã„
         if (type == TurnBannerType::Enemy)  Se::Play(Se::TurnEnemy);
     }
     static void ShowThen(TurnBannerType first, TurnBannerType then, float duration = DEFAULT_TIME)
     {
-        Show(first, duration); m_next = then;      // first‚ÌŒã‚Éthen‚ğ©“®•\¦
+        Show(first, duration); m_next = then;      // firstã®å¾Œã«thenã‚’è‡ªå‹•è¡¨ç¤º
     }
     static void Update(float dt)
     {
@@ -24,14 +24,14 @@ public:
         if (m_timer <= 0.0f)
         {
             m_timer = 0.0f;
-            if (m_next != TurnBannerType::None) Show(m_next);   // —\–ñ‚³‚ê‚½Ÿ‚Ö
+            if (m_next != TurnBannerType::None) Show(m_next);   // äºˆç´„ã•ã‚ŒãŸæ¬¡ã¸
         }
     }
     static bool IsActive() { return m_timer > 0.0f && m_type != TurnBannerType::None; }
     static TurnBannerType GetType() { return m_type; }
-    static float GetElapsed() { return m_total - m_timer; }   // o‚Ä‚©‚ç‚Ì•b
-    static float GetTotal() { return m_total; }               // o‚µ‚Ä‚¢‚é’·‚³
-    static void  SetTurnNumber(int n) { m_turnNo = n; }       // ƒvƒŒƒCƒ„[ƒ^[ƒ“‚Ì‘Ñ‚Éuüƒ^[ƒ“–Úv‚Æo‚·”
+    static float GetElapsed() { return m_total - m_timer; }   // å‡ºã¦ã‹ã‚‰ã®ç§’
+    static float GetTotal() { return m_total; }               // å‡ºã—ã¦ã„ã‚‹é•·ã•
+    static void  SetTurnNumber(int n) { m_turnNo = n; }       // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¿ãƒ¼ãƒ³ã®å¸¯ã«ã€Œâ—¯ã‚¿ãƒ¼ãƒ³ç›®ã€ã¨å‡ºã™æ•°
     static int   GetTurnNumber() { return m_turnNo; }
     static void Clear() { m_timer = 0.0f; m_type = TurnBannerType::None; m_next = TurnBannerType::None; }
 private:

@@ -39,7 +39,7 @@ namespace Gfx
     // ---- 画像（GPU に置いた絵。持ち手の TextureRef は GpuTypes.h） ----
     enum class TexFormat
     {
-        RGBA8,   // 1画素 4byte（色＋透明度）。ふつうの画像
+        RGBA8,   // 1画素 4byte（色＋透明度）。ふつうの画像.
         R8,      // 1画素 1byte（白黒）。字の一覧表
         BGRA8,   // 画面と同じ並び（Direct2D の文字も描ける）。描き先にする絵
         R11G11B10F, // 明るさ1以上も持てる色（透明度なし。HDR の後処理）

@@ -70,18 +70,18 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
     const Rgba white(1, 1, 1), black(0, 0, 0);
     wchar_t buf[32];
     m_textRenderer->Begin();
-    swprintf_s(buf, L"%d", p->GetEnergy());
+    std::swprintf(buf, std::size(buf), L"%d", p->GetEnergy());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.orb.x + r.orb.w / 2.0f, r.orb.y, r.orb.w, r.orb.h - 10.0f,
         38.0f, white, black, 3.0f);
-    swprintf_s(buf, L"/%d", p->GetMaxEnergy());
+    std::swprintf(buf, std::size(buf), L"/%d", p->GetMaxEnergy());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.orb.x + r.orb.w / 2.0f, r.orb.y + r.orb.h * 0.62f, r.orb.w, 20.0f,
         15.0f, Rgba(0.95f, 0.9f, 0.75f), black, 2.0f);
 
-    swprintf_s(buf, L"%d / %d", p->GetHp(), p->GetMaxHp());
+    std::swprintf(buf, std::size(buf), L"%d / %d", p->GetHp(), p->GetMaxHp());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.hp.x + r.hp.w / 2.0f, r.hp.y, r.hp.w, r.hp.h,
         17.0f, white, black, 2.0f);
 
-    swprintf_s(buf, L"%d", p->GetBlock());
+    std::swprintf(buf, std::size(buf), L"%d", p->GetBlock());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.block.x + r.block.w / 2.0f, r.block.y, r.block.w, r.block.h,
         16.0f, hasBlock ? white : Rgba(0.6f, 0.6f, 0.6f), black, 2.0f);
     m_textRenderer->DrawString(L"ブロック", r.block.x + r.block.w + 6.0f, r.block.y + 8.0f, 15.0f,
@@ -157,14 +157,14 @@ void BattleUI::DrawPilesAndHud(const BattleUIContext& ctx)
 
         // 山札枚数（バッジ上・アウトライン）
         {
-            wchar_t t[16]; swprintf_s(t, L"%d", ctx.deck->GetDrawPileCount());
+            wchar_t t[16]; std::swprintf(t, std::size(t), L"%d", ctx.deck->GetDrawPileCount());
             m_textRenderer->DrawOutlinedText(t, drawPileX + drawPileW - 18.0f, dpy + drawPileH - 20.0f, 17.0f,
                 Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
         }
 
         // 捨て札枚数（バッジ上・アウトライン）
         {
-            wchar_t t[16]; swprintf_s(t, L"%d", ctx.deck->GetDiscardPileCount());
+            wchar_t t[16]; std::swprintf(t, std::size(t), L"%d", ctx.deck->GetDiscardPileCount());
             m_textRenderer->DrawOutlinedText(t, discardX + discardW - 18.0f, ddy + discardH - 20.0f, 17.0f,
                 Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
         }
@@ -175,7 +175,7 @@ void BattleUI::DrawPilesAndHud(const BattleUIContext& ctx)
             float ex2 = ep.x, ey2 = ep.y;
             bool he = PileFx::OnPile(Pile::Exhaust, pileSW, pileSH, (float)ctx.mousePos.x, (float)ctx.mousePos.y);
             float ty = he ? ey2 - 6.0f : ey2;                       // ホバーで浮く分
-            wchar_t t[16]; swprintf_s(t, L"%d", ctx.deck->GetExhaustPileCount());   // ← 廃棄札の枚数
+            wchar_t t[16]; std::swprintf(t, std::size(t), L"%d", ctx.deck->GetExhaustPileCount());   // ← 廃棄札の枚数
             m_textRenderer->DrawOutlinedText(t, ex2 + 50.0f - 18.0f, ty + 40.0f - 20.0f, 17.0f,
                 Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
         }
@@ -444,7 +444,7 @@ void BattleUI::DrawTurnBanner()
     if (t == TurnBannerType::Player)   // 何ターン目か（帯の下の方に小さく）
     {
         wchar_t sub[32];
-        swprintf_s(sub, L"%dターン目", TurnBanner::GetTurnNumber());
+        std::swprintf(sub, std::size(sub), L"%dターン目", TurnBanner::GetTurnNumber());
         const float sfh = 20.0f;
         const TextSize ss = m_textRenderer->Measure(sub, sfh);
         m_textRenderer->DrawOutlinedText(sub, m_screenWidth / 2.0f - ss.width / 2.0f + ox * 0.6f, midY + SUB_Y - ss.height / 2.0f, sfh,

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Se.h"
 #include "HpBar.h"
 #include "MoveFeel.h"
@@ -6,7 +6,7 @@
 #include <DirectXMath.h>
 #include <vector>
 #include <utility>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 using namespace DirectX;
 
 class GameObject
@@ -16,36 +16,36 @@ public:
     virtual ~GameObject() {}
 
     virtual void Update(float deltaTime) {}
-    virtual void Draw(class SpriteRenderer* renderer);      // 2D•`‰æ
-    virtual void Draw3D(class Renderer3D* renderer);        // 3D•`‰æ
+    virtual void Draw(class SpriteRenderer* renderer);      // 2Dæç”»
+    virtual void Draw3D(class Renderer3D* renderer);        // 3Dæç”»
 
-    // 2D—piUIAƒ^ƒCƒgƒ‹AƒtƒB[ƒ‹ƒh‚È‚Çj
+    // 2Dç”¨ï¼ˆUIã€ã‚¿ã‚¤ãƒˆãƒ«ã€ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ãªã©ï¼‰
     float x, y;
     float width, height;
     float rotation;
 
-    // 3D—piƒoƒgƒ‹j
+    // 3Dç”¨ï¼ˆãƒãƒˆãƒ«ï¼‰
     float worldX, worldY, worldZ;
     int gridCol, gridRow;
 
-    // ‹¤’Ê
+    // å…±é€š
     TextureRef texture;
     XMFLOAT4 color;
     bool isActive;
 
-    // ˆÚ“®ƒAƒjƒ[ƒVƒ‡ƒ“
+    // ç§»å‹•ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
     float m_startWorldX = 0, m_startWorldZ = 0;
     float m_targetWorldX = 0, m_targetWorldZ = 0;
     float m_moveTimer = 0;
     float m_moveDuration = 0.25f;
     bool m_isMoving = false;
     bool m_moveLinear = false;
-    MoveFeel m_feel;   // ˆÚ“®‚Ìè‰‚¦i“y‚Ú‚±‚èE’µ‚Ë‚éEc‘œEŒõ‚éÕj
+    MoveFeel m_feel;   // ç§»å‹•ã®æ‰‹å¿œãˆï¼ˆåœŸã¼ã“ã‚Šãƒ»è·³ã­ã‚‹ãƒ»æ®‹åƒãƒ»å…‰ã‚‹è·¡ï¼‰
 
     void StartMove(float toX, float toZ, float duration = 0.3f, bool linear = false, bool sound = true)
     {
-        if (sound) Se::Play(Se::StepFile(), 0.08f);   // ‘«‰¹i“¯‚É“®‚¢‚Ä‚àŠÔˆø‚­j
-        float planned = m_walkPoints.empty() ? 0.0f : (float)(m_walkPoints.size() - m_walkIndex);   // •à‚«‚ÌŒo˜H‚È‚çc‚è‚Ìƒ}ƒX”
+        if (sound) Se::Play(Se::StepFile(), 0.08f);   // è¶³éŸ³ï¼ˆåŒæ™‚ã«å‹•ã„ã¦ã‚‚é–“å¼•ãï¼‰
+        float planned = m_walkPoints.empty() ? 0.0f : (float)(m_walkPoints.size() - m_walkIndex);   // æ­©ãã®çµŒè·¯ãªã‚‰æ®‹ã‚Šã®ãƒã‚¹æ•°
         m_feel.OnMoveStart(worldX, worldZ, toX, toZ, planned);
         m_startWorldX = worldX;
         m_startWorldZ = worldZ;
@@ -59,16 +59,16 @@ public:
 
     void UpdateMove(float deltaTime)
     {
-        if (!m_isMoving) { m_feel.Update(deltaTime, false, 1.0f, worldX, worldZ); return; }   // ~‚Ü‚Á‚Ä‚¢‚éŠÔ‚àA‚Â‚Ô‚ê‚âc‘œ‚ÍÁ‚¦‚Ä‚¢‚­
+        if (!m_isMoving) { m_feel.Update(deltaTime, false, 1.0f, worldX, worldZ); return; }   // æ­¢ã¾ã£ã¦ã„ã‚‹é–“ã‚‚ã€ã¤ã¶ã‚Œã‚„æ®‹åƒã¯æ¶ˆãˆã¦ã„ã
         m_moveTimer += deltaTime;
         float t = m_moveTimer / m_moveDuration;
         if (t >= 1.0f) { t = 1.0f; m_isMoving = false; }
         float ease = m_moveLinear ? t : t * t * (3.0f - 2.0f * t);
         worldX = m_startWorldX + (m_targetWorldX - m_startWorldX) * ease;
         worldZ = m_startWorldZ + (m_targetWorldZ - m_startWorldZ) * ease;
-        m_feel.Update(deltaTime, true, ease, worldX, worldZ);   // Ÿ‚Ìƒ}ƒX‚Öi‚Ş‘O‚Éi’…’n‚ğ‚±‚Ìƒ}ƒX‚Å”‚¦‚éj
+        m_feel.Update(deltaTime, true, ease, worldX, worldZ);   // æ¬¡ã®ãƒã‚¹ã¸é€²ã‚€å‰ã«ï¼ˆç€åœ°ã‚’ã“ã®ãƒã‚¹ã§æ•°ãˆã‚‹ï¼‰
 
-        // Œo˜H‚ªc‚Á‚Ä‚¢‚ê‚ÎŸ‚Ìƒ}ƒX‚Öi‹ó”’ƒtƒŒ[ƒ€–³‚µ‚Å˜A‘±j
+        // çµŒè·¯ãŒæ®‹ã£ã¦ã„ã‚Œã°æ¬¡ã®ãƒã‚¹ã¸ï¼ˆç©ºç™½ãƒ•ãƒ¬ãƒ¼ãƒ ç„¡ã—ã§é€£ç¶šï¼‰
         if (!m_isMoving && !m_walkPoints.empty())
         {
             m_walkIndex++;
@@ -80,11 +80,11 @@ public:
         }
     }
 
-    std::vector<std::pair<float, float>> m_walkPoints;   // ’Ê‰ß‚·‚éƒ[ƒ‹ƒhÀ•W
+    std::vector<std::pair<float, float>> m_walkPoints;   // é€šéã™ã‚‹ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
     int   m_walkIndex = 0;
     float m_walkStepDur = 0.12f;
 
-    // Œo˜H‚É‰ˆ‚Á‚Ä1ƒ}ƒX‚¸‚Â“™‘¬‚Å•à‚­
+    // çµŒè·¯ã«æ²¿ã£ã¦1ãƒã‚¹ãšã¤ç­‰é€Ÿã§æ­©ã
     void StartWalk(const std::vector<std::pair<float, float>>& pts, float stepDur = 0.1f)
     {
         if (pts.empty()) return;
@@ -94,7 +94,7 @@ public:
         StartMove(pts[0].first, pts[0].second, stepDur, true);
     }
 
-    // ¡‚Ì•à‚«‚Ì‘±‚«‚ÉŒo˜H‚ğ‚Â‚È‚®i•à‚¢‚Ä‚¢‚È‚¯‚ê‚Î‚»‚Ì‚Ü‚Ü•à‚­j
+    // ä»Šã®æ­©ãã®ç¶šãã«çµŒè·¯ã‚’ã¤ãªãï¼ˆæ­©ã„ã¦ã„ãªã‘ã‚Œã°ãã®ã¾ã¾æ­©ãï¼‰
     void AppendWalk(const std::vector<std::pair<float, float>>& pts, float stepDur = 0.1f)
     {
         if (m_walkPoints.empty()) { StartWalk(pts, stepDur); return; }
@@ -104,7 +104,7 @@ public:
 
     bool IsMoving() const { return m_isMoving; }
 
-    // ƒ‰ƒ“ƒWiUŒ‚“ËijƒAƒjƒ[ƒVƒ‡ƒ“
+    // ãƒ©ãƒ³ã‚¸ï¼ˆæ”»æ’ƒçªé€²ï¼‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
     float m_lungeOriginX = 0, m_lungeOriginZ = 0;
     float m_lungePeakX = 0, m_lungePeakZ = 0;
     float m_lungeTimer = 0;
@@ -152,7 +152,7 @@ public:
 
     bool IsLunging() const { return m_isLunging; }
 
-    // ƒWƒƒƒ“ƒvi”ÍˆÍUŒ‚‚È‚Ç‚ÌŒ©‚¹j
+    // ã‚¸ãƒ£ãƒ³ãƒ—ï¼ˆç¯„å›²æ”»æ’ƒãªã©ã®è¦‹ã›ï¼‰
     float m_jumpTimer = 0;
     float m_jumpDuration = 0.4f;
     float m_jumpHeight = 0.6f;
@@ -174,7 +174,7 @@ public:
         m_jumpTimer += deltaTime;
         float t = m_jumpTimer / m_jumpDuration;
         if (t >= 1.0f) { m_isJumping = false; worldY = m_jumpBaseY; return; }
-        worldY = m_jumpBaseY + sinf(t * 3.14159f) * m_jumpHeight;   // 0¨ã¨0
+        worldY = m_jumpBaseY + sinf(t * 3.14159f) * m_jumpHeight;   // 0â†’ä¸Šâ†’0
     }
 
     bool IsJumping() const { return m_isJumping; }
@@ -183,10 +183,10 @@ public:
     {
         if (!m_isJumping) return 1.0f;
         float t = m_jumpTimer / m_jumpDuration;
-        return 1.0f + sinf(t * 3.14159f) * 0.18f;   // ’µ‚Ë‚éuŠÔ‚Éˆêu‘å‚«‚­
+        return 1.0f + sinf(t * 3.14159f) * 0.18f;   // è·³ã­ã‚‹ç¬é–“ã«ä¸€ç¬å¤§ãã
     }
 
-    // HP•\¦ƒAƒjƒ[ƒVƒ‡ƒ“
+    // HPè¡¨ç¤ºã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
     float m_displayHp = 0.0f;
     virtual int GetHp() const { return 0; }
     float GetDisplayHp() const { return m_displayHp; }
@@ -197,7 +197,7 @@ public:
         m_displayHp = HpBar::StepDisplay(m_displayHp, GetHp(), deltaTime);
     }
 
-    // ”í’eƒtƒ‰ƒbƒVƒ…
+    // è¢«å¼¾ãƒ•ãƒ©ãƒƒã‚·ãƒ¥
     float m_hitFlash = 0.0f;
     static constexpr float HIT_FLASH_DUR = 0.25f;
 
@@ -210,7 +210,7 @@ public:
         if (m_hitFlash < 0.0f) m_hitFlash = 0.0f;
     }
 
-    // •`‰æ‚Ég‚¤FiæZ‚È‚Ì‚ÅAÔˆÈŠO‚ğ—‚Æ‚µ‚Äõ‚ß‚éj
+    // æç”»ã«ä½¿ã†è‰²ï¼ˆä¹—ç®—ãªã®ã§ã€èµ¤ä»¥å¤–ã‚’è½ã¨ã—ã¦æŸ“ã‚ã‚‹ï¼‰
     XMFLOAT4 GetDrawColor() const
     {
         if (m_hitFlash <= 0.0f) return color;

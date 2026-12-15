@@ -1,9 +1,9 @@
-#pragma once
+ï»¿#pragma once
 #include "GameObject.h"
 #include "BuffManager.h"
 #include "DamageFeedback.h"
 #include "CardType.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 struct CardData;
 
@@ -13,11 +13,11 @@ public:
     Player();
     void Update(float deltaTime) override;
     void Draw3D(class Renderer3D* renderer) override;
-    void DrawShadowCaster(class Renderer3D* renderer);   // —‚¿‰eF¡‚ÌƒRƒ}‚ğ—§‚Ä‚½”Â‚Å[‚³‚ÌŠG‚É•`‚­
+    void DrawShadowCaster(class Renderer3D* renderer);   // è½ã¡å½±ï¼šä»Šã®ã‚³ãƒã‚’ç«‹ã¦ãŸæ¿ã§æ·±ã•ã®çµµã«æã
     struct SpriteFrame { TextureRef tex; float x, y, z, w, h, rot; XMFLOAT4 uv; };
-    SpriteFrame GetSprite(float scale = 1.0f) const;   // ¡‚ÌŒü‚«EƒAƒjƒ‚ÌƒRƒ}i–{‘ÌEc‘œEƒI[ƒ‰‚Å‹¤’Êj
+    SpriteFrame GetSprite(float scale = 1.0f) const;   // ä»Šã®å‘ããƒ»ã‚¢ãƒ‹ãƒ¡ã®ã‚³ãƒï¼ˆæœ¬ä½“ãƒ»æ®‹åƒãƒ»ã‚ªãƒ¼ãƒ©ã§å…±é€šï¼‰
 
-    // ƒQƒbƒ^[
+    // ã‚²ãƒƒã‚¿ãƒ¼
     int GetHp() const override { return m_hp; }
     int GetMaxHp() const { return m_maxHp; }
     int GetEnergy() const { return m_energy; }
@@ -25,35 +25,35 @@ public:
     int GetMaxEnergy() const { return m_maxEnergy; }
     BuffManager& GetBuffManager() { return m_buffManager; }
     const BuffManager& GetBuffManager() const { return m_buffManager; }
-    int GetMoveRange(int baseRange) const;   // ƒoƒt{ƒŒƒŠƒbƒN‚İ‚ÌˆÚ“®”ÍˆÍ
+    int GetMoveRange(int baseRange) const;   // ãƒãƒ•ï¼‹ãƒ¬ãƒªãƒƒã‚¯è¾¼ã¿ã®ç§»å‹•ç¯„å›²
 
-    // ƒZƒbƒ^[
+    // ã‚»ãƒƒã‚¿ãƒ¼
     void SetHp(int hp) { m_hp = hp; }
     void SetMaxHp(int hp) { m_maxHp = hp; }
     void SetEnergy(int energy) { m_energy = energy; }
     void SetBlock(int block) { m_block = block; }
-    void SetFeetFaith(int f) { m_feetFaith = f; }     // ‘«Œ³‚ÌM‹Âi–ˆƒtƒŒ[ƒ€ BattleScene ‚ª“ü‚ê‚éj
+    void SetFeetFaith(int f) { m_feetFaith = f; }     // è¶³å…ƒã®ä¿¡ä»°ï¼ˆæ¯ãƒ•ãƒ¬ãƒ¼ãƒ  BattleScene ãŒå…¥ã‚Œã‚‹ï¼‰
     int  GetFeetFaith() const { return m_feetFaith; }
-    void SetExhaustCount(int n) { m_exhaustCount = n; }   // ”pŠüD‚Ì–‡”i–ˆƒtƒŒ[ƒ€ BattleScene ‚ª“ü‚ê‚éBŠDàŒ‚j
+    void SetExhaustCount(int n) { m_exhaustCount = n; }   // å»ƒæ£„æœ­ã®æšæ•°ï¼ˆæ¯ãƒ•ãƒ¬ãƒ¼ãƒ  BattleScene ãŒå…¥ã‚Œã‚‹ã€‚ç°ç‡¼æ’ƒï¼‰
     int  GetExhaustCount() const { return m_exhaustCount; }
-    void AddMoved(int n) { m_movedThisTurn += n; }    // ‚±‚Ìƒ^[ƒ“‚ÉˆÚ“®‚µ‚½ƒ}ƒX”
+    void AddMoved(int n) { m_movedThisTurn += n; }    // ã“ã®ã‚¿ãƒ¼ãƒ³ã«ç§»å‹•ã—ãŸãƒã‚¹æ•°
     int  GetMoved() const { return m_movedThisTurn; }
     void ResetMoved() { m_movedThisTurn = 0; }
 
     void AddBlock(int amount);
-    // fromUŒ‚‚µ‚Ä‚«‚½ŠiƒuƒƒbƒN‚Ì‚‚ğ‚»‚¿‚ç‚ÉŒü‚¯‚éB–³‚¯‚ê‚Îè‘OƒJƒƒ‰‚Ì‘¤j
+    // fromï¼æ”»æ’ƒã—ã¦ããŸæ‰€ï¼ˆãƒ–ãƒ­ãƒƒã‚¯ã®ç›¾ã‚’ãã¡ã‚‰ã«å‘ã‘ã‚‹ã€‚ç„¡ã‘ã‚Œã°æ‰‹å‰ï¼ã‚«ãƒ¡ãƒ©ã®å´ï¼‰
     void TakeDamage(int damage, DamageFeel feel = DamageFeel::Hit, const XMFLOAT3* from = nullptr);
 
     void Heal(int amount);
     void AddEnergy(int amount) { m_energy += amount; }
 
-    void RestoreEnergy();          // ƒ^[ƒ“ŠJn‚É‰ñ•œ
-    int  CostOf(const CardData& d, int costOverride = -1) const;   // ÀÛ‚ÌƒRƒXƒgiÀ‚Ìã‚ÍˆÚ“®ƒJ[ƒh+NjBcostOverrideèD‚Ì‚±‚Ì1–‡‚Ì‚±‚Ìƒ^[ƒ“‚ÌƒRƒXƒgi-1‚¢‚Â‚àj
-    bool UseEnergy(int cost);      // ƒGƒlƒ‹ƒM[Á”ïi‘«‚è‚È‚¯‚ê‚Îfalsej
+    void RestoreEnergy();          // ã‚¿ãƒ¼ãƒ³é–‹å§‹æ™‚ã«å›å¾©
+    int  CostOf(const CardData& d, int costOverride = -1) const;   // å®Ÿéš›ã®ã‚³ã‚¹ãƒˆï¼ˆæ²¼ã®ä¸Šã¯ç§»å‹•ã‚«ãƒ¼ãƒ‰+Nï¼‰ã€‚costOverrideï¼æ‰‹æœ­ã®ã“ã®1æšã®ã“ã®ã‚¿ãƒ¼ãƒ³ã®ã‚³ã‚¹ãƒˆï¼ˆ-1ï¼ã„ã¤ã‚‚ï¼‰
+    bool UseEnergy(int cost);      // ã‚¨ãƒãƒ«ã‚®ãƒ¼æ¶ˆè²»ï¼ˆè¶³ã‚Šãªã‘ã‚Œã°falseï¼‰
 
     void ResetBlock() { if (!m_buffManager.HasBuff(BuffType::Barricade)) m_block = 0; }
 
-    // 0‚Ü‚Å‹–‰Â©‚Å€‚ÊB¸‚Á‚½•ª‚Í”‚¦‚Ä‚¨‚­i~ŒŒ‘ÑFŸ‚Á‚½‚ ‚Æ‚Éˆê•”‚ª–ß‚éj
+    // 0ã¾ã§è¨±å¯ï¼è‡ªå‚·ã§æ­»ã¬ã€‚å¤±ã£ãŸåˆ†ã¯æ•°ãˆã¦ãŠãï¼ˆæ­¢è¡€å¸¯ï¼šå‹ã£ãŸã‚ã¨ã«ä¸€éƒ¨ãŒæˆ»ã‚‹ï¼‰
     void LoseHp(int amount)
     {
         int lost = amount < m_hp ? amount : m_hp;
@@ -62,28 +62,28 @@ public:
     }
     int GetSelfLost() const { return m_selfLost; }
 
-    void SetFacing(int dx, int dz) { m_faceDx = dx; m_faceDz = dz; }   // UŒ‚‚È‚Ç‚É–¾¦w’è
-    // ‚»‚Ìê‚É’u‚­iˆÚ“®ˆµ‚¢‚É‚µ‚È‚¢Œü‚«‚ª•Ï‚í‚ç‚È‚¢jBí“¬ŠJn‚Í³–Ê‚ğŒü‚¢‚Ä—§‚Â
+    void SetFacing(int dx, int dz) { m_faceDx = dx; m_faceDz = dz; }   // æ”»æ’ƒæ™‚ãªã©ã«æ˜ç¤ºæŒ‡å®š
+    // ãã®å ´ã«ç½®ãï¼ˆç§»å‹•æ‰±ã„ã«ã—ãªã„ï¼å‘ããŒå¤‰ã‚ã‚‰ãªã„ï¼‰ã€‚æˆ¦é—˜é–‹å§‹æ™‚ã¯æ­£é¢ã‚’å‘ã„ã¦ç«‹ã¤
     void PlaceAt(float x, float z)
     {
         worldX = x; worldZ = z;
         m_prevX = x; m_prevZ = z;
-        m_faceDx = 0; m_faceDz = 1;   // ³–ÊiŠç‚ªŒ©‚¦‚éŒü‚«j
+        m_faceDx = 0; m_faceDz = 1;   // æ­£é¢ï¼ˆé¡”ãŒè¦‹ãˆã‚‹å‘ãï¼‰
     }
     enum class Anim { Idle, Attack, Skill, Hurt };
-    void StartAttack();          // UŒ‚FU‚è‰º‚ë‚µ‚ÌƒRƒ}‚©‚çÄ¶iƒ_ƒ[ƒW‚Æ“¯‚ÉŒ•‚ª“–‚½‚Á‚ÄŒ©‚¦‚éj
-    void SetReady(bool on);      // UŒ‚ƒJ[ƒh‚ğ‘I‚ñ‚Å‚¢‚éŠÔFU‚è‚©‚Ô‚Á‚Ä\‚¦‚½‚Ü‚Ü‘Ò‚Â
-    void FaceToward(int dc, int dr);   // (dc,dr) ‚Ì•û‚ğŒü‚­iã‰º¶‰E‚Ì‚¤‚¿‹ß‚¢‚Ù‚¤j
-    void StartSkill() { m_anim = Anim::Skill;  m_animTime = 0.0f; }   // ƒXƒLƒ‹^ƒpƒ[‚Ìƒ‚[ƒVƒ‡ƒ“
-    void StartHurt() { m_anim = Anim::Hurt;   m_animTime = 0.0f; }   // ”í’e
-    void OnCardUsed(CardType type, int dc, int dr);   // ƒJ[ƒh‚ªÀÛ‚Ég‚í‚ê‚½‚Ì“®‚«idc,dr‘ÎÛ‚Ö‚Ì·•ªj
+    void StartAttack();          // æ”»æ’ƒï¼šæŒ¯ã‚Šä¸‹ã‚ã—ã®ã‚³ãƒã‹ã‚‰å†ç”Ÿï¼ˆãƒ€ãƒ¡ãƒ¼ã‚¸ã¨åŒæ™‚ã«å‰£ãŒå½“ãŸã£ã¦è¦‹ãˆã‚‹ï¼‰
+    void SetReady(bool on);      // æ”»æ’ƒã‚«ãƒ¼ãƒ‰ã‚’é¸ã‚“ã§ã„ã‚‹é–“ï¼šæŒ¯ã‚Šã‹ã¶ã£ã¦æ§‹ãˆãŸã¾ã¾å¾…ã¤
+    void FaceToward(int dc, int dr);   // (dc,dr) ã®æ–¹ã‚’å‘ãï¼ˆä¸Šä¸‹å·¦å³ã®ã†ã¡è¿‘ã„ã»ã†ï¼‰
+    void StartSkill() { m_anim = Anim::Skill;  m_animTime = 0.0f; }   // ã‚¹ã‚­ãƒ«ï¼ãƒ‘ãƒ¯ãƒ¼ã®ãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³
+    void StartHurt() { m_anim = Anim::Hurt;   m_animTime = 0.0f; }   // è¢«å¼¾
+    void OnCardUsed(CardType type, int dc, int dr);   // ã‚«ãƒ¼ãƒ‰ãŒå®Ÿéš›ã«ä½¿ã‚ã‚ŒãŸæ™‚ã®å‹•ãï¼ˆdc,drï¼å¯¾è±¡ã¸ã®å·®åˆ†ï¼‰
 
 private:
-    void PlayBlockFx(bool broken, const XMFLOAT3* from);   // ƒuƒƒbƒN‚Åó‚¯‚½F‚iŠ„‚ê‚½‚ç”j•Ğj
+    void PlayBlockFx(bool broken, const XMFLOAT3* from);   // ãƒ–ãƒ­ãƒƒã‚¯ã§å—ã‘ãŸï¼šç›¾ï¼ˆå‰²ã‚ŒãŸã‚‰ç ´ç‰‡ï¼‰
 
     int m_hp;
     int m_maxHp;
-    int m_selfLost = 0;   // ‚±‚Ìí“¬‚Å©‚Å¸‚Á‚½HPiPlayer ‚Íí“¬‚²‚Æ‚Éì‚è’¼‚·‚Ì‚ÅAí“¬‚²‚Æ‚É0‚©‚çj
+    int m_selfLost = 0;   // ã“ã®æˆ¦é—˜ã§è‡ªå‚·ã§å¤±ã£ãŸHPï¼ˆPlayer ã¯æˆ¦é—˜ã”ã¨ã«ä½œã‚Šç›´ã™ã®ã§ã€æˆ¦é—˜ã”ã¨ã«0ã‹ã‚‰ï¼‰
     int m_energy;
     int m_maxEnergy;
     int m_block;
@@ -94,11 +94,11 @@ private:
 
     BuffManager m_buffManager;
 
-    int   m_faceDx = 0, m_faceDz = 1;        // Šù’è‚Íè‘OŒü‚«(³–Ê)
-    float m_prevX = 0.0f, m_prevZ = 0.0f;    // ˆÚ“®·•ª‚Ì”»’è—p
-    float m_atkTime = 0.0f;                  // UŒ‚ƒ‚[ƒVƒ‡ƒ“‚ÌŒo‰ßŠÔ
-    Anim  m_anim = Anim::Idle;      // Ä¶’†‚ÌƒAƒjƒ
-    float m_animTime = 0.0f;        // UŒ‚^ƒXƒLƒ‹‚ÌŒo‰ßŠÔ
-    float m_idleTime = 0.0f;        // ƒAƒCƒhƒ‹‚ÌŒo‰ßŠÔiƒ‹[ƒvj
-    bool  m_ready = false;          // \‚¦’†iUŒ‚ƒJ[ƒh‚ğ‘I‚ñ‚Å‚¢‚éj
+    int   m_faceDx = 0, m_faceDz = 1;        // æ—¢å®šã¯æ‰‹å‰å‘ã(æ­£é¢)
+    float m_prevX = 0.0f, m_prevZ = 0.0f;    // ç§»å‹•å·®åˆ†ã®åˆ¤å®šç”¨
+    float m_atkTime = 0.0f;                  // æ”»æ’ƒãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ã®çµŒéæ™‚é–“
+    Anim  m_anim = Anim::Idle;      // å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡
+    float m_animTime = 0.0f;        // æ”»æ’ƒï¼ã‚¹ã‚­ãƒ«ã®çµŒéæ™‚é–“
+    float m_idleTime = 0.0f;        // ã‚¢ã‚¤ãƒ‰ãƒ«ã®çµŒéæ™‚é–“ï¼ˆãƒ«ãƒ¼ãƒ—ï¼‰
+    bool  m_ready = false;          // æ§‹ãˆä¸­ï¼ˆæ”»æ’ƒã‚«ãƒ¼ãƒ‰ã‚’é¸ã‚“ã§ã„ã‚‹ï¼‰
 };

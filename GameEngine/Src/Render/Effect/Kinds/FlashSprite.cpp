@@ -1,15 +1,15 @@
-#include "FlashSprite.h"
+ï»¿#include "FlashSprite.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "flash"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "flash"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> FlashSpriteDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<FlashSpriteDef>();
     d->texture = j.value("texture", d->texture);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->sizeStart = j.value("sizeStart", d->sizeStart);
     d->sizeEnd = j.value("sizeEnd", d->sizeEnd);
     d->aspect = j.value("aspect", d->aspect);
@@ -27,7 +27,7 @@ std::unique_ptr<EffectPartDef> FlashSpriteDef::Load(const nlohmann::json& j)
     d->offsetY = j.value("offsetY", d->offsetY);
     d->spin = j.value("spin", d->spin);
     d->atFrom = j.value("atFrom", d->atFrom);
-    if (d->openTime > 0.0f) d->life = (std::max)(0.01f, d->openTime + d->holdTime + d->closeTime);   // ŠJ•Â‚Ì“®‚«‚ÍA‚»‚Ì‡Œv‚ªõ–½
+    if (d->openTime > 0.0f) d->life = (std::max)(0.01f, d->openTime + d->holdTime + d->closeTime);   // é–‹é–‰ã®å‹•ãã¯ã€ãã®åˆè¨ˆãŒå¯¿å‘½
     if (j.contains("color"))
     {
         auto& c = j["color"];
@@ -41,36 +41,36 @@ std::unique_ptr<EffectPart> FlashSpriteDef::Spawn(const SpawnAt& at) const
     return std::make_unique<FlashSprite>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 FlashSprite::FlashSprite(const FlashSpriteDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
-    m_pos = (def.atFrom && at.hasFrom) ? at.from : XMFLOAT3(at.x, at.y, at.z);   // ”ò‚Ñn‚ß‚Éo‚·i—ô‚¯–Ú‚È‚Çj‚©A’…‚­Š‚Éo‚·‚©
+    m_pos = (def.atFrom && at.hasFrom) ? at.from : XMFLOAT3(at.x, at.y, at.z);   // é£›ã³å§‹ã‚ã«å‡ºã™ï¼ˆè£‚ã‘ç›®ãªã©ï¼‰ã‹ã€ç€ãæ‰€ã«å‡ºã™ã‹
     m_color = XMFLOAT4(def.color.x * at.tint.x, def.color.y * at.tint.y, def.color.z * at.tint.z, def.color.w * at.tint.w);
     m_scale = at.scale;
     m_elapsed = -def.delay;
     if (at.hasCam) { m_right = at.camRight; m_up = at.camUp; }
-    // ‰æ–Ê‚Ì‰EEã‚Ö‚¸‚ç‚·i‰ñ‚·‘O‚ÌAƒJƒƒ‰‚Ì‰E‚Æã‚Åj
-    float ox = at.mirror ? -def.offsetX : def.offsetX;   // ¶‰E‚ğ‹t‚É‚·‚é‚Í¶‚Ö
+    // ç”»é¢ã®å³ãƒ»ä¸Šã¸ãšã‚‰ã™ï¼ˆå›ã™å‰ã®ã€ã‚«ãƒ¡ãƒ©ã®å³ã¨ä¸Šã§ï¼‰
+    float ox = at.mirror ? -def.offsetX : def.offsetX;   // å·¦å³ã‚’é€†ã«ã™ã‚‹æ™‚ã¯å·¦ã¸
     m_pos.x += m_right.x * ox + m_up.x * def.offsetY;
     m_pos.y += m_right.y * ox + m_up.y * def.offsetY;
     m_pos.z += m_right.z * ox + m_up.z * def.offsetY;
 
     if (def.faceRot)
     {
-        // rot ‚ÌŒü‚«i…•½j‚ğ‰æ–Ê‚ÉÊ‚µ‚½‚Æ‚«‚ÌŠp“x‚¾‚¯AŠG‚ğ‰æ–Ê‚Ì’†‚Å‰ñ‚·
+        // rot ã®å‘ãï¼ˆæ°´å¹³ï¼‰ã‚’ç”»é¢ã«å†™ã—ãŸã¨ãã®è§’åº¦ã ã‘ã€çµµã‚’ç”»é¢ã®ä¸­ã§å›ã™
         float fx = sinf(at.rot), fz = cosf(at.rot);
-        float sx = fx * m_right.x + fz * m_right.z;   // ‰æ–Ê‚Ì‰E•ûŒü‚Ì¬•ª
-        float sy = fx * m_up.x + fz * m_up.z;         // ‰æ–Ê‚Ìã•ûŒü‚Ì¬•ª
+        float sx = fx * m_right.x + fz * m_right.z;   // ç”»é¢ã®å³æ–¹å‘ã®æˆåˆ†
+        float sy = fx * m_up.x + fz * m_up.z;         // ç”»é¢ã®ä¸Šæ–¹å‘ã®æˆåˆ†
         if (sx * sx + sy * sy > 0.000001f) Roll(atan2f(sy, sx));
-        // Œü‚«‚ªƒJƒƒ‰‚Ì‰œ‘¤‚È‚çAƒLƒƒƒ‰‚ÌŒã‚ëi’n–Ê‚Ì‡”Ôj‚É•`‚­
+        // å‘ããŒã‚«ãƒ¡ãƒ©ã®å¥¥å´ãªã‚‰ã€ã‚­ãƒ£ãƒ©ã®å¾Œã‚ï¼ˆåœ°é¢ã®é †ç•ªï¼‰ã«æã
         if (at.hasCam && fx * at.camFwd.x + fz * at.camFwd.z > 0.0f) m_layer = EffectLayer::Ground;
     }
-    // ‚³‚ç‚É‰æ–Ê‚Ì’†‚Å‰ñ‚·Frolli“xj‚ÆAfaceRot ‚Å‚È‚¢‚Í Play ‚Ì roti“–‚½‚é‚½‚Ñ‚É­‚µŒX‚¯‚é‚È‚Çj
+    // ã•ã‚‰ã«ç”»é¢ã®ä¸­ã§å›ã™ï¼šrollï¼ˆåº¦ï¼‰ã¨ã€faceRot ã§ãªã„æ™‚ã¯ Play ã® rotï¼ˆå½“ãŸã‚‹ãŸã³ã«å°‘ã—å‚¾ã‘ã‚‹ãªã©ï¼‰
     Roll(XMConvertToRadians(def.roll) + (def.faceRot ? 0.0f : at.rot));
 }
 
-// ŠG‚Ì‰E‚Æã‚ğA‰æ–Ê‚Ì’†‚Å angleiƒ‰ƒWƒAƒ“j‚¾‚¯‰ñ‚·
+// çµµã®å³ã¨ä¸Šã‚’ã€ç”»é¢ã®ä¸­ã§ angleï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ï¼‰ã ã‘å›ã™
 void FlashSprite::Roll(float angle)
 {
     if (angle == 0.0f) return;
@@ -80,8 +80,8 @@ void FlashSprite::Roll(float angle)
     m_up = XMFLOAT3(-r.x * s + u.x * c, -r.y * s + u.y * c, -r.z * s + u.z * c);
 }
 
-// ---------- •`‚­ ----------
-// •‚¾‚¯ŠJ•Â‚·‚é‚ÌŠJ‚«‹ï‡FŠJ‚­iƒC[ƒYƒAƒEƒgj¨ ~‚Ü‚é ¨ •Â‚¶‚é
+// ---------- æã ----------
+// å¹…ã ã‘é–‹é–‰ã™ã‚‹æ™‚ã®é–‹ãå…·åˆï¼šé–‹ãï¼ˆã‚¤ãƒ¼ã‚ºã‚¢ã‚¦ãƒˆï¼‰â†’ æ­¢ã¾ã‚‹ â†’ é–‰ã˜ã‚‹
 float FlashSprite::OpenAmount() const
 {
     float t = m_elapsed;
@@ -97,16 +97,16 @@ float FlashSprite::OpenAmount() const
 void FlashSprite::Draw(Renderer3D* r, EffectLayer layer)
 {
     if (layer != m_layer) return;
-    if (m_elapsed < 0.0f) return;   // ’x‚ç‚¹‚Ä‚¢‚éŠÔ‚Ío‚³‚È‚¢
-    float t = (std::min)(m_elapsed / m_def.life, 1.0f);   // õ–½‚Ìi‚İ‹ï‡i0¨1j
+    if (m_elapsed < 0.0f) return;   // é…ã‚‰ã›ã¦ã„ã‚‹é–“ã¯å‡ºã•ãªã„
+    float t = (std::min)(m_elapsed / m_def.life, 1.0f);   // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
     float w, h;
     XMFLOAT4 c = m_color;
-    if (m_def.openTime > 0.0f)   // •‚¾‚¯ŠJ‚¢‚Ä•Â‚¶‚éi’·‚³‚Í‚»‚Ì‚Ü‚Üj
+    if (m_def.openTime > 0.0f)   // å¹…ã ã‘é–‹ã„ã¦é–‰ã˜ã‚‹ï¼ˆé•·ã•ã¯ãã®ã¾ã¾ï¼‰
     {
         w = m_def.sizeStart * m_scale * OpenAmount();
         h = m_def.sizeStart * m_def.aspect * m_scale;
     }
-    else                         // ­‚µ‚Ó‚­‚ç‚İ‚È‚ª‚çA“r’†‚©‚ç”–‚­‚È‚é
+    else                         // å°‘ã—ãµãã‚‰ã¿ãªãŒã‚‰ã€é€”ä¸­ã‹ã‚‰è–„ããªã‚‹
     {
         float grow = 1.0f - powf(1.0f - t, m_def.ease);
         w = (m_def.sizeStart + (m_def.sizeEnd - m_def.sizeStart) * grow) * m_scale;
@@ -115,7 +115,7 @@ void FlashSprite::Draw(Renderer3D* r, EffectLayer layer)
     }
     if (w <= 0.0f) return;
     if (m_def.additive) r->SetAdditive(true);
-    if (m_def.glitch > 0.0f)     // ƒOƒŠƒbƒ`F…F‚ÆÔ‡‚ÌƒRƒs[‚ğ¶‰E‚É‚¸‚ç‚µ‚Äd‚ËA1ƒtƒŒ[ƒ€‚²‚Æ‚É‹t‚Ö‚Ô‚ç‚·
+    if (m_def.glitch > 0.0f)     // ã‚°ãƒªãƒƒãƒï¼šæ°´è‰²ã¨èµ¤ç´«ã®ã‚³ãƒ”ãƒ¼ã‚’å·¦å³ã«ãšã‚‰ã—ã¦é‡ã­ã€1ãƒ•ãƒ¬ãƒ¼ãƒ ã”ã¨ã«é€†ã¸ã¶ã‚‰ã™
     {
         float j = m_def.glitch * m_scale * (((int)(m_elapsed * 60.0f) % 2) ? 1.0f : -0.7f);
         DrawQuadAt(r, -j, w, h, XMFLOAT4(c.x * 0.2f, c.y, c.z, c.w * 0.45f));
@@ -127,7 +127,7 @@ void FlashSprite::Draw(Renderer3D* r, EffectLayer layer)
 
 void FlashSprite::DrawQuadAt(Renderer3D* r, float ox, float w, float h, const XMFLOAT4& c)
 {
-    auto at = [&](float ax, float ay) {   // ŠG‚Ì’†‚ÌˆÊ’ui-0.5`0.5j¨ ƒ[ƒ‹ƒhi‰æ–Ê‚Ì‰E‚Ö ox ‚¸‚ç‚·j
+    auto at = [&](float ax, float ay) {   // çµµã®ä¸­ã®ä½ç½®ï¼ˆ-0.5ï½0.5ï¼‰â†’ ãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼ˆç”»é¢ã®å³ã¸ ox ãšã‚‰ã™ï¼‰
         float rx = ax * w + ox, uy = ay * h;
         return XMFLOAT3(m_pos.x + m_right.x * rx + m_up.x * uy,
                         m_pos.y + m_right.y * rx + m_up.y * uy,

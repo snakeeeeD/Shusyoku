@@ -1,4 +1,4 @@
-#include "Player.h"
+ï»¿#include "Player.h"
 #include "CardData.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
@@ -10,18 +10,18 @@
 #include "Audio.h"
 #include <algorithm>
 
-// ƒV[ƒg‚Í 4—ñ ~ (ANIM_FRAMES/4)sBƒRƒ}‚Ì•\¦ŠÔiŠe ANIM_FRAMES ƒRƒ}j
+// ã‚·ãƒ¼ãƒˆã¯ 4åˆ— Ã— (ANIM_FRAMES/4)è¡Œã€‚ã‚³ãƒã®è¡¨ç¤ºæ™‚é–“ï¼ˆå„ ANIM_FRAMES ã‚³ãƒï¼‰
 static const int   ANIM_FRAMES = 16;
 static const int   SHEET_COLS = 4, SHEET_ROWS = ANIM_FRAMES / SHEET_COLS;
-static const float ATK_DUR[ANIM_FRAMES]  = { 0.030f, 0.035f, 0.040f, 0.045f, 0.050f, 0.060f, 0.070f, 0.025f,      // —­‚ß’·‚­
-                                             0.020f, 0.020f, 0.025f, 0.040f, 0.060f, 0.050f, 0.045f, 0.060f };    // U‚è‰º‚ë‚µˆêu¨—]‰C
+static const float ATK_DUR[ANIM_FRAMES]  = { 0.030f, 0.035f, 0.040f, 0.045f, 0.050f, 0.060f, 0.070f, 0.025f,      // æºœã‚é•·ã
+                                             0.020f, 0.020f, 0.025f, 0.040f, 0.060f, 0.050f, 0.045f, 0.060f };    // æŒ¯ã‚Šä¸‹ã‚ã—ä¸€ç¬â†’ä½™éŸ»
 static const float SKL_DUR[ANIM_FRAMES]  = { 0.035f, 0.040f, 0.045f, 0.035f, 0.030f, 0.030f, 0.035f, 0.040f,
-                                             0.050f, 0.060f, 0.070f, 0.060f, 0.045f, 0.040f, 0.035f, 0.050f };    // Å‘å‚ÌŒõ‚Åˆê”~‚ß‚é
+                                             0.050f, 0.060f, 0.070f, 0.060f, 0.045f, 0.040f, 0.035f, 0.050f };    // æœ€å¤§ã®å…‰ã§ä¸€æ‹æ­¢ã‚ã‚‹
 static const float HURT_DUR[ANIM_FRAMES] = { 0.025f, 0.030f, 0.035f, 0.040f, 0.040f, 0.040f, 0.035f, 0.035f,
-                                             0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 0.040f, 0.050f, 0.080f };    // ˆêu‚Å”½‚Á‚Ä‚æ‚ë‚¯‚Ä–ß‚é
-static const float IDLE_STEP = 0.10f;                                                                              // ƒAƒCƒhƒ‹1ƒRƒ}iƒ‹[ƒv1.6•bj
+                                             0.035f, 0.035f, 0.035f, 0.035f, 0.035f, 0.040f, 0.050f, 0.080f };    // ä¸€ç¬ã§åã£ã¦ã‚ˆã‚ã‘ã¦æˆ»ã‚‹
+static const float IDLE_STEP = 0.10f;                                                                              // ã‚¢ã‚¤ãƒ‰ãƒ«1ã‚³ãƒï¼ˆãƒ«ãƒ¼ãƒ—1.6ç§’ï¼‰
 
-// ƒAƒjƒ‚Ìí—Ş‚²‚Æ‚Ìİ’èiPlayer::Anim ‚Æ“¯‚¶‡”ÔBdur ‚ª nullptr ƒ‹[ƒvj
+// ã‚¢ãƒ‹ãƒ¡ã®ç¨®é¡ã”ã¨ã®è¨­å®šï¼ˆPlayer::Anim ã¨åŒã˜é †ç•ªã€‚dur ãŒ nullptr ï¼ãƒ«ãƒ¼ãƒ—ï¼‰
 struct AnimDef { const char* suffix; const float* dur; };
 static const AnimDef ANIMS[] = {
     { "_idle",   nullptr  },   // Idle
@@ -33,11 +33,11 @@ static const AnimDef ANIMS[] = {
 static int FrameAt(const float* dur, float t)
 {
     for (int i = 0; i < ANIM_FRAMES; i++) { if (t < dur[i]) return i; t -= dur[i]; }
-    return -1;   // Ä¶I—¹
+    return -1;   // å†ç”Ÿçµ‚äº†
 }
 
-static const int ATK_READY_END = 7;   // \‚¦0`6ƒRƒ}i6ƒRƒ}–Ú‚Å~‚ß‚éj
-static const int ATK_STRIKE    = 9;   // g‚Á‚½uŠÔ‚Í‚±‚±‚©‚çiƒqƒbƒgƒXƒgƒbƒv‚ÌŠÔ‚±‚ÌƒRƒ}‚ªŒ©‚¦‚éj
+static const int ATK_READY_END = 7;   // æ§‹ãˆï¼0ï½6ã‚³ãƒï¼ˆ6ã‚³ãƒç›®ã§æ­¢ã‚ã‚‹ï¼‰
+static const int ATK_STRIKE    = 9;   // ä½¿ã£ãŸç¬é–“ã¯ã“ã“ã‹ã‚‰ï¼ˆãƒ’ãƒƒãƒˆã‚¹ãƒˆãƒƒãƒ—ã®é–“ã“ã®ã‚³ãƒãŒè¦‹ãˆã‚‹ï¼‰
 
 static float FrameStart(const float* dur, int f) { float t = 0.0f; for (int i = 0; i < f; i++) t += dur[i]; return t; }
 
@@ -54,8 +54,8 @@ void Player::SetReady(bool on)
 {
     if (on == m_ready) return;
     m_ready = on;
-    if (on) { m_anim = Anim::Attack; m_animTime = 0.0f; }                                                   // U‚è‚©‚Ô‚èn‚ß
-    else if (m_anim == Anim::Attack && m_animTime < FrameStart(ATK_DUR, ATK_STRIKE)) m_anim = Anim::Idle;   // g‚í‚¸‚É‚â‚ß‚½
+    if (on) { m_anim = Anim::Attack; m_animTime = 0.0f; }                                                   // æŒ¯ã‚Šã‹ã¶ã‚Šå§‹ã‚
+    else if (m_anim == Anim::Attack && m_animTime < FrameStart(ATK_DUR, ATK_STRIKE)) m_anim = Anim::Idle;   // ä½¿ã‚ãšã«ã‚„ã‚ãŸ
 }
 
 Player::Player()
@@ -63,7 +63,7 @@ Player::Player()
     , m_energy(5), m_maxEnergy(5)
     , m_block(0)
 {
-    width = 1.15f;    // ­‚µ‘å‚«‚­i“ªã‚ÌƒAƒCƒRƒ“EˆÚ“®æ‚Ìc‘œ‚à‚±‚Ì‘å‚«‚³‚É‡‚í‚¹‚Ä“®‚­j
+    width = 1.15f;    // å°‘ã—å¤§ããï¼ˆé ­ä¸Šã®ã‚¢ã‚¤ã‚³ãƒ³ãƒ»ç§»å‹•å…ˆã®æ®‹åƒã‚‚ã“ã®å¤§ãã•ã«åˆã‚ã›ã¦å‹•ãï¼‰
     height = 1.15f;
     worldY = 0.0f;
     m_BillboardRotation = 0.0f;
@@ -73,13 +73,13 @@ Player::Player()
 
 void Player::Update(float deltaTime)
 {
-    // ƒAƒjƒ‚Ìisiƒ‹[ƒvˆÈŠO‚ÍI‚í‚Á‚½‚çƒAƒCƒhƒ‹‚Ö–ß‚éj
+    // ã‚¢ãƒ‹ãƒ¡ã®é€²è¡Œï¼ˆãƒ«ãƒ¼ãƒ—ä»¥å¤–ã¯çµ‚ã‚ã£ãŸã‚‰ã‚¢ã‚¤ãƒ‰ãƒ«ã¸æˆ»ã‚‹ï¼‰
     m_idleTime += deltaTime;
     const AnimDef& ad = ANIMS[(int)m_anim];
     if (ad.dur)
     {
         m_animTime += deltaTime;
-        if (m_ready && m_anim == Anim::Attack)                  // \‚¦FU‚è‚©‚Ô‚Á‚½Š‚Å~‚ß‚Ä‘Ò‚Â
+        if (m_ready && m_anim == Anim::Attack)                  // æ§‹ãˆï¼šæŒ¯ã‚Šã‹ã¶ã£ãŸæ‰€ã§æ­¢ã‚ã¦å¾…ã¤
         {
             float hold = FrameStart(ATK_DUR, ATK_READY_END) - 0.001f;
             if (m_animTime > hold) m_animTime = hold;
@@ -87,9 +87,9 @@ void Player::Update(float deltaTime)
         if (FrameAt(ad.dur, m_animTime) < 0) m_anim = Anim::Idle;
     }
 
-    // ˆÚ“®‚Ì·•ª‚©‚çŒü‚«‚ğXVi“®‚¢‚Ä‚¢‚éŠÔ‚¾‚¯j
+    // ç§»å‹•ã®å·®åˆ†ã‹ã‚‰å‘ãã‚’æ›´æ–°ï¼ˆå‹•ã„ã¦ã„ã‚‹é–“ã ã‘ï¼‰
     float dx = worldX - m_prevX, dz = worldZ - m_prevZ;
-    if ((fabsf(dx) > 0.0015f || fabsf(dz) > 0.0015f) && !m_feel.Dashing())   // ”ò‚Î‚³‚êEˆø‚«‚¸‚ç‚ê‚ÌŠÔ‚ÍŒü‚«‚ğ•Ï‚¦‚È‚¢i“G‚Ì•û‚ğŒü‚¢‚½‚Ü‚Üj
+    if ((fabsf(dx) > 0.0015f || fabsf(dz) > 0.0015f) && !m_feel.Dashing())   // é£›ã°ã•ã‚Œãƒ»å¼•ããšã‚‰ã‚Œã®é–“ã¯å‘ãã‚’å¤‰ãˆãªã„ï¼ˆæ•µã®æ–¹ã‚’å‘ã„ãŸã¾ã¾ï¼‰
     {
         if (fabsf(dx) >= fabsf(dz)) { m_faceDx = (dx > 0.0f) ? 1 : -1; m_faceDz = 0; }
         else { m_faceDx = 0; m_faceDz = (dz > 0.0f) ? 1 : -1; }
@@ -101,12 +101,12 @@ void Player::Draw3D(Renderer3D* renderer)
 {
     if (!isActive) return;
     SpriteFrame f = GetSprite();
-    for (auto& g : m_feel.Ghosts())   // c‘œi2ƒ}ƒXˆÈã‘±‚¯‚Ä“®‚¢‚½BŠG‚ÆŒü‚«‚Í¡‚Æ“¯‚¶‚ÅA­‚µ‘O‚ÌˆÊ’u‚É”–‚­j
+    for (auto& g : m_feel.Ghosts())   // æ®‹åƒï¼ˆ2ãƒã‚¹ä»¥ä¸Šç¶šã‘ã¦å‹•ã„ãŸæ™‚ã€‚çµµã¨å‘ãã¯ä»Šã¨åŒã˜ã§ã€å°‘ã—å‰ã®ä½ç½®ã«è–„ãï¼‰
     {
         XMFLOAT4 gc = GetDrawColor(); gc.w *= g.alpha;
         renderer->DrawBillboard(f.tex, f.x + (g.x - worldX), f.y, f.z + (g.z - worldZ), f.w, f.h, f.rot, gc, f.uv);
     }
-    // ”ò‚Î‚³‚êEˆø‚«‚¸‚ç‚ê‚ÌŠÔ‚ÍA“G‚Ì“Ëi‚Æ“¯‚¶ƒuƒ‰[iŒ³‚¢‚½•ûŒü‚ÖL‚Ñ‚Ä”–‚ê‚éj
+    // é£›ã°ã•ã‚Œãƒ»å¼•ããšã‚‰ã‚Œã®é–“ã¯ã€æ•µã®çªé€²ã¨åŒã˜ãƒ–ãƒ©ãƒ¼ï¼ˆå…ƒã„ãŸæ–¹å‘ã¸ä¼¸ã³ã¦è–„ã‚Œã‚‹ï¼‰
     float bx = m_feel.BlurX(), bz = m_feel.BlurZ();
     if (bx * bx + bz * bz > MoveFeel::BLUR_MIN * MoveFeel::BLUR_MIN)
         renderer->DrawMotionBlurBillboard(f.tex, f.x, f.y, f.z, f.w, f.h, f.rot, GetDrawColor(), f.uv, bx, bz, MoveFeel::BLUR_STRENGTH);
@@ -114,25 +114,25 @@ void Player::Draw3D(Renderer3D* renderer)
         renderer->DrawBillboard(f.tex, f.x, f.y, f.z, f.w, f.h, f.rot, GetDrawColor(), f.uv);
 }
 
-// —‚¿‰eF¡‚ÌƒRƒ}‚ÌŠG‚ğA’n–Ê‚É—§‚Ä‚ÄŒõ‚Ì•û‚ÖŒü‚¯‚½”Â‚Å•`‚­
+// è½ã¡å½±ï¼šä»Šã®ã‚³ãƒã®çµµã‚’ã€åœ°é¢ã«ç«‹ã¦ã¦å…‰ã®æ–¹ã¸å‘ã‘ãŸæ¿ã§æã
 void Player::DrawShadowCaster(Renderer3D* renderer)
 {
     if (!isActive) return;
     SpriteFrame f = GetSprite();
-    float pad = (f.uv.w < 1.0f) ? height * 1.5f / 6.0f : 0.0f;   // ƒV[ƒg‚ÌƒRƒ}‚Í‰º‚É—]”’i1/6j‚ª‚ ‚é ¨ ‘«Œ³‚ğ’n–Ê‚É‡‚í‚¹‚é
+    float pad = (f.uv.w < 1.0f) ? height * 1.5f / 6.0f : 0.0f;   // ã‚·ãƒ¼ãƒˆã®ã‚³ãƒã¯ä¸‹ã«ä½™ç™½ï¼ˆ1/6ï¼‰ãŒã‚ã‚‹ â†’ è¶³å…ƒã‚’åœ°é¢ã«åˆã‚ã›ã‚‹
     renderer->DrawShadowCaster(f.tex, worldX, worldY - pad, worldZ + 0.4f, f.w, f.h, f.uv);
 }
 
-// ¡‚ÌŒü‚«EƒAƒjƒ‚ÌƒRƒ}‚ÌŠG‚Æ’u‚«êŠBscale ‚Íc‘œ‚È‚Ç‚Å‘å‚«‚­‚·‚éi‘«Œ³‚ÌˆÊ’u‚Í‡‚í‚¹‚½‚Ü‚Üj
+// ä»Šã®å‘ããƒ»ã‚¢ãƒ‹ãƒ¡ã®ã‚³ãƒã®çµµã¨ç½®ãå ´æ‰€ã€‚scale ã¯æ®‹åƒãªã©ã§å¤§ããã™ã‚‹æ™‚ï¼ˆè¶³å…ƒã®ä½ç½®ã¯åˆã‚ã›ãŸã¾ã¾ï¼‰
 Player::SpriteFrame Player::GetSprite(float scale) const
 {
-    // Œü‚« ¨ ƒV[ƒg–¼‚Ì“ª
+    // å‘ã â†’ ã‚·ãƒ¼ãƒˆåã®é ­
     const char* dir; bool mirror = false;
     if (m_faceDx != 0) { dir = "player_side";  mirror = (m_faceDx < 0); }
     else if (m_faceDz > 0) { dir = "player_front"; }
     else { dir = "player_back"; }
 
-    // Ä¶‚·‚éƒAƒjƒ‚Æ¡‚ÌƒRƒ}
+    // å†ç”Ÿã™ã‚‹ã‚¢ãƒ‹ãƒ¡ã¨ä»Šã®ã‚³ãƒ
     const AnimDef& ad = ANIMS[(int)m_anim];
     int af = ad.dur ? FrameAt(ad.dur, m_animTime) : (int)(m_idleTime / IDLE_STEP) % ANIM_FRAMES;
 
@@ -143,12 +143,12 @@ Player::SpriteFrame Player::GetSprite(float scale) const
     auto tex = TextureManager::Get(std::string(dir) + ad.suffix);
     if (tex && af >= 0)
     {
-        w = width * 1.5f * scale; h = height * 1.5f * scale;                 // ³•ûŒ`ƒRƒ}—§‚¿ŠG‚Ì1.5”{‚Ì”ÍˆÍ
-        const float cw = 1.0f / SHEET_COLS, ch = 1.0f / SHEET_ROWS;   // 4—ñ~(ANIM_FRAMES/4)s
+        w = width * 1.5f * scale; h = height * 1.5f * scale;                 // æ­£æ–¹å½¢ã‚³ãƒï¼ç«‹ã¡çµµã®1.5å€ã®ç¯„å›²
+        const float cw = 1.0f / SHEET_COLS, ch = 1.0f / SHEET_ROWS;   // 4åˆ—Ã—(ANIM_FRAMES/4)è¡Œ
         float u = (af % SHEET_COLS) * cw, v = (af / SHEET_COLS) * ch;
         uv = mirror ? XMFLOAT4(u + cw, v, -cw, ch) : XMFLOAT4(u, v, cw, ch);
 
-        // ƒRƒ}‰º‚Ì—]”’(1/6)‚Ô‚ñŠî“_‚ğ‰º‚°‚ÄA‘«Œ³‚ğ—§‚¿ŠG‚É‘µ‚¦‚é
+        // ã‚³ãƒä¸‹ã®ä½™ç™½(1/6)ã¶ã‚“åŸºç‚¹ã‚’ä¸‹ã’ã¦ã€è¶³å…ƒã‚’ç«‹ã¡çµµã«æƒãˆã‚‹
         float pad = h / 6.0f;
         float pitch = XMConvertToRadians(Renderer3D::GetBillboardPitch());
         x -= pad * sinf(pitch) * sinf(m_BillboardRotation);
@@ -157,13 +157,13 @@ Player::SpriteFrame Player::GetSprite(float scale) const
     }
     else
     {
-        tex = TextureManager::Get(dir);                  // ƒV[ƒg‚ª–³‚¯‚ê‚Î—§‚¿ŠG
+        tex = TextureManager::Get(dir);                  // ã‚·ãƒ¼ãƒˆãŒç„¡ã‘ã‚Œã°ç«‹ã¡çµµ
         if (!tex) tex = TextureManager::Get("player");
     }
     return { tex, x, y, z, w, h, m_BillboardRotation, uv };
 }
 
-// ƒJ[ƒh‚ªÀÛ‚Ég‚í‚ê‚½FUŒ‚‚Í‘ÎÛ‚Ì•û‚ğŒü‚¢‚ÄU‚éAƒXƒLƒ‹^ƒpƒ[‚Í—Í‚ğ—­‚ß‚é
+// ã‚«ãƒ¼ãƒ‰ãŒå®Ÿéš›ã«ä½¿ã‚ã‚ŒãŸæ™‚ï¼šæ”»æ’ƒã¯å¯¾è±¡ã®æ–¹ã‚’å‘ã„ã¦æŒ¯ã‚‹ã€ã‚¹ã‚­ãƒ«ï¼ãƒ‘ãƒ¯ãƒ¼ã¯åŠ›ã‚’æºœã‚ã‚‹
 void Player::OnCardUsed(CardType type, int dc, int dr)
 {
     if (type == CardType::Attack)
@@ -185,14 +185,14 @@ void Player::TakeDamage(int damage, DamageFeel feel, const XMFLOAT3* from)
         return;
     }
 
-    // Vulnerable: 50%‘
+    // Vulnerable: 50%å¢—
     if (m_buffManager.HasBuff(BuffType::Vulnerable))
         damage = damage * 150 / 100;
     if (int fr = m_buffManager.GetBuffValue(BuffType::Frenzy))
-        damage = damage * (100 + 50 * fr) / 100;   // ‹¶—F1–‡‚²‚Æ‚É”íƒ_ƒ+50%
-    if (m_buffManager.HasBuff(BuffType::Sanctuary)) damage /= 2;   // ¹ˆæFó‚¯‚éƒ_ƒ[ƒW”¼•ª
+        damage = damage * (100 + 50 * fr) / 100;   // ç‹‚ä¹±ï¼š1æšã”ã¨ã«è¢«ãƒ€ãƒ¡+50%
+    if (m_buffManager.HasBuff(BuffType::Sanctuary)) damage /= 2;   // è–åŸŸï¼šå—ã‘ã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸åŠåˆ†
 
-    // ƒuƒƒbƒN‚Åæ‚Éó‚¯‚é
+    // ãƒ–ãƒ­ãƒƒã‚¯ã§å…ˆã«å—ã‘ã‚‹
     int blocked = 0;
     if (m_block > 0)
     {
@@ -202,8 +202,8 @@ void Player::TakeDamage(int damage, DamageFeel feel, const XMFLOAT3* from)
     }
     m_hp -= damage;
     if (m_hp < 0) m_hp = 0;
-    Se::Play(damage > 0 ? Se::PlayerHurt : Se::Shield);   // ’Ê‚Á‚½‚ç”í’e‚Ì‰¹A‘S•”–h‚¢‚¾‚ç‚‚Ì‰¹
-    if (blocked > 0) PlayBlockFx(m_block == 0, from);       // ƒuƒƒbƒN‚ğí‚èØ‚ç‚ê‚½‚ç‚‚ªŠ„‚ê‚é
+    Se::Play(damage > 0 ? Se::PlayerHurt : Se::Shield);   // é€šã£ãŸã‚‰è¢«å¼¾ã®éŸ³ã€å…¨éƒ¨é˜²ã„ã ã‚‰ç›¾ã®éŸ³
+    if (blocked > 0) PlayBlockFx(m_block == 0, from);       // ãƒ–ãƒ­ãƒƒã‚¯ã‚’å‰Šã‚Šåˆ‡ã‚‰ã‚ŒãŸã‚‰ç›¾ãŒå‰²ã‚Œã‚‹
 
     if (damage > 0 && feel == DamageFeel::Hit)
     {
@@ -217,15 +217,15 @@ void Player::TakeDamage(int damage, DamageFeel feel, const XMFLOAT3* from)
 
 void Player::PlayBlockFx(bool broken, const XMFLOAT3* from)
 {
-    float dx = 0.0f, dz = 1.0f;                     // —ˆ‚½Œü‚«‚ª•ª‚©‚ç‚È‚¢‚Íè‘OiƒJƒƒ‰‚Ì‘¤j
+    float dx = 0.0f, dz = 1.0f;                     // æ¥ãŸå‘ããŒåˆ†ã‹ã‚‰ãªã„æ™‚ã¯æ‰‹å‰ï¼ˆã‚«ãƒ¡ãƒ©ã®å´ï¼‰
     if (from)
     {
         float x = from->x - worldX, z = from->z - worldZ;
         float len = sqrtf(x * x + z * z);
         if (len > 0.01f) { dx = x / len; dz = z / len; }
     }
-    const float OFFSET = 0.35f;                     // ‘Ì‚Ì’†S‚©‚ç‚‚Ü‚Å‚Ì‹——£
-    float rot = atan2f(dx, dz);                     // ‰‰o‚ÌŒü‚«i(sin rot, 0, cos rot) ‚ª—ˆ‚½Œü‚«j
+    const float OFFSET = 0.35f;                     // ä½“ã®ä¸­å¿ƒã‹ã‚‰ç›¾ã¾ã§ã®è·é›¢
+    float rot = atan2f(dx, dz);                     // æ¼”å‡ºã®å‘ãï¼ˆ(sin rot, 0, cos rot) ãŒæ¥ãŸå‘ãï¼‰
     EffectManager::Play(broken ? "block_break" : "block_deflect",
         worldX + dx * OFFSET, worldY + height * 0.5f, worldZ + dz * OFFSET, rot);
 }
@@ -234,14 +234,14 @@ void Player::Heal(int amount)
 {
     int before = m_hp;
     m_hp = (std::min)(m_hp + amount, m_maxHp);
-    int healed = m_hp - before;                 // ÀÛ‚É‰ñ•œ‚µ‚½—ÊiƒI[ƒo[ƒq[ƒ‹œŠOj
+    int healed = m_hp - before;                 // å®Ÿéš›ã«å›å¾©ã—ãŸé‡ï¼ˆã‚ªãƒ¼ãƒãƒ¼ãƒ’ãƒ¼ãƒ«é™¤å¤–ï¼‰
     if (healed > 0)
     {
-        EffectManager::Play("heal", worldX, worldY + 0.5f, worldZ);   // —Î‚Ì\š
+        EffectManager::Play("heal", worldX, worldY + 0.5f, worldZ);   // ç·‘ã®åå­—
         FloatingTextManager::Spawn(
             worldX, worldY + height * 0.5f, worldZ,
             L"+" + std::to_wstring(healed),
-            DirectX::XMFLOAT4(0.4f, 1.0f, 0.4f, 1.0f), 40.0f);   // —Î
+            DirectX::XMFLOAT4(0.4f, 1.0f, 0.4f, 1.0f), 40.0f);   // ç·‘
     }
 }
 
@@ -252,7 +252,7 @@ void Player::RestoreEnergy()
 
 int Player::CostOf(const CardData& d, int costOverride) const
 {
-    int base = costOverride >= 0 ? costOverride : d.cost;   // ‚±‚Ì1–‡‚¾‚¯ã‘‚«iŠD‚©‚ç‚ÌÄ¶‚È‚Çj
+    int base = costOverride >= 0 ? costOverride : d.cost;   // ã“ã®1æšã ã‘ä¸Šæ›¸ãï¼ˆç°ã‹ã‚‰ã®å†ç”Ÿãªã©ï¼‰
     return base + (d.type == CardType::Move ? m_buffManager.GetBuffValue(BuffType::Mire) : 0);
 }
 

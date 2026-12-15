@@ -1,10 +1,10 @@
-#include "input.h"
+ï»¿#include "input.h"
 #include <SDL3/SDL.h>
 #include <iterator>
 
 int Input::s_wheelDelta = 0;
 
-// Key ‚Ì•À‚Ñ‚Æ“¯‚¶‡‚ÉASDL3 ‚ÌƒL[‚Ì”Ô†iƒL[ƒ{[ƒh‚Ì•¨—“I‚ÈˆÊ’uj
+// Key ã®ä¸¦ã³ã¨åŒã˜é †ã«ã€SDL3 ã®ã‚­ãƒ¼ã®ç•ªå·ï¼ˆã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ã®ç‰©ç†çš„ãªä½ç½®ï¼‰
 static const SDL_Scancode KEY_CODES[] = {
 	SDL_SCANCODE_ESCAPE,
 	SDL_SCANCODE_BACKSPACE,
@@ -13,15 +13,15 @@ static const SDL_Scancode KEY_CODES[] = {
 	SDL_SCANCODE_F7,
 	SDL_SCANCODE_F8,
 };
-static_assert(std::size(KEY_CODES) == (size_t)Key::Count, "Key ‚Æ KEY_CODES ‚Ì”‚ªˆá‚¤");
+static_assert(std::size(KEY_CODES) == (size_t)Key::Count, "Key ã¨ KEY_CODES ã®æ•°ãŒé•ã†");
 
-// ƒ}ƒEƒX‚ªæ‚Á‚Ä‚¢‚é‘‹‚Ì‘å‚«‚³iƒ}ƒEƒX‚ÌÀ•W‚Æ“¯‚¶”‚¦•ûjB‘‹‚ÌŠO‚È‚ç false
+// ãƒã‚¦ã‚¹ãŒä¹—ã£ã¦ã„ã‚‹çª“ã®å¤§ãã•ï¼ˆãƒã‚¦ã‚¹ã®åº§æ¨™ã¨åŒã˜æ•°ãˆæ–¹ï¼‰ã€‚çª“ã®å¤–ãªã‚‰ false
 static bool MouseWindow(SDL_Window*& w, int& ww, int& wh)
 {
 	w = SDL_GetMouseFocus();
 	if (!w) return false;
 	SDL_GetWindowSize(w, &ww, &wh);
-	return ww > 0 && wh > 0;   // Å¬‰»’†‚Í 0iƒ[ƒŠ„‚ğ”ğ‚¯‚éj
+	return ww > 0 && wh > 0;   // æœ€å°åŒ–ä¸­ã¯ 0ï¼ˆã‚¼ãƒ­å‰²ã‚’é¿ã‘ã‚‹ï¼‰
 }
 
 void Input::Update()
@@ -29,7 +29,7 @@ void Input::Update()
 	m_currentWheelDelta = s_wheelDelta;
 	s_wheelDelta = 0;
 
-	// ƒL[ƒ{[ƒhiSDL3 ‚ª’m‚ç‚¹‚ğó‚¯‚ÄŠo‚¦‚Ä‚¢‚éó‘Ô‚ğ“Ç‚Şj
+	// ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ï¼ˆSDL3 ãŒçŸ¥ã‚‰ã›ã‚’å—ã‘ã¦è¦šãˆã¦ã„ã‚‹çŠ¶æ…‹ã‚’èª­ã‚€ï¼‰
 	const bool* keys = SDL_GetKeyboardState(nullptr);
 	for (int i = 0; i < (int)Key::Count; i++)
 	{
@@ -44,20 +44,20 @@ void Input::Update()
 	mouseState[0] = (buttons & SDL_BUTTON_LMASK) != 0;
 	mouseState[1] = (buttons & SDL_BUTTON_RMASK) != 0;
 	mouseState[2] = (buttons & SDL_BUTTON_MMASK) != 0;
-	if (!CursorInside())                       // ‘‹ŠO/”ñƒtƒH[ƒJƒX‚Í‰Ÿ‚³‚ê‚Ä‚È‚¢ˆµ‚¢
+	if (!CursorInside())                       // çª“å¤–/éãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã¯æŠ¼ã•ã‚Œã¦ãªã„æ‰±ã„
 		mouseState[0] = mouseState[1] = mouseState[2] = false;
 }
 
-//ƒL[“ü—Í
-bool Input::GetKeyPress(Key key) const //ƒvƒŒƒX
+//ã‚­ãƒ¼å…¥åŠ›
+bool Input::GetKeyPress(Key key) const //ãƒ—ãƒ¬ã‚¹
 {
 	return m_key[(int)key];
 }
-bool Input::GetKeyTrigger(Key key) const //ƒgƒŠƒK[
+bool Input::GetKeyTrigger(Key key) const //ãƒˆãƒªã‚¬ãƒ¼
 {
 	return m_key[(int)key] && !m_keyOld[(int)key];
 }
-bool Input::GetKeyRelease(Key key) const //ƒŠƒŠ[ƒX
+bool Input::GetKeyRelease(Key key) const //ãƒªãƒªãƒ¼ã‚¹
 {
 	return !m_key[(int)key] && m_keyOld[(int)key];
 }
@@ -70,13 +70,13 @@ Point Input::GetMousePos() const
 {
 	if (m_away) return { -10000, -10000 };
 	SDL_Window* w; int ww, wh;
-	if (!MouseWindow(w, ww, wh)) return { -1, -1 };   // ‘‹ŠOiÅ¬‰»’†‚àj‚Íu‚Ç‚ÌUI‚É‚à“–‚½‚ç‚È‚¢v’l‚É
+	if (!MouseWindow(w, ww, wh)) return { -1, -1 };   // çª“å¤–ï¼ˆæœ€å°åŒ–ä¸­ã‚‚ï¼‰ã¯ã€Œã©ã®UIã«ã‚‚å½“ãŸã‚‰ãªã„ã€å€¤ã«
 	float x, y;
-	SDL_GetMouseState(&x, &y);   // ‘‹‚Ì¶ã‚©‚ç‚ÌˆÊ’u
-	if (x < 0 || y < 0 || x >= ww || y >= wh)   // ‰Ÿ‚µ‚½‚Ü‚Ü‘‹‚ÌŠO‚Öo‚½iSDL3 ‚Í‘‹‚ÌŠO‚ÌˆÊ’u‚à•Ô‚·j
+	SDL_GetMouseState(&x, &y);   // çª“ã®å·¦ä¸Šã‹ã‚‰ã®ä½ç½®
+	if (x < 0 || y < 0 || x >= ww || y >= wh)   // æŠ¼ã—ãŸã¾ã¾çª“ã®å¤–ã¸å‡ºãŸæ™‚ï¼ˆSDL3 ã¯çª“ã®å¤–ã®ä½ç½®ã‚‚è¿”ã™ï¼‰
 		return { -1, -1 };
 
-	// 1280x720 Šî€‚É•ÏŠ·
+	// 1280x720 åŸºæº–ã«å¤‰æ›
 	return { (int)(x * 1280.0f / ww), (int)(y * 720.0f / wh) };
 }
 
@@ -99,7 +99,7 @@ void Input::MoveMouseBy(float dx, float dy)
 {
 	SDL_Window* w; int ww, wh;
 	if (!MouseWindow(w, ww, wh)) return;
-	// 1280x720 Šî€‚Ì—Ê‚ğÀƒsƒNƒZƒ‹‚É’¼‚µ‚Ä‚©‚ç’™‚ß‚éiØ‚èÌ‚Ä‚Ì‰•œ‚ğ‚µ‚È‚¢j
+	// 1280x720 åŸºæº–ã®é‡ã‚’å®Ÿãƒ”ã‚¯ã‚»ãƒ«ã«ç›´ã—ã¦ã‹ã‚‰è²¯ã‚ã‚‹ï¼ˆåˆ‡ã‚Šæ¨ã¦ã®å¾€å¾©ã‚’ã—ãªã„ï¼‰
 	m_moveRemX += dx * ww / 1280.0f;
 	m_moveRemY += dy * wh / 720.0f;
 	const int mx = (int)m_moveRemX, my = (int)m_moveRemY;
@@ -115,7 +115,7 @@ void Input::MoveMouseBy(float dx, float dy)
 bool Input::CursorInside() const
 {
 	SDL_Window* w = SDL_GetKeyboardFocus();
-	if (!w || SDL_GetMouseFocus() != w) return false;   // ”ñƒtƒH[ƒJƒXE•Ê‚Ì‘‹‚Ìã‚Í–³‹
+	if (!w || SDL_GetMouseFocus() != w) return false;   // éãƒ•ã‚©ãƒ¼ã‚«ã‚¹ãƒ»åˆ¥ã®çª“ã®ä¸Šã¯ç„¡è¦–
 	int ww, wh;
 	SDL_GetWindowSize(w, &ww, &wh);
 	float x, y;

@@ -1,38 +1,38 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ƒJƒƒ‰‚ÉŒü‚¢‚½ŠG‚ğ1–‡A­‚µ‚Ó‚­‚ç‚Ü‚¹‚È‚ª‚ço‚µ‚ÄÁ‚·í—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "parts" ‚Ì "type": "flash"jB
-// faceRot ‚É‚·‚é‚ÆAŠG‚Ì‰E‘¤‚ª Play ‚Ì rot ‚ÌŒü‚«i(sin rot, 0, cos rot)j‚ğw‚·‚æ‚¤‚ÉA‰æ–Ê‚Ì’†‚Å‰ñ‚·iƒuƒƒbƒN‚Ì‚‚È‚Çj
+// ã‚«ãƒ¡ãƒ©ã«å‘ã„ãŸçµµã‚’1æšã€å°‘ã—ãµãã‚‰ã¾ã›ãªãŒã‚‰å‡ºã—ã¦æ¶ˆã™ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "parts" ã® "type": "flash"ï¼‰ã€‚
+// faceRot ã«ã™ã‚‹ã¨ã€çµµã®å³å´ãŒ Play ã® rot ã®å‘ãï¼ˆ(sin rot, 0, cos rot)ï¼‰ã‚’æŒ‡ã™ã‚ˆã†ã«ã€ç”»é¢ã®ä¸­ã§å›ã™ï¼ˆãƒ–ãƒ­ãƒƒã‚¯ã®ç›¾ãªã©ï¼‰
 struct FlashSpriteDef : EffectPartDef
 {
-    std::string texture;               // ŠGitextures.json ‚ÌƒL[j
-    float life = 0.3f;                 // o‚Ä‚©‚çÁ‚¦‚é‚Ü‚Å‚Ì•b”
-    float sizeStart = 0.4f;            // Å‰‚Ì•iƒ[ƒ‹ƒhj
-    float sizeEnd = 0.45f;             // ÅŒã‚Ì•
-    float aspect = 1.0f;               // ‚‚³€•
-    float ease = 3.0f;                 // ‚Ó‚­‚ç‚İ•û‚Ì¨‚¢i‘å‚«‚¢‚Ù‚ÇÅ‰‚Éˆê‹C‚Éj
-    float fadeFrom = 0.3f;             // õ–½‚Ì‚Ç‚±‚©‚ç”–‚­‚È‚èn‚ß‚é‚©i0`1j
+    std::string texture;               // çµµï¼ˆtextures.json ã®ã‚­ãƒ¼ï¼‰
+    float life = 0.3f;                 // å‡ºã¦ã‹ã‚‰æ¶ˆãˆã‚‹ã¾ã§ã®ç§’æ•°
+    float sizeStart = 0.4f;            // æœ€åˆã®å¹…ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰
+    float sizeEnd = 0.45f;             // æœ€å¾Œã®å¹…
+    float aspect = 1.0f;               // é«˜ã•Ã·å¹…
+    float ease = 3.0f;                 // ãµãã‚‰ã¿æ–¹ã®å‹¢ã„ï¼ˆå¤§ãã„ã»ã©æœ€åˆã«ä¸€æ°—ã«ï¼‰
+    float fadeFrom = 0.3f;             // å¯¿å‘½ã®ã©ã“ã‹ã‚‰è–„ããªã‚Šå§‹ã‚ã‚‹ã‹ï¼ˆ0ï½1ï¼‰
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    bool additive = false;             // ‰ÁZ‡¬‚ÅŒõ‚ç‚¹‚é
-    bool faceRot = false;              // ŠG‚Ì‰E‘¤‚ğ rot ‚ÌŒü‚«‚ÉŒü‚¯‚é
-    float delay = 0.0f;                // ‚±‚ÌŠG‚¾‚¯’x‚ç‚¹‚é•b”
-    float roll = 0.0f;                 // ‰æ–Ê‚Ì’†‚Å‰ñ‚·Šp“xi“xB90‚Åc’·‚ÌŠG‚ª‰¡’·‚É‚È‚éjBfaceRot ‚Å‚È‚¢‚Í Play ‚Ì rotiƒ‰ƒWƒAƒ“j‚à‘«‚·
-    float openTime = 0.0f;             // 0‚æ‚è‘å‚«‚¢‚Æu•‚¾‚¯ŠJ‚¢‚Ä•Â‚¶‚év“®‚«i—ô‚¯–Ú‚È‚ÇjBŠJ‚­•b”
-    float holdTime = 0.0f;             // ŠJ‚¢‚½‚Ü‚Ü~‚Ü‚é•b”
-    float closeTime = 0.0f;            // •Â‚¶‚é•b”i‚±‚Ì“®‚«‚ÌAõ–½‚Í ŠJ‚­{~‚Ü‚é{•Â‚¶‚éj
-    float glitch = 0.0f;               // 0‚æ‚è‘å‚«‚¢‚ÆA…F‚ÆÔ‡‚ÌƒRƒs[‚ğ¶‰E‚É‚Ô‚ç‚µ‚Äd‚Ë‚éiƒOƒŠƒbƒ`B‚¸‚ç‚·•ƒ[ƒ‹ƒhj
-    float offsetX = 0.0f, offsetY = 0.0f;   // o‚·Š‚ğA‰æ–Ê‚Ì‰EEã‚Ö‚¸‚ç‚·iƒ[ƒ‹ƒhBƒvƒŒƒCƒ„[‚Ì‰¡‚É—ô‚¯–Ú‚ğŠJ‚­‚È‚Çj
-    float spin = 0.0f;                 // o‚Ä‚¢‚éŠÔA‰æ–Ê‚Ì’†‚Å‰ñ‚µ‘±‚¯‚é‘¬‚³i“x/•bB‰Q‚È‚ÇB0‰ñ‚³‚È‚¢j
-    bool atFrom = false;               // true ‚È‚ç”ò‚Ñn‚ßiPlayFrom ‚Ì fromj‚Éo‚·i—ñ‚Ì’[‚Ì—ô‚¯–Ú‚È‚Çj
+    bool additive = false;             // åŠ ç®—åˆæˆã§å…‰ã‚‰ã›ã‚‹
+    bool faceRot = false;              // çµµã®å³å´ã‚’ rot ã®å‘ãã«å‘ã‘ã‚‹
+    float delay = 0.0f;                // ã“ã®çµµã ã‘é…ã‚‰ã›ã‚‹ç§’æ•°
+    float roll = 0.0f;                 // ç”»é¢ã®ä¸­ã§å›ã™è§’åº¦ï¼ˆåº¦ã€‚90ã§ç¸¦é•·ã®çµµãŒæ¨ªé•·ã«ãªã‚‹ï¼‰ã€‚faceRot ã§ãªã„æ™‚ã¯ Play ã® rotï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ï¼‰ã‚‚è¶³ã™
+    float openTime = 0.0f;             // 0ã‚ˆã‚Šå¤§ãã„ã¨ã€Œå¹…ã ã‘é–‹ã„ã¦é–‰ã˜ã‚‹ã€å‹•ãï¼ˆè£‚ã‘ç›®ãªã©ï¼‰ã€‚é–‹ãç§’æ•°
+    float holdTime = 0.0f;             // é–‹ã„ãŸã¾ã¾æ­¢ã¾ã‚‹ç§’æ•°
+    float closeTime = 0.0f;            // é–‰ã˜ã‚‹ç§’æ•°ï¼ˆã“ã®å‹•ãã®æ™‚ã€å¯¿å‘½ã¯ é–‹ãï¼‹æ­¢ã¾ã‚‹ï¼‹é–‰ã˜ã‚‹ï¼‰
+    float glitch = 0.0f;               // 0ã‚ˆã‚Šå¤§ãã„ã¨ã€æ°´è‰²ã¨èµ¤ç´«ã®ã‚³ãƒ”ãƒ¼ã‚’å·¦å³ã«ã¶ã‚‰ã—ã¦é‡ã­ã‚‹ï¼ˆã‚°ãƒªãƒƒãƒã€‚ãšã‚‰ã™å¹…ï¼ãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰
+    float offsetX = 0.0f, offsetY = 0.0f;   // å‡ºã™æ‰€ã‚’ã€ç”»é¢ã®å³ãƒ»ä¸Šã¸ãšã‚‰ã™ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ã€‚ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ¨ªã«è£‚ã‘ç›®ã‚’é–‹ãæ™‚ãªã©ï¼‰
+    float spin = 0.0f;                 // å‡ºã¦ã„ã‚‹é–“ã€ç”»é¢ã®ä¸­ã§å›ã—ç¶šã‘ã‚‹é€Ÿã•ï¼ˆåº¦/ç§’ã€‚æ¸¦ãªã©ã€‚0ï¼å›ã•ãªã„ï¼‰
+    bool atFrom = false;               // true ãªã‚‰é£›ã³å§‹ã‚ï¼ˆPlayFrom ã® fromï¼‰ã«å‡ºã™ï¼ˆåˆ—ã®ç«¯ã®è£‚ã‘ç›®ãªã©ï¼‰
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚éŠG1–‡
+// å‡ºã¦ã„ã‚‹çµµ1æš
 class FlashSprite : public EffectPart
 {
 public:
@@ -40,20 +40,20 @@ public:
     void Update(float dt) override
     {
         m_elapsed += dt;
-        if (m_def.spin != 0.0f && m_elapsed > 0.0f) Roll(XMConvertToRadians(m_def.spin) * dt);   // ‰ñ‚µ‘±‚¯‚éi’x‚ç‚¹‚Ä‚¢‚éŠÔ‚Í‰ñ‚³‚È‚¢j
+        if (m_def.spin != 0.0f && m_elapsed > 0.0f) Roll(XMConvertToRadians(m_def.spin) * dt);   // å›ã—ç¶šã‘ã‚‹ï¼ˆé…ã‚‰ã›ã¦ã„ã‚‹é–“ã¯å›ã•ãªã„ï¼‰
     }
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // o‚µ‚½Š‚Ìè‘O‘¤‚È‚çã‚Ì‡”ÔiƒLƒƒƒ‰‚Ì‘OjA‰œ‘¤‚È‚ç’n–Ê‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒã‚ëj
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // å‡ºã—ãŸæ‰€ã®æ‰‹å‰å´ãªã‚‰ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å‰ï¼‰ã€å¥¥å´ãªã‚‰åœ°é¢ã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œã‚ï¼‰
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    void Roll(float angle);              // ŠG‚Ì‰E‚Æã‚ğA‰æ–Ê‚Ì’†‚Å angleiƒ‰ƒWƒAƒ“j‚¾‚¯‰ñ‚·
-    float OpenAmount() const;            // •‚¾‚¯ŠJ•Â‚·‚é‚ÌŠJ‚«‹ï‡i0¨1¨0j
-    void DrawQuadAt(Renderer3D* r, float ox, float w, float h, const XMFLOAT4& c);   // ‰E‚Ö ox ‚¸‚ç‚µ‚½Š‚ÉA• wE‚‚³ h ‚Å1–‡
-    const FlashSpriteDef& m_def;         // õ–½E‘å‚«‚³‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    void Roll(float angle);              // çµµã®å³ã¨ä¸Šã‚’ã€ç”»é¢ã®ä¸­ã§ angleï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ï¼‰ã ã‘å›ã™
+    float OpenAmount() const;            // å¹…ã ã‘é–‹é–‰ã™ã‚‹æ™‚ã®é–‹ãå…·åˆï¼ˆ0â†’1â†’0ï¼‰
+    void DrawQuadAt(Renderer3D* r, float ox, float w, float h, const XMFLOAT4& c);   // å³ã¸ ox ãšã‚‰ã—ãŸæ‰€ã«ã€å¹… wãƒ»é«˜ã• h ã§1æš
+    const FlashSpriteDef& m_def;         // å¯¿å‘½ãƒ»å¤§ãã•ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     XMFLOAT3 m_pos = { 0, 0, 0 };
-    XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 };   // ŠG‚Ì‰E‚ÆãiƒJƒƒ‰‚ÉŒü‚¯‚ÄArot ‚ÌŒü‚«‚É‰ñ‚µ‚½‚à‚Ìj
+    XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 };   // çµµã®å³ã¨ä¸Šï¼ˆã‚«ãƒ¡ãƒ©ã«å‘ã‘ã¦ã€rot ã®å‘ãã«å›ã—ãŸã‚‚ã®ï¼‰
     EffectLayer m_layer = EffectLayer::Overlay;
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
     float m_scale = 1.0f;
     float m_elapsed = 0.0f;
 };

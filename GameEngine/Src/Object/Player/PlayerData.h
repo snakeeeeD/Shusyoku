@@ -1,18 +1,18 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <string>
 #include <map>
 #include <set>
 
-// Ÿ‚Á‚½‚Ì•ñV1‚ÂBó‚¯æ‚é‚Ü‚ÅƒZ[ƒuƒf[ƒ^‚Éc‚éiRewardListPanel ‚ªŒ©‚¹‚ÄAó‚¯æ‚Á‚½‚É“n‚·j
+// å‹ã£ãŸæ™‚ã®å ±é…¬1ã¤ã€‚å—ã‘å–ã‚‹ã¾ã§ã‚»ãƒ¼ãƒ–ãƒ‡ãƒ¼ã‚¿ã«æ®‹ã‚‹ï¼ˆRewardListPanel ãŒè¦‹ã›ã¦ã€å—ã‘å–ã£ãŸæ™‚ã«æ¸¡ã™ï¼‰
 struct Reward
 {
     std::string kind;                    // gold / material / relic / card / bossRelic
-    std::string id;                      // ‘fŞEƒŒƒŠƒbƒN‚Ì id
-    int  count = 0;                      // ”iƒS[ƒ‹ƒhE‘fŞj
-    bool rare = false;                   // –Ú—§‚½‚¹‚éiƒRƒAEƒŒƒA‘fŞj
-    std::vector<std::string> choices;    // cardFŒó•â‚ÌƒJ[ƒhAbossRelicFŒó•â‚ÌƒŒƒŠƒbƒNiŠJ‚«’¼‚µ‚Ä‚à•Ï‚í‚ç‚È‚¢j
-    int rerolls = 0;                     // cardFˆø‚«’¼‚µ‚½‰ñ”
+    std::string id;                      // ç´ æãƒ»ãƒ¬ãƒªãƒƒã‚¯ã® id
+    int  count = 0;                      // æ•°ï¼ˆã‚´ãƒ¼ãƒ«ãƒ‰ãƒ»ç´ æï¼‰
+    bool rare = false;                   // ç›®ç«‹ãŸã›ã‚‹ï¼ˆã‚³ã‚¢ãƒ»ãƒ¬ã‚¢ç´ æï¼‰
+    std::vector<std::string> choices;    // cardï¼šå€™è£œã®ã‚«ãƒ¼ãƒ‰ã€bossRelicï¼šå€™è£œã®ãƒ¬ãƒªãƒƒã‚¯ï¼ˆé–‹ãç›´ã—ã¦ã‚‚å¤‰ã‚ã‚‰ãªã„ï¼‰
+    int rerolls = 0;                     // cardï¼šå¼•ãç›´ã—ãŸå›æ•°
 };
 
 struct PlayerData
@@ -28,38 +28,38 @@ struct PlayerData
 
     bool tutorialField = false;
     bool tutorialBattle = false;
-    bool tutorialCamera = false;   // ƒJƒƒ‰‘€ì‚Ìƒfƒ‚‚ğŒ©‚½iƒ‰ƒ“‚²‚Æ‚É–ß‚·j
+    bool tutorialCamera = false;   // ã‚«ãƒ¡ãƒ©æ“ä½œã®ãƒ‡ãƒ¢ã‚’è¦‹ãŸï¼ˆãƒ©ãƒ³ã”ã¨ã«æˆ»ã™ï¼‰
 
     int gold = 0;
-    std::map<std::string, int> materials;   // ‘fŞID ¨ ŒÂ”
+    std::map<std::string, int> materials;   // ç´ æID â†’ å€‹æ•°
     std::vector<std::string> relics;
 
-    bool rewardRare = false;   // ƒGƒŠ[ƒgŒ‚”jŒã‚ÌƒJ[ƒh‘I‘ğ‚ğƒŒƒAŠñ‚è‚ÉiSave/Load‚É‚Í“ü‚ê‚È‚¢j
+    bool rewardRare = false;   // ã‚¨ãƒªãƒ¼ãƒˆæ’ƒç ´å¾Œã®ã‚«ãƒ¼ãƒ‰é¸æŠã‚’ãƒ¬ã‚¢å¯„ã‚Šã«ï¼ˆSave/Loadã«ã¯å…¥ã‚Œãªã„ï¼‰
 
-    std::vector<int>         fieldNodeTypes;   // FieldNodeType‚ğint‚Å•Û‘¶
+    std::vector<int>         fieldNodeTypes;   // FieldNodeTypeã‚’intã§ä¿å­˜
     std::vector<std::string> fieldNodeEnemyIds;
     std::vector<bool>        fieldNodeVisited;
 
-    int removeCount = 0;   // ƒJ[ƒhíœ‚µ‚½‰ñ”i‰¿Ši‚É”½‰fEˆø‚«Œp‚¬j
+    int removeCount = 0;   // ã‚«ãƒ¼ãƒ‰å‰Šé™¤ã—ãŸå›æ•°ï¼ˆä¾¡æ ¼ã«åæ˜ ãƒ»å¼•ãç¶™ãï¼‰
 
-    int layer = 1;   // Œ»İ‚Ì‘w
-    int battlesWon = 0;   // ‚±‚Ìƒ‰ƒ“‚ÅŸ‚Á‚½í“¬‚Ì”i3í–Ú‚©‚ç‚Ìƒqƒ“ƒg‚È‚Çj
+    int layer = 1;   // ç¾åœ¨ã®å±¤
+    int battlesWon = 0;   // ã“ã®ãƒ©ãƒ³ã§å‹ã£ãŸæˆ¦é—˜ã®æ•°ï¼ˆ3æˆ¦ç›®ã‹ã‚‰ã®ãƒ’ãƒ³ãƒˆãªã©ï¼‰
 
-    std::string lastNormalEnemy;   // ’¼‘O‚Éí‚Á‚½’Êí“G‚Ì“GIDi˜A‘±‰ñ”ğEƒV[ƒ“‚ğŒ×‚¢‚Å•Ûj
-    std::string lastEliteEnemy;    // ’¼‘O‚Éí‚Á‚½ƒGƒŠ[ƒg‚Ì“GID
+    std::string lastNormalEnemy;   // ç›´å‰ã«æˆ¦ã£ãŸé€šå¸¸æ•µã®æ•µIDï¼ˆé€£ç¶šå›é¿ãƒ»ã‚·ãƒ¼ãƒ³ã‚’è·¨ã„ã§ä¿æŒï¼‰
+    std::string lastEliteEnemy;    // ç›´å‰ã«æˆ¦ã£ãŸã‚¨ãƒªãƒ¼ãƒˆã®æ•µID
 
     float masterVolume = 1.0f;
     float bgmVolume = 0.5f;
 
-    bool tutorialCraft = false;   // ‰Ÿ—˜‚ÌƒNƒ‰ƒtƒg“±“ü‚ğÏ‚Ü‚¹‚½‚©
+    bool tutorialCraft = false;   // åˆå‹åˆ©ã®ã‚¯ãƒ©ãƒ•ãƒˆå°å…¥ã‚’æ¸ˆã¾ã›ãŸã‹
 
     bool tutorialCardSelect = false;
     bool tutorialShop = false;
     bool tutorialRest = false;
-    std::set<std::string> seenHints;   // •\¦Ï‚İ‚Ì‚»‚Ìêƒqƒ“ƒgid
-    std::vector<Reward> rewards;   // ‚Ü‚¾ó‚¯æ‚Á‚Ä‚¢‚È‚¢•ñVií“¬‚ÌŸ—˜j
-    bool startBlessing = false;   // ƒ‰ƒ“‚Ìn‚ß‚Ìu—·—§‚¿v‚ğ‚Ü‚¾‘I‚ñ‚Å‚¢‚È‚¢iƒZ[ƒu‚É“ü‚ê‚é‘I‚Ô‘O‚É‚â‚ß‚Ä‚àŸ‚ÉŠJ‚­j
-    std::string openNode;         // ŠJ‚¢‚½‚Ü‚Ü‘I‚ÑI‚í‚Á‚Ä‚¢‚È‚¢ƒ}ƒXiƒCƒxƒ“ƒg‚ÌidA‹xŒe‚Í "rest"B‹ó‚È‚µjB‚Â‚Ã‚«‚©‚çŠJ‚«’¼‚·
+    std::set<std::string> seenHints;   // è¡¨ç¤ºæ¸ˆã¿ã®ãã®å ´ãƒ’ãƒ³ãƒˆid
+    std::vector<Reward> rewards;   // ã¾ã å—ã‘å–ã£ã¦ã„ãªã„å ±é…¬ï¼ˆæˆ¦é—˜ã®å‹åˆ©ï¼‰
+    bool startBlessing = false;   // ãƒ©ãƒ³ã®å§‹ã‚ã®ã€Œæ—…ç«‹ã¡ã€ã‚’ã¾ã é¸ã‚“ã§ã„ãªã„ï¼ˆã‚»ãƒ¼ãƒ–ã«å…¥ã‚Œã‚‹ï¼é¸ã¶å‰ã«ã‚„ã‚ã¦ã‚‚æ¬¡ã«é–‹ãï¼‰
+    std::string openNode;         // é–‹ã„ãŸã¾ã¾é¸ã³çµ‚ã‚ã£ã¦ã„ãªã„ãƒã‚¹ï¼ˆã‚¤ãƒ™ãƒ³ãƒˆã®idã€ä¼‘æ†©ã¯ "rest"ã€‚ç©ºï¼ãªã—ï¼‰ã€‚ã¤ã¥ãã‹ã‚‰é–‹ãç›´ã™
 
-    std::map<std::string, int> relicCounters;   // ƒŒƒŠƒbƒNid ¨ Œ»İƒJƒEƒ“ƒg
+    std::map<std::string, int> relicCounters;   // ãƒ¬ãƒªãƒƒã‚¯id â†’ ç¾åœ¨ã‚«ã‚¦ãƒ³ãƒˆ
 };

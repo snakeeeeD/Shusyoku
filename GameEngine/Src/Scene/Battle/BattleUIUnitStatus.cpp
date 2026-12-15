@@ -282,7 +282,7 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
     float fontSize = std::max(8.0f, (isBoss ? 10.0f : 8.0f) * scale);
 
     // HP数値
-    wchar_t hp[32]; swprintf_s(hp, L"%d/%d", bar.currentHP, bar.maxHP);
+    wchar_t hp[32]; std::swprintf(hp, std::size(hp), L"%d/%d", bar.currentHP, bar.maxHP);
     TextSize hs = m_textRenderer->Measure(hp, fontSize, FontRole::Body);   // 実際の文字の大きさでバーの中央に
     float tx = barX + (barWidth - hs.width) / 2.0f;
     float ty = barY + (barHeight - hs.height) / 2.0f;
@@ -295,7 +295,7 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
         float iconSize = barHeight * 2.0f;
         float iconX = barX - iconSize / 2.0f;
         float iconY = barY + (barHeight - iconSize) / 2.0f;   // 盾のアイコンと同じ位置
-        wchar_t bt[16]; swprintf_s(bt, L"%d", bar.block);
+        wchar_t bt[16]; std::swprintf(bt, std::size(bt), L"%d", bar.block);
         float bFont = std::max(7.0f, fontSize * 0.9f);
         TextSize bs = m_textRenderer->Measure(bt, bFont, FontRole::Body);   // 盾の四角の中央に
         float bx = iconX + (iconSize - bs.width) / 2.0f, by = iconY + (iconSize - bs.height) / 2.0f;
@@ -310,8 +310,8 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
         float iconSize = 16.0f;
         if (vX + iconSize + 20.0f > vMaxX) { vX = barX; vY += iconSize + 6.0f; }
         wchar_t bv[16];
-        if (BuffInfo::IsDurationBased(buff.type)) swprintf_s(bv, L"%dT", buff.duration);
-        else swprintf_s(bv, L"%d", buff.value);
+        if (BuffInfo::IsDurationBased(buff.type)) std::swprintf(bv, std::size(bv), L"%dT", buff.duration);
+        else std::swprintf(bv, std::size(bv), L"%d", buff.value);
         if (!BuffInfo::HidesValue(buff.type))
             m_textRenderer->DrawString(bv, vX + iconSize + 2.0f, vY + 1.0f, 11.0f, Rgba(Rgba::White));
         // 期限つきの分があれば、アイコンの右下に一番早く切れる分の残りターン（橙）

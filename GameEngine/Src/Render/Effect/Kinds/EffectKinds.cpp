@@ -1,4 +1,4 @@
-#include "EffectKinds.h"
+ï»¿#include "EffectKinds.h"
 #include "DebugLog.h"
 #include "ParticleBurst.h"
 #include "SpriteSheet.h"
@@ -14,18 +14,18 @@
 
 std::unique_ptr<EffectPartDef> EffectKinds::Load(const std::string& type, const nlohmann::json& j)
 {
-    // í—Ş‚Ìˆê——BV‚µ‚¢í—Ş‚ÍA‚»‚Ìí—Ş‚Ìƒtƒ@ƒCƒ‹‚ğì‚Á‚ÄA‚±‚±‚É1s‘«‚·
+    // ç¨®é¡ã®ä¸€è¦§ã€‚æ–°ã—ã„ç¨®é¡ã¯ã€ãã®ç¨®é¡ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä½œã£ã¦ã€ã“ã“ã«1è¡Œè¶³ã™
     static const std::unordered_map<std::string, LoadFn> KINDS = {
-        { "burst", &BurstDef::Load },   // —±‚ğ‚Î‚ç‚Ü‚­iParticleBurst.cppj
-        { "sheet", &SheetDef::Load },   // ƒRƒ}‘—‚è‚ÌŠGiSpriteSheet.cppj
-        { "ring",  &GroundRingDef::Load },   // ’n–Ê‚ÉL‚ª‚é—ÖiGroundRing.cppj
-        { "wall",  &ShockWallDef::Load },    // —Ö‚©‚ç—§‚¿ã‚ª‚éÕŒ‚”g‚Ì•ÇiShockWall.cppj
-        { "screen", &ScreenOverlayDef::Load },   // ‰æ–Ê‚¢‚Á‚Ï‚¢‚Ì‰‰oiScreenOverlay.cppj
-        { "screenImage", &ScreenImageDef::Load },   // ‰æ–Ê‚É“\‚Á‚½ŠG‚ğ“®‚©‚µ‚Ä~‚ß‚éiScreenImage.cppj
-        { "helix", &HelixDef::Load },              // ‚ç‚¹‚ñ‚ª‰ñ‚è‚È‚ª‚ç¸‚é’ŒiHelix.cppj
-        { "flash", &FlashSpriteDef::Load },      // ƒJƒƒ‰‚ÉŒü‚¢‚½ŠG1–‡iFlashSprite.cppj
-        { "projectile", &ProjectileDef::Load },  // ”ò‚Ñ“¹‹ïiProjectile.cppj
-        { "tether", &TetherDef::Load },          // “G‚ÆƒvƒŒƒCƒ„[‚ğ‚Â‚È‚®•¨iTether.cppj
+        { "burst", &BurstDef::Load },   // ç²’ã‚’ã°ã‚‰ã¾ãï¼ˆParticleBurst.cppï¼‰
+        { "sheet", &SheetDef::Load },   // ã‚³ãƒé€ã‚Šã®çµµï¼ˆSpriteSheet.cppï¼‰
+        { "ring",  &GroundRingDef::Load },   // åœ°é¢ã«åºƒãŒã‚‹è¼ªï¼ˆGroundRing.cppï¼‰
+        { "wall",  &ShockWallDef::Load },    // è¼ªã‹ã‚‰ç«‹ã¡ä¸ŠãŒã‚‹è¡æ’ƒæ³¢ã®å£ï¼ˆShockWall.cppï¼‰
+        { "screen", &ScreenOverlayDef::Load },   // ç”»é¢ã„ã£ã±ã„ã®æ¼”å‡ºï¼ˆScreenOverlay.cppï¼‰
+        { "screenImage", &ScreenImageDef::Load },   // ç”»é¢ã«è²¼ã£ãŸçµµã‚’å‹•ã‹ã—ã¦æ­¢ã‚ã‚‹ï¼ˆScreenImage.cppï¼‰
+        { "helix", &HelixDef::Load },              // ã‚‰ã›ã‚“ãŒå›ã‚ŠãªãŒã‚‰æ˜‡ã‚‹æŸ±ï¼ˆHelix.cppï¼‰
+        { "flash", &FlashSpriteDef::Load },      // ã‚«ãƒ¡ãƒ©ã«å‘ã„ãŸçµµ1æšï¼ˆFlashSprite.cppï¼‰
+        { "projectile", &ProjectileDef::Load },  // é£›ã³é“å…·ï¼ˆProjectile.cppï¼‰
+        { "tether", &TetherDef::Load },          // æ•µã¨ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’ã¤ãªãç‰©ï¼ˆTether.cppï¼‰
     };
     auto it = KINDS.find(type);
     if (it == KINDS.end())
@@ -33,5 +33,5 @@ std::unique_ptr<EffectPartDef> EffectKinds::Load(const std::string& type, const 
         DebugLog(("[effects.json] unknown type: " + type + "\n").c_str());
         return nullptr;
     }
-    return it->second(j);   // ‚»‚Ìí—Ş‚Ìu“Ç‚İ•ûv‚ÌŠÖ”‚ğŒÄ‚Ô
+    return it->second(j);   // ãã®ç¨®é¡ã®ã€Œèª­ã¿æ–¹ã€ã®é–¢æ•°ã‚’å‘¼ã¶
 }

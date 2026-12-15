@@ -1,4 +1,4 @@
-#include "BuffManager.h"
+ï»¿#include "BuffManager.h"
 #include <algorithm>
 
 using std::max;
@@ -7,10 +7,10 @@ BuffManager::BuffManager() {}
 
 void BuffManager::AddBuff(const Buff& buff)
 {
-    // ’l‰ÁZƒXƒ^ƒbƒNi“ÅEUŒ‚UP“™j
+    // å€¤åŠ ç®—ã‚¹ã‚¿ãƒƒã‚¯ï¼ˆæ¯’ãƒ»æ”»æ’ƒUPç­‰ï¼‰
     if (buff.type == BuffType::Poison ||
         buff.type == BuffType::AttackUp ||
-        buff.type == BuffType::DefenseUp ||      // UŒ‚UP‚Æ‚»‚ë‚¦‚Ä‘«‚µ‡‚í‚¹‚éi‘O‚Íã‘‚«j
+        buff.type == BuffType::DefenseUp ||      // æ”»æ’ƒUPã¨ãã‚ãˆã¦è¶³ã—åˆã‚ã›ã‚‹ï¼ˆå‰ã¯ä¸Šæ›¸ãï¼‰
         buff.type == BuffType::AttackUpTurn ||
         buff.type == BuffType::AttackGrowth ||
         buff.type == BuffType::Frenzy ||
@@ -29,13 +29,13 @@ void BuffManager::AddBuff(const Buff& buff)
         buff.type == BuffType::DeepStand ||
         buff.type == BuffType::GuardianVow ||
         buff.type == BuffType::Cathedral ||
-        buff.type == BuffType::StandFirm ||   // •s‘Ş“]‚Íd‚Ë‚é‚Æ%‚ª‘«‚³‚ê‚é
+        buff.type == BuffType::StandFirm ||   // ä¸é€€è»¢ã¯é‡ã­ã‚‹ã¨%ãŒè¶³ã•ã‚Œã‚‹
         buff.type == BuffType::BloodThirst ||
         buff.type == BuffType::Berserker ||
         buff.type == BuffType::BloodFlash)
     {
-        // c‚èƒ^[ƒ“‚ª“¯‚¶‚à‚Ì‚¾‚¯‚Ü‚Æ‚ß‚éBˆá‚¦‚Î•Ê‚É‚Â‚»‚ê‚¼‚ê‚Ìƒ^[ƒ“‚ÅØ‚ê‚é
-        //i‰i‘±‚ÆŠúŒÀ‚Â‚«‚ª¬‚´‚Á‚Ä‚àAŠúŒÀ‚Â‚«‚Ì•ª‚¾‚¯‚ªØ‚ê‚éB“Å‚Í’l‚ÅŒ¸‚é‚Ì‚Å‚¢‚Â‚à‚Ü‚Æ‚ß‚éj
+        // æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ãŒåŒã˜ã‚‚ã®ã ã‘ã¾ã¨ã‚ã‚‹ã€‚é•ãˆã°åˆ¥ã«æŒã¤ï¼ãã‚Œãã‚Œã®ã‚¿ãƒ¼ãƒ³ã§åˆ‡ã‚Œã‚‹
+        //ï¼ˆæ°¸ç¶šã¨æœŸé™ã¤ããŒæ··ã–ã£ã¦ã‚‚ã€æœŸé™ã¤ãã®åˆ†ã ã‘ãŒåˆ‡ã‚Œã‚‹ã€‚æ¯’ã¯å€¤ã§æ¸›ã‚‹ã®ã§ã„ã¤ã‚‚ã¾ã¨ã‚ã‚‹ï¼‰
         for (size_t i = 0; i < m_buffs.size(); i++)
         {
             Buff& b = m_buffs[i];
@@ -43,14 +43,14 @@ void BuffManager::AddBuff(const Buff& buff)
             if (buff.type != BuffType::Poison && b.duration != buff.duration) continue;
             b.value += buff.value;
             if (b.value == 0 && buff.type != BuffType::Poison)
-                m_buffs.erase(m_buffs.begin() + i);   // ‘«‚µˆø‚«‚Å0‚É‚È‚Á‚½‚çÁ‚·iæ§‚Ìˆêu‚Ì‰ÁZ‚È‚Çj
+                m_buffs.erase(m_buffs.begin() + i);   // è¶³ã—å¼•ãã§0ã«ãªã£ãŸã‚‰æ¶ˆã™ï¼ˆå…ˆåˆ¶ã®ä¸€ç¬ã®åŠ ç®—ãªã©ï¼‰
             return;
         }
         m_buffs.push_back(buff);
         return;
     }
 
-    // “ñ’lƒfƒoƒtFd‚Ë‚ª‚¯‚Å‘±‚ğ‰„’·
+    // äºŒå€¤ãƒ‡ãƒãƒ•ï¼šé‡ã­ãŒã‘ã§æŒç¶šã‚’å»¶é•·
     if (buff.type == BuffType::Weak ||
         buff.type == BuffType::Vulnerable ||
         buff.type == BuffType::Frail ||
@@ -62,7 +62,7 @@ void BuffManager::AddBuff(const Buff& buff)
         return;
     }
 
-    // ‚»‚êˆÈŠO‚Íã‘‚«
+    // ãã‚Œä»¥å¤–ã¯ä¸Šæ›¸ã
     for (auto& b : m_buffs)
         if (b.type == buff.type)
         {
@@ -92,7 +92,7 @@ void BuffManager::TickDurations(bool debuffs)
         std::remove_if(m_buffs.begin(), m_buffs.end(),
             [debuffs](const Buff& b)
             {
-                if (b.type == BuffType::Poison) return false;   // “Å‚Í TickPoison ‚ÅŒ¸‚Á‚ÄÁ‚¦‚é
+                if (b.type == BuffType::Poison) return false;   // æ¯’ã¯ TickPoison ã§æ¸›ã£ã¦æ¶ˆãˆã‚‹
                 return IsDebuff(b.type) == debuffs && !b.isPermanent() && b.duration <= 0;
             }),
         m_buffs.end());
@@ -118,11 +118,11 @@ int BuffManager::GetBuffValue(BuffType type) const
 {
     int v = 0;
     for (auto& b : m_buffs)
-        if (b.type == type) v += b.value;   // c‚èƒ^[ƒ“ˆá‚¢‚Å•ª‚©‚ê‚Ä‚¢‚Ä‚à‘S•”‘«‚·
+        if (b.type == type) v += b.value;   // æ®‹ã‚Šã‚¿ãƒ¼ãƒ³é•ã„ã§åˆ†ã‹ã‚Œã¦ã„ã¦ã‚‚å…¨éƒ¨è¶³ã™
     return v;
 }
 
-// ‚»‚Ìí—Ş‚ÌŠúŒÀ‚Â‚«‚Ì•ªic‚èƒ^[ƒ“‚Ì’Z‚¢‡jB‰i‘±i-1E999ˆÈãj‚Í“ü‚ç‚È‚¢
+// ãã®ç¨®é¡ã®æœŸé™ã¤ãã®åˆ†ï¼ˆæ®‹ã‚Šã‚¿ãƒ¼ãƒ³ã®çŸ­ã„é †ï¼‰ã€‚æ°¸ç¶šï¼ˆ-1ãƒ»999ä»¥ä¸Šï¼‰ã¯å…¥ã‚‰ãªã„
 std::vector<BuffManager::TimedPart> BuffManager::TimedParts(BuffType t) const
 {
     std::vector<TimedPart> v;
@@ -132,7 +132,7 @@ std::vector<BuffManager::TimedPart> BuffManager::TimedParts(BuffType t) const
     return v;
 }
 
-// •\¦—pF“¯‚¶í—Ş‚ğ1‚Â‚É‚Ü‚Æ‚ß‚éi’l‚Í‡ŒvB‚Ç‚ê‚©‚ª‰i‘±‚È‚ç‰i‘±A‚»‚¤‚Å‚È‚¯‚ê‚Î’·‚¢•û‚Ìc‚èƒ^[ƒ“j
+// è¡¨ç¤ºç”¨ï¼šåŒã˜ç¨®é¡ã‚’1ã¤ã«ã¾ã¨ã‚ã‚‹ï¼ˆå€¤ã¯åˆè¨ˆã€‚ã©ã‚Œã‹ãŒæ°¸ç¶šãªã‚‰æ°¸ç¶šã€ãã†ã§ãªã‘ã‚Œã°é•·ã„æ–¹ã®æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ï¼‰
 std::vector<Buff> BuffManager::GetBuffsSummed() const
 {
     std::vector<Buff> out;
@@ -159,11 +159,11 @@ int BuffManager::GetFinalAttack(int baseAttack) const
     int value = baseAttack;
     value += GetBuffValue(BuffType::AttackUp);
     value += GetBuffValue(BuffType::AttackUpTurn);
-    value += GetBuffValue(BuffType::HolyGround);   // ¹’n‚É—§‚Á‚Ä‚¢‚éŠÔ‚Ì‰ÁZ
+    value += GetBuffValue(BuffType::HolyGround);   // è–åœ°ã«ç«‹ã£ã¦ã„ã‚‹é–“ã®åŠ ç®—
     value -= GetBuffValue(BuffType::AttackDown);
 
     if (int fr = GetBuffValue(BuffType::Frenzy))
-        value = value * (100 + 50 * fr) / 100;   // ‹¶—F1–‡‚²‚Æ‚É+50%
+        value = value * (100 + 50 * fr) / 100;   // ç‹‚ä¹±ï¼š1æšã”ã¨ã«+50%
     if (HasBuff(BuffType::Weak))   value = value * 75 / 100;
     return max(0, value);
 }
@@ -174,7 +174,7 @@ int BuffManager::GetFinalBlock(int baseBlock) const
     value += GetBuffValue(BuffType::DefenseUp);
     value -= GetBuffValue(BuffType::DefenseDown);
 
-    // Frail: 25%Œ¸
+    // Frail: 25%æ¸›
     if (HasBuff(BuffType::Frail))
         value = value * 75 / 100;
 

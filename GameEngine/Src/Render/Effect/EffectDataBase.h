@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -8,40 +8,40 @@
 
 using namespace DirectX;
 
-// ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚ÌŞ¿ieffects.json ‚Ì "materials"jB—±‚ÌŒ©‚½–Ú‚ğŒˆ‚ß‚é
+// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®æè³ªï¼ˆeffects.json ã® "materials"ï¼‰ã€‚ç²’ã®è¦‹ãŸç›®ã‚’æ±ºã‚ã‚‹
 struct FxMaterial
 {
-    std::string shape, noise, ramp;   // Œ`EƒmƒCƒYEF‚Ì‘Ñ‚Ì‰æ‘œitextures.json ‚ÌƒL[j
+    std::string shape, noise, ramp;   // å½¢ãƒ»ãƒã‚¤ã‚ºãƒ»è‰²ã®å¸¯ã®ç”»åƒï¼ˆtextures.json ã®ã‚­ãƒ¼ï¼‰
     float erodeStart = 0.5f, erodeEnd = 1.0f, glow = 1.0f, noiseScale = 1.0f;
     XMFLOAT2 scroll = { 0, 0 };
-    bool additive = false;            // ‰ÁZ‡¬‚ÅŒõ‚ç‚¹‚é‚©
-    float appear = 0.0f;              // o‚Ä‚­‚é‚Ì‚É‚©‚©‚éõ–½‚ÌŠ„‡i0Å‰‚©‚ç‘S•”BŒ`‚Ì‰æ‘œ‚Ì G ‚Ì‡‚Éo‚éj
+    bool additive = false;            // åŠ ç®—åˆæˆã§å…‰ã‚‰ã›ã‚‹ã‹
+    float appear = 0.0f;              // å‡ºã¦ãã‚‹ã®ã«ã‹ã‹ã‚‹å¯¿å‘½ã®å‰²åˆï¼ˆ0ï¼æœ€åˆã‹ã‚‰å…¨éƒ¨ã€‚å½¢ã®ç”»åƒã® G ã®é †ã«å‡ºã‚‹ï¼‰
 };
 
-// effects.json ‚Ì‰‰o1‚Âi"id" ‚²‚Æj
+// effects.json ã®æ¼”å‡º1ã¤ï¼ˆ"id" ã”ã¨ï¼‰
 struct EffectDef
 {
     std::string id;
-    std::vector<std::unique_ptr<EffectPartDef>> parts;   // •”•ii—±EƒRƒ}‘—‚ècjB‚Ç‚Ìí—Ş‚©‚ÍƒNƒ‰ƒX‚Å•ª‚©‚ê‚éiEffectKindsj
-    std::string then;                 // ’…’eŒã‚È‚Ç‚É‘±‚¯‚Ä–Â‚ç‚·ƒGƒtƒFƒNƒgid
-    float thenDelay = 0.0f;           // ‚»‚Ì’x‰„(•b)
-    float shake = 0.0f;               // Ä¶‚Ì‰æ–ÊU“®‚Ì‹­‚³(0~1)
-    std::string se;                   // Ä¶‚É–Â‚ç‚·SEiAssets/Sound/se/ ‚Ìƒtƒ@ƒCƒ‹–¼j
-    std::vector<std::string> seList;  // •¡”‘‚¢‚½i"se": [..]jBo‚·‚½‚Ñ‚É‚Ç‚ê‚©1‚Â‚ğƒ‰ƒ“ƒ_ƒ€‚Å–Â‚ç‚·
-    mutable int lastSe = -1;          // ’¼‘O‚É‘I‚ñ‚¾‚à‚Ìi‘±‚¯‚Ä“¯‚¶‰¹‚É‚µ‚È‚¢j
+    std::vector<std::unique_ptr<EffectPartDef>> parts;   // éƒ¨å“ï¼ˆç²’ãƒ»ã‚³ãƒé€ã‚Šâ€¦ï¼‰ã€‚ã©ã®ç¨®é¡ã‹ã¯ã‚¯ãƒ©ã‚¹ã§åˆ†ã‹ã‚Œã‚‹ï¼ˆEffectKindsï¼‰
+    std::string then;                 // ç€å¼¾å¾Œãªã©ã«ç¶šã‘ã¦é³´ã‚‰ã™ã‚¨ãƒ•ã‚§ã‚¯ãƒˆid
+    float thenDelay = 0.0f;           // ãã®é…å»¶(ç§’)
+    float shake = 0.0f;               // å†ç”Ÿæ™‚ã®ç”»é¢æŒ¯å‹•ã®å¼·ã•(0~1)
+    std::string se;                   // å†ç”Ÿæ™‚ã«é³´ã‚‰ã™SEï¼ˆAssets/Sound/se/ ã®ãƒ•ã‚¡ã‚¤ãƒ«åï¼‰
+    std::vector<std::string> seList;  // è¤‡æ•°æ›¸ã„ãŸæ™‚ï¼ˆ"se": [..]ï¼‰ã€‚å‡ºã™ãŸã³ã«ã©ã‚Œã‹1ã¤ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã§é³´ã‚‰ã™
+    mutable int lastSe = -1;          // ç›´å‰ã«é¸ã‚“ã ã‚‚ã®ï¼ˆç¶šã‘ã¦åŒã˜éŸ³ã«ã—ãªã„ï¼‰
     const std::string& PickSe() const;
-    float seVol = 1.0f;               // ‚»‚ÌSE‚Ì‰¹—Ê
-    bool randomSide = false;          // o‚·‚½‚Ñ‚ÉA¶‰E‚ğ‹t‚É‚·‚é‚©‚ğƒ‰ƒ“ƒ_ƒ€‚ÅŒˆ‚ß‚éi‘S•”‚Ì•”•i‚ª“¯‚¶‘¤‚É‚»‚ë‚¤j
-    float glow = 1.0f;                // Œõ‚é•¨‚Ì”{—¦‚ğ‚Ç‚ê‚¾‚¯Š|‚¯‚é‚©i1=‘w‚Ì”{—¦‚»‚Ì‚Ü‚ÜA0=Œõ‚ç‚¹‚È‚¢B‘å‚«‚¢‰Š‚Í‰º‚°‚Ä”’‚­”ò‚Î‚³‚È‚¢j
-    float light[6] = {};              // o‚½uŠÔ‚ÌŒõFr,g,b,“Í‚­‹——£,‹­‚³,•bi•b‚ª 0 ‚È‚çŒõ‚ç‚È‚¢j
+    float seVol = 1.0f;               // ãã®SEã®éŸ³é‡
+    bool randomSide = false;          // å‡ºã™ãŸã³ã«ã€å·¦å³ã‚’é€†ã«ã™ã‚‹ã‹ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã§æ±ºã‚ã‚‹ï¼ˆå…¨éƒ¨ã®éƒ¨å“ãŒåŒã˜å´ã«ãã‚ã†ï¼‰
+    float glow = 1.0f;                // å…‰ã‚‹ç‰©ã®å€ç‡ã‚’ã©ã‚Œã ã‘æ›ã‘ã‚‹ã‹ï¼ˆ1=å±¤ã®å€ç‡ãã®ã¾ã¾ã€0=å…‰ã‚‰ã›ãªã„ã€‚å¤§ãã„ç‚ã¯ä¸‹ã’ã¦ç™½ãé£›ã°ã•ãªã„ï¼‰
+    float light[6] = {};              // å‡ºãŸç¬é–“ã®å…‰ï¼šr,g,b,å±Šãè·é›¢,å¼·ã•,ç§’ï¼ˆç§’ãŒ 0 ãªã‚‰å…‰ã‚‰ãªã„ï¼‰
 };
 
 class EffectDataBase
 {
 public:
     static void Load(const std::string& path);
-    // effects.json ‚Ì’†gi•¶š—ñj‚©‚ç“Ç‚ŞB‘‚¢‚Ä‚ ‚é id ‚¾‚¯“ü‚ê‘Ö‚í‚éi‘‚¢‚Ä‚¢‚È‚¢ id ‚Í‚»‚Ì‚Ü‚Üj
-    // ¦o‚Ä‚¢‚é‰‰o‚Í“Ç‚ñ‚¾ƒf[ƒ^‚ğw‚µ‚Ä‚¢‚é‚Ì‚ÅA“Ç‚İ’¼‚·‘O‚É EffectManager::Clear() ‚·‚é‚±‚ÆiƒGƒtƒFƒNƒg’²®ƒGƒfƒBƒ^—pj
+    // effects.json ã®ä¸­èº«ï¼ˆæ–‡å­—åˆ—ï¼‰ã‹ã‚‰èª­ã‚€ã€‚æ›¸ã„ã¦ã‚ã‚‹ id ã ã‘å…¥ã‚Œæ›¿ã‚ã‚‹ï¼ˆæ›¸ã„ã¦ã„ãªã„ id ã¯ãã®ã¾ã¾ï¼‰
+    // â€»å‡ºã¦ã„ã‚‹æ¼”å‡ºã¯èª­ã‚“ã ãƒ‡ãƒ¼ã‚¿ã‚’æŒ‡ã—ã¦ã„ã‚‹ã®ã§ã€èª­ã¿ç›´ã™å‰ã« EffectManager::Clear() ã™ã‚‹ã“ã¨ï¼ˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆèª¿æ•´ã‚¨ãƒ‡ã‚£ã‚¿ç”¨ï¼‰
     static void LoadText(const std::string& text);
     static const EffectDef* Get(const std::string& id);
     static const FxMaterial* GetMaterial(const std::string& id);

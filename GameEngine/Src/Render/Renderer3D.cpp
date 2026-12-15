@@ -1,9 +1,9 @@
-#include <DirectXMath.h>
+ï»¿#include <DirectXMath.h>
 #include <algorithm>
 #include <iterator>
 #include "Renderer3D.h"
-#include "Gfx.h"          // •`‰æ‚Ì‹¤’Ê‚Ì‘‹Œû
-#include "RenderConfig.h"   // ˜_—À•W‚Ì‘å‚«‚³iDrawDissolveScreenj
+#include "Gfx.h"          // æç”»ã®å…±é€šã®çª“å£
+#include "RenderConfig.h"   // è«–ç†åº§æ¨™ã®å¤§ãã•ï¼ˆDrawDissolveScreenï¼‰
 
 using namespace DirectX;
 
@@ -18,7 +18,7 @@ namespace {
     struct BlurCB { XMFLOAT2 texel; float radius; float pad; };
     struct BlurVtx { XMFLOAT2 pos; XMFLOAT2 uv; };
 
-    // 3D ‚Ì”Â‚Ì’¸“_‚Ì•À‚ÑiˆÊ’u xyzEƒeƒNƒXƒ`ƒƒÀ•W uvjB3D ‚Ì”Â‚ÌƒVƒF[ƒ_[‚Í‘S•”‚±‚ê
+    // 3D ã®æ¿ã®é ‚ç‚¹ã®ä¸¦ã³ï¼ˆä½ç½® xyzãƒ»ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ uvï¼‰ã€‚3D ã®æ¿ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã¯å…¨éƒ¨ã“ã‚Œ
     const Gfx::VertexAttr LAYOUT_3D[] =
     {
         { "POSITION", 0, Gfx::Format::Float3, 0 },
@@ -29,7 +29,7 @@ namespace {
         return Gfx::GetProgram(vs, ps, LAYOUT_3D, (int)std::size(LAYOUT_3D));
     }
 
-    // Œãˆ—‚Ì’¸“_‚Ì•À‚Ñi‰æ–Ê‚ÌˆÊ’u xyEuvjB’¸“_ƒVƒF[ƒ_[‚Í‘S•” Blur_VS
+    // å¾Œå‡¦ç†ã®é ‚ç‚¹ã®ä¸¦ã³ï¼ˆç”»é¢ã®ä½ç½® xyãƒ»uvï¼‰ã€‚é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã¯å…¨éƒ¨ Blur_VS
     const Gfx::VertexAttr LAYOUT_POST[] =
     {
         { "POSITION", 0, Gfx::Format::Float2, 0 },
@@ -40,7 +40,7 @@ namespace {
         return Gfx::GetProgram(L"Shaders/Blur_VS.hlsl", ps, LAYOUT_POST, (int)std::size(LAYOUT_POST));
     }
 
-    XMFLOAT2 SizeOf(TextureRef t)   // ŠG‚Ì‘å‚«‚³iƒsƒNƒZƒ‹j
+    XMFLOAT2 SizeOf(TextureRef t)   // çµµã®å¤§ãã•ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
     {
         int w = 0, h = 0;
         Gfx::TextureSize(t, w, h);
@@ -54,14 +54,14 @@ bool Renderer3D::Init(const Gpu&,
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
-    // ƒfƒtƒHƒ‹ƒgƒJƒƒ‰iÎ‚ßã‚©‚çŒ©‰º‚ë‚·j
+    // ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚«ãƒ¡ãƒ©ï¼ˆæ–œã‚ä¸Šã‹ã‚‰è¦‹ä¸‹ã‚ã™ï¼‰
     SetCamera(
-        XMFLOAT3(-0.6f, 13.0f, 5.0f),   // ƒJƒƒ‰ˆÊ’u
-        XMFLOAT3(-0.6f, -2.0f, 0.0f),   // ’‹“_
-        XMFLOAT3(0.0f, 1.0f, 0.0f)    // ã•ûŒü
+        XMFLOAT3(-0.6f, 13.0f, 5.0f),   // ã‚«ãƒ¡ãƒ©ä½ç½®
+        XMFLOAT3(-0.6f, -2.0f, 0.0f),   // æ³¨è¦–ç‚¹
+        XMFLOAT3(0.0f, 1.0f, 0.0f)    // ä¸Šæ–¹å‘
     );
 
-    // “§‹“Š‰es—ñ
+    // é€è¦–æŠ•å½±è¡Œåˆ—
     m_projectionMatrix = XMMatrixPerspectiveFovLH(
         XMConvertToRadians(45.0f),
         (float)screenWidth / (float)screenHeight,
@@ -71,9 +71,9 @@ bool Renderer3D::Init(const Gpu&,
     if (!CreateShaders()) return false;
     if (!CreateBuffers()) return false;
 
-    // “Ç‚İ•ûEd‚Ë•ûE— •Ô‚µE‰œs‚«‚Ìİ’è‚ÍABegin ‚Å Gfx ‚É–¼‘O‚Å—Š‚Şiì‚é‚Ì‚Í Gfxj
+    // èª­ã¿æ–¹ãƒ»é‡ã­æ–¹ãƒ»è£è¿”ã—ãƒ»å¥¥è¡Œãã®è¨­å®šã¯ã€Begin ã§ Gfx ã«åå‰ã§é ¼ã‚€ï¼ˆä½œã‚‹ã®ã¯ Gfxï¼‰
 
-    // [“xi‰œs‚«j
+    // æ·±åº¦ï¼ˆå¥¥è¡Œãï¼‰
     m_depth = Gfx::CreateTexture(g_renderWidth, g_renderHeight, Gfx::TexFormat::Depth);
     if (!m_depth) return false;
 
@@ -90,12 +90,12 @@ void Renderer3D::SetCamera(XMFLOAT3 pos, XMFLOAT3 target, XMFLOAT3 up)
         XMLoadFloat3(&up)
     );
 
-    // ƒJƒƒ‰‚ÌX²‰ñ“]Šp‚ğ©“®ŒvZ
+    // ã‚«ãƒ¡ãƒ©ã®Xè»¸å›è»¢è§’ã‚’è‡ªå‹•è¨ˆç®—
     float dx = pos.x - target.x;
     float dy = pos.y - target.y;
     float dz = pos.z - target.z;
     float horizontalDist = sqrtf(dx * dx + dz * dz);
-    m_cameraPitchAngle = atan2f(dy, horizontalDist); // ƒ‰ƒWƒAƒ“
+    m_cameraPitchAngle = atan2f(dy, horizontalDist); // ãƒ©ã‚¸ã‚¢ãƒ³
 }
 
 bool Renderer3D::CreateShaders()
@@ -106,7 +106,7 @@ bool Renderer3D::CreateShaders()
 
 bool Renderer3D::CreateBuffers()
 {
-    // °ƒ^ƒCƒ‹—p’¸“_iXZ•½–Êj
+    // åºŠã‚¿ã‚¤ãƒ«ç”¨é ‚ç‚¹ï¼ˆXZå¹³é¢ï¼‰
     Vertex3D vertices[] =
     {
         { XMFLOAT3(-0.5f, 0.0f,  0.5f), XMFLOAT2(0.0f, 0.0f) },
@@ -121,7 +121,7 @@ bool Renderer3D::CreateBuffers()
 
     m_constantBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(ConstantBuffer3D));
 
-    // ƒrƒ‹ƒ{[ƒh—p’¸“_iXY•½–Êj
+    // ãƒ“ãƒ«ãƒœãƒ¼ãƒ‰ç”¨é ‚ç‚¹ï¼ˆXYå¹³é¢ï¼‰
     Vertex3D billboardVertices[] =
     {
         { XMFLOAT3(-0.5f,  1.0f, 0.0f), XMFLOAT2(0.0f, 0.0f) },
@@ -131,13 +131,13 @@ bool Renderer3D::CreateBuffers()
     };
     m_billboardVertexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(billboardVertices), billboardVertices);
 
-    // l‹÷‚ğ©—R‚ÉŒˆ‚ß‚é”Â—piDrawQuad ‚ª•`‚­‚½‚Ñ‚É‘‚«Š·‚¦‚éj
+    // å››éš…ã‚’è‡ªç”±ã«æ±ºã‚ã‚‹æ¿ç”¨ï¼ˆDrawQuad ãŒæããŸã³ã«æ›¸ãæ›ãˆã‚‹ï¼‰
     m_quadVertexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(Vertex3D) * 4, nullptr, true);
 
     return m_vertexBuffer && m_indexBuffer && m_constantBuffer && m_billboardVertexBuffer && m_quadVertexBuffer;
 }
 
-// ”Â‚ğ1–‡•`‚­F”šib0j‚ÆŠGit0j‚ğ“n‚µ‚ÄAvb ‚ÌlŠp‚ğ•`‚­Bvb ‚ª‚¢‚Â‚à‚Ì°‚Ì”Â‚Å‚È‚¯‚ê‚ÎA•`‚¢‚½Œã‚É–ß‚·
+// æ¿ã‚’1æšæãï¼šæ•°å­—ï¼ˆb0ï¼‰ã¨çµµï¼ˆt0ï¼‰ã‚’æ¸¡ã—ã¦ã€vb ã®å››è§’ã‚’æãã€‚vb ãŒã„ã¤ã‚‚ã®åºŠã®æ¿ã§ãªã‘ã‚Œã°ã€æã„ãŸå¾Œã«æˆ»ã™
 void Renderer3D::DrawWith(const Gfx::Buffer* vb, const ConstantBuffer3D& cb, TextureRef texture)
 {
     Gfx::UpdateBuffer(m_constantBuffer.get(), &cb, sizeof(cb));
@@ -146,10 +146,10 @@ void Renderer3D::DrawWith(const Gfx::Buffer* vb, const ConstantBuffer3D& cb, Tex
     const bool other = (vb != m_vertexBuffer.get());
     if (other) Gfx::SetVertexBuffer(vb, sizeof(Vertex3D));
     Gfx::DrawIndexed(6);
-    if (other) Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(Vertex3D));   // ‚¢‚Â‚à‚Ì°‚Ì”Â‚É–ß‚·
+    if (other) Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(Vertex3D));   // ã„ã¤ã‚‚ã®åºŠã®æ¿ã«æˆ»ã™
 }
 
-// DrawQuad —p‚Ì”Â‚Ìl‹÷iv[0]`v[3]j‚ğ‘‚«Š·‚¦‚é
+// DrawQuad ç”¨ã®æ¿ã®å››éš…ï¼ˆv[0]ï½v[3]ï¼‰ã‚’æ›¸ãæ›ãˆã‚‹
 void Renderer3D::WriteQuad(const Vertex3D* v)
 {
     Gfx::UpdateBuffer(m_quadVertexBuffer.get(), v, sizeof(Vertex3D) * 4);
@@ -157,7 +157,7 @@ void Renderer3D::WriteQuad(const Vertex3D* v)
 
 void Renderer3D::Begin()
 {
-    // [“xƒoƒbƒtƒ@‚ğƒNƒŠƒA‚µ‚ÄA¡‚Ì•`‚«æ‚É•t‚¯‚é
+    // æ·±åº¦ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢ã—ã¦ã€ä»Šã®æãå…ˆã«ä»˜ã‘ã‚‹
     Gfx::ClearDepth(m_depth.get());
     Gfx::SetDepthTarget(m_depth.get());
 
@@ -172,7 +172,7 @@ void Renderer3D::Begin()
 
 void Renderer3D::End()
 {
-    Gfx::SetDepthTarget(nullptr);   // [“xƒoƒbƒtƒ@‚ğŠO‚·
+    Gfx::SetDepthTarget(nullptr);   // æ·±åº¦ãƒãƒƒãƒ•ã‚¡ã‚’å¤–ã™
 }
 
 void Renderer3D::SetDepthWrite(bool enabled)
@@ -232,7 +232,7 @@ void Renderer3D::DrawBillboard(TextureRef texture,
 {
     XMMATRIX scale = XMMatrixScaling(width, height, 1.0f);
     XMMATRIX rotY = XMMatrixRotationY(rotation);
-    XMMATRIX rotX = XMMatrixRotationX(XMConvertToRadians(s_billboardPitch));  // Šp“x‚ğƒJƒƒ‰‚Ì‚Ù‚¤‚É
+    XMMATRIX rotX = XMMatrixRotationX(XMConvertToRadians(s_billboardPitch));  // è§’åº¦ã‚’ã‚«ãƒ¡ãƒ©ã®ã»ã†ã«
     XMMATRIX trans = XMMatrixTranslation(x, y, z);
     XMMATRIX world = scale * rotX * rotY * trans;
 
@@ -250,18 +250,18 @@ void Renderer3D::DrawShadow(TextureRef texture,
     float baseX, float baseZ, float width, float lenX, float lenZ,
     const XMFLOAT4& color)
 {
-    // ‰e‚ÌL‚Ñ•ûŒü(lenX,lenZ)B•‚Í‚»‚Ì‚’¼•ûŒü‚Ö
+    // å½±ã®ä¼¸ã³æ–¹å‘(lenX,lenZ)ã€‚å¹…ã¯ãã®å‚ç›´æ–¹å‘ã¸
     float pl = sqrtf(lenX * lenX + lenZ * lenZ);
     float perpX = (pl > 1e-4f) ? -lenZ / pl : 1.0f;
     float perpZ = (pl > 1e-4f) ? lenX / pl : 0.0f;
 
-    // —§‚Äquad(ƒ[ƒJƒ‹y:-0.5=‘«Œ³, +0.5=“ª)‚ğ’n–Ê‚ÖƒVƒA[“Š‰e
-    // ’ê•Ó‚Íƒ[ƒ‹ƒhXŒÅ’è(Î‚ß•â³‚È‚µ)Aã’[(“ª)‚¾‚¯(lenX,lenZ)‚Ö“|‚·
+    // ç«‹ã¦quad(ãƒ­ãƒ¼ã‚«ãƒ«y:-0.5=è¶³å…ƒ, +0.5=é ­)ã‚’åœ°é¢ã¸ã‚·ã‚¢ãƒ¼æŠ•å½±
+    // åº•è¾ºã¯ãƒ¯ãƒ¼ãƒ«ãƒ‰Xå›ºå®š(æ–œã‚è£œæ­£ãªã—)ã€ä¸Šç«¯(é ­)ã ã‘(lenX,lenZ)ã¸å€’ã™
     XMMATRIX world(
-        width, 0.0f, 0.0f, 0.0f,     // ƒ[ƒJƒ‹x ¨ •(ƒ[ƒ‹ƒhXŒÅ’è’ê‚Í•â³‚È‚µ)
-        lenX, 0.0f, lenZ, 0.0f,     // ƒ[ƒJƒ‹y(0=‘«Œ³..1=“ª) ¨ ‰e‚ÌL‚Ñ(Î‚ß)
-        0.0f, 1.0f, 0.0f, 0.0f,     // ƒ[ƒJƒ‹z(–¢g—p)
-        baseX, -0.04f, baseZ, 1.0f);  // ‘«Œ³(ƒ[ƒJƒ‹y=0)‚ğŠî“_
+        width, 0.0f, 0.0f, 0.0f,     // ãƒ­ãƒ¼ã‚«ãƒ«x â†’ å¹…(ãƒ¯ãƒ¼ãƒ«ãƒ‰Xå›ºå®šï¼åº•ã¯è£œæ­£ãªã—)
+        lenX, 0.0f, lenZ, 0.0f,     // ãƒ­ãƒ¼ã‚«ãƒ«y(0=è¶³å…ƒ..1=é ­) â†’ å½±ã®ä¼¸ã³(æ–œã‚)
+        0.0f, 1.0f, 0.0f, 0.0f,     // ãƒ­ãƒ¼ã‚«ãƒ«z(æœªä½¿ç”¨)
+        baseX, -0.04f, baseZ, 1.0f);  // è¶³å…ƒ(ãƒ­ãƒ¼ã‚«ãƒ«y=0)ã‚’åŸºç‚¹
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixTranspose(world);
@@ -276,19 +276,19 @@ void Renderer3D::DrawStreak(TextureRef texture, const XMFLOAT3& head, const XMFL
     float length, float width, const XMFLOAT4& color)
 {
     XMMATRIX invView = XMMatrixInverse(nullptr, m_viewMatrix);
-    XMVECTOR fwd = invView.r[2];                                         // ƒJƒƒ‰‚Ì‘O
+    XMVECTOR fwd = invView.r[2];                                         // ã‚«ãƒ¡ãƒ©ã®å‰
     XMVECTOR d = XMLoadFloat3(&dir);
-    if (XMVectorGetX(XMVector3LengthSq(d)) < 1e-8f) d = invView.r[1];    // ~‚Ü‚Á‚Ä‚¢‚é‚Í‰æ–Ê‚ÌãŒü‚«
+    if (XMVectorGetX(XMVector3LengthSq(d)) < 1e-8f) d = invView.r[1];    // æ­¢ã¾ã£ã¦ã„ã‚‹æ™‚ã¯ç”»é¢ã®ä¸Šå‘ã
     d = XMVector3Normalize(d);
-    XMVECTOR side = XMVector3Cross(d, fwd);                              // L‚Î‚·Œü‚«‚ÆƒJƒƒ‰‚Ì‘O‚Ì—¼•û‚É’¼Šp•‚ÌŒü‚«
-    if (XMVectorGetX(XMVector3LengthSq(side)) < 1e-6f) side = invView.r[0];   // ‚Ü‚Á‚·‚®ƒJƒƒ‰‚Ö”ò‚Ô‚ÍƒJƒƒ‰‚Ì‰E
+    XMVECTOR side = XMVector3Cross(d, fwd);                              // ä¼¸ã°ã™å‘ãã¨ã‚«ãƒ¡ãƒ©ã®å‰ã®ä¸¡æ–¹ã«ç›´è§’ï¼å¹…ã®å‘ã
+    if (XMVectorGetX(XMVector3LengthSq(side)) < 1e-6f) side = invView.r[0];   // ã¾ã£ã™ãã‚«ãƒ¡ãƒ©ã¸é£›ã¶æ™‚ã¯ã‚«ãƒ¡ãƒ©ã®å³
     side = XMVector3Normalize(side);
 
     XMMATRIX world;
-    world.r[0] = XMVectorScale(side, width);                             // ƒ[ƒJƒ‹xi-0.5..0.5j¨ •
-    world.r[1] = XMVectorScale(d, length);                               // ƒ[ƒJƒ‹yi0=”ö..1=“ªj¨ ’·‚³
-    world.r[2] = fwd;                                                    // ƒ[ƒJƒ‹zig‚í‚È‚¢j
-    world.r[3] = XMVectorSetW(XMVectorSubtract(XMLoadFloat3(&head), world.r[1]), 1.0f);   // ”ö‚ğŠî“_‚É
+    world.r[0] = XMVectorScale(side, width);                             // ãƒ­ãƒ¼ã‚«ãƒ«xï¼ˆ-0.5..0.5ï¼‰â†’ å¹…
+    world.r[1] = XMVectorScale(d, length);                               // ãƒ­ãƒ¼ã‚«ãƒ«yï¼ˆ0=å°¾..1=é ­ï¼‰â†’ é•·ã•
+    world.r[2] = fwd;                                                    // ãƒ­ãƒ¼ã‚«ãƒ«zï¼ˆä½¿ã‚ãªã„ï¼‰
+    world.r[3] = XMVectorSetW(XMVectorSubtract(XMLoadFloat3(&head), world.r[1]), 1.0f);   // å°¾ã‚’åŸºç‚¹ã«
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixTranspose(world);
@@ -303,7 +303,7 @@ void Renderer3D::DrawQuad(TextureRef texture,
     const XMFLOAT3& tl, const XMFLOAT3& tr, const XMFLOAT3& bl, const XMFLOAT3& br,
     const XMFLOAT4& uv, const XMFLOAT4& color)
 {
-    Vertex3D v[4];   // •À‚Ñ‚Í°E”Â‚Æ“¯‚¶i¶ãE‰EãE¶‰ºE‰E‰ºj
+    Vertex3D v[4];   // ä¸¦ã³ã¯åºŠãƒ»æ¿ã¨åŒã˜ï¼ˆå·¦ä¸Šãƒ»å³ä¸Šãƒ»å·¦ä¸‹ãƒ»å³ä¸‹ï¼‰
     v[0] = { tl, XMFLOAT2(uv.x, uv.y) };
     v[1] = { tr, XMFLOAT2(uv.z, uv.y) };
     v[2] = { bl, XMFLOAT2(uv.x, uv.w) };
@@ -311,7 +311,7 @@ void Renderer3D::DrawQuad(TextureRef texture,
     WriteQuad(v);
 
     ConstantBuffer3D cb;
-    cb.World = XMMatrixIdentity();   // ’¸“_‚ª‚à‚¤ƒ[ƒ‹ƒh‚ÌˆÊ’u‚È‚Ì‚ÅA“®‚©‚³‚È‚¢
+    cb.World = XMMatrixIdentity();   // é ‚ç‚¹ãŒã‚‚ã†ãƒ¯ãƒ¼ãƒ«ãƒ‰ã®ä½ç½®ãªã®ã§ã€å‹•ã‹ã•ãªã„
     cb.View = XMMatrixTranspose(m_viewMatrix);
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
     SetColor(cb, color);
@@ -319,7 +319,7 @@ void Renderer3D::DrawQuad(TextureRef texture,
     DrawWith(m_quadVertexBuffer.get(), cb, texture);
 }
 
-// a¨b ‚Ì‘Ñ1–‡iƒJƒƒ‰‚Ì•û‚ğŒü‚­B‘¾‚³‚Í a ‘¤ waAb ‘¤ wbjB‚Â‚È‚®•¨E‚ç‚¹‚ñ‚Å‹¤’Ê
+// aâ†’b ã®å¸¯1æšï¼ˆã‚«ãƒ¡ãƒ©ã®æ–¹ã‚’å‘ãã€‚å¤ªã•ã¯ a å´ waã€b å´ wbï¼‰ã€‚ã¤ãªãç‰©ãƒ»ã‚‰ã›ã‚“ã§å…±é€š
 void Renderer3D::DrawBand(TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb,
     const XMFLOAT3& camFwd, const XMFLOAT4& color)
 {
@@ -339,7 +339,7 @@ bool Renderer3D::InitPostProcess()
     m_blurProg = ProgramPost(L"Shaders/Blur_PS.hlsl");
     if (!m_blurProg) return false;
 
-    // ‰æ–Ê‚¢‚Á‚Ï‚¢‚ÌOŠpŒ`2–‡iŒãˆ—‚Å‹¤’ÊB“Ç‚İ•û‚Í‚È‚ß‚ç‚©E’[‚ÍL‚Î‚·Gfx::Sampler::LinearClampj
+    // ç”»é¢ã„ã£ã±ã„ã®ä¸‰è§’å½¢2æšï¼ˆå¾Œå‡¦ç†ã§å…±é€šã€‚èª­ã¿æ–¹ã¯ãªã‚ã‚‰ã‹ãƒ»ç«¯ã¯ä¼¸ã°ã™ï¼Gfx::Sampler::LinearClampï¼‰
     BlurVtx verts[6] = {
         {{-1.f,-1.f},{0.f,1.f}}, {{-1.f, 1.f},{0.f,0.f}}, {{ 1.f, 1.f},{1.f,0.f}},
         {{-1.f,-1.f},{0.f,1.f}}, {{ 1.f, 1.f},{1.f,0.f}}, {{ 1.f,-1.f},{1.f,1.f}},
@@ -347,15 +347,15 @@ bool Renderer3D::InitPostProcess()
     m_blurVB = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(verts), verts);
     if (!m_blurVB) return false;
 
-    m_blurCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(BlurCB));   // ÅŒã‚Éì‚éi‚±‚ê‚ª‚ ‚ê‚ÎAŒãˆ—‚Ì€”õ‚ª‘S•”Ï‚ñ‚Å‚¢‚éj
+    m_blurCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(BlurCB));   // æœ€å¾Œã«ä½œã‚‹ï¼ˆã“ã‚ŒãŒã‚ã‚Œã°ã€å¾Œå‡¦ç†ã®æº–å‚™ãŒå…¨éƒ¨æ¸ˆã‚“ã§ã„ã‚‹ï¼‰
     return m_blurCB != nullptr;
 }
 
 void Renderer3D::BeginOffscreen()
 {
     if (!m_blurCB) return;
-    Gfx::PushRenderTarget(m_ppTex.get());   // ¡‚Ì•`‚«æEƒrƒ…[ƒ|[ƒg‚Í Gfx ‚ªŠo‚¦‚é
-    Gfx::SetViewport(0.0f, 0.0f, (float)m_screenWidth, (float)m_screenHeight);   // ƒIƒtƒXƒNƒŠ[ƒ“‚É‡‚í‚¹‚é
+    Gfx::PushRenderTarget(m_ppTex.get());   // ä»Šã®æãå…ˆãƒ»ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã¯ Gfx ãŒè¦šãˆã‚‹
+    Gfx::SetViewport(0.0f, 0.0f, (float)m_screenWidth, (float)m_screenHeight);   // ã‚ªãƒ•ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã«åˆã‚ã›ã‚‹
     Gfx::ClearColor(0, 0, 0, 1);
     m_offscreenActive = true;
 }
@@ -364,7 +364,7 @@ void Renderer3D::EndOffscreenBlur(float radius)
 {
     if (!m_blurCB || !m_offscreenActive) return;
     m_offscreenActive = false;
-    Gfx::PopRenderTarget();   // ƒoƒbƒNƒoƒbƒtƒ@‚Æƒrƒ…[ƒ|[ƒg‚Ö–ß‚·
+    Gfx::PopRenderTarget();   // ãƒãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡ã¨ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã¸æˆ»ã™
 
     BlurCB cb; cb.texel = XMFLOAT2(1.0f / m_screenWidth, 1.0f / m_screenHeight); cb.radius = radius; cb.pad = 0;
     Gfx::UpdateBuffer(m_blurCB.get(), &cb, sizeof(cb));
@@ -378,27 +378,27 @@ void Renderer3D::EndOffscreenBlur(float radius)
     Gfx::SetBlend(Gfx::Blend::Opaque);
     Gfx::Draw(6);
 
-    Gfx::SetTexture(0, nullptr);   // “ü—Í‚ğŠO‚·
+    Gfx::SetTexture(0, nullptr);   // å…¥åŠ›ã‚’å¤–ã™
 }
 
 // ======================================================================
-// —‚¿‰eiƒVƒƒƒhƒEƒ}ƒbƒvj
-// 1) BeginShadowPass`EndShadowPassF‰e‚ğ—‚Æ‚·•¨‚ğŒõ‚ÌƒJƒƒ‰‚©‚ç•`‚¢‚ÄAuŒõ‚©‚çŒ©‚½[‚³v‚ğ‰e—p‚ÌŠG‚É‘‚­
-// 2) SetShadowReceive(true) ‚ÌŠÔ‚É’n–Ê‚ğ•`‚­F’n–Ê‚ÌŠe“_‚ÌuŒõ‚©‚çŒ©‚½[‚³v‚ğŠG‚Æ”ä‚×A‰œ‚È‚çˆÃ‚­‚·‚é
+// è½ã¡å½±ï¼ˆã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ï¼‰
+// 1) BeginShadowPassï½EndShadowPassï¼šå½±ã‚’è½ã¨ã™ç‰©ã‚’å…‰ã®ã‚«ãƒ¡ãƒ©ã‹ã‚‰æã„ã¦ã€ã€Œå…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ã€ã‚’å½±ç”¨ã®çµµã«æ›¸ã
+// 2) SetShadowReceive(true) ã®é–“ã«åœ°é¢ã‚’æãï¼šåœ°é¢ã®å„ç‚¹ã®ã€Œå…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ã€ã‚’çµµã¨æ¯”ã¹ã€å¥¥ãªã‚‰æš—ãã™ã‚‹
 // ======================================================================
 
 bool Renderer3D::InitShadowMap(int size)
 {
     m_shadowSize = size;
-    // Œõ‚©‚çŒ©‚½[‚³‚ğ‘‚­ŠGi‰œs‚«‚ÌŠGB32bit ‚Ì¬”‚È‚Ì‚Å×‚©‚­c‚éBF‚ÌŠG‚Íg‚í‚È‚¢j
+    // å…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ã‚’æ›¸ãçµµï¼ˆå¥¥è¡Œãã®çµµã€‚32bit ã®å°æ•°ãªã®ã§ç´°ã‹ãæ®‹ã‚‹ã€‚è‰²ã®çµµã¯ä½¿ã‚ãªã„ï¼‰
     m_shadowDepth = Gfx::CreateTexture(size, size, Gfx::TexFormat::Depth);
-    // [‚³‚ğ“Ç‚Ş‚Íu”ä‚×‚Ä‚©‚çv¬‚º‚éiGfx::Sampler::ShadowComparej
+    // æ·±ã•ã‚’èª­ã‚€æ™‚ã¯ã€Œæ¯”ã¹ã¦ã‹ã‚‰ã€æ··ãœã‚‹ï¼ˆGfx::Sampler::ShadowCompareï¼‰
     m_shadowWriteProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Shadow_WriteDepth_PS.hlsl");
     m_shadowRecvProg  = Program3D(L"Shaders/Shadow_Receive_VS.hlsl", L"Shaders/Shadow_Receive_PS.hlsl");
     m_shadowCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(ShadowCB));
     if (!m_shadowDepth || !m_shadowWriteProg || !m_shadowRecvProg || !m_shadowCB)
     {
-        m_shadowDepth.reset();   // 1‚Â‚Å‚àì‚ê‚È‚¯‚ê‚ÎA—‚¿‰e‚Íg‚í‚È‚¢iHasShadowMap ‚ª falsej
+        m_shadowDepth.reset();   // 1ã¤ã§ã‚‚ä½œã‚Œãªã‘ã‚Œã°ã€è½ã¡å½±ã¯ä½¿ã‚ãªã„ï¼ˆHasShadowMap ãŒ falseï¼‰
         return false;
     }
     m_shadowParams.z = 1.0f / size;
@@ -408,24 +408,24 @@ bool Renderer3D::InitShadowMap(int size)
 void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize)
 {
     if (!m_shadowDepth) return;
-    // Œõ‚ÌƒJƒƒ‰F‘¾—z•½sŒõŒ¹‚È‚Ì‚Å•½s“Š‰eBcenter ‚ğ^‚ñ’†‚ÉAviewSize l•û‚ğÊ‚·
+    // å…‰ã®ã‚«ãƒ¡ãƒ©ï¼šå¤ªé™½ï¼å¹³è¡Œå…‰æºãªã®ã§å¹³è¡ŒæŠ•å½±ã€‚center ã‚’çœŸã‚“ä¸­ã«ã€viewSize å››æ–¹ã‚’å†™ã™
     XMVECTOR dir = XMVector3Normalize(XMLoadFloat3(&lightDir));
     XMStoreFloat3(&m_lightDir, dir);
     XMVECTOR at = XMLoadFloat3(&center);
-    XMVECTOR eye = XMVectorSubtract(at, XMVectorScale(dir, 40.0f));   // Œõ‚Ì—ˆ‚é•û‚Ö‰º‚ª‚Á‚½Š‚©‚çŒ©‚é
+    XMVECTOR eye = XMVectorSubtract(at, XMVectorScale(dir, 40.0f));   // å…‰ã®æ¥ã‚‹æ–¹ã¸ä¸‹ãŒã£ãŸæ‰€ã‹ã‚‰è¦‹ã‚‹
     m_lightView = XMMatrixLookAtLH(eye, at, XMVectorSet(0, 1, 0, 0));
     m_lightProj = XMMatrixOrthographicLH(viewSize, viewSize, 0.1f, 100.0f);
 
-    // Œ³‚É–ß‚·‚½‚ß‚ÉŠo‚¦‚Ä‚¨‚­i•`‚«æE‰œs‚«Eƒrƒ…[ƒ|[ƒg‚Í Gfx ‚ªŠo‚¦‚éj
+    // å…ƒã«æˆ»ã™ãŸã‚ã«è¦šãˆã¦ãŠãï¼ˆæãå…ˆãƒ»å¥¥è¡Œããƒ»ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã¯ Gfx ãŒè¦šãˆã‚‹ï¼‰
     m_shadowSavedView = m_viewMatrix; m_shadowSavedProj = m_projectionMatrix;
 
-    // ‰e—p‚Ì‰œs‚«‚ÌŠG‚ÖiF‚Í•`‚©‚È‚¢jB‰e‚É‚È‚ç‚È‚¢Š‚Íˆê”Ô‰œi1.0j‚ÅÁ‚µ‚Ä‚¨‚­
-    Gfx::SetTexture(1, nullptr);   // “Ç‚Ş‘¤‚©‚çŠO‚·i‘‚­ŠG‚Æ“¯‚¶‚È‚Ì‚Åj
+    // å½±ç”¨ã®å¥¥è¡Œãã®çµµã¸ï¼ˆè‰²ã¯æã‹ãªã„ï¼‰ã€‚å½±ã«ãªã‚‰ãªã„æ‰€ã¯ä¸€ç•ªå¥¥ï¼ˆ1.0ï¼‰ã§æ¶ˆã—ã¦ãŠã
+    Gfx::SetTexture(1, nullptr);   // èª­ã‚€å´ã‹ã‚‰å¤–ã™ï¼ˆæ›¸ãçµµã¨åŒã˜ãªã®ã§ï¼‰
     Gfx::PushDepthTarget(m_shadowDepth.get());
     Gfx::ClearDepth(m_shadowDepth.get());
     Gfx::SetViewport(0.0f, 0.0f, (float)m_shadowSize, (float)m_shadowSize);
 
-    // ˆÈ~‚Ì•`‰æ‚ÍŒõ‚ÌƒJƒƒ‰{[‚³‚ğ‘‚­ƒVƒF[ƒ_[B¬‚º‚¸‚Éã‘‚«A‹ß‚¢•¨‚ªc‚é
+    // ä»¥é™ã®æç”»ã¯å…‰ã®ã‚«ãƒ¡ãƒ©ï¼‹æ·±ã•ã‚’æ›¸ãã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã€‚æ··ãœãšã«ä¸Šæ›¸ãã€è¿‘ã„ç‰©ãŒæ®‹ã‚‹
     m_viewMatrix = m_lightView; m_projectionMatrix = m_lightProj;
     Gfx::SetProgram(m_shadowWriteProg);
     Gfx::SetBlend(Gfx::Blend::Opaque);
@@ -435,15 +435,15 @@ void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& cente
 void Renderer3D::EndShadowPass()
 {
     if (!m_shadowDepth) return;
-    Gfx::PopRenderTarget();   // Œ³‚Ì•`‚«æE‰œs‚«Eƒrƒ…[ƒ|[ƒg‚Ö
+    Gfx::PopRenderTarget();   // å…ƒã®æãå…ˆãƒ»å¥¥è¡Œããƒ»ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã¸
     m_viewMatrix = m_shadowSavedView; m_projectionMatrix = m_shadowSavedProj;
     Gfx::SetProgram(m_prog);
     Gfx::SetBlend(Gfx::Blend::AlphaSrcA);
 }
 
-// ‰e‚ğ—‚Æ‚·”ÂB‚Ó‚¾‚ñ‚Ì”Â‚ÍƒJƒƒ‰‚Ì•û‚ÖQ‚©‚¹‚Ä‚ ‚é‚ªA‰e‚ğ•`‚­‚Í’n–Ê‚É‚Ü‚Á‚·‚®—§‚Ä‚é
-// iQ‚©‚¹‚½‚Ü‚Ü‚¾‚ÆAŒõ‚©‚çŒ©‚Ä×‚­’×‚ê‚Ä‰e‚à’×‚ê‚éjBŒü‚«‚Í³–Ê‚Ì‚Ü‚Ü‚È‚Ì‚ÅA‰e‚Ì‘«Œ³‚Í‰¡‚É‚Ü‚Á‚·‚®E“ª‚¾‚¯Œõ‚ÌŒü‚«‚Ö“|‚ê‚é
-// ‘«Œ³iyj‚ªŠî€‚È‚Ì‚Í DrawBillboard ‚Æ“¯‚¶
+// å½±ã‚’è½ã¨ã™æ¿ã€‚ãµã ã‚“ã®æ¿ã¯ã‚«ãƒ¡ãƒ©ã®æ–¹ã¸å¯ã‹ã›ã¦ã‚ã‚‹ãŒã€å½±ã‚’æãæ™‚ã¯åœ°é¢ã«ã¾ã£ã™ãç«‹ã¦ã‚‹
+// ï¼ˆå¯ã‹ã›ãŸã¾ã¾ã ã¨ã€å…‰ã‹ã‚‰è¦‹ã¦ç´°ãæ½°ã‚Œã¦å½±ã‚‚æ½°ã‚Œã‚‹ï¼‰ã€‚å‘ãã¯æ­£é¢ã®ã¾ã¾ãªã®ã§ã€å½±ã®è¶³å…ƒã¯æ¨ªã«ã¾ã£ã™ããƒ»é ­ã ã‘å…‰ã®å‘ãã¸å€’ã‚Œã‚‹
+// è¶³å…ƒï¼ˆyï¼‰ãŒåŸºæº–ãªã®ã¯ DrawBillboard ã¨åŒã˜
 void Renderer3D::DrawShadowCaster(TextureRef texture, float x, float y, float z,
     float width, float height, const XMFLOAT4& uvRect)
 {
@@ -469,7 +469,7 @@ void Renderer3D::SetShadowReceive(bool on)
         cb.Params = m_shadowParams;
         Gfx::UpdateBuffer(m_shadowCB.get(), &cb, sizeof(cb));
         Gfx::SetUniform(Gfx::VS | Gfx::PS, 1, m_shadowCB.get());
-        Gfx::SetTexture(1, m_shadowDepth.get());            // t1Œõ‚©‚çŒ©‚½[‚³i‰œs‚«‚ÌŠGj
+        Gfx::SetTexture(1, m_shadowDepth.get());            // t1ï¼å…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ï¼ˆå¥¥è¡Œãã®çµµï¼‰
         Gfx::SetSampler(1, Gfx::Sampler::ShadowCompare);   // s1
         Gfx::SetProgram(m_shadowRecvProg);
     }
@@ -480,17 +480,17 @@ void Renderer3D::SetShadowReceive(bool on)
     }
 }
 
-// ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[E‚»‚Ì’è”ƒoƒbƒtƒ@E‚­‚è•Ô‚µ‚ÌƒTƒ“ƒvƒ‰[‚ğì‚é
+// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãƒ»ãã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ãƒ»ãã‚Šè¿”ã—ã®ã‚µãƒ³ãƒ—ãƒ©ãƒ¼ã‚’ä½œã‚‹
 bool Renderer3D::InitFx()
 {
-    // ƒGƒtƒFƒNƒg—pE—n‚¯‚éE“®‚«‚Ìƒuƒ‰[F’¸“_ƒVƒF[ƒ_[‚Í‚¢‚Â‚à‚Ì”Â‚Æ“¯‚¶‚ÅAƒsƒNƒZƒ‹ƒVƒF[ƒ_[‚¾‚¯ˆá‚¤‘g
+    // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ãƒ»æº¶ã‘ã‚‹ãƒ»å‹•ãã®ãƒ–ãƒ©ãƒ¼ï¼šé ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã¯ã„ã¤ã‚‚ã®æ¿ã¨åŒã˜ã§ã€ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã ã‘é•ã†çµ„
     m_fxProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Fx_PS.hlsl");
-    m_dissolveProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Dissolve_PS.hlsl");       // ƒTƒ“ƒvƒ‰[‚Æ t1Et2 ‚Ìg‚¢•û‚ÍƒGƒtƒFƒNƒg—p‚Æ“¯‚¶
-    m_motionBlurProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/MotionBlur_PS.hlsl");   // t0 ‚ÌŠG‚¾‚¯‚ğg‚¤
+    m_dissolveProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Dissolve_PS.hlsl");       // ã‚µãƒ³ãƒ—ãƒ©ãƒ¼ã¨ t1ãƒ»t2 ã®ä½¿ã„æ–¹ã¯ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã¨åŒã˜
+    m_motionBlurProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/MotionBlur_PS.hlsl");   // t0 ã®çµµã ã‘ã‚’ä½¿ã†
     m_fxCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(FxParams));
     m_dissolveCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(DissolveParams));
     m_motionBlurCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(MotionBlurParams));
-    // ’[‚Å‚­‚è•Ô‚·“Ç‚İ•ûiƒmƒCƒY‚ğ—¬‚·j‚Í Gfx::Sampler::LinearWrap
+    // ç«¯ã§ãã‚Šè¿”ã™èª­ã¿æ–¹ï¼ˆãƒã‚¤ã‚ºã‚’æµã™ï¼‰ã¯ Gfx::Sampler::LinearWrap
     return m_fxProg && m_dissolveProg && m_motionBlurProg && m_fxCB && m_dissolveCB && m_motionBlurCB;
 }
 
@@ -503,8 +503,8 @@ void Renderer3D::DrawFxBillboard(TextureRef shape, TextureRef noise, TextureRef 
     Gfx::SetTexture(2, ramp);
     Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
     Gfx::SetProgram(m_fxProg);
-    DrawBillboard(shape, x, y, z, size, size, 0.0f, color);    // ”ÂEs—ñEŒ`‚Ì‰æ‘œit0j‚Í‚¢‚Â‚à‚Ì”Â‚Æ“¯‚¶
-    Gfx::SetProgram(m_prog);   // ‚¢‚Â‚à‚ÌƒVƒF[ƒ_[‚É–ß‚·
+    DrawBillboard(shape, x, y, z, size, size, 0.0f, color);    // æ¿ãƒ»è¡Œåˆ—ãƒ»å½¢ã®ç”»åƒï¼ˆt0ï¼‰ã¯ã„ã¤ã‚‚ã®æ¿ã¨åŒã˜
+    Gfx::SetProgram(m_prog);   // ã„ã¤ã‚‚ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æˆ»ã™
 }
 
 void Renderer3D::DrawDissolveBillboard(TextureRef texture, TextureRef noise, TextureRef ramp,
@@ -517,52 +517,52 @@ void Renderer3D::DrawDissolveBillboard(TextureRef texture, TextureRef noise, Tex
     Gfx::SetTexture(2, ramp);
     Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
     Gfx::SetProgram(m_dissolveProg);
-    DrawBillboard(texture, x, y, z, width, height, rotation, color, uvRect);   // ”ÂEs—ñE—n‚©‚·ŠGit0j‚Í‚¢‚Â‚à‚Ì”Â‚Æ“¯‚¶
-    Gfx::SetProgram(m_prog);   // ‚¢‚Â‚à‚ÌƒVƒF[ƒ_[‚É–ß‚·
+    DrawBillboard(texture, x, y, z, width, height, rotation, color, uvRect);   // æ¿ãƒ»è¡Œåˆ—ãƒ»æº¶ã‹ã™çµµï¼ˆt0ï¼‰ã¯ã„ã¤ã‚‚ã®æ¿ã¨åŒã˜
+    Gfx::SetProgram(m_prog);   // ã„ã¤ã‚‚ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æˆ»ã™
 }
 
-// “®‚«‚Ìƒuƒ‰[F–{—ˆ‚ÌŠG‚ÆAŒã‚ë‚ÖL‚Î‚µ‚½æ‚Ü‚Å‚ğ‘S•”•¢‚¤‘å‚«‚¢”Â‚ğ•`‚­Buv ‚àŠG‚ÌŠO‚Ü‚ÅL‚°AŠO‚ÍƒVƒF[ƒ_[‚Å“§–¾‚É‚·‚é
+// å‹•ãã®ãƒ–ãƒ©ãƒ¼ï¼šæœ¬æ¥ã®çµµã¨ã€å¾Œã‚ã¸ä¼¸ã°ã—ãŸå…ˆã¾ã§ã‚’å…¨éƒ¨è¦†ã†å¤§ãã„æ¿ã‚’æãã€‚uv ã‚‚çµµã®å¤–ã¾ã§åºƒã’ã€å¤–ã¯ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§é€æ˜ã«ã™ã‚‹
 void Renderer3D::DrawMotionBlurBillboard(TextureRef texture, float x, float y, float z, float width, float height,
     float rotation, const XMFLOAT4& color, const XMFLOAT4& uvRect, float blurX, float blurZ, float strength)
 {
-    // ”Â‚Ì‰Eiaxj‚Æãiayj‚ÌŒü‚«iDrawBillboard ‚Æ“¯‚¶‰ñ‚µ•ûj
+    // æ¿ã®å³ï¼ˆaxï¼‰ã¨ä¸Šï¼ˆayï¼‰ã®å‘ãï¼ˆDrawBillboard ã¨åŒã˜å›ã—æ–¹ï¼‰
     XMMATRIX rot = XMMatrixRotationX(XMConvertToRadians(s_billboardPitch)) * XMMatrixRotationY(rotation);
     XMFLOAT3 ax, ay;
     XMStoreFloat3(&ax, XMVector3TransformNormal(XMVectorSet(1, 0, 0, 0), rot));
     XMStoreFloat3(&ay, XMVector3TransformNormal(XMVectorSet(0, 1, 0, 0), rot));
-    // ƒ[ƒ‹ƒh‚Ìƒuƒ‰[‚ğA”Â‚Ìã‚Ì’·‚³‚É‚·‚éi‰E‚Ö bxAã‚Ö byj
+    // ãƒ¯ãƒ¼ãƒ«ãƒ‰ã®ãƒ–ãƒ©ãƒ¼ã‚’ã€æ¿ã®ä¸Šã®é•·ã•ã«ã™ã‚‹ï¼ˆå³ã¸ bxã€ä¸Šã¸ byï¼‰
     float bx = blurX * ax.x + blurZ * ax.z;
     float by = blurX * ay.x + blurZ * ay.z;
-    // –{—ˆ‚ÌŠGi‰EF-w/2 ‚©‚ç w/2AãF0 ‚©‚ç hj‚ÆAƒuƒ‰[‚Ìæ‚Ü‚Å‚ğ‘S•”•¢‚¤”ÍˆÍ
+    // æœ¬æ¥ã®çµµï¼ˆå³ï¼š-w/2 ã‹ã‚‰ w/2ã€ä¸Šï¼š0 ã‹ã‚‰ hï¼‰ã¨ã€ãƒ–ãƒ©ãƒ¼ã®å…ˆã¾ã§ã‚’å…¨éƒ¨è¦†ã†ç¯„å›²
     float x0 = (std::min)(-width * 0.5f, -width * 0.5f + bx), x1 = (std::max)(width * 0.5f, width * 0.5f + bx);
     float y0 = (std::min)(0.0f, by), y1 = (std::max)(height, height + by);
-    // ‚»‚Ì”ÍˆÍ‚Ì uvi–{—ˆ‚ÌŠG‚ª 0 ‚©‚ç 1Bã‚ª v=0j
+    // ãã®ç¯„å›²ã® uvï¼ˆæœ¬æ¥ã®çµµãŒ 0 ã‹ã‚‰ 1ã€‚ä¸ŠãŒ v=0ï¼‰
     float u0 = (x0 + width * 0.5f) / width, u1 = (x1 + width * 0.5f) / width;
     float v0 = 1.0f - y1 / height, v1 = 1.0f - y0 / height;
     XMFLOAT4 uvBig(uvRect.x + uvRect.z * u0, uvRect.y + uvRect.w * v0, uvRect.z * (u1 - u0), uvRect.w * (v1 - v0));
 
     MotionBlurParams mp;
-    mp.blurUv = XMFLOAT2(bx / width * uvRect.z, -by / height * uvRect.w);   // ¶‰E”½“]‚ÌŠG‚Å‚à‡‚¤‚æ‚¤‚É uvRect ‚ğŠ|‚¯‚é
+    mp.blurUv = XMFLOAT2(bx / width * uvRect.z, -by / height * uvRect.w);   // å·¦å³åè»¢ã®çµµã§ã‚‚åˆã†ã‚ˆã†ã« uvRect ã‚’æ›ã‘ã‚‹
     mp.strength = strength;
     mp.rect = XMFLOAT4((std::min)(uvRect.x, uvRect.x + uvRect.z), (std::min)(uvRect.y, uvRect.y + uvRect.w),
                        (std::max)(uvRect.x, uvRect.x + uvRect.z), (std::max)(uvRect.y, uvRect.y + uvRect.w));
     Gfx::UpdateBuffer(m_motionBlurCB.get(), &mp, sizeof(mp));
     Gfx::SetUniform(Gfx::PS, 1, m_motionBlurCB.get());
     Gfx::SetProgram(m_motionBlurProg);
-    // ”Â‚Ì’u‚«êŠF^‚ñ’†‚ğ‰E‚Ö (x0+x1)/2A‘«‚à‚Æ‚ğã‚Ö y0 ‚¾‚¯‚¸‚ç‚·
+    // æ¿ã®ç½®ãå ´æ‰€ï¼šçœŸã‚“ä¸­ã‚’å³ã¸ (x0+x1)/2ã€è¶³ã‚‚ã¨ã‚’ä¸Šã¸ y0 ã ã‘ãšã‚‰ã™
     float cx = (x0 + x1) * 0.5f;
     DrawBillboard(texture, x + ax.x * cx + ay.x * y0, y + ax.y * cx + ay.y * y0, z + ax.z * cx + ay.z * y0,
         x1 - x0, y1 - y0, rotation, color, uvBig);
-    Gfx::SetProgram(m_prog);   // ‚¢‚Â‚à‚ÌƒVƒF[ƒ_[‚É–ß‚·
+    Gfx::SetProgram(m_prog);   // ã„ã¤ã‚‚ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æˆ»ã™
 }
 
 void Renderer3D::DrawDissolveScreen(TextureRef texture, TextureRef noise, TextureRef ramp,
     const DissolveParams& dp, float x, float y, float w, float h, const XMFLOAT4& color)
 {
-    // ”ÍˆÍ‚Ìl‹÷‚ğA‰æ–Ê‚ÌÀ•Wi¶‰º -1,-1 ` ‰Eã 1,1j‚É‚·‚é
+    // ç¯„å›²ã®å››éš…ã‚’ã€ç”»é¢ã®åº§æ¨™ï¼ˆå·¦ä¸‹ -1,-1 ï½ å³ä¸Š 1,1ï¼‰ã«ã™ã‚‹
     float l = x / LOGICAL_WIDTH * 2.0f - 1.0f, r = (x + w) / LOGICAL_WIDTH * 2.0f - 1.0f;
     float t = 1.0f - y / LOGICAL_HEIGHT * 2.0f, b = 1.0f - (y + h) / LOGICAL_HEIGHT * 2.0f;
-    Vertex3D v[4];   // ¶ãE‰EãE¶‰ºE‰E‰º
+    Vertex3D v[4];   // å·¦ä¸Šãƒ»å³ä¸Šãƒ»å·¦ä¸‹ãƒ»å³ä¸‹
     v[0] = { XMFLOAT3(l, t, 0.0f), XMFLOAT2(0.0f, 0.0f) };
     v[1] = { XMFLOAT3(r, t, 0.0f), XMFLOAT2(1.0f, 0.0f) };
     v[2] = { XMFLOAT3(l, b, 0.0f), XMFLOAT2(0.0f, 1.0f) };
@@ -572,10 +572,10 @@ void Renderer3D::DrawDissolveScreen(TextureRef texture, TextureRef noise, Textur
     ConstantBuffer3D cb;
     cb.World = XMMatrixIdentity(); cb.View = XMMatrixIdentity(); cb.Projection = XMMatrixIdentity();
     SetColor(cb, color);
-    cb.UvRect = XMFLOAT4(x / LOGICAL_WIDTH, y / LOGICAL_HEIGHT, w / LOGICAL_WIDTH, h / LOGICAL_HEIGHT);   // “¯‚¶”ÍˆÍ‚ğ“Ç‚Ş
+    cb.UvRect = XMFLOAT4(x / LOGICAL_WIDTH, y / LOGICAL_HEIGHT, w / LOGICAL_WIDTH, h / LOGICAL_HEIGHT);   // åŒã˜ç¯„å›²ã‚’èª­ã‚€
     Gfx::UpdateBuffer(m_dissolveCB.get(), &dp, sizeof(dp));
 
-    // UI ‚ğ•`‚¢‚Ä‚¢‚é“r’†‚Å‚à•`‚¯‚é‚æ‚¤‚ÉA”Â‚ğ•`‚­İ’è‚ğ‘S•”‚±‚±‚Å‚·‚é
+    // UI ã‚’æã„ã¦ã„ã‚‹é€”ä¸­ã§ã‚‚æã‘ã‚‹ã‚ˆã†ã«ã€æ¿ã‚’æãè¨­å®šã‚’å…¨éƒ¨ã“ã“ã§ã™ã‚‹
     Gfx::SetProgram(m_dissolveProg);
     Gfx::SetIndexBuffer(m_indexBuffer.get());
     Gfx::SetUniform(Gfx::PS, 1, m_dissolveCB.get());
@@ -587,15 +587,15 @@ void Renderer3D::DrawDissolveScreen(TextureRef texture, TextureRef noise, Textur
     Gfx::SetDepth(Gfx::Depth::Off);
     DrawWith(m_quadVertexBuffer.get(), cb, texture);
 
-    Gfx::SetTexture(0, nullptr);   // “Ç‚ñ‚¾ŠG‚ğŠO‚·iŸ‚É‚Ü‚½•`‚«æ‚É‚·‚é‚½‚ßj
+    Gfx::SetTexture(0, nullptr);   // èª­ã‚“ã çµµã‚’å¤–ã™ï¼ˆæ¬¡ã«ã¾ãŸæãå…ˆã«ã™ã‚‹ãŸã‚ï¼‰
     Gfx::SetProgram(m_prog);
 }
 
 void Renderer3D::DrawFxScreen(TextureRef shape, TextureRef noise, TextureRef ramp,
     const FxParams& fx, const XMFLOAT4& color)
 {
-    // ‰æ–Ê‚¢‚Á‚Ï‚¢‚Ì”ÂF’¸“_‚ğÅ‰‚©‚ç‰æ–Ê‚ÌÀ•Wi¶‰º -1,-1 ` ‰Eã 1,1j‚É’u‚¢‚ÄAƒrƒ…[EË‰e‚ÍŠ|‚¯‚È‚¢
-    Vertex3D v[4];   // •À‚Ñ‚Í°E”Â‚Æ“¯‚¶i¶ãE‰EãE¶‰ºE‰E‰ºj
+    // ç”»é¢ã„ã£ã±ã„ã®æ¿ï¼šé ‚ç‚¹ã‚’æœ€åˆã‹ã‚‰ç”»é¢ã®åº§æ¨™ï¼ˆå·¦ä¸‹ -1,-1 ï½ å³ä¸Š 1,1ï¼‰ã«ç½®ã„ã¦ã€ãƒ“ãƒ¥ãƒ¼ãƒ»å°„å½±ã¯æ›ã‘ãªã„
+    Vertex3D v[4];   // ä¸¦ã³ã¯åºŠãƒ»æ¿ã¨åŒã˜ï¼ˆå·¦ä¸Šãƒ»å³ä¸Šãƒ»å·¦ä¸‹ãƒ»å³ä¸‹ï¼‰
     v[0] = { XMFLOAT3(-1.0f,  1.0f, 0.0f), XMFLOAT2(0.0f, 0.0f) };
     v[1] = { XMFLOAT3( 1.0f,  1.0f, 0.0f), XMFLOAT2(1.0f, 0.0f) };
     v[2] = { XMFLOAT3(-1.0f, -1.0f, 0.0f), XMFLOAT2(0.0f, 1.0f) };
@@ -608,7 +608,7 @@ void Renderer3D::DrawFxScreen(TextureRef shape, TextureRef noise, TextureRef ram
     cb.Projection = XMMatrixIdentity();
     SetColor(cb, color);
 
-    // ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚ÆA‚»‚Ì”šE3–‡‚Ì‰æ‘œiDrawFxBillboard ‚Æ“¯‚¶j
+    // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã¨ã€ãã®æ•°å­—ãƒ»3æšã®ç”»åƒï¼ˆDrawFxBillboard ã¨åŒã˜ï¼‰
     Gfx::UpdateBuffer(m_fxCB.get(), &fx, sizeof(fx));
     Gfx::SetUniform(Gfx::PS, 1, m_fxCB.get());
     Gfx::SetTexture(1, noise);
@@ -616,18 +616,18 @@ void Renderer3D::DrawFxScreen(TextureRef shape, TextureRef noise, TextureRef ram
     Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
     Gfx::SetProgram(m_fxProg);
 
-    SetDepthEnabled(false);   // ‰æ–Ê‚É“\‚é‚¾‚¯‚È‚Ì‚ÅA‰œs‚«‚ÍŒ©‚È‚¢
+    SetDepthEnabled(false);   // ç”»é¢ã«è²¼ã‚‹ã ã‘ãªã®ã§ã€å¥¥è¡Œãã¯è¦‹ãªã„
     DrawWith(m_quadVertexBuffer.get(), cb, shape);
-    Gfx::SetProgram(m_prog);   // ‚¢‚Â‚à‚ÌƒVƒF[ƒ_[‚É–ß‚·
+    Gfx::SetProgram(m_prog);   // ã„ã¤ã‚‚ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æˆ»ã™
     SetDepthEnabled(true);
 }
 
 void Renderer3D::DrawScreenImage(TextureRef texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color)
 {
-    // ‰æ–Ê‚ÌŠ„‡i¶ã0,0j‚ğA‰æ–Ê‚ÌÀ•Wi¶‰º -1,-1 ` ‰Eã 1,1j‚É’¼‚µ‚Ä”Â‚ğ’u‚­Bƒrƒ…[EË‰e‚ÍŠ|‚¯‚È‚¢iDrawFxScreen ‚Æ“¯‚¶j
+    // ç”»é¢ã®å‰²åˆï¼ˆå·¦ä¸Š0,0ï¼‰ã‚’ã€ç”»é¢ã®åº§æ¨™ï¼ˆå·¦ä¸‹ -1,-1 ï½ å³ä¸Š 1,1ï¼‰ã«ç›´ã—ã¦æ¿ã‚’ç½®ãã€‚ãƒ“ãƒ¥ãƒ¼ãƒ»å°„å½±ã¯æ›ã‘ãªã„ï¼ˆDrawFxScreen ã¨åŒã˜ï¼‰
     float l = x0 * 2.0f - 1.0f, r = x1 * 2.0f - 1.0f;
     float t = 1.0f - y0 * 2.0f, b = 1.0f - y1 * 2.0f;
-    Vertex3D v[4];   // •À‚Ñ‚Í°E”Â‚Æ“¯‚¶i¶ãE‰EãE¶‰ºE‰E‰ºj
+    Vertex3D v[4];   // ä¸¦ã³ã¯åºŠãƒ»æ¿ã¨åŒã˜ï¼ˆå·¦ä¸Šãƒ»å³ä¸Šãƒ»å·¦ä¸‹ãƒ»å³ä¸‹ï¼‰
     v[0] = { XMFLOAT3(l, t, 0.0f), XMFLOAT2(0.0f, 0.0f) };
     v[1] = { XMFLOAT3(r, t, 0.0f), XMFLOAT2(1.0f, 0.0f) };
     v[2] = { XMFLOAT3(l, b, 0.0f), XMFLOAT2(0.0f, 1.0f) };
@@ -643,22 +643,22 @@ void Renderer3D::DrawScreenImage(TextureRef texture, float x0, float y0, float x
 }
 
 // ======================================================================
-// Œãˆ—iHDRj
-// 1) BeginHDRF‚±‚ê‚©‚ç•`‚­•¨‚ğA”¼¸“x‚Ì•‚“®¬”‚ÌŠGim_hdrj‚ÖB[“x‚Í‚»‚Ì‚Ü‚Üg‚¤
-// 2) EndHDRF–¾‚é‚¢Š‚ğ 1/4 ‚É”²‚«o‚µ‚Ä‚Ú‚©‚·iƒuƒ‹[ƒ€j{‚³‚ç‚É 1/8 ‚ÅL‚­‚Ú‚©‚· ¨ dã‚°‚ÅŒ³‚ÌŠG‚Éd‚Ë‚ÄA
-//    –¾‚é‚·‚¬‚éŠ‚ğ‚â‚í‚ç‚©‚­1‚ÖEF‚Ì’²®Eƒrƒlƒbƒg ‚ğ‚©‚¯‚ÄAŒ³‚ÌŠGiƒoƒbƒNƒoƒbƒtƒ@j‚É•`‚­
+// å¾Œå‡¦ç†ï¼ˆHDRï¼‰
+// 1) BeginHDRï¼šã“ã‚Œã‹ã‚‰æãç‰©ã‚’ã€åŠç²¾åº¦ã®æµ®å‹•å°æ•°ã®çµµï¼ˆm_hdrï¼‰ã¸ã€‚æ·±åº¦ã¯ãã®ã¾ã¾ä½¿ã†
+// 2) EndHDRï¼šæ˜ã‚‹ã„æ‰€ã‚’ 1/4 ã«æŠœãå‡ºã—ã¦ã¼ã‹ã™ï¼ˆãƒ–ãƒ«ãƒ¼ãƒ ï¼‰ï¼‹ã•ã‚‰ã« 1/8 ã§åºƒãã¼ã‹ã™ â†’ ä»•ä¸Šã’ã§å…ƒã®çµµã«é‡ã­ã¦ã€
+//    æ˜ã‚‹ã™ãã‚‹æ‰€ã‚’ã‚„ã‚ã‚‰ã‹ã1ã¸ãƒ»è‰²ã®èª¿æ•´ãƒ»ãƒ“ãƒãƒƒãƒˆ ã‚’ã‹ã‘ã¦ã€å…ƒã®çµµï¼ˆãƒãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡ï¼‰ã«æã
 // ======================================================================
 bool Renderer3D::MakeRT(Gfx::TexturePtr& rt, int w, int h)
 {
     int cw = 0, ch = 0;
     if (rt && Gfx::TextureSize(rt.get(), cw, ch) && cw == w && ch == h) return true;
-    rt = Gfx::CreateTexture(w, h, Gfx::TexFormat::R11G11B10F, nullptr, true);   // –¾‚é‚³1ˆÈã‚à‚Ä‚éHDR‚ÌŠGB“§–¾“x‚Íg‚í‚È‚¢‚Ì‚ÅA”¼•ª‚Ì‘å‚«‚³‚ÌŒ`®‚Åi“à‘ GPU‚ÅŒy‚¢j
+    rt = Gfx::CreateTexture(w, h, Gfx::TexFormat::R11G11B10F, nullptr, true);   // æ˜ã‚‹ã•1ä»¥ä¸Šã‚‚æŒã¦ã‚‹HDRã®çµµã€‚é€æ˜åº¦ã¯ä½¿ã‚ãªã„ã®ã§ã€åŠåˆ†ã®å¤§ãã•ã®å½¢å¼ã§ï¼ˆå†…è”µGPUã§è»½ã„ï¼‰
     return rt != nullptr;
 }
 
 bool Renderer3D::BeginHDR()
 {
-    if (!m_blurCB || m_postFailed) return false;   // InitPostProcess ‚ªÏ‚ñ‚Å‚¢‚È‚¢^ƒVƒF[ƒ_[‚ªì‚ê‚È‚©‚Á‚½
+    if (!m_blurCB || m_postFailed) return false;   // InitPostProcess ãŒæ¸ˆã‚“ã§ã„ãªã„ï¼ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãŒä½œã‚Œãªã‹ã£ãŸ
     if (!m_postFinalProg)
     {
         m_postBrightProg = ProgramPost(L"Shaders/PostBright_PS.hlsl");
@@ -671,11 +671,11 @@ bool Renderer3D::BeginHDR()
             return false;
         }
     }
-    const int w = g_renderWidth, h = g_renderHeight;   // •`‚­‰ğ‘œ“xi‘‹‚Ì‘å‚«‚³‚ª•Ï‚í‚é‚Æì‚è’¼‚·j
+    const int w = g_renderWidth, h = g_renderHeight;   // æãè§£åƒåº¦ï¼ˆçª“ã®å¤§ãã•ãŒå¤‰ã‚ã‚‹ã¨ä½œã‚Šç›´ã™ï¼‰
     if (!MakeRT(m_hdr, w, h) || !MakeRT(m_bloomA, w / 4, h / 4) || !MakeRT(m_bloomB, w / 4, h / 4)
         || !MakeRT(m_bloomC, w / 8, h / 8) || !MakeRT(m_bloomD, w / 8, h / 8)
         || !MakeRT(m_bandH, w / 2, h / 2) || !MakeRT(m_bandA, w / 4, h / 4) || !MakeRT(m_bandB, w / 4, h / 4)) return false;
-    Gfx::PushRenderTarget(m_hdr.get());   // ¡‚Ì•`‚«æEƒrƒ…[ƒ|[ƒg‚Í Gfx ‚ªŠo‚¦‚éi‰œs‚«‚ÍA‚±‚ÌŒã‚Ì Begin ‚ª•t‚¯‚éj
+    Gfx::PushRenderTarget(m_hdr.get());   // ä»Šã®æãå…ˆãƒ»ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã¯ Gfx ãŒè¦šãˆã‚‹ï¼ˆå¥¥è¡Œãã¯ã€ã“ã®å¾Œã® Begin ãŒä»˜ã‘ã‚‹ï¼‰
     Gfx::ClearColor(0, 0, 0, 1);
     m_hdrActive = true;
     return true;
@@ -683,7 +683,7 @@ bool Renderer3D::BeginHDR()
 
 void Renderer3D::PostPass(const Gfx::Program* prog, TextureRef dst, TextureRef src, const PostParams& p)
 {
-    for (int i = 0; i < 3; i++) Gfx::SetTexture(i, nullptr);   // ‘O‚Ì’i‚Å‘‚¢‚½ŠG‚ğA“Ç‚Ş‘¤‚©‚çŠO‚·
+    for (int i = 0; i < 3; i++) Gfx::SetTexture(i, nullptr);   // å‰ã®æ®µã§æ›¸ã„ãŸçµµã‚’ã€èª­ã‚€å´ã‹ã‚‰å¤–ã™
     Gfx::SetRenderTarget(dst);
     const XMFLOAT2 s = SizeOf(dst);
     Gfx::SetViewport(0.0f, 0.0f, s.x, s.y);
@@ -706,27 +706,27 @@ void Renderer3D::EndHDR(const PostParams& base)
     const XMFLOAT2 hdr = SizeOf(m_hdr.get()), a = SizeOf(m_bloomA.get()), c = SizeOf(m_bloomC.get());
     PostParams p = base;
     p.texel = XMFLOAT4(1.0f / hdr.x, 1.0f / hdr.y, 0, 0);
-    PostPass(m_postBrightProg, m_bloomA.get(), m_hdr.get(), p);                                                       // –¾‚é‚¢Ši1/4j
-    p.texel = XMFLOAT4(0, 0, 1.0f / a.x, 0); PostPass(m_postBlurProg, m_bloomB.get(), m_bloomA.get(), p);            // ‰¡
-    p.texel = XMFLOAT4(0, 0, 0, 1.0f / a.y); PostPass(m_postBlurProg, m_bloomA.get(), m_bloomB.get(), p);            // c
-    p.texel = XMFLOAT4(0, 0, 1.0f / a.x, 0); PostPass(m_postBlurProg, m_bloomC.get(), m_bloomA.get(), p);            // L‚¢ƒuƒ‹[ƒ€i1/8j
+    PostPass(m_postBrightProg, m_bloomA.get(), m_hdr.get(), p);                                                       // æ˜ã‚‹ã„æ‰€ï¼ˆ1/4ï¼‰
+    p.texel = XMFLOAT4(0, 0, 1.0f / a.x, 0); PostPass(m_postBlurProg, m_bloomB.get(), m_bloomA.get(), p);            // æ¨ª
+    p.texel = XMFLOAT4(0, 0, 0, 1.0f / a.y); PostPass(m_postBlurProg, m_bloomA.get(), m_bloomB.get(), p);            // ç¸¦
+    p.texel = XMFLOAT4(0, 0, 1.0f / a.x, 0); PostPass(m_postBlurProg, m_bloomC.get(), m_bloomA.get(), p);            // åºƒã„ãƒ–ãƒ«ãƒ¼ãƒ ï¼ˆ1/8ï¼‰
     p.texel = XMFLOAT4(0, 0, 0, 1.0f / c.y); PostPass(m_postBlurProg, m_bloomD.get(), m_bloomC.get(), p);
-    p.texel = XMFLOAT4(0, 0, 2.0f / c.x, 0); PostPass(m_postBlurProg, m_bloomC.get(), m_bloomD.get(), p);            // 2”{‚Ì•‚Å‚à‚¤1‰ñ
+    p.texel = XMFLOAT4(0, 0, 2.0f / c.x, 0); PostPass(m_postBlurProg, m_bloomC.get(), m_bloomD.get(), p);            // 2å€ã®å¹…ã§ã‚‚ã†1å›
     p.texel = XMFLOAT4(0, 0, 0, 2.0f / c.y); PostPass(m_postBlurProg, m_bloomD.get(), m_bloomC.get(), p);
 
-    // ‰æ–Ê‚Ìã‰º‚Ì‘Ñ‚Ì‚Ú‚©‚µFê–Ê‚ğ‚Ú‚©‚µ‚½ŠG‚ğì‚éi1/2 ‚Å‰¡ ¨ 1/4 ‚Åc ¨ ‰¡ ¨ cjB“Ç‚ŞŠÔŠu‚ª”¼ƒsƒNƒZƒ‹‚ÌŠ‚É—ˆ‚é‚æ‚¤‚Ék‚ß‚é‚Ì‚ÅA×‚©‚¢–Í—l‚ª‚¿‚ç‚Â‚©‚È‚¢
+    // ç”»é¢ã®ä¸Šä¸‹ã®å¸¯ã®ã¼ã‹ã—ï¼šå ´é¢ã‚’ã¼ã‹ã—ãŸçµµã‚’ä½œã‚‹ï¼ˆ1/2 ã§æ¨ª â†’ 1/4 ã§ç¸¦ â†’ æ¨ª â†’ ç¸¦ï¼‰ã€‚èª­ã‚€é–“éš”ãŒåŠãƒ”ã‚¯ã‚»ãƒ«ã®æ‰€ã«æ¥ã‚‹ã‚ˆã†ã«ç¸®ã‚ã‚‹ã®ã§ã€ç´°ã‹ã„æ¨¡æ§˜ãŒã¡ã‚‰ã¤ã‹ãªã„
     if (base.band.w > 0.0f)
     {
-        const float k = 1.0f / 1.5f;   // PostBlur ‚Í texel.zw ‚Ì 1.5 ”{‚¸‚Â“Ç‚Ş
+        const float k = 1.0f / 1.5f;   // PostBlur ã¯ texel.zw ã® 1.5 å€ãšã¤èª­ã‚€
         p.texel = XMFLOAT4(0, 0, 2.0f / hdr.x * k, 0); PostPass(m_postBlurProg, m_bandH.get(), m_hdr.get(), p);
         p.texel = XMFLOAT4(0, 0, 0, 4.0f / hdr.y * k); PostPass(m_postBlurProg, m_bandA.get(), m_bandH.get(), p);
         p.texel = XMFLOAT4(0, 0, 4.0f / hdr.x * k, 0); PostPass(m_postBlurProg, m_bandB.get(), m_bandA.get(), p);
         p.texel = XMFLOAT4(0, 0, 0, 4.0f / hdr.y * k); PostPass(m_postBlurProg, m_bandA.get(), m_bandB.get(), p);
     }
 
-    // dã‚°FŒ³‚ÌŠGiƒoƒbƒNƒoƒbƒtƒ@j‚Ö
+    // ä»•ä¸Šã’ï¼šå…ƒã®çµµï¼ˆãƒãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡ï¼‰ã¸
     for (int i = 0; i < 4; i++) Gfx::SetTexture(i, nullptr);
-    Gfx::PopRenderTarget();   // Œ³‚Ì•`‚«æE‰œs‚«Eƒrƒ…[ƒ|[ƒg‚É–ß‚·i‚±‚ÌŒã UI ‚ğ•`‚­j
+    Gfx::PopRenderTarget();   // å…ƒã®æãå…ˆãƒ»å¥¥è¡Œããƒ»ãƒ“ãƒ¥ãƒ¼ãƒãƒ¼ãƒˆã«æˆ»ã™ï¼ˆã“ã®å¾Œ UI ã‚’æãï¼‰
     p = base; p.texel = XMFLOAT4(1.0f / hdr.x, 1.0f / hdr.y, 0, 0);
     Gfx::UpdateBuffer(m_postCB.get(), &p, sizeof(p));
     Gfx::SetProgram(m_postFinalProg);
@@ -739,17 +739,17 @@ void Renderer3D::EndHDR(const PostParams& base)
 }
 
 // ======================================================================
-// Œõ‚é•¨‚Æ“_ŒõŒ¹
+// å…‰ã‚‹ç‰©ã¨ç‚¹å…‰æº
 // ======================================================================
 void Renderer3D::SetColor(ConstantBuffer3D& cb, const XMFLOAT4& color) const
 {
-    const float k = (m_hdrActive && m_emissive != 1.0f) ? m_emissive : 1.0f;   // Œõ‚é•¨FHDR ‚ÌŠÔ‚¾‚¯–¾‚é‚­
+    const float k = (m_hdrActive && m_emissive != 1.0f) ? m_emissive : 1.0f;   // å…‰ã‚‹ç‰©ï¼šHDR ã®é–“ã ã‘æ˜ã‚‹ã
     cb.Color = XMFLOAT4(color.x * k, color.y * k, color.z * k, color.w);
     cb.Extra.y = m_lightsOn ? m_litAmbient : 0.0f;
     cb.Extra.z = m_lightsOn ? m_litAdd : 0.0f;
 }
 
-// “_ŒõŒ¹‚ğ b2 ‚É“ü‚ê‚éB•À‚Ñ‚ÍƒVƒF[ƒ_[‚Ì LightBuffer ‚Æ“¯‚¶
+// ç‚¹å…‰æºã‚’ b2 ã«å…¥ã‚Œã‚‹ã€‚ä¸¦ã³ã¯ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã® LightBuffer ã¨åŒã˜
 struct LightCBData { XMFLOAT4 ambient, info, pos[Renderer3D::MAX_LIGHTS], col[Renderer3D::MAX_LIGHTS]; };
 void Renderer3D::SetLights(const XMFLOAT3& ambient, int count, const XMFLOAT4* pos, const XMFLOAT4* col, float cap)
 {

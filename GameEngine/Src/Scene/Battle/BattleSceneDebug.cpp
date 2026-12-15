@@ -1,4 +1,4 @@
-#ifdef _DEBUG
+ï»¿#ifdef _DEBUG
 #include "BattleScene.h"
 #include "DebugLog.h"
 #include "Faith.h"
@@ -10,7 +10,7 @@
 
 void BattleScene::DrawImGui()
 {
-    // ƒJ[ƒhƒGƒfƒBƒ^‚Ì•Û‘¶‚ğ”½‰fièD‚Ì Card ‚Í CardDataBase ‚Ì’†‚ğw‚µ‚Ä‚¢‚é‚Ì‚ÅA“Ç‚İ’¼‚µ‚½‚çèD‚àì‚è’¼‚·j
+    // ã‚«ãƒ¼ãƒ‰ã‚¨ãƒ‡ã‚£ã‚¿ã®ä¿å­˜ã‚’åæ˜ ï¼ˆæ‰‹æœ­ã® Card ã¯ CardDataBase ã®ä¸­ã‚’æŒ‡ã—ã¦ã„ã‚‹ã®ã§ã€èª­ã¿ç›´ã—ãŸã‚‰æ‰‹æœ­ã‚‚ä½œã‚Šç›´ã™ï¼‰
     std::string editorAddCard;
     if (EditorHub::ConsumeCardReload(editorAddCard))
     {
@@ -22,7 +22,7 @@ void BattleScene::DrawImGui()
         m_battleUI->ClearCardAnimations();
         m_hand.Clear();
         for (auto& id : handIds)
-            if (CardDataBase::Get(id)) m_hand.AddCard(id);       // Á‚µ‚½ƒJ[ƒh‚ÍèD‚©‚çŠO‚·
+            if (CardDataBase::Get(id)) m_hand.AddCard(id);       // æ¶ˆã—ãŸã‚«ãƒ¼ãƒ‰ã¯æ‰‹æœ­ã‹ã‚‰å¤–ã™
         if (!editorAddCard.empty() && CardDataBase::Get(editorAddCard))
         {
             m_hand.AddCard(editorAddCard);
@@ -36,17 +36,17 @@ void BattleScene::DrawImGui()
         m_hoveredCardIndex,
         m_selectedCardIndex);
 
-    if (ImGui::Button("Faith +3 (feet)"))   // ‘«Œ³‚Ìƒ}ƒX‚ÉM‹Â+3i¹’nŒ^‚ÌŠm”F—pj
+    if (ImGui::Button("Faith +3 (feet)"))   // è¶³å…ƒã®ãƒã‚¹ã«ä¿¡ä»°+3ï¼ˆè–åœ°å‹ã®ç¢ºèªç”¨ï¼‰
         Faith::Engrave(m_gridMap, m_playerCol, m_playerRow, 3);
     ImGui::SameLine();
     ImGui::Text("Faith:%d", Faith::At(m_gridMap, m_playerCol, m_playerRow));
 
-    if (ImGui::Button("Faith +1 (up)"))     // 1‚Âã‚Ìƒ}ƒX‚ÉM‹Â+1i˜^‰æ—pF1‚¸‚Â‚ñ‚Åˆç‚Â—lq‚ğB‚éj
+    if (ImGui::Button("Faith +1 (up)"))     // 1ã¤ä¸Šã®ãƒã‚¹ã«ä¿¡ä»°+1ï¼ˆéŒ²ç”»ç”¨ï¼š1ãšã¤åˆ»ã‚“ã§è‚²ã¤æ§˜å­ã‚’æ’®ã‚‹ï¼‰
         Faith::Engrave(m_gridMap, m_playerCol, m_playerRow - 1, 1);
     ImGui::SameLine();
     ImGui::Text("Up:%d", Faith::At(m_gridMap, m_playerCol, m_playerRow - 1));
 
-    ImGui::Checkbox("Shadow map", &m_useShadowMap);   // —‚¿‰e Ì ‘O‚Ì‚É‚¹‰ei‰Û‘è‚Ì“®‰æ‚ÅŒ©”ä‚×‚é—pj
+    ImGui::Checkbox("Shadow map", &m_useShadowMap);   // è½ã¡å½± â‡” å‰ã®ã«ã›å½±ï¼ˆèª²é¡Œã®å‹•ç”»ã§è¦‹æ¯”ã¹ã‚‹ç”¨ï¼‰
     if (ImGui::Button("Instant Win"))
         for (auto enemy : m_enemies)
             enemy->SetHp(0);
@@ -59,7 +59,7 @@ void BattleScene::DrawImGui()
         ImGui::Text("%s : cost=%d", c->GetId().c_str(), d ? d->cost : -1);
     }
 
-    // --- ƒGƒ“ƒJƒEƒ“ƒ^[‘I‘ğ ---
+    // --- ã‚¨ãƒ³ã‚«ã‚¦ãƒ³ã‚¿ãƒ¼é¸æŠ ---
     ImGui::Text("Encounter");
     ImGui::SliderInt("Template", &m_debugEncounterIndex, -1, EncounterDataBase::GetCount() - 1);
     ImGui::SliderInt("Rank", &m_debugRank, 1, 3);
@@ -69,7 +69,7 @@ void BattleScene::DrawImGui()
     if (ImGui::Button("Reload & Reset") || playFromEditor)
     {
 
-        // èDID‚ğ‘Ş”ğiGetId()‚ÍDBƒ|ƒCƒ“ƒ^QÆ‚È‚Ì‚ÅAReload‘O‚Éæ‚éj
+        // æ‰‹æœ­IDã‚’é€€é¿ï¼ˆGetId()ã¯DBãƒã‚¤ãƒ³ã‚¿å‚ç…§ãªã®ã§ã€Reloadå‰ã«å–ã‚‹ï¼‰
         std::vector<std::string> handIds;
         for (auto c : m_hand.GetCards())
             handIds.push_back(c->GetId());
@@ -78,7 +78,7 @@ void BattleScene::DrawImGui()
         EnemyDataBase::Reload();
         EncounterDataBase::Reload();
 
-        // èD‚ğVƒf[ƒ^‚Åì‚è’¼‚·iƒ_ƒ“ƒOƒŠƒ“ƒO‰ñ”ğj
+        // æ‰‹æœ­ã‚’æ–°ãƒ‡ãƒ¼ã‚¿ã§ä½œã‚Šç›´ã™ï¼ˆãƒ€ãƒ³ã‚°ãƒªãƒ³ã‚°å›é¿ï¼‰
         m_battleUI->ClearCardAnimations();
         m_hand.Clear();
         for (auto& id : handIds)
@@ -94,7 +94,7 @@ void BattleScene::DrawImGui()
 
         if (playFromEditor)
         {
-            for (auto& ee : editorEnemies)          // ƒGƒfƒBƒ^‚©‚ç“Í‚¢‚½“G‚Ì•À‚Ñ‚Åì‚è’¼‚·
+            for (auto& ee : editorEnemies)          // ã‚¨ãƒ‡ã‚£ã‚¿ã‹ã‚‰å±Šã„ãŸæ•µã®ä¸¦ã³ã§ä½œã‚Šç›´ã™
                 AddEnemy(ee.col, ee.row, ee.id);
         }
         else
@@ -115,7 +115,7 @@ void BattleScene::DrawImGui()
 
     ImGui::Separator();
 
-    // --- ƒvƒŒƒCƒ„[ ---
+    // --- ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ ---
     ImGui::Text("Player");
     int hp = m_player->GetHp();
     int maxHp = m_player->GetMaxHp();
@@ -132,7 +132,7 @@ void BattleScene::DrawImGui()
 
     ImGui::Separator();
 
-    // --- “G ---
+    // --- æ•µ ---
     ImGui::Text("Enemies");
     for (int i = 0; i < (int)m_enemies.size(); i++)
     {
@@ -140,7 +140,7 @@ void BattleScene::DrawImGui()
         Enemy* e = m_enemies[i];
         int eHp = e->GetHp();
         char label[64];
-        sprintf_s(label, "%s (%d,%d)", e->GetId().c_str(), e->gridCol, e->gridRow);
+        std::snprintf(label, std::size(label), "%s (%d,%d)", e->GetId().c_str(), e->gridCol, e->gridRow);
         if (ImGui::SliderInt(label, &eHp, 0, e->GetMaxHp()))
             e->SetHp(eHp);
         ImGui::PopID();
@@ -148,7 +148,7 @@ void BattleScene::DrawImGui()
 
     ImGui::Separator();
 
-    // --- ƒJ[ƒh’Ç‰Á ---
+    // --- ã‚«ãƒ¼ãƒ‰è¿½åŠ  ---
     ImGui::Text("Add Card");
     {
         static int selectedCard = 0;
@@ -183,7 +183,7 @@ void BattleScene::DrawImGui()
 
     ImGui::Separator();
 
-    // --- ƒoƒt/ƒfƒoƒt•t—^ ---
+    // --- ãƒãƒ•/ãƒ‡ãƒãƒ•ä»˜ä¸ ---
     ImGui::Text("Buff / Debuff");
     {
         static int targetType = 0;
@@ -241,7 +241,7 @@ void BattleScene::DrawImGui()
 
     ImGui::Separator();
 
-    // --- èD‘€ì ---
+    // --- æ‰‹æœ­æ“ä½œ ---
     ImGui::Text("Hand");
     {
         const auto& cards = m_hand.GetCards();
@@ -249,7 +249,7 @@ void BattleScene::DrawImGui()
         {
             ImGui::PushID(i + 1000);
             char label[256];
-            sprintf_s(label, "Discard: %s", cards[i]->GetId().c_str());
+            std::snprintf(label, std::size(label), "Discard: %s", cards[i]->GetId().c_str());
             if (ImGui::Button(label))
             {
                 m_deck.DiscardCard(cards[i]->GetId());
@@ -264,7 +264,7 @@ void BattleScene::DrawImGui()
 
     ImGui::Separator();
 
-    // --- èDƒŠƒZƒbƒg ---
+    // --- æ‰‹æœ­ãƒªã‚»ãƒƒãƒˆ ---
     if (ImGui::Button("Reset Hand"))
     {
         for (auto card : m_hand.GetCards())
@@ -290,7 +290,7 @@ void BattleScene::DrawImGui()
     if (ImGui::Button("Log values (copy to code)"))
     {
         char b[192];
-        sprintf_s(b, "[AnimTune] centerY=%.1f approach=%.2f hold=%.2f scale=%.2f arc=%.1f\n",
+        std::snprintf(b, std::size(b), "[AnimTune] centerY=%.1f approach=%.2f hold=%.2f scale=%.2f arc=%.1f\n",
             g_animTune.playCenterY, g_animTune.playApproach, g_animTune.playHold,
             g_animTune.playScale, g_animTune.playArc);
         DebugLog(b);

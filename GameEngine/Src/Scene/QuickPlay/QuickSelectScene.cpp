@@ -1,4 +1,4 @@
-#include "QuickSelectScene.h"
+ï»¿#include "QuickSelectScene.h"
 #include "QuickPlay.h"
 #include "CardDataBase.h"
 #include "CardVisual.h"
@@ -12,7 +12,7 @@
 #include "GameUtils.h"
 #include <algorithm>
 
-// ¶ã(x,y)‚É scale ”{‚Å’u‚­‚Ì CardVisual ‚ÌŠî€À•WiGetRect ‚Ì‹tj
+// å·¦ä¸Š(x,y)ã« scale å€ã§ç½®ãæ™‚ã® CardVisual ã®åŸºæº–åº§æ¨™ï¼ˆGetRect ã®é€†ï¼‰
 static void ToBase(float x, float y, float s, float& bx, float& by)
 {
     bx = x - CardVisual::CARD_W * (1.0f - s) / 2.0f;
@@ -60,14 +60,14 @@ void QuickSelectScene::Select(int i)
         const CardData* da = CardDataBase::Get(a);
         const CardData* db = CardDataBase::Get(b);
         int ta = da ? (int)da->type : 99, tb = db ? (int)db->type : 99;
-        return (ta != tb) ? ta < tb : a < b;   // í—Ş¨ID‚Ì‡i“¯‚¶ƒJ[ƒh‚ª—×‚É•À‚Ôj
+        return (ta != tb) ? ta < tb : a < b;   // ç¨®é¡â†’IDã®é †ï¼ˆåŒã˜ã‚«ãƒ¼ãƒ‰ãŒéš£ã«ä¸¦ã¶ï¼‰
         });
     m_hoverCard = -1;
 }
 
 void QuickSelectScene::HandleInput()
 {
-    // ƒ^ƒCƒgƒ‹‚Å‰Ÿ‚µ‚½ƒNƒŠƒbƒN‚ğ‚¿‰z‚³‚È‚¢iˆê“x—£‚·‚Ü‚Å–³‹j
+    // ã‚¿ã‚¤ãƒˆãƒ«ã§æŠ¼ã—ãŸã‚¯ãƒªãƒƒã‚¯ã‚’æŒã¡è¶Šã•ãªã„ï¼ˆä¸€åº¦é›¢ã™ã¾ã§ç„¡è¦–ï¼‰
     if (!m_readyForInput)
     {
         if (!m_input.GetMouseButtonPress(0)) m_readyForInput = true;
@@ -77,24 +77,24 @@ void QuickSelectScene::HandleInput()
     Point mp = m_input.GetMousePos();
     int n = (int)QuickPlay::Decks().size();
 
-    // ƒ}ƒEƒX‚ªæ‚Á‚Ä‚¢‚éƒJ[ƒh
+    // ãƒã‚¦ã‚¹ãŒä¹—ã£ã¦ã„ã‚‹ã‚«ãƒ¼ãƒ‰
     int prevHover = m_hoverCard;
     m_hoverCard = -1;
     const float cw = CardVisual::CARD_W * CARD_SCALE, ch = CardVisual::CARD_H * CARD_SCALE;
-    if (prevHover >= 0 && CardTooltip::MouseInPanel())   // à–¾‚Ì‘‹‚ÌãF‚»‚Ì‚Ü‚Üi—pŒê‚ğƒNƒŠƒbƒN‚µ‚És‚¯‚é‚æ‚¤‚Éj
+    if (prevHover >= 0 && CardTooltip::MouseInPanel())   // èª¬æ˜ã®çª“ã®ä¸Šï¼šãã®ã¾ã¾ï¼ˆç”¨èªã‚’ã‚¯ãƒªãƒƒã‚¯ã—ã«è¡Œã‘ã‚‹ã‚ˆã†ã«ï¼‰
         m_hoverCard = prevHover;
     else
     {
-        for (int i = 0; i < (int)m_cards.size(); i++)        // ‚Ù‚©‚ÌƒJ[ƒh‚Ìã‚È‚çA‚»‚ÌƒJ[ƒh‚ÉØ‚è‘Ö‚¦‚é
+        for (int i = 0; i < (int)m_cards.size(); i++)        // ã»ã‹ã®ã‚«ãƒ¼ãƒ‰ã®ä¸Šãªã‚‰ã€ãã®ã‚«ãƒ¼ãƒ‰ã«åˆ‡ã‚Šæ›¿ãˆã‚‹
         {
             float x, y; CardSlot(i, x, y);
             if (mp.x >= x && mp.x <= x + cw && mp.y >= y && mp.y <= y + ch) { m_hoverCard = i; break; }
         }
-        if (m_hoverCard < 0 && prevHover >= 0 && CardTooltip::MouseInHold())   // ƒJ[ƒh‚Æ‘‹‚Ì‚·‚«ŠÔFÁ‚³‚È‚¢
+        if (m_hoverCard < 0 && prevHover >= 0 && CardTooltip::MouseInHold())   // ã‚«ãƒ¼ãƒ‰ã¨çª“ã®ã™ãé–“ï¼šæ¶ˆã•ãªã„
             m_hoverCard = prevHover;
     }
 
-    // ƒ{ƒ^ƒ“iƒzƒo[‰¹‚Íæ‚Á‚½ƒ{ƒ^ƒ“‚ª•Ï‚í‚Á‚½uŠÔ‚¾‚¯j
+    // ãƒœã‚¿ãƒ³ï¼ˆãƒ›ãƒãƒ¼éŸ³ã¯ä¹—ã£ãŸãƒœã‚¿ãƒ³ãŒå¤‰ã‚ã£ãŸç¬é–“ã ã‘ï¼‰
     const int KEY_BACK = 100, KEY_START = 101;
     int key = -1;
     for (int i = 0; i < n; i++) if (DeckBtn(i).has(mp)) key = i;
@@ -111,7 +111,7 @@ void QuickSelectScene::HandleInput()
     }
     else if (key == KEY_BACK)
     {
-        if (onChangeScene) onChangeScene(SceneType::Title);   // ƒ^ƒCƒgƒ‹‚Ö–ß‚é‚Æ–{•Ò‚Ìó‘Ô‚É–ß‚éiQuickPlay::Endj
+        if (onChangeScene) onChangeScene(SceneType::Title);   // ã‚¿ã‚¤ãƒˆãƒ«ã¸æˆ»ã‚‹ã¨æœ¬ç·¨ã®çŠ¶æ…‹ã«æˆ»ã‚‹ï¼ˆQuickPlay::Endï¼‰
     }
     else if (key == KEY_START)
     {
@@ -128,10 +128,10 @@ void QuickSelectScene::Draw()
     URect info = InfoRect(), grid = GridRect(), back = BackBtn(), start = StartBtn();
     bool canStart = (m_selected >= 0);
 
-    // ---- ƒXƒvƒ‰ƒCƒg ----
+    // ---- ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆ ----
     m_sprite->Begin();
     m_sprite->DrawSprite(TextureManager::Get("reward_bg"), 0.0f, 0.0f,
-        (float)m_screenWidth, (float)m_screenHeight, 0.0f, XMFLOAT4(0.6f, 0.6f, 0.6f, 1.0f));   // ­‚µˆÃ‚­‚µ‚Ä•¶š‚ğ“Ç‚İ‚â‚·‚­
+        (float)m_screenWidth, (float)m_screenHeight, 0.0f, XMFLOAT4(0.6f, 0.6f, 0.6f, 1.0f));   // å°‘ã—æš—ãã—ã¦æ–‡å­—ã‚’èª­ã¿ã‚„ã™ã
     m_sprite->DrawSprite(TextureManager::Get("ui_banner"),
         m_screenWidth / 2.0f - 240.0f, 18.0f, 480.0f, 96.0f, 0.0f, XMFLOAT4(1, 1, 1, 1));
 
@@ -147,7 +147,7 @@ void QuickSelectScene::Draw()
 
     UiWindow::Draw(m_sprite, m_white, info.x, info.y, info.w, info.h);
     UiWindow::Draw(m_sprite, m_white, grid.x, grid.y, grid.w, grid.h);
-    // ƒŒƒŠƒbƒN‚ÌƒAƒCƒRƒ“i‘Ñ‚Æ“¯‚¶F‰e{ƒŒƒA“x‚ÌFj
+    // ãƒ¬ãƒªãƒƒã‚¯ã®ã‚¢ã‚¤ã‚³ãƒ³ï¼ˆå¸¯ã¨åŒã˜ï¼šå½±ï¼‹ãƒ¬ã‚¢åº¦ã®è‰²ï¼‰
     if (m_selected >= 0)
     {
         const auto& relics = PlayerDataManager::GetData().relics;
@@ -177,9 +177,9 @@ void QuickSelectScene::Draw()
         : start.has(mp) ? XMFLOAT4(0.75f, 0.55f, 0.2f, 1.0f) : XMFLOAT4(0.6f, 0.42f, 0.15f, 1.0f));
     m_sprite->End();
 
-    // ---- •¶š ----
+    // ---- æ–‡å­— ----
     m_text->Begin();
-    m_text->DrawOutlinedTextCentered(L"ƒfƒbƒL‚ğ‘I‚Ô", m_screenWidth / 2.0f, 18.0f, 480.0f, 96.0f, 30.0f,
+    m_text->DrawOutlinedTextCentered(L"ãƒ‡ãƒƒã‚­ã‚’é¸ã¶", m_screenWidth / 2.0f, 18.0f, 480.0f, 96.0f, 30.0f,
         Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 
     for (int i = 0; i < (int)decks.size(); i++)
@@ -189,13 +189,13 @@ void QuickSelectScene::Draw()
             Rgba(1, 1, 1), b.h);
     }
 
-    // à–¾i–¼‘OE‚Ç‚ñ‚ÈƒfƒbƒL‚©EƒŒƒŠƒbƒNj
+    // èª¬æ˜ï¼ˆåå‰ãƒ»ã©ã‚“ãªãƒ‡ãƒƒã‚­ã‹ãƒ»ãƒ¬ãƒªãƒƒã‚¯ï¼‰
     if (m_selected >= 0)
     {
         const QuickDeck& q = decks[m_selected];
         m_text->DrawString(q.name.c_str(), info.x + 20.0f, info.y + 16.0f, 24.0f, Rgba(1.0f, 0.9f, 0.6f));
         m_text->DrawString(q.desc.c_str(), info.x + 20.0f, info.y + 54.0f, 16.0f, Rgba(0.95f, 0.95f, 0.95f));
-        m_text->DrawString(L"ƒŒƒŠƒbƒNiƒ}ƒEƒX‚ğæ‚¹‚é‚Æà–¾j", info.x + 20.0f, info.y + 120.0f, 16.0f, Rgba(1.0f, 0.9f, 0.6f));
+        m_text->DrawString(L"ãƒ¬ãƒªãƒƒã‚¯ï¼ˆãƒã‚¦ã‚¹ã‚’ä¹—ã›ã‚‹ã¨èª¬æ˜ï¼‰", info.x + 20.0f, info.y + 120.0f, 16.0f, Rgba(1.0f, 0.9f, 0.6f));
         const auto& relics = PlayerDataManager::GetData().relics;
         for (int i = 0; i < (int)relics.size(); i++)
             if (auto r = RelicManager::Get(relics[i]))
@@ -206,17 +206,17 @@ void QuickSelectScene::Draw()
             }
     }
     else
-        m_text->DrawString(L"ã‚Ìƒ{ƒ^ƒ“‚©‚çƒfƒbƒL‚ğ‘I‚Ô", info.x + 20.0f, info.y + 20.0f, 16.0f, Rgba(0.8f, 0.8f, 0.8f));
+        m_text->DrawString(L"ä¸Šã®ãƒœã‚¿ãƒ³ã‹ã‚‰ãƒ‡ãƒƒã‚­ã‚’é¸ã¶", info.x + 20.0f, info.y + 20.0f, 16.0f, Rgba(0.8f, 0.8f, 0.8f));
 
-    // ˆê——‚ÌŒ©o‚µ
+    // ä¸€è¦§ã®è¦‹å‡ºã—
     if (m_selected >= 0)
     {
         wchar_t buf[64];
-        swprintf_s(buf, L"ƒfƒbƒLi%d–‡j@ƒJ[ƒh‚Éƒ}ƒEƒX‚ğæ‚¹‚é‚ÆÚ×", (int)m_cards.size());
+        std::swprintf(buf, std::size(buf), L"ãƒ‡ãƒƒã‚­ï¼ˆ%dæšï¼‰ã€€ã‚«ãƒ¼ãƒ‰ã«ãƒã‚¦ã‚¹ã‚’ä¹—ã›ã‚‹ã¨è©³ç´°", (int)m_cards.size());
         m_text->DrawString(buf, grid.x + 20.0f, grid.y + 16.0f, 18.0f, Rgba(1.0f, 0.9f, 0.6f));
     }
     else
-        m_text->DrawTextCentered(L"ƒfƒbƒL‚ğ‘I‚Ô‚Æ’†g‚ª‚±‚±‚É•\¦‚³‚ê‚Ü‚·",
+        m_text->DrawTextCentered(L"ãƒ‡ãƒƒã‚­ã‚’é¸ã¶ã¨ä¸­èº«ãŒã“ã“ã«è¡¨ç¤ºã•ã‚Œã¾ã™",
             grid.x + grid.w / 2.0f, grid.y, grid.w, 20.0f, Rgba(0.8f, 0.8f, 0.8f), grid.h);
 
     for (int i = 0; i < (int)m_cards.size(); i++)
@@ -227,12 +227,12 @@ void QuickSelectScene::Draw()
         CardVisual::DrawTexts(m_text, d, nullptr, bx, by, CARD_SCALE, 0.0f);
     }
 
-    m_text->DrawTextCentered(L"–ß‚é", back.x + back.w / 2.0f, back.y, back.w, 22.0f, Rgba(1, 1, 1), back.h);
-    m_text->DrawTextCentered(L"‚±‚ÌƒfƒbƒL‚Ån‚ß‚é", start.x + start.w / 2.0f, start.y, start.w, 24.0f,
+    m_text->DrawTextCentered(L"æˆ»ã‚‹", back.x + back.w / 2.0f, back.y, back.w, 22.0f, Rgba(1, 1, 1), back.h);
+    m_text->DrawTextCentered(L"ã“ã®ãƒ‡ãƒƒã‚­ã§å§‹ã‚ã‚‹", start.x + start.w / 2.0f, start.y, start.w, 24.0f,
         canStart ? Rgba(1, 1, 1) : Rgba(0.5f, 0.5f, 0.5f), start.h);
     m_text->End();
 
-    // ---- ƒŒƒŠƒbƒN‚Ìà–¾iƒQ[ƒ€“à‚ÌƒŒƒŠƒbƒNà–¾‚Æ“¯‚¶‘‹j ----
+    // ---- ãƒ¬ãƒªãƒƒã‚¯ã®èª¬æ˜ï¼ˆã‚²ãƒ¼ãƒ å†…ã®ãƒ¬ãƒªãƒƒã‚¯èª¬æ˜ã¨åŒã˜çª“ï¼‰ ----
     if (m_selected >= 0)
     {
         const auto& relics = PlayerDataManager::GetData().relics;
@@ -240,18 +240,18 @@ void QuickSelectScene::Draw()
             if (RelicRow(i).has(mp))
             {
                 ItemTooltip::Draw(m_sprite, m_text, m_white, relics[i],
-                    info.x + info.w + 10.0f, RelicRow(i).y - 8.0f, m_screenWidth, m_screenHeight);   // à–¾—“‚Ì‰E‚Éo‚·
+                    info.x + info.w + 10.0f, RelicRow(i).y - 8.0f, m_screenWidth, m_screenHeight);   // èª¬æ˜æ¬„ã®å³ã«å‡ºã™
                 break;
             }
     }
 
-    // ---- ƒzƒo[’†‚ÌƒJ[ƒh‚ğŠg‘å{ƒL[ƒ[ƒhà–¾iÅ‘O–Êj ----
+    // ---- ãƒ›ãƒãƒ¼ä¸­ã®ã‚«ãƒ¼ãƒ‰ã‚’æ‹¡å¤§ï¼‹ã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰èª¬æ˜ï¼ˆæœ€å‰é¢ï¼‰ ----
     if (m_hoverCard >= 0)
         if (const CardData* d = CardDataBase::Get(m_cards[m_hoverCard]))
         {
             float x, y; CardSlot(m_hoverCard, x, y);
             float w = CardVisual::CARD_W * ZOOM_SCALE, h = CardVisual::CARD_H * ZOOM_SCALE;
-            float tx = x + CardVisual::CARD_W * CARD_SCALE / 2.0f - w / 2.0f;   // ¬‚³‚¢ƒJ[ƒh‚Ì’†S‚É‡‚í‚¹‚é
+            float tx = x + CardVisual::CARD_W * CARD_SCALE / 2.0f - w / 2.0f;   // å°ã•ã„ã‚«ãƒ¼ãƒ‰ã®ä¸­å¿ƒã«åˆã‚ã›ã‚‹
             float ty = y + CardVisual::CARD_H * CARD_SCALE / 2.0f - h / 2.0f;
             if (tx < 6.0f) tx = 6.0f;
             if (tx + w > m_screenWidth - 6.0f) tx = m_screenWidth - 6.0f - w;

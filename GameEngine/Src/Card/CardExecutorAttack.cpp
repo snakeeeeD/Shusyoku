@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,9 +15,9 @@
 #include <queue>
 #include <map>
 
-// UŒ‚ƒJ[ƒhi‘S‘ÌŒø‰Ê‚¾‚¯^”ÍˆÍEî^ŠÑ’Ê^‹óƒ}ƒX‚Ö“Ëi^’P‘Ìj
+// æ”»æ’ƒã‚«ãƒ¼ãƒ‰ï¼ˆå…¨ä½“åŠ¹æœã ã‘ï¼ç¯„å›²ãƒ»æ‰‡ï¼è²«é€šï¼ç©ºãƒã‚¹ã¸çªé€²ï¼å˜ä½“ï¼‰
 
-// UŒ‚ƒJ[ƒhF‘S‘ÌŒø‰Ê‚¾‚¯^”ÍˆÍEî^ŠÑ’Ê^‹óƒ}ƒX‚Ö“Ëi^’P‘Ì ‚ÉU‚è•ª‚¯‚é
+// æ”»æ’ƒã‚«ãƒ¼ãƒ‰ï¼šå…¨ä½“åŠ¹æœã ã‘ï¼ç¯„å›²ãƒ»æ‰‡ï¼è²«é€šï¼ç©ºãƒã‚¹ã¸çªé€²ï¼å˜ä½“ ã«æŒ¯ã‚Šåˆ†ã‘ã‚‹
 bool CardExecutor::Play::Attack()
 {
     if (data.allEnemyEffect.hasEffect && !AnyEnemyInRange()) return AttackAllOnly();
@@ -25,12 +25,12 @@ bool CardExecutor::Play::Attack()
     if (data.pierce) return AttackPierce();
 
     Enemy* target = GetEnemyAt(targetCol, targetRow, enemies);
-    result.hitTarget = target;   // ”R‚â‚µ‚½Œã‚Ì’ÇŒ‚i¶æÑ‚Ìnj‚Ég‚¤
+    result.hitTarget = target;   // ç‡ƒã‚„ã—ãŸå¾Œã®è¿½æ’ƒï¼ˆç”Ÿè´„ã®åˆƒï¼‰ã«ä½¿ã†
     if (!target) return data.dash ? DashToEmptyCell() : false;
     return AttackSingle(target);
 }
 
-// Ë’ö‚Ì’†‚É¶‚«‚Ä‚¢‚é“G‚ª‚¢‚é‚©i‘S‘ÌŒø‰Ê‚ÌƒJ[ƒh—pB‘å‚«‚¢“G‚ÍŒ`‚Ì‚Ç‚±‚©1ƒ}ƒXj
+// å°„ç¨‹ã®ä¸­ã«ç”Ÿãã¦ã„ã‚‹æ•µãŒã„ã‚‹ã‹ï¼ˆå…¨ä½“åŠ¹æœã®ã‚«ãƒ¼ãƒ‰ç”¨ã€‚å¤§ãã„æ•µã¯å½¢ã®ã©ã“ã‹1ãƒã‚¹ï¼‰
 bool CardExecutor::Play::AnyEnemyInRange() const
 {
     bool anyInRange = false;
@@ -51,7 +51,7 @@ bool CardExecutor::Play::AnyEnemyInRange() const
     return anyInRange;
 }
 
-// ‘S‘ÌŒø‰Ê‚ÌƒJ[ƒhFË’ö‚É“G‚ª‚¢‚È‚­‚Ä‚àAŒø‰Ê‚¾‚¯‚Í”­“®‚µ‚Äg‚¢Ø‚é
+// å…¨ä½“åŠ¹æœã®ã‚«ãƒ¼ãƒ‰ï¼šå°„ç¨‹ã«æ•µãŒã„ãªãã¦ã‚‚ã€åŠ¹æœã ã‘ã¯ç™ºå‹•ã—ã¦ä½¿ã„åˆ‡ã‚‹
 bool CardExecutor::Play::AttackAllOnly()
 {
     player->UseEnergy(payCost);
@@ -61,17 +61,17 @@ bool CardExecutor::Play::AttackAllOnly()
     hand.RemoveCard(cardIndex);
     result.success = true;
     result.cardUsed = true;
-    return false;   // g‚¢Ø‚Á‚½iŒã•Ğ•t‚¯‚ÍÏ‚İj
+    return false;   // ä½¿ã„åˆ‡ã£ãŸï¼ˆå¾Œç‰‡ä»˜ã‘ã¯æ¸ˆã¿ï¼‰
 }
 
-// ”ÍˆÍEî‚ÌUŒ‚F”ÍˆÍ‚Ì“G‚·‚×‚Ä‚É“–‚Ä‚éiî‚Í‘_‚Á‚½Œü‚«j
+// ç¯„å›²ãƒ»æ‰‡ã®æ”»æ’ƒï¼šç¯„å›²ã®æ•µã™ã¹ã¦ã«å½“ã¦ã‚‹ï¼ˆæ‰‡ã¯ç‹™ã£ãŸå‘ãï¼‰
 bool CardExecutor::Play::AttackArea()
 {
     int aimDx = 0, aimDy = 0;
     if (data.rangeType == RangeType::Cone)
     {
         RangeShape::CardinalAim(playerCol, playerRow, targetCol, targetRow, aimDx, aimDy);
-        if (aimDx == 0 && aimDy == 0) aimDy = -1;   // ^ã/–¢w’è‚ÍãŒü‚«
+        if (aimDx == 0 && aimDy == 0) aimDy = -1;   // çœŸä¸Š/æœªæŒ‡å®šã¯ä¸Šå‘ã
     }
     auto targets = GetEnemiesInRange(data, playerCol, playerRow, enemies, aimDx, aimDy);
     if (targets.empty())
@@ -88,11 +88,11 @@ bool CardExecutor::Play::AttackArea()
         for (int r = 0; r < gridMap->GetRows(); r++)
             for (int c = 0; c < gridMap->GetCols(); c++)
                 if (gridMap->GetCell(c, r).tileEffect.active) traps++;
-        baseVal *= traps;   // ”Õ–Ê‚Ìã©”‚¾‚¯”{
+        baseVal *= traps;   // ç›¤é¢ã®ç½ æ•°ã ã‘å€
     }
 
     int hits = EffectiveHits(data, player);
-    int dmg = CardDamage::Compute(data, *player, baseVal);   // •\¦‚Æ“¯‚¶ŒvZiã©‚Ì”‚ğŠ|‚¯‚½Œã‚Éãæ‚¹j
+    int dmg = CardDamage::Compute(data, *player, baseVal);   // è¡¨ç¤ºã¨åŒã˜è¨ˆç®—ï¼ˆç½ ã®æ•°ã‚’æ›ã‘ãŸå¾Œã«ä¸Šä¹—ã›ï¼‰
     for (auto enemy : targets)
     {
         enemy->TakeDamage(dmg);
@@ -100,7 +100,7 @@ bool CardExecutor::Play::AttackArea()
         ReflectThorns(enemy, player);
         CardEffect::ApplyOnHitEffect(data.onHitEffect, enemy->GetBuffManager());
         PlayOnHitVfx(data.onHitEffect, enemy, gridMap);
-        ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // –½’†‚Ì‚Ş
+        ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // å‘½ä¸­æ™‚ã®åˆ»ã‚€
 
         if (data.onHitEffect.hasEffect)
         {
@@ -115,13 +115,13 @@ bool CardExecutor::Play::AttackArea()
         result.multiHitTargets = targets;
         result.multiHitRemain = hits - 1;
         result.multiHitDamage = dmg;
-        result.multiHitOnHit = data.onHitEffect;     // ’ÇŒ‚‚Å‚àƒqƒbƒg‚²‚Æ‚É•t‚¯‚é
+        result.multiHitOnHit = data.onHitEffect;     // è¿½æ’ƒã§ã‚‚ãƒ’ãƒƒãƒˆã”ã¨ã«ä»˜ã‘ã‚‹
         result.multiHitOnHit2 = data.onHitEffect2;
     }
     return true;
 }
 
-// ŠÑ’ÊF‚Ü‚Á‚·‚®‚È—ñ‚Ì“G‚·‚×‚Ä‚É“–‚Ä‚éi•Ç‚Å~‚Ü‚éj
+// è²«é€šï¼šã¾ã£ã™ããªåˆ—ã®æ•µã™ã¹ã¦ã«å½“ã¦ã‚‹ï¼ˆå£ã§æ­¢ã¾ã‚‹ï¼‰
 bool CardExecutor::Play::AttackPierce()
 {
     int dx = 0, dy = 0;
@@ -133,7 +133,7 @@ bool CardExecutor::Play::AttackPierce()
     if ((dx != 0 && dy != 0) || (dx == 0 && dy == 0))
         return false;
 
-    // æ‚Éƒ‰ƒCƒ“ã‚É“G‚ª‚¢‚é‚©Šm”F
+    // å…ˆã«ãƒ©ã‚¤ãƒ³ä¸Šã«æ•µãŒã„ã‚‹ã‹ç¢ºèª
     bool hasTarget = false;
     int col = playerCol;
     int row = playerRow;
@@ -177,7 +177,7 @@ bool CardExecutor::Play::AttackPierce()
             ReflectThorns(enemy, player);
             CardEffect::ApplyOnHitEffect(data.onHitEffect, enemy->GetBuffManager());
             PlayOnHitVfx(data.onHitEffect, enemy, gridMap);
-            ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // –½’†‚Ì‚Ş
+            ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // å‘½ä¸­æ™‚ã®åˆ»ã‚€
         }
     }
 
@@ -185,17 +185,17 @@ bool CardExecutor::Play::AttackPierce()
     return true;
 }
 
-// “Ëi‚ÌƒJ[ƒh‚Å‹ó‚¢‚½ƒ}ƒX‚ğ‘I‚ñ‚¾F‚»‚ÌŒü‚«‚Öi‚İA‚Ô‚Â‚©‚Á‚½“G‚É“–‚Ä‚éicE‰¡‚¾‚¯j
+// çªé€²ã®ã‚«ãƒ¼ãƒ‰ã§ç©ºã„ãŸãƒã‚¹ã‚’é¸ã‚“ã ï¼šãã®å‘ãã¸é€²ã¿ã€ã¶ã¤ã‹ã£ãŸæ•µã«å½“ã¦ã‚‹ï¼ˆç¸¦ãƒ»æ¨ªã ã‘ï¼‰
 bool CardExecutor::Play::DashToEmptyCell()
 {
-        // •ûŒü‚ğŒˆ’è
+        // æ–¹å‘ã‚’æ±ºå®š
         int dx = 0, dy = 0;
         if (targetCol > playerCol) dx = 1;
         else if (targetCol < playerCol) dx = -1;
         if (targetRow > playerRow) dy = 1;
         else if (targetRow < playerRow) dy = -1;
 
-        // c‚©‰¡‚Ì‚İiÎ‚ß•s‰Âj
+        // ç¸¦ã‹æ¨ªã®ã¿ï¼ˆæ–œã‚ä¸å¯ï¼‰
         if ((dx != 0 && dy != 0) || (dx == 0 && dy == 0))
             return false;
 
@@ -232,7 +232,7 @@ bool CardExecutor::Play::DashToEmptyCell()
             moveRow = nextRow;
         }
 
-        // ˆÚ“®
+        // ç§»å‹•
         if (moveCol != playerCol || moveRow != playerRow)
         {
             gridMap->SetCellType(playerCol, playerRow, CellType::Empty);
@@ -244,10 +244,10 @@ bool CardExecutor::Play::DashToEmptyCell()
 
             BurnOnMove(player, moveDist);
 
-            result.moveDist = moveDist;   // ˆÚ“®‚ÌŒø‰Ê‚Í BattleScene::OnPlayerMoved
+            result.moveDist = moveDist;   // ç§»å‹•ã®åŠ¹æœã¯ BattleScene::OnPlayerMoved
         }
 
-        // ƒ_ƒ[ƒW
+        // ãƒ€ãƒ¡ãƒ¼ã‚¸
         if (hitEnemy)
         {
             for (int h = 0; h < EffectiveHits(data, player); h++)
@@ -255,20 +255,20 @@ bool CardExecutor::Play::DashToEmptyCell()
             ReflectThorns(hitEnemy, player);
             CardEffect::ApplyOnHitEffect(data.onHitEffect, hitEnemy->GetBuffManager());
             PlayOnHitVfx(data.onHitEffect, hitEnemy, gridMap);
-            ApplyOnHitFaith(data.onHitEffect, hitEnemy, gridMap);   // –½’†‚Ì‚Ş
+            ApplyOnHitFaith(data.onHitEffect, hitEnemy, gridMap);   // å‘½ä¸­æ™‚ã®åˆ»ã‚€
         }
 
         result.cardUsed = true;
     return true;
 }
 
-// ’P‘ÌUŒ‚iË’ö‚Í•\¦‚Æ“¯‚¶Œ`‚Å”»’èB‘åÖ‚Í“·‘Ì‚àj
+// å˜ä½“æ”»æ’ƒï¼ˆå°„ç¨‹ã¯è¡¨ç¤ºã¨åŒã˜å½¢ã§åˆ¤å®šã€‚å¤§è›‡ã¯èƒ´ä½“ã‚‚ï¼‰
 bool CardExecutor::Play::AttackSingle(Enemy* target)
 {
     int range = data.range;
     if (player->GetBuffManager().HasBuff(BuffType::Reposition))
         range += player->GetBuffManager().GetBuffValue(BuffType::Reposition);
-    // •\¦‚µ‚Ä‚¢‚éŒ`ó‚Æ“¯‚¶”»’èi“G‚Í•¡”ƒ}ƒXè—L‚µ‚¤‚é‚Ì‚ÅA‚Ç‚ê‚©1ƒ}ƒX‚Å‚à”ÍˆÍ“à‚È‚çOKj
+    // è¡¨ç¤ºã—ã¦ã„ã‚‹å½¢çŠ¶ã¨åŒã˜åˆ¤å®šï¼ˆæ•µã¯è¤‡æ•°ãƒã‚¹å æœ‰ã—ã†ã‚‹ã®ã§ã€ã©ã‚Œã‹1ãƒã‚¹ã§ã‚‚ç¯„å›²å†…ãªã‚‰OKï¼‰
     bool inShape = false;
     for (auto& [dc, dr] : target->GetGridShape())
         if (RangeShape::Contains(playerCol, playerRow,
@@ -276,7 +276,7 @@ bool CardExecutor::Play::AttackSingle(Enemy* target)
         {
             inShape = true; break;
         }
-    if (!inShape && target->IsSnake())               // “·‘Ìƒ}ƒX‚àË’ö”»’è‚ÉŠÜ‚ß‚é
+    if (!inShape && target->IsSnake())               // èƒ´ä½“ãƒã‚¹ã‚‚å°„ç¨‹åˆ¤å®šã«å«ã‚ã‚‹
         for (auto& b : target->GetBodyCells())
             if (RangeShape::Contains(playerCol, playerRow,
                 b.first, b.second, data.rangeType, range))
@@ -286,7 +286,7 @@ bool CardExecutor::Play::AttackSingle(Enemy* target)
     if (!inShape)
         return false;
     player->UseEnergy(payCost);
-    if (data.preBlock > 0)   // ‚‘Å‚¿Fæ‚ÉƒuƒƒbƒN‚ğ“¾‚éiƒuƒƒbƒN•ª‚Ìƒ_ƒ[ƒW‚É“ü‚éj
+    if (data.preBlock > 0)   // ç›¾æ‰“ã¡ï¼šå…ˆã«ãƒ–ãƒ­ãƒƒã‚¯ã‚’å¾—ã‚‹ï¼ˆãƒ–ãƒ­ãƒƒã‚¯åˆ†ã®ãƒ€ãƒ¡ãƒ¼ã‚¸ã«å…¥ã‚‹ï¼‰
     {
         player->AddBlock(player->GetBuffManager().GetFinalBlock(data.preBlock));
         EffectManager::Play("block_gain", player->worldX, player->worldY + 0.4f, player->worldZ);
@@ -299,17 +299,17 @@ bool CardExecutor::Play::AttackSingle(Enemy* target)
     int totalHits = EffectiveHits(data, player);
     if (totalHits > 1)
     {
-        result.multiHitTargets = { target };   // © 1—v‘f‚ÌƒŠƒXƒg
+        result.multiHitTargets = { target };   // â† 1è¦ç´ ã®ãƒªã‚¹ãƒˆ
         result.multiHitRemain = totalHits - 1;
         result.multiHitDamage = dmg;
-        result.multiHitOnHit = data.onHitEffect;     // ’ÇŒ‚‚Å‚àƒqƒbƒg‚²‚Æ‚É•t‚¯‚é
+        result.multiHitOnHit = data.onHitEffect;     // è¿½æ’ƒã§ã‚‚ãƒ’ãƒƒãƒˆã”ã¨ã«ä»˜ã‘ã‚‹
         result.multiHitOnHit2 = data.onHitEffect2;
     }
     ApplyHitEffects(target);
     return true;
 }
 
-// “ËiF‘_‚Á‚½ƒ}ƒX‚Ìè‘O‚Ü‚ÅˆÚ“®iÖ‚Ì‘Ì‚ğ‘_‚¤‚ÆA“ª‚Íˆê’¼üã‚É‚¢‚é‚Æ‚ÍŒÀ‚ç‚È‚¢j
+// çªé€²ï¼šç‹™ã£ãŸãƒã‚¹ã®æ‰‹å‰ã¾ã§ç§»å‹•ï¼ˆè›‡ã®ä½“ã‚’ç‹™ã†ã¨ã€é ­ã¯ä¸€ç›´ç·šä¸Šã«ã„ã‚‹ã¨ã¯é™ã‚‰ãªã„ï¼‰
 void CardExecutor::Play::DashToTarget(Enemy* target, int range)
 {
     int dx = 0, dy = 0;
@@ -345,7 +345,7 @@ void CardExecutor::Play::DashToTarget(Enemy* target, int range)
     }
 }
 
-// ’P‘ÌUŒ‚‚Ì–{‘ÌF“Å‚Ì”{‰»E“Å‚Ì‹zûE“Å‚Ì”j—ôEƒuƒƒbƒN‘Å‚¿E‚Ó‚Â‚¤‚Ìƒ_ƒ[ƒWB—^‚¦‚½ƒ_ƒ[ƒWi˜AŒ‚‚Ì’ÇŒ‚‚Ég‚¤j‚ğ•Ô‚·
+// å˜ä½“æ”»æ’ƒã®æœ¬ä½“ï¼šæ¯’ã®å€åŒ–ãƒ»æ¯’ã®å¸åãƒ»æ¯’ã®ç ´è£‚ãƒ»ãƒ–ãƒ­ãƒƒã‚¯æ‰“ã¡ãƒ»ãµã¤ã†ã®ãƒ€ãƒ¡ãƒ¼ã‚¸ã€‚ä¸ãˆãŸãƒ€ãƒ¡ãƒ¼ã‚¸ï¼ˆé€£æ’ƒã®è¿½æ’ƒã«ä½¿ã†ï¼‰ã‚’è¿”ã™
 int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
 {
     int dmg = 0;
@@ -368,14 +368,14 @@ int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
     }
     else if (data.mainEffect.type == CardEffectType::DrainPoison)
     {
-        // ‘ÎÛ‚Ì“Å‚ğ‹zûiÁ‚·j¨ ‚»‚Ì value•ª‚Ì1 ‚ğ‰ñ•œ
+        // å¯¾è±¡ã®æ¯’ã‚’å¸åï¼ˆæ¶ˆã™ï¼‰â†’ ãã® valueåˆ†ã®1 ã‚’å›å¾©
         int p = target->GetBuffManager().GetBuffValue(BuffType::Poison);
         if (p > 0)
         {
-            int heal = p / data.mainEffect.value;   // value=10¨1/10, ‹­‰»5¨1/5
-            if (heal < 1) heal = 1;                  // “Å‚ª‚ ‚ê‚ÎÅ’á1‰ñ•œ
+            int heal = p / data.mainEffect.value;   // value=10â†’1/10, å¼·åŒ–5â†’1/5
+            if (heal < 1) heal = 1;                  // æ¯’ãŒã‚ã‚Œã°æœ€ä½1å›å¾©
             player->Heal(heal);
-            target->GetBuffManager().RemoveBuff(BuffType::Poison);   // ‹zûÁ”ï
+            target->GetBuffManager().RemoveBuff(BuffType::Poison);   // å¸åï¼æ¶ˆè²»
         }
         float wx = (target->gridCol - gridMap->GetCols() / 2.0f) * 1.1f;
         float wz = (target->gridRow - gridMap->GetRows() / 2.0f) * 1.1f;
@@ -383,14 +383,14 @@ int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
     }
     else if (data.mainEffect.type == CardEffectType::PoisonBurst)
     {
-        // “Å‚ğ•t—^ ¨ ‚»‚Ì“Å‚Ô‚ñ‚ğ‘¦À‚Éƒ_ƒ[ƒWi“Å‚Íc‚Á‚ÄŒp‘±j
+        // æ¯’ã‚’ä»˜ä¸ â†’ ãã®æ¯’ã¶ã‚“ã‚’å³åº§ã«ãƒ€ãƒ¡ãƒ¼ã‚¸ï¼ˆæ¯’ã¯æ®‹ã£ã¦ç¶™ç¶šï¼‰
         Buff b; b.type = BuffType::Poison;
         b.value = data.mainEffect.value + RelicManager::SumValue("poisonAdd");
         b.duration = b.value;
         b.name = BuffInfo::Get(BuffType::Poison).name; b.description = L"";
         target->GetBuffManager().AddBuff(b);
-        int total = target->GetBuffManager().GetBuffValue(BuffType::Poison);   // ‘¦ƒ_ƒ‚à+1‚İ
-        target->TakeDamage(total, DamageFeel::Poison);   // ¡‚ ‚é“Å‚Ì‘—Ê‚Ô‚ñ‘¦ƒ_ƒ[ƒW
+        int total = target->GetBuffManager().GetBuffValue(BuffType::Poison);   // å³ãƒ€ãƒ¡ã‚‚+1è¾¼ã¿
+        target->TakeDamage(total, DamageFeel::Poison);   // ä»Šã‚ã‚‹æ¯’ã®ç·é‡ã¶ã‚“å³ãƒ€ãƒ¡ãƒ¼ã‚¸
 
         float wx = (target->gridCol - gridMap->GetCols() / 2.0f) * 1.1f;
         float wz = (target->gridRow - gridMap->GetRows() / 2.0f) * 1.1f;
@@ -398,30 +398,30 @@ int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
     }
     else if (data.mainEffect.type == CardEffectType::BlockDamage)
     {
-        dmg = player->GetBlock() * data.mainEffect.value / 100;   // ƒuƒƒbƒN~value%
-        if (dmg > 0) target->TakeDamage(dmg);                     // ƒuƒƒbƒN‚Íc‚·
+        dmg = player->GetBlock() * data.mainEffect.value / 100;   // ãƒ–ãƒ­ãƒƒã‚¯Ã—value%
+        if (dmg > 0) target->TakeDamage(dmg);                     // ãƒ–ãƒ­ãƒƒã‚¯ã¯æ®‹ã™
     }
     else
     {
-        dmg = CardDamage::Compute(data, *player, data.mainEffect.value);   // •\¦‚Æ“¯‚¶ŒvZiCardDamage.hj
+        dmg = CardDamage::Compute(data, *player, data.mainEffect.value);   // è¡¨ç¤ºã¨åŒã˜è¨ˆç®—ï¼ˆCardDamage.hï¼‰
         target->TakeDamage(dmg);
     }
     return dmg;
 }
 
-// ’P‘ÌUŒ‚‚ª“–‚½‚Á‚½FƒgƒQ‚Ì”½ËE–½’†‚ÌŒø‰Êi2‚ÂjE‰‰oE‚ŞEƒmƒbƒNƒoƒbƒN^ˆø‚«Šñ‚¹
+// å˜ä½“æ”»æ’ƒãŒå½“ãŸã£ãŸæ™‚ï¼šãƒˆã‚²ã®åå°„ãƒ»å‘½ä¸­æ™‚ã®åŠ¹æœï¼ˆ2ã¤ï¼‰ãƒ»æ¼”å‡ºãƒ»åˆ»ã‚€ãƒ»ãƒãƒƒã‚¯ãƒãƒƒã‚¯ï¼å¼•ãå¯„ã›
 void CardExecutor::Play::ApplyHitEffects(Enemy* target)
 {
-    // Thorns”½Ë
+    // Thornsåå°„
     ReflectThorns(target, player);
     CardEffect::ApplyOnHitEffect(data.onHitEffect, target->GetBuffManager());
     CardEffect::ApplyOnHitEffect(data.onHitEffect2, target->GetBuffManager());
     PlayOnHitVfx(data.onHitEffect, target, gridMap);
-    ApplyOnHitFaith(data.onHitEffect, target, gridMap);   // –½’†‚Ì‚Ş
+    ApplyOnHitFaith(data.onHitEffect, target, gridMap);   // å‘½ä¸­æ™‚ã®åˆ»ã‚€
     PlayOnHitVfx(data.onHitEffect2, target, gridMap);
-    ApplyOnHitFaith(data.onHitEffect2, target, gridMap);   // –½’†‚Ì‚Ş
+    ApplyOnHitFaith(data.onHitEffect2, target, gridMap);   // å‘½ä¸­æ™‚ã®åˆ»ã‚€
 
-    // ƒmƒbƒNƒoƒbƒN/ˆø‚«Šñ‚¹
+    // ãƒãƒƒã‚¯ãƒãƒƒã‚¯/å¼•ãå¯„ã›
     if (data.onHitEffect.hasEffect)
     {
         if (data.onHitEffect.type == CardEffectType::Knockback)

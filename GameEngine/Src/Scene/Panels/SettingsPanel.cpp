@@ -208,7 +208,7 @@ void SettingsPanel::Draw(UiContext& ui)
 	// 音量の%（つまみの右、行の縦の中央）
 	wchar_t b[16];
 	auto pct = [&](float v, const URect& t) {
-		swprintf_s(b, L"%d%%", (int)(v * 100 + 0.5f));
+		std::swprintf(b, std::size(b), L"%d%%", (int)(v * 100 + 0.5f));
 		ui.text->DrawString(b, t.x + t.w + 14.0f, t.y + t.h / 2.0f - 16 * 0.62f, 16, Rgba(0.8f, 0.9f, 1));
 		};
 	pct(s.bgmVolume, u.bgmTrack);

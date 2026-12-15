@@ -1,4 +1,4 @@
-#include "EnemyDataBase.h"
+ï»¿#include "EnemyDataBase.h"
 #include <filesystem>
 #include "DebugLog.h"
 #include "GameUtils.h"
@@ -43,7 +43,7 @@ static Effect ParseEffect(const json& j)
     e.summonId = j.value("summonId", "");
     e.hits = j.value("hits", 1);
 
-    // Šù’è‚Ì“K—pæikind ‚²‚Æj
+    // æ—¢å®šã®é©ç”¨å…ˆï¼ˆkind ã”ã¨ï¼‰
     ApplyTo def = (e.kind == EffectKind::Block || e.kind == EffectKind::Buff)
         ? ApplyTo::Self : ApplyTo::Player;
     e.applyTo = j.contains("applyTo") ? StringToApplyTo(j["applyTo"]) : def;
@@ -97,39 +97,39 @@ static EnemyAction ParseAction(const json& a)
 void EnemyDataBase::Init()
 {
 
-    DebugLog(L"š EnemyDataBase‰Šú‰»ŠJn\n");
+    DebugLog(L"â˜… EnemyDataBaseåˆæœŸåŒ–é–‹å§‹\n");
 
-    // JSONƒtƒ@ƒCƒ‹‚©‚ç“Ç‚İ‚İ
+    // JSONãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰èª­ã¿è¾¼ã¿
     std::ifstream file("Assets/Data/enemies.json");
 
-    // ƒJƒŒƒ“ƒgƒfƒBƒŒƒNƒgƒŠ‚ğŠm”F
-    DebugLog((L"š ƒJƒŒƒ“ƒgƒfƒBƒŒƒNƒgƒŠ: " + std::filesystem::current_path().wstring() + L"\n").c_str());
+    // ã‚«ãƒ¬ãƒ³ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã‚’ç¢ºèª
+    DebugLog((L"â˜… ã‚«ãƒ¬ãƒ³ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒª: " + std::filesystem::current_path().wstring() + L"\n").c_str());
 
    // std::ifstream file("Assets/Data/enemies.json");
     if (!file.is_open())
     {
-        DebugLog(L"š enemies.json “Ç‚İ‚İ¸”s\n");
+        DebugLog(L"â˜… enemies.json èª­ã¿è¾¼ã¿å¤±æ•—\n");
         return;
     }
 
-    DebugLog(L"š enemies.json “Ç‚İ‚İ¬Œ÷\n");
+    DebugLog(L"â˜… enemies.json èª­ã¿è¾¼ã¿æˆåŠŸ\n");
 
     try
     {
-        // ƒtƒ@ƒCƒ‹“à—e‚ğ“Ç‚İ‚İ
+        // ãƒ•ã‚¡ã‚¤ãƒ«å†…å®¹ã‚’èª­ã¿è¾¼ã¿
         std::string content((std::istreambuf_iterator<char>(file)),
             std::istreambuf_iterator<char>());
 
-        // ƒfƒoƒbƒOo—Í
-        DebugLog("š JSONƒtƒ@ƒCƒ‹“à—e:\n");
+        // ãƒ‡ãƒãƒƒã‚°å‡ºåŠ›
+        DebugLog("â˜… JSONãƒ•ã‚¡ã‚¤ãƒ«å†…å®¹:\n");
         DebugLog(content.c_str());
         DebugLog("\n");
 
-        // ƒp[ƒX
+        // ãƒ‘ãƒ¼ã‚¹
         json j = json::parse(content);
-        DebugLog(L"š JSONƒp[ƒX¬Œ÷\n");
+        DebugLog(L"â˜… JSONãƒ‘ãƒ¼ã‚¹æˆåŠŸ\n");
 
-        // ƒf[ƒ^“Ç‚İ‚İ
+        // ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿
         if (j.contains("enemies") && j["enemies"].is_array())
         {
             for (const auto& e : j["enemies"])
@@ -148,7 +148,7 @@ void EnemyDataBase::Init()
                 data.snake = e.value("snake", false);
                 data.moveStyle = e.value("moveStyle", "walk");
 
-                // s“®ƒf[ƒ^‚Ì“Ç‚İ‚İ
+                // è¡Œå‹•ãƒ‡ãƒ¼ã‚¿ã®èª­ã¿è¾¼ã¿
                 if (e.contains("actions") && e["actions"].is_array())
                 {
                     for (const auto& actionJson : e["actions"])
@@ -161,7 +161,7 @@ void EnemyDataBase::Init()
                 }
                 else
                 {
-                    // ƒfƒtƒHƒ‹ƒg‚Í1x1
+                    // ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã¯1x1
                     data.gridShape.push_back({ 0, 0 });
                 }
 
@@ -178,35 +178,35 @@ void EnemyDataBase::Init()
 
                 m_data[data.id] = data;
 
-                // “Ç‚İ‚İŠm”F
+                // èª­ã¿è¾¼ã¿ç¢ºèª
                 wchar_t buf[256];
-                swprintf_s(buf, L"š “Gƒf[ƒ^“Ç‚İ‚İ: %S (HP:%d, s“®”:%d)\n",
-                    data.id.c_str(), data.hp, (int)data.actions.size());
+                std::swprintf(buf, std::size(buf), L"â˜… æ•µãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿: %ls (HP:%d, è¡Œå‹•æ•°:%d)\n",
+                    ToWString(data.id).c_str(), data.hp, (int)data.actions.size());
                 DebugLog(buf);
             }
 
-            DebugLog(L"š EnemyDataBase‰Šú‰»Š®—¹iJSON‚©‚ç“Ç‚İ‚İj\n");
+            DebugLog(L"â˜… EnemyDataBaseåˆæœŸåŒ–å®Œäº†ï¼ˆJSONã‹ã‚‰èª­ã¿è¾¼ã¿ï¼‰\n");
         }
         else
         {
-            DebugLog(L"š JSON\‘¢ƒGƒ‰[\n");
+            DebugLog(L"â˜… JSONæ§‹é€ ã‚¨ãƒ©ãƒ¼\n");
         }
     }
     catch (const json::parse_error& e)
     {
         char buf[512];
-        sprintf_s(buf, "š JSONƒp[ƒXƒGƒ‰[: %s (ˆÊ’u: %d)\n", e.what(), (int)e.byte);
+        std::snprintf(buf, std::size(buf), "â˜… JSONãƒ‘ãƒ¼ã‚¹ã‚¨ãƒ©ãƒ¼: %s (ä½ç½®: %d)\n", e.what(), (int)e.byte);
         DebugLog(buf);
     }
     catch (const json::exception& e)
     {
         char buf[512];
-        sprintf_s(buf, "š JSONƒGƒ‰[: %s\n", e.what());
+        std::snprintf(buf, std::size(buf), "â˜… JSONã‚¨ãƒ©ãƒ¼: %s\n", e.what());
         DebugLog(buf);
     }
     catch (...)
     {
-        DebugLog(L"š •s–¾‚ÈƒGƒ‰[\n");
+        DebugLog(L"â˜… ä¸æ˜ãªã‚¨ãƒ©ãƒ¼\n");
     }
 }
 
@@ -216,7 +216,7 @@ const EnemyData* EnemyDataBase::Get(const std::string& id)
     if (it == m_data.end())
     {
         wchar_t buf[256];
-        swprintf_s(buf, L"š ƒGƒ‰[: “Gƒf[ƒ^‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ: %S\n", id.c_str());
+        std::swprintf(buf, std::size(buf), L"â˜… ã‚¨ãƒ©ãƒ¼: æ•µãƒ‡ãƒ¼ã‚¿ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“: %ls\n", ToWString(id).c_str());
         DebugLog(buf);
         return nullptr;
     }

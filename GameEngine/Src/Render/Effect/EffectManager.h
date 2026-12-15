@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include <memory>
@@ -8,37 +8,37 @@
 using namespace DirectX;
 class Renderer3D;
 
-// ‰‰o‚ÌŒÄ‚Ño‚µŒûi‘S•”‚Ìí—Ş‚Å‹¤’ÊjB
-// effects.json ‚Ì–¼‘O‚Å Play ‚·‚é‚ÆA‚»‚Ì‰‰o‚Ì•”•ii—±EƒRƒ}‘—‚ècj‚ğA‚»‚ê‚¼‚ê‚Ìí—Ş‚ÌƒNƒ‰ƒX‚Éì‚ç‚¹‚ÄA‚Ü‚Æ‚ß‚Ä“®‚©‚·E•`‚­EÁ‚·B
-// ‚Ç‚¤“®‚¢‚Ä‚Ç‚¤•`‚­‚©‚ÍAí—Ş‚²‚Æ‚Ìƒtƒ@ƒCƒ‹iParticleBurst.cppESpriteSheet.cppj‚É‘‚­Bí—Ş‚Ìˆê——‚Í EffectKinds.cpp
+// æ¼”å‡ºã®å‘¼ã³å‡ºã—å£ï¼ˆå…¨éƒ¨ã®ç¨®é¡ã§å…±é€šï¼‰ã€‚
+// effects.json ã®åå‰ã§ Play ã™ã‚‹ã¨ã€ãã®æ¼”å‡ºã®éƒ¨å“ï¼ˆç²’ãƒ»ã‚³ãƒé€ã‚Šâ€¦ï¼‰ã‚’ã€ãã‚Œãã‚Œã®ç¨®é¡ã®ã‚¯ãƒ©ã‚¹ã«ä½œã‚‰ã›ã¦ã€ã¾ã¨ã‚ã¦å‹•ã‹ã™ãƒ»æããƒ»æ¶ˆã™ã€‚
+// ã©ã†å‹•ã„ã¦ã©ã†æãã‹ã¯ã€ç¨®é¡ã”ã¨ã®ãƒ•ã‚¡ã‚¤ãƒ«ï¼ˆParticleBurst.cppãƒ»SpriteSheet.cppï¼‰ã«æ›¸ãã€‚ç¨®é¡ã®ä¸€è¦§ã¯ EffectKinds.cpp
 class EffectManager
 {
 public:
-    // –¼‘O‚ÅƒGƒtƒFƒNƒg‚ğÄ¶ieffects.json ‚ÌƒvƒŠƒZƒbƒgjBdelay •bŒã‚Éo‚·BtintFAscale‘å‚«‚³‚Ì”{—¦B–ß‚è’l‚Í Stop —p‚Ì”Ô†
+    // åå‰ã§ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’å†ç”Ÿï¼ˆeffects.json ã®ãƒ—ãƒªã‚»ãƒƒãƒˆï¼‰ã€‚delay ç§’å¾Œã«å‡ºã™ã€‚tintï¼è‰²ã€scaleï¼å¤§ãã•ã®å€ç‡ã€‚æˆ»ã‚Šå€¤ã¯ Stop ç”¨ã®ç•ªå·
     static int Play(const std::string& id, float x, float y, float z, float rot = 0.0f, float delay = 0.0f,
         XMFLOAT4 tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), float scale = 1.0f);
-    // ü‚è‘S‘Ì‚É1‚Âo‚·‰‰oi‚È‚¬•¥‚¢EÕŒ‚”g‚È‚ÇjB‰‰o‚Íu’†S‚©‚ç AROUND_BASE_CELLS ƒ}ƒXv‚Ì‘å‚«‚³‚Åì‚èA”¼Œa radiusCells ƒ}ƒX‚É‡‚í‚¹‚Ä‘å‚«‚­‚·‚é
+    // å‘¨ã‚Šå…¨ä½“ã«1ã¤å‡ºã™æ¼”å‡ºï¼ˆãªãæ‰•ã„ãƒ»è¡æ’ƒæ³¢ãªã©ï¼‰ã€‚æ¼”å‡ºã¯ã€Œä¸­å¿ƒã‹ã‚‰ AROUND_BASE_CELLS ãƒã‚¹ã€ã®å¤§ãã•ã§ä½œã‚Šã€åŠå¾„ radiusCells ãƒã‚¹ã«åˆã‚ã›ã¦å¤§ããã™ã‚‹
     static constexpr float AROUND_BASE_CELLS = 1.5f;
     static int PlayAround(const std::string& id, float x, float y, float z, float radiusCells, float rot = 0.0f, float delay = 0.0f,
         XMFLOAT4 tint = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
-    // from ‚©‚ç to ‚Ö”ò‚Ô‰‰oi”ò‚Ñ“¹‹ïjB”ò‚Ñn‚ß‚ğg‚í‚È‚¢•”•i‚ÍA¡‚Ü‚Å‚Ç‚¨‚è to ‚Éo‚é
+    // from ã‹ã‚‰ to ã¸é£›ã¶æ¼”å‡ºï¼ˆé£›ã³é“å…·ï¼‰ã€‚é£›ã³å§‹ã‚ã‚’ä½¿ã‚ãªã„éƒ¨å“ã¯ã€ä»Šã¾ã§ã©ãŠã‚Š to ã«å‡ºã‚‹
     static int PlayFrom(const std::string& id, const XMFLOAT3& from, const XMFLOAT3& to, float delay = 0.0f);
-    static void Stop(int handle, float fadeSec = 0.3f);   // w’è”Ô†‚Ì‰‰o‚ğ~‚ß‚éiƒtƒF[ƒh‚Å‚«‚éí—Ş‚ÍƒtƒF[ƒhj
-    static void SetEnds(int handle, const XMFLOAT3& from, const XMFLOAT3& to);   // w’è”Ô†‚Ì‰‰o‚Ì—¼’[‚ğ“®‚©‚·iˆø‚Á‚Ï‚éŠÔ‚Ìu‚Â‚È‚®•¨vj
+    static void Stop(int handle, float fadeSec = 0.3f);   // æŒ‡å®šç•ªå·ã®æ¼”å‡ºã‚’æ­¢ã‚ã‚‹ï¼ˆãƒ•ã‚§ãƒ¼ãƒ‰ã§ãã‚‹ç¨®é¡ã¯ãƒ•ã‚§ãƒ¼ãƒ‰ï¼‰
+    static void SetEnds(int handle, const XMFLOAT3& from, const XMFLOAT3& to);   // æŒ‡å®šç•ªå·ã®æ¼”å‡ºã®ä¸¡ç«¯ã‚’å‹•ã‹ã™ï¼ˆå¼•ã£ã±ã‚‹é–“ã®ã€Œã¤ãªãç‰©ã€ï¼‰
     static void Update(float dt);
-    static void Draw(Renderer3D* r, EffectLayer layer);   // layer ‚Ì‰‰o‚¾‚¯•`‚­i’n–Ê¨ƒLƒƒƒ‰¨ã¨‰æ–ÊA‚Ì‡‚ÉŒÄ‚Î‚ê‚éj
-    static void Clear();   // ‘S•”Á‚·iŠÔ·‚Ì—\–ñ‚àBŸ‚Ìí“¬‚Ö‚¿‰z‚³‚È‚¢j
-    static void SetGlow(float k) { s_glow = k; }   // Œõ‚é•¨FƒGƒtƒFƒNƒg‚ğ‰½”{‚Ì–¾‚é‚³‚Å•`‚­‚©i‘w‚²‚ÆBHDR ‚ÌŠÔ‚¾‚¯Œø‚­j
-    static int CollectLights(XMFLOAT4* pos, XMFLOAT4* col, int max);   // ¡Œõ‚Á‚Ä‚¢‚éƒGƒtƒFƒNƒg‚ÌŒõi“_ŒõŒ¹jB”‚ğ•Ô‚·
+    static void Draw(Renderer3D* r, EffectLayer layer);   // layer ã®æ¼”å‡ºã ã‘æãï¼ˆåœ°é¢â†’ã‚­ãƒ£ãƒ©â†’ä¸Šâ†’ç”»é¢ã€ã®é †ã«å‘¼ã°ã‚Œã‚‹ï¼‰
+    static void Clear();   // å…¨éƒ¨æ¶ˆã™ï¼ˆæ™‚é–“å·®ã®äºˆç´„ã‚‚ã€‚æ¬¡ã®æˆ¦é—˜ã¸æŒã¡è¶Šã•ãªã„ï¼‰
+    static void SetGlow(float k) { s_glow = k; }   // å…‰ã‚‹ç‰©ï¼šã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’ä½•å€ã®æ˜ã‚‹ã•ã§æãã‹ï¼ˆå±¤ã”ã¨ã€‚HDR ã®é–“ã ã‘åŠ¹ãï¼‰
+    static int CollectLights(XMFLOAT4* pos, XMFLOAT4* col, int max);   // ä»Šå…‰ã£ã¦ã„ã‚‹ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®å…‰ï¼ˆç‚¹å…‰æºï¼‰ã€‚æ•°ã‚’è¿”ã™
 private:
-    static void SpawnParts(const std::string& id, SpawnAt at, int handle);   // •”•i‚ğ‘S•”o‚·iPlay ‚Æ PlayFrom ‚Ì‹¤’Ê•”•ªj
+    static void SpawnParts(const std::string& id, SpawnAt at, int handle);   // éƒ¨å“ã‚’å…¨éƒ¨å‡ºã™ï¼ˆPlay ã¨ PlayFrom ã®å…±é€šéƒ¨åˆ†ï¼‰
     struct PendingPlay { std::string id; float x, y, z, rot; XMFLOAT4 tint; float scale; float delay;
-                         bool hasFrom = false; XMFLOAT3 from = { 0, 0, 0 }; };   // hasFromFPlayFrom ‚Ì—\–ñi”ò‚Ñ“¹‹ïj
-    static inline std::vector<std::unique_ptr<EffectPart>> s_parts;   // o‚Ä‚¢‚é‰‰oií—Ş‚Í‚Î‚ç‚Î‚çj
-    static inline std::vector<PendingPlay> s_pending;                 // ŠÔ·‚Åo‚·—\–ñ
-    static inline SpawnAt s_cam;                                      // ÅŒã‚É•`‚¢‚½‚Æ‚«‚ÌƒJƒƒ‰‚ÌŒü‚«io‚·‚Æ‚«‚É“n‚·j
+                         bool hasFrom = false; XMFLOAT3 from = { 0, 0, 0 }; };   // hasFromï¼šPlayFrom ã®äºˆç´„ï¼ˆé£›ã³é“å…·ï¼‰
+    static inline std::vector<std::unique_ptr<EffectPart>> s_parts;   // å‡ºã¦ã„ã‚‹æ¼”å‡ºï¼ˆç¨®é¡ã¯ã°ã‚‰ã°ã‚‰ï¼‰
+    static inline std::vector<PendingPlay> s_pending;                 // æ™‚é–“å·®ã§å‡ºã™äºˆç´„
+    static inline SpawnAt s_cam;                                      // æœ€å¾Œã«æã„ãŸã¨ãã®ã‚«ãƒ¡ãƒ©ã®å‘ãï¼ˆå‡ºã™ã¨ãã«æ¸¡ã™ï¼‰
     static inline int s_nextHandle = 1;
-    struct FlashLight { XMFLOAT3 pos; float r, g, b, radius, power, time, age; };   // ƒGƒtƒFƒNƒg‚Ìˆêu‚ÌŒõ
+    struct FlashLight { XMFLOAT3 pos; float r, g, b, radius, power, time, age; };   // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ä¸€ç¬ã®å…‰
     static inline std::vector<FlashLight> s_lights;
     static inline float s_glow = 1.0f;
 };

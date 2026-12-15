@@ -1,7 +1,5 @@
-#include "Game.h"
+ï»¿#include "Game.h"
 #include "input.h"
-#include <cstdlib>
-#include <random>
 
 Game::~Game()
 {
@@ -14,9 +12,6 @@ bool Game::Init(const Gpu& gpu,
 {
     m_sceneManager = new SceneManager();
     bool ok = m_sceneManager->Init(gpu, screenWidth, screenHeight);
-    // ƒQ[ƒ€‘S‘Ì‚Ì—”irandFRDE•ñVE“G‚È‚Çj‚ÌíB‹N“®‚²‚Æ‚É•Ï‚¦‚é
-    //   ‘O‚Í Telemetry::Init ‚Ì’†‚Å GetTickCount ‚©‚çŒˆ‚ß‚Ä‚¢‚½BŒˆ‚ß‚é‹@i‚±‚±j‚Í•Ï‚¦‚Ä‚¢‚È‚¢
-    std::srand(std::random_device{}());
     Telemetry::Instance().Init("v0.1");
     return ok;
 }
@@ -25,7 +20,7 @@ void Game::Update(float deltaTime)
 {
     m_sceneManager->Update(deltaTime);
 
-    // F8: ‚»‚ÌêƒtƒB[ƒhƒoƒbƒNƒ}[ƒJ[i¡‚Ì‘w/ŠK/ƒV[ƒ“•t‚«‚Å‹L˜^j
+    // F8: ãã®å ´ãƒ•ã‚£ãƒ¼ãƒ‰ãƒãƒƒã‚¯ãƒãƒ¼ã‚«ãƒ¼ï¼ˆä»Šã®å±¤/éš/ã‚·ãƒ¼ãƒ³ä»˜ãã§è¨˜éŒ²ï¼‰
     bool f8 = Input::IsKeyDown(Key::F8);
     if (f8 && !m_prevF8)
         Telemetry::Instance().Log("feedback", { {"marker", ++m_feedbackCount} });

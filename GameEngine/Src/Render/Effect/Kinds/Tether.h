@@ -1,54 +1,54 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// “G‚ÆƒvƒŒƒCƒ„[‚ğ‚Â‚È‚®•¨iˆø‚«Šñ‚¹‚ÌGèEãE…Beffects.json ‚Ì "parts" ‚Ì "type": "tether"jBEffectManager::PlayFrom ‚Åo‚·B
-// L‚Ñ‚éiextendTimej¨ ‚­‚Á‚Â‚¢‚½‚Ü‚ÜiEffectManager::SetEnds ‚Å—¼’[‚ğ“®‚©‚¹‚éj¨ Stop ‚Å“G‚Ì•û‚Ö–ß‚éB
-// 1‹æØ‚è‚ÌŠG‚ğ’·‚³‚É‡‚í‚¹‚Ä•À‚×A‚¤‚Ë‚ç‚¹AªŒ³‚©‚çæ‚Ö‘¾‚³‚ğ•Ï‚¦Aæ‚É•Ê‚ÌŠG‚ğ•t‚¯‚é
+// æ•µã¨ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’ã¤ãªãç‰©ï¼ˆå¼•ãå¯„ã›ã®è§¦æ‰‹ãƒ»èˆŒãƒ»ç³¸ã€‚effects.json ã® "parts" ã® "type": "tether"ï¼‰ã€‚EffectManager::PlayFrom ã§å‡ºã™ã€‚
+// ä¼¸ã³ã‚‹ï¼ˆextendTimeï¼‰â†’ ãã£ã¤ã„ãŸã¾ã¾ï¼ˆEffectManager::SetEnds ã§ä¸¡ç«¯ã‚’å‹•ã‹ã›ã‚‹ï¼‰â†’ Stop ã§æ•µã®æ–¹ã¸æˆ»ã‚‹ã€‚
+// 1åŒºåˆ‡ã‚Šã®çµµã‚’é•·ã•ã«åˆã‚ã›ã¦ä¸¦ã¹ã€ã†ã­ã‚‰ã›ã€æ ¹å…ƒã‹ã‚‰å…ˆã¸å¤ªã•ã‚’å¤‰ãˆã€å…ˆã«åˆ¥ã®çµµã‚’ä»˜ã‘ã‚‹
 struct TetherDef : EffectPartDef
 {
-    std::string texture;               // 1‹æØ‚è‚ÌŠGiã‰º‚ª‚Â‚È‚ª‚éBã‚ªæ‚ÌŒü‚«j
-    std::string tipTexture;            // æ‚ÌŠGiã‚ªæB‹ó‚È‚ç•t‚¯‚È‚¢j
-    float extendTime = 0.15f;          // L‚Ñ‚é•b”i“G‚Ì windup ‚Æ“¯‚¶”š‚É‚·‚éj
-    float maxHold = 3.0f;              // –ß‚¹‚ÆŒ¾‚í‚ê‚È‚­‚Ä‚àAL‚Ñ‚Ä‚©‚ç‚±‚Ì•b”‚Å–ß‚éi~‚ß–Y‚ê‘Îôj
-    float tileLen = 0.3f;              // 1‹æØ‚è‚Ì’·‚³iƒ[ƒ‹ƒhj
-    float widthBase = 0.3f;            // ªŒ³i“G‚Ì‘¤j‚Ì‘¾‚³
-    float widthTip = 0.2f;             // æ‚Ì‘¾‚³
-    float tipAspect = 2.0f;            // æ‚ÌŠG‚Ì ‚‚³€•
-    float wave = 0.0f;                 // ‚¤‚Ë‚é•iƒ[ƒ‹ƒhB^‚ñ’†‚Ù‚Ç‘å‚«‚­A—¼’[‚Í0j
-    float waveFreq = 7.0f;             // ‚¤‚Ë‚è‚Ì×‚©‚³
-    float waveSpeed = 18.0f;           // ‚¤‚Ë‚è‚ª—¬‚ê‚é‘¬‚³
+    std::string texture;               // 1åŒºåˆ‡ã‚Šã®çµµï¼ˆä¸Šä¸‹ãŒã¤ãªãŒã‚‹ã€‚ä¸ŠãŒå…ˆã®å‘ãï¼‰
+    std::string tipTexture;            // å…ˆã®çµµï¼ˆä¸ŠãŒå…ˆã€‚ç©ºãªã‚‰ä»˜ã‘ãªã„ï¼‰
+    float extendTime = 0.15f;          // ä¼¸ã³ã‚‹ç§’æ•°ï¼ˆæ•µã® windup ã¨åŒã˜æ•°å­—ã«ã™ã‚‹ï¼‰
+    float maxHold = 3.0f;              // æˆ»ã›ã¨è¨€ã‚ã‚Œãªãã¦ã‚‚ã€ä¼¸ã³ã¦ã‹ã‚‰ã“ã®ç§’æ•°ã§æˆ»ã‚‹ï¼ˆæ­¢ã‚å¿˜ã‚Œå¯¾ç­–ï¼‰
+    float tileLen = 0.3f;              // 1åŒºåˆ‡ã‚Šã®é•·ã•ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰
+    float widthBase = 0.3f;            // æ ¹å…ƒï¼ˆæ•µã®å´ï¼‰ã®å¤ªã•
+    float widthTip = 0.2f;             // å…ˆã®å¤ªã•
+    float tipAspect = 2.0f;            // å…ˆã®çµµã® é«˜ã•Ã·å¹…
+    float wave = 0.0f;                 // ã†ã­ã‚‹å¹…ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ã€‚çœŸã‚“ä¸­ã»ã©å¤§ããã€ä¸¡ç«¯ã¯0ï¼‰
+    float waveFreq = 7.0f;             // ã†ã­ã‚Šã®ç´°ã‹ã•
+    float waveSpeed = 18.0f;           // ã†ã­ã‚ŠãŒæµã‚Œã‚‹é€Ÿã•
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    bool additive = false;             // ‰ÁZ‡¬‚ÅŒõ‚ç‚¹‚éi…j
+    bool additive = false;             // åŠ ç®—åˆæˆã§å…‰ã‚‰ã›ã‚‹ï¼ˆç³¸ï¼‰
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚éu‚Â‚È‚®•¨v1–{
+// å‡ºã¦ã„ã‚‹ã€Œã¤ãªãç‰©ã€1æœ¬
 class Tether : public EffectPart
 {
 public:
     Tether(const TetherDef& def, const SpawnAt& at);
     void Update(float dt) override;
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ã‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒãj‚Å•`‚­
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œï¼‰ã§æã
     bool IsDone() const override;
-    void Stop(float fadeSec) override;                                 // fadeSec •b‚Å“G‚Ì•û‚Ök‚ñ‚ÅÁ‚¦‚é
-    void SetEnds(const XMFLOAT3& from, const XMFLOAT3& to) override;   // —¼’[‚ğ“®‚©‚·iˆø‚Á‚Ï‚ç‚ê‚Ä“®‚­ƒvƒŒƒCƒ„[‚É•t‚¢‚Ä‚¢‚­j
+    void Stop(float fadeSec) override;                                 // fadeSec ç§’ã§æ•µã®æ–¹ã¸ç¸®ã‚“ã§æ¶ˆãˆã‚‹
+    void SetEnds(const XMFLOAT3& from, const XMFLOAT3& to) override;   // ä¸¡ç«¯ã‚’å‹•ã‹ã™ï¼ˆå¼•ã£ã±ã‚‰ã‚Œã¦å‹•ããƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«ä»˜ã„ã¦ã„ãï¼‰
 private:
-    float Reach() const;                 // ªŒ³‚©‚çæ‚Ü‚Å‚ÌL‚Ñ‹ï‡i0‚©‚ç1j
-    void DrawSegment(Renderer3D* r, TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb);   // a¨b ‚Ì‘Ñ1–‡
-    const TetherDef& m_def;              // ‘¾‚³‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    float Reach() const;                 // æ ¹å…ƒã‹ã‚‰å…ˆã¾ã§ã®ä¼¸ã³å…·åˆï¼ˆ0ã‹ã‚‰1ï¼‰
+    void DrawSegment(Renderer3D* r, TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb);   // aâ†’b ã®å¸¯1æš
+    const TetherDef& m_def;              // å¤ªã•ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     TextureRef m_tipTex = nullptr;
     XMFLOAT3 m_from = { 0, 0, 0 }, m_to = { 0, 0, 0 };
-    XMFLOAT3 m_fwd = { 0, 0, 1 };        // ƒJƒƒ‰‚Ì‘Oi‘Ñ‚Ì‰¡Œü‚«‚ğŒˆ‚ß‚éj
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
+    XMFLOAT3 m_fwd = { 0, 0, 1 };        // ã‚«ãƒ¡ãƒ©ã®å‰ï¼ˆå¸¯ã®æ¨ªå‘ãã‚’æ±ºã‚ã‚‹ï¼‰
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
     float m_scale = 1.0f;
     float m_elapsed = 0.0f;
-    float m_releaseAt = -1.0f;           // –ß‚èn‚ß‚½iƒ}ƒCƒiƒX‚Ü‚¾j
-    float m_retract = 0.15f;             // –ß‚é•b”
-    float m_reachAtRelease = 1.0f;       // –ß‚èn‚ß‚½‚ÌL‚Ñ‹ï‡
+    float m_releaseAt = -1.0f;           // æˆ»ã‚Šå§‹ã‚ãŸæ™‚åˆ»ï¼ˆãƒã‚¤ãƒŠã‚¹ï¼ã¾ã ï¼‰
+    float m_retract = 0.15f;             // æˆ»ã‚‹ç§’æ•°
+    float m_reachAtRelease = 1.0f;       // æˆ»ã‚Šå§‹ã‚ãŸæ™‚ã®ä¼¸ã³å…·åˆ
 };

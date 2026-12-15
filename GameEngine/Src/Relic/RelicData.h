@@ -1,39 +1,39 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <string>
 
-struct RelicEffect { std::string kind; int value = 0; std::string param; };   // ’Ç‰ÁŒø‰Êiƒ}ƒCƒiƒX‚Å‘ãjBparam ‚ÍƒJ[ƒhID‚È‚Ç
+struct RelicEffect { std::string kind; int value = 0; std::string param; };   // è¿½åŠ åŠ¹æœï¼ˆãƒã‚¤ãƒŠã‚¹ã§ä»£å„Ÿï¼‰ã€‚param ã¯ã‚«ãƒ¼ãƒ‰IDãªã©
 
 struct RelicDef {
     std::string id, name, desc, kind, rarity, effect;   // effect: "block" / "energy"
     int value = 0;
     int count = 0;
-    bool perTurn = false;   // true=–ˆƒ^[ƒ“0ƒŠƒZƒbƒg / false=ˆø‚«Œp‚¬
+    bool perTurn = false;   // true=æ¯ã‚¿ãƒ¼ãƒ³0ãƒªã‚»ãƒƒãƒˆ / false=å¼•ãç¶™ã
 
-    std::vector<RelicEffect> extra;   // ’Ç‰ÁŒø‰Êi“¯‚¶ƒtƒbƒN‚É‡ZBƒ{ƒXƒŒƒŠƒbƒN‚Ì‘ã‚È‚Çj
-    std::string param;   // ƒJ[ƒhID‚È‚Çií‰Î‚Ì“”‚Ì startCardj
+    std::vector<RelicEffect> extra;   // è¿½åŠ åŠ¹æœï¼ˆåŒã˜ãƒ•ãƒƒã‚¯ã«åˆç®—ã€‚ãƒœã‚¹ãƒ¬ãƒªãƒƒã‚¯ã®ä»£å„Ÿãªã©ï¼‰
+    std::string param;   // ã‚«ãƒ¼ãƒ‰IDãªã©ï¼ˆç¨®ç«ã®ç¯ã® startCardï¼‰
 
-    // ‚±‚ÌŒø‰Ê‚Ìí—Ş‚ğ‚Á‚Ä‚¢‚é‚©i–{‘Ì‚©’Ç‰ÁŒø‰Ê‚Ì‚Ç‚¿‚ç‚©j
+    // ã“ã®åŠ¹æœã®ç¨®é¡ã‚’æŒã£ã¦ã„ã‚‹ã‹ï¼ˆæœ¬ä½“ã‹è¿½åŠ åŠ¹æœã®ã©ã¡ã‚‰ã‹ï¼‰
     bool Has(const std::string& k) const
     {
         if (kind == k) return true;
         for (auto& e : extra) if (e.kind == k) return true;
         return false;
     }
-    // ‚±‚ÌŒø‰Ê‚Ìí—Ş‚Ì’l‚Ì‡Œvi–{‘Ì{’Ç‰ÁŒø‰Êj
+    // ã“ã®åŠ¹æœã®ç¨®é¡ã®å€¤ã®åˆè¨ˆï¼ˆæœ¬ä½“ï¼‹è¿½åŠ åŠ¹æœï¼‰
     int ValueOf(const std::string& k) const
     {
         int v = (kind == k) ? value : 0;
         for (auto& e : extra) if (e.kind == k) v += e.value;
         return v;
     }
-    // æ“¾‚ÉƒfƒbƒL‚Ö‰Á‚í‚éƒJ[ƒhi‘ã‚Ìô‚¢‚È‚ÇjB–³‚¯‚ê‚Î‹ó
+    // å–å¾—æ™‚ã«ãƒ‡ãƒƒã‚­ã¸åŠ ã‚ã‚‹ã‚«ãƒ¼ãƒ‰ï¼ˆä»£å„Ÿã®å‘ªã„ãªã©ï¼‰ã€‚ç„¡ã‘ã‚Œã°ç©º
     std::string AddedCard() const
     {
         for (auto& e : extra) if (e.kind == "addCard") return e.param;
         return "";
     }
 
-    std::string icon;   // ƒAƒCƒRƒ“‚ÌƒeƒNƒXƒ`ƒƒ–¼iAssets/UI/<icon>.pngB‹ó‚È‚ç–¼‘O‚Ì•¶š‚Å•\¦j
-    std::vector<std::string> tags;   // ƒJ[ƒh‚Æ“¯‚¶ƒ^ƒOi²‚ÌƒŒƒŠƒbƒNjB‚Á‚Ä‚¢‚é‚Æ‚»‚Ì²‚ÌƒJ[ƒh‚ª•ñV‚Éo‚â‚·‚¢
+    std::string icon;   // ã‚¢ã‚¤ã‚³ãƒ³ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£åï¼ˆAssets/UI/<icon>.pngã€‚ç©ºãªã‚‰åå‰ã®æ–‡å­—ã§è¡¨ç¤ºï¼‰
+    std::vector<std::string> tags;   // ã‚«ãƒ¼ãƒ‰ã¨åŒã˜ã‚¿ã‚°ï¼ˆè»¸ã®ãƒ¬ãƒªãƒƒã‚¯ï¼‰ã€‚æŒã£ã¦ã„ã‚‹ã¨ãã®è»¸ã®ã‚«ãƒ¼ãƒ‰ãŒå ±é…¬ã«å‡ºã‚„ã™ã„
 };

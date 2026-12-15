@@ -501,7 +501,7 @@ public:
         // コストは左上オーブの上に「数字だけ」
         wchar_t cost[16];
         int shownCost = player ? player->CostOf(*data, costOverride) : (costOverride >= 0 ? costOverride : data->cost);   // 沼の上は増える
-        swprintf_s(cost, L"%d", shownCost);
+        std::swprintf(cost, std::size(cost), L"%d", shownCost);
         float os = 30.0f * s;
         float ocx = x + 4.0f * s + os / 2.0f;
         float ocy = y + 4.0f * s + os / 2.0f;

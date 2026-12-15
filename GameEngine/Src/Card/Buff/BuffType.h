@@ -1,83 +1,83 @@
-#pragma once
+﻿#pragma once
 
 enum class BuffType
 {
-    // < --- �o�t --- >
+    // < --- バフ --- >
 
-    // �U���n
-    AttackUp,       // �U���̓A�b�v
-    RangeUp,        // �U���͈�+
+    // 攻撃系
+    AttackUp,       // 攻撃力アップ
+    RangeUp,        // 攻撃範囲+
 
-    // �h��n
-    DefenseUp,      // �h��̓A�b�v
-    Barricade,      // �u���b�N�����z��
-    Thorns,         // �אڍU���ɔ��˃_���[�W
-    Momentum,       // �ړ����邽�тɃu���b�N+
+    // 防御系
+    DefenseUp,      // 防御力アップ
+    Barricade,      // ブロック持ち越し
+    Thorns,         // 隣接攻撃に反射ダメージ
+    Momentum,       // 移動するたびにブロック+
 
-    // �ړ��n
-    MoveUp,         // �ړ��A�b�v
-    Charge,         // �ړ������ɉ����čU���_���[�W+
-    HitAndRun,      // �ړ����ɗאړG�Ƀ_���[�W
-    Reposition,     // �ړ���A�˒�+1
+    // 移動系
+    MoveUp,         // 移動アップ
+    Charge,         // 移動距離に応じて攻撃ダメージ+
+    HitAndRun,      // 移動時に隣接敵にダメージ
+    Reposition,     // 移動後、射程+1
 
-    // < --- �f�o�t --- >
+    // < --- デバフ --- >
 
-    // �U���n
-    AttackDown,     // �U���n�_�E��
-    Weak,           // �^�_���[�W������
+    // 攻撃系
+    AttackDown,     // 攻撃系ダウン
+    Weak,           // 与ダメージ割合減
 
-    // �h��n
-    DefenseDown,    // �h��̓_�E��
-    Frail,          // �u���b�N������
-    Vulnerable,     // �󂯂�_���[�W����
+    // 防御系
+    DefenseDown,    // 防御力ダウン
+    Frail,          // ブロック割合減
+    Vulnerable,     // 受けるダメージ増加
 
-    // �ړ��n
-    Root,           // �ړ��s��
-    Slow,           // �ړ���������
-    Burn,           // �ړ����邽�у_���[�W
+    // 移動系
+    Root,           // 移動不可
+    Slow,           // 移動距離減少
+    Burn,           // 移動するたびダメージ
 
-    // ��
-    Poison,         // ���^�[���_���[�W�A�X�^�b�N��
+    // 毒
+    Poison,         // 毎ターンダメージ、スタック制
 
-    AttackUpTurn,   // ���̃^�[���݂̂̍U��UP�i�P�vAttackUp�ƕ����j
-    AttackGrowth,   // ���^�[���J�n���A�U���͂��㏸�i�����j
-    Frenzy,         // �����F�^�_��+value�^��_��+50%�^�ړ�-1
+    AttackUpTurn,   // このターンのみの攻撃UP（恒久AttackUpと分離）
+    AttackGrowth,   // 毎ターン開始時、攻撃力が上昇（成長）
+    Frenzy,         // 狂乱：与ダメ+value／被ダメ+50%／移動-1
 
-    NoxiousFumes,   // ���^�[���J�n���A�S�G�ɓ�
-    ToxicRhythm,    // �ł̔����񐔒ǉ�
+    NoxiousFumes,   // 毎ターン開始時、全敵に毒
+    ToxicRhythm,    // 毒の発動回数追加
 
-    MoveLock,       // �ړ��s��
-    Riposte,        // ����
+    MoveLock,       // 移動不可
+    Riposte,        // 反射
 
-    KnifePower,     // �i�C�t����
-    KnifeThrow,     // �i�C�t����
-    CardBlock,      // �J�[�h�g�����тɃu���b�N
-    KnifeGen,       // �����i�C�t����
+    KnifePower,     // ナイフ強化
+    KnifeThrow,     // ナイフ投げ
+    CardBlock,      // カード使うたびにブロック
+    KnifeGen,       // 自動ナイフ生成
 
-    LastStand,      // HP1/2�ōU���A�b�v
-    DeepStand,      // HP1/4�ōU���A�b�v
-    EmberTrail,     // �ړ������ʂ蓹�ɉ��n�U�[�h���c��
-    DrawPerTurn,    // ���^�[���J�n���A�ǉ��ŃJ�[�h������
-    Invincible,     // ���G�F�_���[�W���S�����i3�w�{�X�j
-    HeadWeak,       // ���͎�_�F���ɍU����2�{�i�\���p�j
-    HolyGround,     // ���n�̉���F�U��+value�i�����Ă���}�X�̐M���疈�t���[���t���O���j
-    Sanctuary,      // ����̉���F�󂯂�_���[�W�����i����j
-    GuardianVow,    // ���̐����F�^�[���I�����A���n�ɗ����Ă���΃u���b�N+value
-    Cathedral,      // �吹���F�^�[���J�n���A���n�ɗ����Ă���Ύ���8�}�X�ɐM��+value
-    Molt,           // �E��܂ŁF�J�[�h�̍U���ł��� value �_���[�W�i�I���`�j
-    Mire,           // ���F�ړ�����-value�i���̏�ɂ���ԁj
-    Immovable,      // �ړ��s�F�����o���E�����񂹂œ����Ȃ��i�\���p�E�i���j
-    TrapPower,      // 㩏p�F㩂̃_���[�W+value�i㩐E�l�̐S���j
-    HalfCarry,      // �c�S�F�^�[���̎n�߂Ƀu���b�N�𔼕������z��
-    StandFirm,      // �s�ޓ]�F�^�[���̏I���ɁA�ׂ̓G�S���Ɏc�����u���b�N��value%�_���[�W
-    BloodThirst,    // ���̊��]�F�G��|������HP+value
-    Berserker,      // ����m�F�J�[�h�Ŏ������邽�сA���̃^�[���̍U��+value
-    BloodFlash,     // ���̑M���F�J�[�h�Ŏ������邽�сAvalue������
-    BurnStrike,     // �F�S�F�J�[�h��R�₷���сA�����_���ȓG�� value �_���[�W
-    BurnGuard,      // �c��΂̏��F�J�[�h��R�₷���сA�u���b�N+value
+    LastStand,      // HP1/2で攻撃アップ
+    DeepStand,      // HP1/4で攻撃アップ
+    EmberTrail,     // 移動した通り道に炎ハザードを残す
+    DrawPerTurn,    // 毎ターン開始時、追加でカードを引く
+    Invincible,     // 無敵：ダメージ完全無効（3層ボス）
+    HeadWeak,       // 頭は弱点：頭に攻撃で2倍（表示用）
+    HolyGround,     // 聖地の加護：攻撃+value（立っているマスの信仰から毎フレーム付け外し）
+    Sanctuary,      // 聖域の加護：受けるダメージ半分（同上）
+    GuardianVow,    // 守護の誓い：ターン終了時、聖地に立っていればブロック+value
+    Cathedral,      // 大聖堂：ターン開始時、聖地に立っていれば周り8マスに信仰+value
+    Molt,           // 脱皮まで：カードの攻撃であと value ダメージ（オロチ）
+    Mire,           // 沼：移動距離-value（沼の上にいる間）
+    Immovable,      // 移動不可：押し出し・引き寄せで動かない（表示用・永続）
+    TrapPower,      // 罠術：罠のダメージ+value（罠職人の心得）
+    HalfCarry,      // 残心：ターンの始めにブロックを半分持ち越す
+    StandFirm,      // 不退転：ターンの終わりに、隣の敵全員に残ったブロックのvalue%ダメージ
+    BloodThirst,    // 血の渇望：敵を倒すたびHP+value
+    Berserker,      // 狂戦士：カードで自傷するたび、このターンの攻撃+value
+    BloodFlash,     // 血の閃き：カードで自傷するたび、value枚引く
+    BurnStrike,     // 炉心：カードを燃やすたび、ランダムな敵に value ダメージ
+    BurnGuard,      // 残り火の盾：カードを燃やすたび、ブロック+value
 };
 
-// �f�o�t���i�c��^�[���̌��鎞�𕪂���F�f�o�t��������̃^�[���̏I���A�o�t��������̃^�[���̎n�߁j
+// デバフか（残りターンの減る時を分ける：デバフ＝持ち主のターンの終わり、バフ＝持ち主のターンの始め）
 inline bool IsDebuff(BuffType t)
 {
     switch (t)

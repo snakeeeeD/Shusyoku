@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,16 +15,16 @@
 #include <queue>
 #include <map>
 
-// M‹Â‚ÌƒXƒLƒ‹i‚ŞER”»EŠïÕEò‰»j
+// ä¿¡ä»°ã®ã‚¹ã‚­ãƒ«ï¼ˆåˆ»ã‚€ãƒ»å¯©åˆ¤ãƒ»å¥‡è·¡ãƒ»æµ„åŒ–ï¼‰
 
-// ‚ŞFË’ö0‚È‚ç©•ª‚Ìƒ}ƒXAË’ö‚ª‚ ‚ê‚Î‘I‚ñ‚¾ƒ}ƒX
+// åˆ»ã‚€ï¼šå°„ç¨‹0ãªã‚‰è‡ªåˆ†ã®ãƒã‚¹ã€å°„ç¨‹ãŒã‚ã‚Œã°é¸ã‚“ã ãƒã‚¹
 void CardExecutor::Play::SkillEngrave()
 {
     if (data.range > 0) Faith::Engrave(gridMap, targetCol, targetRow, data.mainEffect.value);
     else                Faith::Engrave(gridMap, playerCol, playerRow, data.mainEffect.value);
 }
 
-// ”ÍˆÍi‚Æ‘«Œ³j‚É‚Ş
+// ç¯„å›²ï¼ˆã¨è¶³å…ƒï¼‰ã«åˆ»ã‚€
 void CardExecutor::Play::SkillEngraveArea()
 {
     for (int r = 0; r < gridMap->GetRows(); r++)
@@ -34,7 +34,7 @@ void CardExecutor::Play::SkillEngraveArea()
                 Faith::Engrave(gridMap, c, r, data.mainEffect.value);
 }
 
-// R”»F¹’n‚É—§‚Â“G‚·‚×‚Ä‚É M‹Â~value
+// å¯©åˆ¤ï¼šè–åœ°ã«ç«‹ã¤æ•µã™ã¹ã¦ã« ä¿¡ä»°Ã—value
 void CardExecutor::Play::SkillJudgement()
 {
     for (auto en : enemies)
@@ -49,7 +49,7 @@ void CardExecutor::Play::SkillJudgement()
     }
 }
 
-// ŠïÕF©•ª‚Ìƒ}ƒX‚ÌM‹Â‚ğ‘S‚Ä•¥‚¢A”ÍˆÍ‚Ì“G‚É •¥‚Á‚½M‹Â~value
+// å¥‡è·¡ï¼šè‡ªåˆ†ã®ãƒã‚¹ã®ä¿¡ä»°ã‚’å…¨ã¦æ‰•ã„ã€ç¯„å›²ã®æ•µã« æ‰•ã£ãŸä¿¡ä»°Ã—value
 void CardExecutor::Play::SkillMiracle()
 {
     int paid = Faith::At(gridMap, playerCol, playerRow);
@@ -61,7 +61,7 @@ void CardExecutor::Play::SkillMiracle()
     }
 }
 
-// ò‰»FM‹Â‚ğ•¥‚Á‚ÄAèD‚Ìô‚¢‚ğ”pŠüi”pŠü‚»‚Ì‚à‚Ì‚ÍƒV[ƒ“‘¤j
+// æµ„åŒ–ï¼šä¿¡ä»°ã‚’æ‰•ã£ã¦ã€æ‰‹æœ­ã®å‘ªã„ã‚’å»ƒæ£„ï¼ˆå»ƒæ£„ãã®ã‚‚ã®ã¯ã‚·ãƒ¼ãƒ³å´ï¼‰
 void CardExecutor::Play::SkillPurify()
 {
     gridMap->GetCell(playerCol, playerRow).faith -= data.mainEffect.value;

@@ -1,42 +1,42 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ’n–Ê‚ÉL‚ª‚é—ÖiÕŒ‚”gj‚Ìí—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "parts" ‚Ì "type": "ring"j
+// åœ°é¢ã«åºƒãŒã‚‹è¼ªï¼ˆè¡æ’ƒæ³¢ï¼‰ã®ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "parts" ã® "type": "ring"ï¼‰
 struct GroundRingDef : EffectPartDef
 {
-    std::string texture = "fx_ring";   // —Ö‚Ì‰æ‘œitextures.json ‚ÌƒL[j
-    float life = 0.35f;                // L‚ª‚Á‚ÄÁ‚¦‚é‚Ü‚Å‚Ì•b”
-    float sizeStart = 0.3f;            // Å‰‚Ì’¼Œaiƒ[ƒ‹ƒhB1ƒ}ƒX1.1j
-    float sizeEnd = 2.4f;              // ÅŒã‚Ì’¼Œa
-    float ease = 3.0f;                 // L‚ª‚è•û‚Ì¨‚¢i‘å‚«‚¢‚Ù‚ÇÅ‰‚Éˆê‹C‚ÉL‚ª‚èAŒã‚Í‚ä‚Á‚­‚èj
+    std::string texture = "fx_ring";   // è¼ªã®ç”»åƒï¼ˆtextures.json ã®ã‚­ãƒ¼ï¼‰
+    float life = 0.35f;                // åºƒãŒã£ã¦æ¶ˆãˆã‚‹ã¾ã§ã®ç§’æ•°
+    float sizeStart = 0.3f;            // æœ€åˆã®ç›´å¾„ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ã€‚1ãƒã‚¹ï¼1.1ï¼‰
+    float sizeEnd = 2.4f;              // æœ€å¾Œã®ç›´å¾„
+    float ease = 3.0f;                 // åºƒãŒã‚Šæ–¹ã®å‹¢ã„ï¼ˆå¤§ãã„ã»ã©æœ€åˆã«ä¸€æ°—ã«åºƒãŒã‚Šã€å¾Œã¯ã‚†ã£ãã‚Šï¼‰
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    float delay = 0.0f;                // ‚±‚Ì—Ö‚¾‚¯‚Ì’x‰„i—Ö‚ğd‚Ë‚é‚Æ‚«—pj
-    float y = 0.02f;                   // ’n–Ê‚©‚ç‚Ì‚‚³
-    bool additive = true;              // ‰ÁZ‡¬‚ÅŒõ‚ç‚¹‚éi“y‚Ú‚±‚è‚Ì‚æ‚¤‚È—Ö‚Í falsej
-    float spin = 0.0f;                 // ‰ñ‚é‘¬‚³i“x/•bjB‰ñ‚èn‚ß‚Í Play ‚Ì roti‚È‚¬•¥‚¢‚ÌŒÊ‚È‚ÇB0‰ñ‚³‚È‚¢j
-    float fadeFrom = 0.0f;             // õ–½‚Ì‚Ç‚±‚©‚ç”–‚­‚È‚èn‚ß‚é‚©i0`1B0Å‰‚©‚ç­‚µ‚¸‚Â¡‚Ü‚Å’Ê‚èj
+    float delay = 0.0f;                // ã“ã®è¼ªã ã‘ã®é…å»¶ï¼ˆè¼ªã‚’é‡ã­ã‚‹ã¨ãç”¨ï¼‰
+    float y = 0.02f;                   // åœ°é¢ã‹ã‚‰ã®é«˜ã•
+    bool additive = true;              // åŠ ç®—åˆæˆã§å…‰ã‚‰ã›ã‚‹ï¼ˆåœŸã¼ã“ã‚Šã®ã‚ˆã†ãªè¼ªã¯ falseï¼‰
+    float spin = 0.0f;                 // å›ã‚‹é€Ÿã•ï¼ˆåº¦/ç§’ï¼‰ã€‚å›ã‚Šå§‹ã‚ã¯ Play ã® rotï¼ˆãªãæ‰•ã„ã®å¼§ãªã©ã€‚0ï¼å›ã•ãªã„ï¼‰
+    float fadeFrom = 0.0f;             // å¯¿å‘½ã®ã©ã“ã‹ã‚‰è–„ããªã‚Šå§‹ã‚ã‚‹ã‹ï¼ˆ0ï½1ã€‚0ï¼æœ€åˆã‹ã‚‰å°‘ã—ãšã¤ï¼ä»Šã¾ã§é€šã‚Šï¼‰
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚é—Ö1‚ÂB’n–Ê‚ÉQ‚©‚¹‚½”Â‚ğAŠÔ‚Æ‚Æ‚à‚É‘å‚«‚­E”–‚­‚·‚é
+// å‡ºã¦ã„ã‚‹è¼ª1ã¤ã€‚åœ°é¢ã«å¯ã‹ã›ãŸæ¿ã‚’ã€æ™‚é–“ã¨ã¨ã‚‚ã«å¤§ãããƒ»è–„ãã™ã‚‹
 class GroundRing : public EffectPart
 {
 public:
     GroundRing(const GroundRingDef& def, const SpawnAt& at);
     void Update(float dt) override { m_elapsed += dt; }
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ’n–Ê‚Ì‡”Ô‚Å‚¾‚¯•`‚­iƒLƒƒƒ‰‚Ì‰º‚ÉŒ©‚¹‚éj
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // åœ°é¢ã®é †ç•ªã§ã ã‘æãï¼ˆã‚­ãƒ£ãƒ©ã®ä¸‹ã«è¦‹ã›ã‚‹ï¼‰
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    const GroundRingDef& m_def;          // ‘å‚«‚³Eõ–½‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    const GroundRingDef& m_def;          // å¤§ãã•ãƒ»å¯¿å‘½ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     float m_x = 0.0f, m_z = 0.0f;
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
-    float m_scale = 1.0f;                // ŒÄ‚ñ‚¾‘¤‚Ì‘å‚«‚³‚Ì”{—¦i’¼Œa‚ÉŠ|‚¯‚éj
-    float m_rot = 0.0f;                  // ‰ñ‚èn‚ß‚ÌŠp“xiƒ‰ƒWƒAƒ“BPlay ‚Ì rotj
-    float m_elapsed = 0.0f;              // ƒ}ƒCƒiƒX‚ÌŠÔ‚Í‘Ò‚¿i’x‰„j
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
+    float m_scale = 1.0f;                // å‘¼ã‚“ã å´ã®å¤§ãã•ã®å€ç‡ï¼ˆç›´å¾„ã«æ›ã‘ã‚‹ï¼‰
+    float m_rot = 0.0f;                  // å›ã‚Šå§‹ã‚ã®è§’åº¦ï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ã€‚Play ã® rotï¼‰
+    float m_elapsed = 0.0f;              // ãƒã‚¤ãƒŠã‚¹ã®é–“ã¯å¾…ã¡ï¼ˆé…å»¶ï¼‰
 };

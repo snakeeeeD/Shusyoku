@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,9 +15,9 @@
 #include <queue>
 #include <map>
 
-// ƒJ[ƒh‚Ì‰‰o
+// ã‚«ãƒ¼ãƒ‰ã®æ¼”å‡º
 
-// ƒJ[ƒh‚Ì‰‰oi‰ñ“]Ø‚èEîE‘S‘Ì‚Ì”š”­Eè¦ÎE’P”­‚Í“GŠñ‚è‚É“–‚½‚é”‚¾‚¯j
+// ã‚«ãƒ¼ãƒ‰ã®æ¼”å‡ºï¼ˆå›è»¢åˆ‡ã‚Šãƒ»æ‰‡ãƒ»å…¨ä½“ã®çˆ†ç™ºãƒ»éš•çŸ³ãƒ»å˜ç™ºã¯æ•µå¯„ã‚Šã«å½“ãŸã‚‹æ•°ã ã‘ï¼‰
 void CardExecutor::Play::PlayCardVfx()
 {
     XMFLOAT4 vcol(data.vfxColor[0], data.vfxColor[1], data.vfxColor[2], data.vfxColor[3]);
@@ -25,7 +25,7 @@ void CardExecutor::Play::PlayCardVfx()
     {
         if (fx.empty()) continue;
 
-        if (fx == "slash_spin")   // ‰ñ“]Ø‚èF’n–Ê‚ÌaŒ‚‚ÌŒÊ‚ªü‚è‚ğ1üi“G‚Ì‚È‚¬•¥‚¢‚Æ“¯‚¶j{ü‚è‚ÉaŒ‚‚ğ6‚ÂA­‚µ‚¸‚Â‚¸‚ç‚µ‚Ä
+        if (fx == "slash_spin")   // å›è»¢åˆ‡ã‚Šï¼šåœ°é¢ã®æ–¬æ’ƒã®å¼§ãŒå‘¨ã‚Šã‚’1å‘¨ï¼ˆæ•µã®ãªãæ‰•ã„ã¨åŒã˜ï¼‰ï¼‹å‘¨ã‚Šã«æ–¬æ’ƒã‚’6ã¤ã€å°‘ã—ãšã¤ãšã‚‰ã—ã¦
         {
             float px = (playerCol - gridMap->GetCols() / 2.0f) * 1.1f;
             float pz = (playerRow - gridMap->GetRows() / 2.0f) * 1.1f;
@@ -57,7 +57,7 @@ void CardExecutor::Play::PlayCardVfx()
         {
             float halfX = gridMap->GetCols() * 1.1f * 0.5f;
             float halfZ = gridMap->GetRows() * 1.1f * 0.5f;
-            const int N = 24;                       // ”š”­‚Ì”
+            const int N = 24;                       // çˆ†ç™ºã®æ•°
             for (int i = 0; i < N; i++)
             {
                 float x = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfX;
@@ -70,16 +70,16 @@ void CardExecutor::Play::PlayCardVfx()
         {
             float halfX = gridMap->GetCols() * 1.1f * 0.5f;
             float halfZ = gridMap->GetRows() * 1.1f * 0.5f;
-            const int N = 24;                       // ~‚ç‚¹‚éè¦Î‚Ì”
+            const int N = 24;                       // é™ã‚‰ã›ã‚‹éš•çŸ³ã®æ•°
             for (int i = 0; i < N; i++)
             {
                 float x = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfX;
                 float z = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfZ;
-                float delay = (float)rand() / RAND_MAX * 0.9f;   // ƒoƒ‰‚¯‚Ä~‚é
+                float delay = (float)rand() / RAND_MAX * 0.9f;   // ãƒãƒ©ã‘ã¦é™ã‚‹
                 EffectManager::Play("meteor_strike", x, 0.5f, z, 0.0f, delay, vcol);
             }
         }
-        else   // ’P”­i“GŠñ‚è{‘½’i{ˆÊ’uƒ‰ƒ“ƒ_ƒ€j
+        else   // å˜ç™ºï¼ˆæ•µå¯„ã‚Šï¼‹å¤šæ®µï¼‹ä½ç½®ãƒ©ãƒ³ãƒ€ãƒ ï¼‰
         {
             float vx = (targetCol - gridMap->GetCols() / 2.0f) * 1.1f;
             float vz = (targetRow - gridMap->GetRows() / 2.0f) * 1.1f;

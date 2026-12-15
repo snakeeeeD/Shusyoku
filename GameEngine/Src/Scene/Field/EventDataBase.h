@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "EventData.h"
 #include <unordered_map>
 #include <unordered_set>  
@@ -8,9 +8,9 @@
 class EventDataBase {
 public:
     static void Load(const std::string& path);
-    static void Reload(const std::string& path);   // ‘S•”Á‚µ‚Ä‚©‚ç“Ç‚İ’¼‚·iƒGƒfƒBƒ^‚Ì•Û‘¶Œãj
+    static void Reload(const std::string& path);   // å…¨éƒ¨æ¶ˆã—ã¦ã‹ã‚‰èª­ã¿ç›´ã™ï¼ˆã‚¨ãƒ‡ã‚£ã‚¿ã®ä¿å­˜å¾Œï¼‰
     static const EventDef* Get(const std::string& id);
-    static EventDef Roll(const std::string& id);   // o‚·‘I‘ğˆ‚ğŒˆ‚ß‚½Ê‚µislots ‚ª–³‚¯‚ê‚ÎŒ³‚Ì‚Ü‚Üj
+    static EventDef Roll(const std::string& id);   // å‡ºã™é¸æŠè‚¢ã‚’æ±ºã‚ãŸå†™ã—ï¼ˆslots ãŒç„¡ã‘ã‚Œã°å…ƒã®ã¾ã¾ï¼‰
     static std::string RandomId(int layer = 0);
     static std::vector<std::string> AllIds();
 private:

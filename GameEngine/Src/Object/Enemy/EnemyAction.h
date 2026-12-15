@@ -1,84 +1,84 @@
-#pragma once
+ï»¿#pragma once
 #include "CardType.h"
 #include <string>
 #include <vector>
 
-// Œø‰Ê‚ğ“–‚Ä‚é‚½‚ß‚ÌˆÚ“®iŒø‰Ê‚Ì"‘O"‚É‹N‚«‚é^—\‚ÌŠëŒ¯”ÍˆÍ‚ÉŠÜ‚Şj
+// åŠ¹æœã‚’å½“ã¦ã‚‹ãŸã‚ã®ç§»å‹•ï¼ˆåŠ¹æœã®"å‰"ã«èµ·ãã‚‹ï¼äºˆå‘Šã®å±é™ºç¯„å›²ã«å«ã‚€ï¼‰
 enum class ApproachType { None, Toward, Dash, Align };
-// ”ÍˆÍ‚Ì’†S‚ğ‚Ç‚±‚É’u‚­‚©
+// ç¯„å›²ã®ä¸­å¿ƒã‚’ã©ã“ã«ç½®ãã‹
 enum class AnchorType { Self, Player, Fixed };
 
-// ‰½‚ª‹N‚«‚é‚©
+// ä½•ãŒèµ·ãã‚‹ã‹
 enum class EffectKind {
     Damage, Block, Buff, Debuff, MoveToward,
     MoveAway, PullPlayer, KnockbackPlayer, Summon, Hazard, Heal, Coil, AddCard,
-    Lunge, Retract,  // ÖFñ‚ğL‚Î‚µ‚ÄŠš‚İ‚Â‚­^L‚Î‚µ‚½ñ‚ğ–ß‚·
-    Hatch            // —‘F‚»‚Ìê‚Å summonId ‚Ì“G‚É‚È‚éi“|‚µ‚½ˆµ‚¢‚É‚µ‚È‚¢j
+    Lunge, Retract,  // è›‡ï¼šé¦–ã‚’ä¼¸ã°ã—ã¦å™›ã¿ã¤ãï¼ä¼¸ã°ã—ãŸé¦–ã‚’æˆ»ã™
+    Hatch            // åµï¼šãã®å ´ã§ summonId ã®æ•µã«ãªã‚‹ï¼ˆå€’ã—ãŸæ‰±ã„ã«ã—ãªã„ï¼‰
 };
 
-// ’N‚ÉŒø‚­‚©
+// èª°ã«åŠ¹ãã‹
 enum class ApplyTo { Self, Player, Allies };
-enum class WindupAt { Target, Mouth, Line, Self };   // —\”õ“®ì‚Ì‰‰o‚ğo‚·ŠF‘_‚Á‚½Š^Œû^—ñ‚Ì’[‚©‚ç’[‚Ö^“G©g
+enum class WindupAt { Target, Mouth, Line, Self };   // äºˆå‚™å‹•ä½œã®æ¼”å‡ºã‚’å‡ºã™æ‰€ï¼šç‹™ã£ãŸæ‰€ï¼å£ï¼åˆ—ã®ç«¯ã‹ã‚‰ç«¯ã¸ï¼æ•µè‡ªèº«
 
-// ’N‚ğ‘_‚¤‚©
+// èª°ã‚’ç‹™ã†ã‹
 struct TargetSpec
 {
     RangeType rangeType = RangeType::Adjacent;
     int  range = 1;
-    int  minRange = 0;                        // ƒh[ƒiƒci“à‘¤‚Í“–‚½‚ç‚È‚¢j
-    bool unavoidable = false;                 // ˆÊ’u‚ÉŠÖŒW‚È‚­•K’†
+    int  minRange = 0;                        // ãƒ‰ãƒ¼ãƒŠãƒ„ï¼ˆå†…å´ã¯å½“ãŸã‚‰ãªã„ï¼‰
+    bool unavoidable = false;                 // ä½ç½®ã«é–¢ä¿‚ãªãå¿…ä¸­
     ApproachType approach = ApproachType::None;
-    int  moveRange = 1;                       // approach ‚Å“®‚­ƒ}ƒX”
-    AnchorType anchor = AnchorType::Self;   // ”ÍˆÍ‚Ì’†SiSelf=“G’†S/Player=ƒvƒŒƒCƒ„[/Fixed=À•Wj
-    int  anchorCol = 0, anchorRow = 0;      // Fixed—p‚ÌƒOƒŠƒbƒhÀ•W
+    int  moveRange = 1;                       // approach ã§å‹•ããƒã‚¹æ•°
+    AnchorType anchor = AnchorType::Self;   // ç¯„å›²ã®ä¸­å¿ƒï¼ˆSelf=æ•µä¸­å¿ƒ/Player=ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼/Fixed=åº§æ¨™ï¼‰
+    int  anchorCol = 0, anchorRow = 0;      // Fixedç”¨ã®ã‚°ãƒªãƒƒãƒ‰åº§æ¨™
 };
 
 struct Effect
 {
     EffectKind  kind = EffectKind::Damage;
     int         value = 0;
-    std::string buff;                         // Buff/Debuff ‚Åg‚¤
+    std::string buff;                         // Buff/Debuff ã§ä½¿ã†
     int         duration = 0;
-    ApplyTo     applyTo = ApplyTo::Player;    // ƒp[ƒX‚É kind ‚²‚Æ‚ÌŠù’è‚ğ“ü‚ê‚é
-    std::string summonId;   // Summon‚Å¢Š«‚·‚é“GIDivalue‚ª‘Ì”j
-    int hits = 1;   // •¡”‰ñUŒ‚iDamage‚Ìƒqƒbƒg”j
+    ApplyTo     applyTo = ApplyTo::Player;    // ãƒ‘ãƒ¼ã‚¹æ™‚ã« kind ã”ã¨ã®æ—¢å®šã‚’å…¥ã‚Œã‚‹
+    std::string summonId;   // Summonã§å¬å–šã™ã‚‹æ•µIDï¼ˆvalueãŒä½“æ•°ï¼‰
+    int hits = 1;   // è¤‡æ•°å›æ”»æ’ƒï¼ˆDamageã®ãƒ’ãƒƒãƒˆæ•°ï¼‰
 };
 
-// ‚¢‚Â‘I‚Î‚ê‚é‚©is“®‚Ì’†g‚Æ‚Í•ÊƒŒƒCƒ„[j
+// ã„ã¤é¸ã°ã‚Œã‚‹ã‹ï¼ˆè¡Œå‹•ã®ä¸­èº«ã¨ã¯åˆ¥ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼‰
 struct SelectRule
 {
     std::string condition;                    // "" / near / far / hpBelow / turnAbove / turnMultiple / turnExact
     int conditionValue = 0;
     int chance = 100;
-    int maxUses = 0;   // 1í‚Åg‚¦‚é‰ñ”i0=–³§ŒÀj
+    int maxUses = 0;   // 1æˆ¦ã§ä½¿ãˆã‚‹å›æ•°ï¼ˆ0=ç„¡åˆ¶é™ï¼‰
 };
 
 struct EnemyAction
 {
     std::wstring description;
     std::string  vfx;
-    TargetSpec   target;                   // åƒ^[ƒQƒbƒg
-    std::vector<TargetSpec> extraTargets;  // ’Ç‰Á‚Ì”ÍˆÍ
+    TargetSpec   target;                   // ä¸»ã‚¿ãƒ¼ã‚²ãƒƒãƒˆ
+    std::vector<TargetSpec> extraTargets;  // è¿½åŠ ã®ç¯„å›²
     std::vector<Effect> effects;
     SelectRule   select;
-    std::string  windupVfx;               // ’…’e‘O‚É”ò‚Î‚·‰‰o(ƒƒeƒI—‰º)
-    float        windup = 0.0f;           // ’…’e‚Ü‚Å‚Ì•b”i‚±‚ÌŠÔAs“®‚Í•Û—¯j
-    float        windupShake = 0.0f;      // ƒ^ƒiwindupj‚ÌŠÔA“G‚ª‚Ô‚é‚Ô‚ék‚¦‚é•iƒ[ƒ‹ƒhB0k‚¦‚È‚¢B—‘‚Ì›z‰»‚È‚Çj
-    std::string  areaVfx;                 // UŒ‚”ÍˆÍ‚ÌŠeƒ}ƒX‚Éo‚·‰‰oi‹ó‚È‚ç area_burstj
-    std::string  impactVfx;               // ’…’e“_‚Éo‚·‰‰oi“–‚½‚èŠO‚ê‚ÉŠÖ‚í‚ç‚¸j
-    std::string  hitVfx;                  // 1”­“–‚½‚é‚½‚Ñ‚ÉƒvƒŒƒCƒ„[‚ÌŠ‚Éo‚·‰‰oi‘½’i‚Í1”­‚²‚ÆjB“–‚½‚Á‚½‚Í vfx ‚Æ”ÍˆÍ‚Ì‰‰o‚ğo‚³‚È‚¢
-    std::string  selfVfx;                 // s“®‚µ‚½‚É“G©g‚ÌˆÊ’u‚Åo‚·‰‰oiƒoƒtE\‚¦‚È‚ÇB–½’†‚ÉŠÖŒW‚È‚µj
-    std::string  originVfx;               // “G‚ÌŒû‚©‚çUŒ‚‚ÌŒü‚«‚Öo‚·‰‰oiƒuƒŒƒXE“f‚­UŒ‚Bî‚Íî‚ÌŒü‚«A‚Ù‚©‚Í‘_‚Á‚½ƒ}ƒX‚ÌŒü‚«j
-    std::string  aroundVfx;               // ü‚è‘S‘Ì‚ÌUŒ‚‚ÅAÕŒ‚”g‚Ì‘ã‚í‚è‚É1‚Â‚¾‚¯o‚·‰‰oi‚È‚¬•¥‚¢‚È‚ÇB”ÍˆÍ‚Ì‘å‚«‚³‚É‡‚í‚¹‚ÄŠg‘åj
-    std::string  allyVfx;                 // s“®‚µ‚½A©•ª‚©‚ç–¡•û‚Ì1‘Ì‚¸‚Â‚Ö”ò‚Î‚·‰‰oi¶‚ğ‹­‰»‚·‚éBPlayFromj
-    std::string  summonVfx;               // ¢Š«‚µ‚½“G‚ªo‚½ƒ}ƒX‚Éo‚·‰‰oi‘‚©‚È‚¯‚ê‚Î summonj
-    std::string  startVfx;                // s“®‚ªn‚Ü‚Á‚½uŠÔ‚ÉA“G‚ÌˆÊ’u‚Åo‚·‰‰oi—\”õ“®ì‚æ‚è‘OB™ôšK‚È‚Çj
-    float        startLead = 0.0f;        // startVfx ‚ğo‚µ‚Ä‚©‚çs“®‚Ü‚Å‚É‘Ò‚Â•b”i0‚·‚®s“®j
-    std::string  missVfx;                 // UŒ‚‚ªŠO‚ê‚½‚¾‚¯A“G‚ÌˆÊ’u‚Åo‚·‰‰oi‰÷‚µ‚ª‚é™ôšK‚È‚Çj
-    WindupAt     windupAt = WindupAt::Target;   // "windupAt": "mouth" / "line" / "self"i‘‚©‚È‚¯‚ê‚Î‘_‚Á‚½Šj
-    float        waveTime = 0.0f;         // aroundVfx ‚Ì”g‚ª”ÍˆÍ‚ÌŠO‚Ì‰‚Ü‚Å“Í‚­•b”B0‚æ‚è‘å‚«‚¢‚ÆAƒ_ƒ[ƒW‚Í”g‚ªƒvƒŒƒCƒ„[‚É“Í‚¢‚½‚É“ü‚é
+    std::string  windupVfx;               // ç€å¼¾å‰ã«é£›ã°ã™æ¼”å‡º(ãƒ¡ãƒ†ã‚ªè½ä¸‹)
+    float        windup = 0.0f;           // ç€å¼¾ã¾ã§ã®ç§’æ•°ï¼ˆã“ã®é–“ã€è¡Œå‹•ã¯ä¿ç•™ï¼‰
+    float        windupShake = 0.0f;      // ã‚¿ãƒ¡ï¼ˆwindupï¼‰ã®é–“ã€æ•µãŒã¶ã‚‹ã¶ã‚‹éœ‡ãˆã‚‹å¹…ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ã€‚0ï¼éœ‡ãˆãªã„ã€‚åµã®å­µåŒ–ãªã©ï¼‰
+    std::string  areaVfx;                 // æ”»æ’ƒç¯„å›²ã®å„ãƒã‚¹ã«å‡ºã™æ¼”å‡ºï¼ˆç©ºãªã‚‰ area_burstï¼‰
+    std::string  impactVfx;               // ç€å¼¾ç‚¹ã«å‡ºã™æ¼”å‡ºï¼ˆå½“ãŸã‚Šå¤–ã‚Œã«é–¢ã‚ã‚‰ãšï¼‰
+    std::string  hitVfx;                  // 1ç™ºå½“ãŸã‚‹ãŸã³ã«ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ‰€ã«å‡ºã™æ¼”å‡ºï¼ˆå¤šæ®µã¯1ç™ºã”ã¨ï¼‰ã€‚å½“ãŸã£ãŸæ™‚ã¯ vfx ã¨ç¯„å›²ã®æ¼”å‡ºã‚’å‡ºã•ãªã„
+    std::string  selfVfx;                 // è¡Œå‹•ã—ãŸæ™‚ã«æ•µè‡ªèº«ã®ä½ç½®ã§å‡ºã™æ¼”å‡ºï¼ˆãƒãƒ•ãƒ»æ§‹ãˆãªã©ã€‚å‘½ä¸­ã«é–¢ä¿‚ãªã—ï¼‰
+    std::string  originVfx;               // æ•µã®å£ã‹ã‚‰æ”»æ’ƒã®å‘ãã¸å‡ºã™æ¼”å‡ºï¼ˆãƒ–ãƒ¬ã‚¹ãƒ»åãæ”»æ’ƒã€‚æ‰‡ã¯æ‰‡ã®å‘ãã€ã»ã‹ã¯ç‹™ã£ãŸãƒã‚¹ã®å‘ãï¼‰
+    std::string  aroundVfx;               // å‘¨ã‚Šå…¨ä½“ã®æ”»æ’ƒã§ã€è¡æ’ƒæ³¢ã®ä»£ã‚ã‚Šã«1ã¤ã ã‘å‡ºã™æ¼”å‡ºï¼ˆãªãæ‰•ã„ãªã©ã€‚ç¯„å›²ã®å¤§ãã•ã«åˆã‚ã›ã¦æ‹¡å¤§ï¼‰
+    std::string  allyVfx;                 // è¡Œå‹•ã—ãŸæ™‚ã€è‡ªåˆ†ã‹ã‚‰å‘³æ–¹ã®1ä½“ãšã¤ã¸é£›ã°ã™æ¼”å‡ºï¼ˆæ¥”ã‚’å¼·åŒ–ã™ã‚‹ã€‚PlayFromï¼‰
+    std::string  summonVfx;               // å¬å–šã—ãŸæ•µãŒå‡ºãŸãƒã‚¹ã«å‡ºã™æ¼”å‡ºï¼ˆæ›¸ã‹ãªã‘ã‚Œã° summonï¼‰
+    std::string  startVfx;                // è¡Œå‹•ãŒå§‹ã¾ã£ãŸç¬é–“ã«ã€æ•µã®ä½ç½®ã§å‡ºã™æ¼”å‡ºï¼ˆäºˆå‚™å‹•ä½œã‚ˆã‚Šå‰ã€‚å’†å“®ãªã©ï¼‰
+    float        startLead = 0.0f;        // startVfx ã‚’å‡ºã—ã¦ã‹ã‚‰è¡Œå‹•ã¾ã§ã«å¾…ã¤ç§’æ•°ï¼ˆ0ï¼ã™ãè¡Œå‹•ï¼‰
+    std::string  missVfx;                 // æ”»æ’ƒãŒå¤–ã‚ŒãŸæ™‚ã ã‘ã€æ•µã®ä½ç½®ã§å‡ºã™æ¼”å‡ºï¼ˆæ‚”ã—ãŒã‚‹å’†å“®ãªã©ï¼‰
+    WindupAt     windupAt = WindupAt::Target;   // "windupAt": "mouth" / "line" / "self"ï¼ˆæ›¸ã‹ãªã‘ã‚Œã°ç‹™ã£ãŸæ‰€ï¼‰
+    float        waveTime = 0.0f;         // aroundVfx ã®æ³¢ãŒç¯„å›²ã®å¤–ã®ç¸ã¾ã§å±Šãç§’æ•°ã€‚0ã‚ˆã‚Šå¤§ãã„ã¨ã€ãƒ€ãƒ¡ãƒ¼ã‚¸ã¯æ³¢ãŒãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«å±Šã„ãŸæ™‚ã«å…¥ã‚‹
 
-    // ‚±‚ÌŒø‰Ê‚ğ‚Á‚Ä‚¢‚é‚©iˆø‚«Šñ‚¹‚Ìs“®‚©A‚È‚Ç‚ğ’²‚×‚éj
+    // ã“ã®åŠ¹æœã‚’æŒã£ã¦ã„ã‚‹ã‹ï¼ˆå¼•ãå¯„ã›ã®è¡Œå‹•ã‹ã€ãªã©ã‚’èª¿ã¹ã‚‹ï¼‰
     bool HasEffect(EffectKind k) const
     {
         for (auto& e : effects) if (e.kind == k) return true;

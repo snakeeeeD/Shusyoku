@@ -1,4 +1,4 @@
-#include "ShockWall.h"
+ï»¿#include "ShockWall.h"
 #include "EffectManager.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
@@ -7,15 +7,15 @@
 
 namespace
 {
-    const float BASE_Y = 0.02f;   // ª‚à‚Æ‚ğ’n–Ê‚©‚ç­‚µ•‚‚©‚¹‚éi’n–Ê‚Æ‚¿‚ç‚Â‚©‚È‚¢‚æ‚¤‚Éj
+    const float BASE_Y = 0.02f;   // æ ¹ã‚‚ã¨ã‚’åœ°é¢ã‹ã‚‰å°‘ã—æµ®ã‹ã›ã‚‹ï¼ˆåœ°é¢ã¨ã¡ã‚‰ã¤ã‹ãªã„ã‚ˆã†ã«ï¼‰
 }
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "wall"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "wall"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> ShockWallDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<ShockWallDef>();
     d->texture = j.value("texture", d->texture);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->radiusStart = j.value("radiusStart", d->radiusStart);
     d->radiusEnd = j.value("radiusEnd", d->radiusEnd);
     d->height = j.value("height", d->height);
@@ -41,23 +41,23 @@ std::unique_ptr<EffectPart> ShockWallDef::Spawn(const SpawnAt& at) const
     return std::make_unique<ShockWall>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 ShockWall::ShockWall(const ShockWallDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
-    m_x = at.x; m_z = at.z;   // ‚‚³‚Íg‚í‚¸Ao‚µ‚½Š‚Ì^‰º‚Ì’n–Ê‚©‚ç—§‚Ä‚é
+    m_x = at.x; m_z = at.z;   // é«˜ã•ã¯ä½¿ã‚ãšã€å‡ºã—ãŸæ‰€ã®çœŸä¸‹ã®åœ°é¢ã‹ã‚‰ç«‹ã¦ã‚‹
     m_color = XMFLOAT4(def.color.x * at.tint.x, def.color.y * at.tint.y, def.color.z * at.tint.z, def.color.w * at.tint.w);
     m_scale = at.scale;
 }
 
 void ShockWall::Shape(float t, float& radius, float& height) const
 {
-    float grow = 1.0f - powf(1.0f - t, m_def.ease);   // Å‰‚Éˆê‹C‚ÉL‚ª‚Á‚ÄA‚¾‚ñ‚¾‚ñ‚ä‚Á‚­‚èi—Ö‚Æ“¯‚¶ƒC[ƒYƒAƒEƒgj
+    float grow = 1.0f - powf(1.0f - t, m_def.ease);   // æœ€åˆã«ä¸€æ°—ã«åºƒãŒã£ã¦ã€ã ã‚“ã ã‚“ã‚†ã£ãã‚Šï¼ˆè¼ªã¨åŒã˜ã‚¤ãƒ¼ã‚ºã‚¢ã‚¦ãƒˆï¼‰
     radius = (m_def.radiusStart + (m_def.radiusEnd - m_def.radiusStart) * grow) * m_scale;
     height = m_def.height * grow;
 }
 
-// ---------- “®‚©‚· ----------
+// ---------- å‹•ã‹ã™ ----------
 void ShockWall::Update(float dt)
 {
     m_elapsed += dt;
@@ -74,44 +74,44 @@ void ShockWall::Break()
     float radius, height;
     Shape((std::min)(m_elapsed / m_def.life, 1.0f), radius, height);
     float y = height * m_def.breakHeight;
-    float r = radius + m_def.slant * y;                 // ŒX‚¢‚Ä‚¢‚é‚Ì‚ÅA‚‚¢Š‚Ù‚ÇŠO
-    int count = (std::max)(1, (int)(m_def.breakCount * m_scale + 0.5f));   // ‘å‚«‚¢•Ç‚Ù‚Ç‰‚ª’·‚¢‚Ì‚ÅA”j•Ğ‚ğ‘‚â‚·
+    float r = radius + m_def.slant * y;                 // å‚¾ã„ã¦ã„ã‚‹ã®ã§ã€é«˜ã„æ‰€ã»ã©å¤–
+    int count = (std::max)(1, (int)(m_def.breakCount * m_scale + 0.5f));   // å¤§ãã„å£ã»ã©ç¸ãŒé•·ã„ã®ã§ã€ç ´ç‰‡ã‚’å¢—ã‚„ã™
     for (int k = 0; k < count; k++)
     {
         float a = XM_2PI * k / count + m_def.spin * m_elapsed;
         float ca = cosf(a), sa = sinf(a);
-        // ŠOŒü‚«‚Éo‚·B—±‚Ì "forward" ‚Íisin rot, 0, cos rotj‚ÌŒü‚«‚Ö”ò‚Ô‚Ì‚ÅA‚»‚ÌŒü‚«‚ªŠOicos a, 0, sin aj‚É‚È‚é rot ‚ğ“n‚·
+        // å¤–å‘ãã«å‡ºã™ã€‚ç²’ã® "forward" ã¯ï¼ˆsin rot, 0, cos rotï¼‰ã®å‘ãã¸é£›ã¶ã®ã§ã€ãã®å‘ããŒå¤–ï¼ˆcos a, 0, sin aï¼‰ã«ãªã‚‹ rot ã‚’æ¸¡ã™
         EffectManager::Play(m_def.breakFx, m_x + ca * r, BASE_Y + y, m_z + sa * r, atan2f(ca, sa));
     }
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void ShockWall::Draw(Renderer3D* r, EffectLayer layer)
 {
-    if (layer != EffectLayer::Ground && layer != EffectLayer::Overlay) return;   // ’n–Êi‰œ”¼•ªj‚Æãiè‘O”¼•ªj‚Å‚¾‚¯•`‚­
-    float t = (std::min)(m_elapsed / m_def.life, 1.0f);   // õ–½‚Ìi‚İ‹ï‡i0¨1j
+    if (layer != EffectLayer::Ground && layer != EffectLayer::Overlay) return;   // åœ°é¢ï¼ˆå¥¥åŠåˆ†ï¼‰ã¨ä¸Šï¼ˆæ‰‹å‰åŠåˆ†ï¼‰ã§ã ã‘æã
+    float t = (std::min)(m_elapsed / m_def.life, 1.0f);   // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
     float radius, height;
     Shape(t, radius, height);
     float fade = (t < m_def.breakAt) ? 1.0f
-        : 1.0f - (t - m_def.breakAt) / (std::max)(1.0f - m_def.breakAt, 0.01f);   // Š„‚ê‚½Œã‚Í‹}‚É”–‚­‚È‚é
+        : 1.0f - (t - m_def.breakAt) / (std::max)(1.0f - m_def.breakAt, 0.01f);   // å‰²ã‚ŒãŸå¾Œã¯æ€¥ã«è–„ããªã‚‹
     XMFLOAT4 c = m_color;
     c.w *= fade;
-    float top = radius + m_def.slant * height;          // ã‚Ì‰‚Ì”¼ŒaiŠO‚ÖŒX‚¯‚éj
+    float top = radius + m_def.slant * height;          // ä¸Šã®ç¸ã®åŠå¾„ï¼ˆå¤–ã¸å‚¾ã‘ã‚‹ï¼‰
     float spin = m_def.spin * m_elapsed;
     int n = m_def.segments;
 
-    // ƒJƒƒ‰‚Ì‘¤‚Ì”¼•ªè‘OB‰œ‚Í’n–Ê‚Ì‡”Ô‚Å•`‚¢‚ÄƒLƒƒƒ‰‚É‰B‚µAè‘O‚Íã‚Ì‡”Ô‚Å•`‚¢‚ÄƒLƒƒƒ‰‚Ì‘O‚Éo‚·
+    // ã‚«ãƒ¡ãƒ©ã®å´ã®åŠåˆ†ï¼æ‰‹å‰ã€‚å¥¥ã¯åœ°é¢ã®é †ç•ªã§æã„ã¦ã‚­ãƒ£ãƒ©ã«éš ã—ã€æ‰‹å‰ã¯ä¸Šã®é †ç•ªã§æã„ã¦ã‚­ãƒ£ãƒ©ã®å‰ã«å‡ºã™
     XMFLOAT3 eye;
-    XMStoreFloat3(&eye, XMMatrixInverse(nullptr, r->GetViewMatrix()).r[3]);   // ƒJƒƒ‰‚ÌˆÊ’u
-    float toCamX = eye.x - m_x, toCamZ = eye.z - m_z;                         // ’†S‚©‚çƒJƒƒ‰‚Ö‚ÌŒü‚«i…•½j
+    XMStoreFloat3(&eye, XMMatrixInverse(nullptr, r->GetViewMatrix()).r[3]);   // ã‚«ãƒ¡ãƒ©ã®ä½ç½®
+    float toCamX = eye.x - m_x, toCamZ = eye.z - m_z;                         // ä¸­å¿ƒã‹ã‚‰ã‚«ãƒ¡ãƒ©ã¸ã®å‘ãï¼ˆæ°´å¹³ï¼‰
     bool drawFront = (layer == EffectLayer::Overlay);
 
     if (m_def.additive) r->SetAdditive(true);
-    for (int i = 0; i < n; i++)   // c’·‚Ì‘äŒ`‚ğ—Ö‚ÌŒ`‚É•À‚×‚Ä‰~’Œ‚É‚·‚éB‰æ‘œ‚Íˆêü‚Å‚¿‚å‚¤‚Ç1–‡
+    for (int i = 0; i < n; i++)   // ç¸¦é•·ã®å°å½¢ã‚’è¼ªã®å½¢ã«ä¸¦ã¹ã¦å††æŸ±ã«ã™ã‚‹ã€‚ç”»åƒã¯ä¸€å‘¨ã§ã¡ã‚‡ã†ã©1æš
     {
         float a0 = XM_2PI * i / n + spin, a1 = XM_2PI * (i + 1) / n + spin;
         float mid = (a0 + a1) * 0.5f;
-        bool isFront = cosf(mid) * toCamX + sinf(mid) * toCamZ > 0.0f;   // ‚±‚Ì”Â‚ªƒJƒƒ‰‚Ì‘¤‚É‚ ‚é‚©
+        bool isFront = cosf(mid) * toCamX + sinf(mid) * toCamZ > 0.0f;   // ã“ã®æ¿ãŒã‚«ãƒ¡ãƒ©ã®å´ã«ã‚ã‚‹ã‹
         if (isFront != drawFront) continue;
         float c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
         XMFLOAT3 tl(m_x + c0 * top, BASE_Y + height, m_z + s0 * top);

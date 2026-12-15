@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "BuffPopup.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
@@ -16,18 +16,18 @@
 #include <queue>
 #include <map>
 
-// ƒpƒ[ƒJ[ƒh‚ÆAg‚Á‚½Œã‚ÌŒã•Ğ•t‚¯E©
+// ãƒ‘ãƒ¯ãƒ¼ã‚«ãƒ¼ãƒ‰ã¨ã€ä½¿ã£ãŸå¾Œã®å¾Œç‰‡ä»˜ã‘ãƒ»è‡ªå‚·
 
-// ƒpƒ[ƒJ[ƒhF©•ª‚É‚©‚¯‚éBƒTƒuŒø‰ÊE‘S‘ÌŒø‰ÊE‰‰o‚àBÌ‚ÄD‚É‚Í“ü‚ê‚È‚¢
+// ãƒ‘ãƒ¯ãƒ¼ã‚«ãƒ¼ãƒ‰ï¼šè‡ªåˆ†ã«ã‹ã‘ã‚‹ã€‚ã‚µãƒ–åŠ¹æœãƒ»å…¨ä½“åŠ¹æœãƒ»æ¼”å‡ºã‚‚ã€‚æ¨ã¦æœ­ã«ã¯å…¥ã‚Œãªã„
 bool CardExecutor::Play::Power()
 {
     player->UseEnergy(payCost);
     CardEffect::ApplyEffectToPlayer(data.mainEffect, player);
-    ApplySub(data.subEffect);    // ƒpƒ[‚Å‚àƒTƒuŒø‰Êi‡¬‚Ì‘fŞ‚È‚Çj‚ğ”­“®‚·‚é
+    ApplySub(data.subEffect);    // ãƒ‘ãƒ¯ãƒ¼ã§ã‚‚ã‚µãƒ–åŠ¹æœï¼ˆåˆæˆã®ç´ æãªã©ï¼‰ã‚’ç™ºå‹•ã™ã‚‹
     ApplySub(data.subEffect2);
-    // ƒpƒ[ƒJ[ƒh‚ÍÌ‚ÄD‚É“ü‚ê‚È‚¢
+    // ãƒ‘ãƒ¯ãƒ¼ã‚«ãƒ¼ãƒ‰ã¯æ¨ã¦æœ­ã«å…¥ã‚Œãªã„
     ApplyAllEnemyEffect(data, enemies, gridMap);
-    {   // ƒpƒ[ƒJ[ƒh‚Ì‰‰oi‰æ–Ê‚Ìá‹C‚È‚ÇjB©•ª‚É‚©‚¯‚éƒJ[ƒh‚È‚Ì‚ÅAƒvƒŒƒCƒ„[‚ÌˆÊ’u‚Åo‚·
+    {   // ãƒ‘ãƒ¯ãƒ¼ã‚«ãƒ¼ãƒ‰ã®æ¼”å‡ºï¼ˆç”»é¢ã®ç˜´æ°—ãªã©ï¼‰ã€‚è‡ªåˆ†ã«ã‹ã‘ã‚‹ã‚«ãƒ¼ãƒ‰ãªã®ã§ã€ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½ç½®ã§å‡ºã™
         XMFLOAT4 vcol(data.vfxColor[0], data.vfxColor[1], data.vfxColor[2], data.vfxColor[3]);
         float px = (playerCol - gridMap->GetCols() / 2.0f) * 1.1f;
         float pz = (playerRow - gridMap->GetRows() / 2.0f) * 1.1f;
@@ -36,14 +36,14 @@ bool CardExecutor::Play::Power()
     }
     hand.RemoveCard(cardIndex);
     result.success = true; result.cardUsed = true;
-    result.pendingDiscard = pendingDiscard;   // ˆø‚¢‚½ƒJ[ƒhEÌ‚Ä‚é–‡”‚àƒV[ƒ“‚Ö“n‚·
-    return false;   // ƒpƒ[‚ÍÌ‚ÄD‚É“ü‚ê‚È‚¢‚Ì‚ÅA‚±‚±‚ÅI‚í‚è
+    result.pendingDiscard = pendingDiscard;   // å¼•ã„ãŸã‚«ãƒ¼ãƒ‰ãƒ»æ¨ã¦ã‚‹æšæ•°ã‚‚ã‚·ãƒ¼ãƒ³ã¸æ¸¡ã™
+    return false;   // ãƒ‘ãƒ¯ãƒ¼ã¯æ¨ã¦æœ­ã«å…¥ã‚Œãªã„ã®ã§ã€ã“ã“ã§çµ‚ã‚ã‚Š
 }
 
-// g‚Á‚½Œã‚ÌŒã•Ğ•t‚¯iUŒ‚EˆÚ“®EƒXƒLƒ‹jFÌ‚Ä‚é‘O‚Ìƒhƒ[EƒTƒuŒø‰ÊE‘S‘ÌŒø‰ÊE”pŠü‚©Ì‚ÄD‚©E©
+// ä½¿ã£ãŸå¾Œã®å¾Œç‰‡ä»˜ã‘ï¼ˆæ”»æ’ƒãƒ»ç§»å‹•ãƒ»ã‚¹ã‚­ãƒ«ï¼‰ï¼šæ¨ã¦ã‚‹å‰ã®ãƒ‰ãƒ­ãƒ¼ãƒ»ã‚µãƒ–åŠ¹æœãƒ»å…¨ä½“åŠ¹æœãƒ»å»ƒæ£„ã‹æ¨ã¦æœ­ã‹ãƒ»è‡ªå‚·
 void CardExecutor::Play::Finish()
 {
-    // ƒtƒ‰ƒO•t‚«ƒJ[ƒhFÌ‚Ä‚é‘O‚É1ƒhƒ[
+    // ãƒ•ãƒ©ã‚°ä»˜ãã‚«ãƒ¼ãƒ‰ï¼šæ¨ã¦ã‚‹å‰ã«1ãƒ‰ãƒ­ãƒ¼
     if (data.drawBeforeDiscard && data.subEffect.hasEffect
         && data.subEffect.type == CardEffectType::Discard)
     {
@@ -51,7 +51,7 @@ void CardExecutor::Play::Finish()
         if (!id.empty()) { hand.AddCard(id); result.drawnCards.push_back(id); }
     }
 
-    // ƒTƒuŒø‰Ê‚Ìˆ—
+    // ã‚µãƒ–åŠ¹æœã®å‡¦ç†
     ApplySub(data.subEffect);
     ApplySub(data.subEffect2);
 
@@ -63,19 +63,19 @@ void CardExecutor::Play::Finish()
         deck.DiscardCard(cardId);
 
     hand.RemoveCard(cardIndex);
-    result.pendingDiscard = pendingDiscard;      // ‘I‘ğ‚ÍƒV[ƒ“‘¤‚É”C‚¹‚é
+    result.pendingDiscard = pendingDiscard;      // é¸æŠã¯ã‚·ãƒ¼ãƒ³å´ã«ä»»ã›ã‚‹
     result.success = true;
 
     ApplySelfDamage();
     result.cardUsed = true;
 }
 
-// ©‚ÌƒJ[ƒhFHP‚ğ¸‚¤B‹¶ím‚±‚Ìƒ^[ƒ“‚ÌUŒ‚+AŒŒ‚Ì‘M‚«ƒJ[ƒh‚ğˆø‚­
+// è‡ªå‚·ã®ã‚«ãƒ¼ãƒ‰ï¼šHPã‚’å¤±ã†ã€‚ç‹‚æˆ¦å£«ï¼ã“ã®ã‚¿ãƒ¼ãƒ³ã®æ”»æ’ƒ+ã€è¡€ã®é–ƒãï¼ã‚«ãƒ¼ãƒ‰ã‚’å¼•ã
 void CardExecutor::Play::ApplySelfDamage()
 {
     if (data.selfDamage <= 0) return;
     player->LoseHp(data.selfDamage);
-    // ©‚µ‚½‚çF‹¶ím‚±‚Ìƒ^[ƒ“‚ÌUŒ‚+AŒŒ‚Ì‘M‚«ƒJ[ƒh‚ğˆø‚­
+    // è‡ªå‚·ã—ãŸã‚‰ï¼šç‹‚æˆ¦å£«ï¼ã“ã®ã‚¿ãƒ¼ãƒ³ã®æ”»æ’ƒ+ã€è¡€ã®é–ƒãï¼ã‚«ãƒ¼ãƒ‰ã‚’å¼•ã
     if (int b = player->GetBuffManager().GetBuffValue(BuffType::Berserker); b > 0)
     {
         Buff ab; ab.type = BuffType::AttackUpTurn; ab.value = b; ab.duration = 1; ab.name = L""; ab.description = L"";

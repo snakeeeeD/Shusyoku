@@ -1,12 +1,12 @@
-#pragma once
+ï»¿#pragma once
 
 enum class DisplayMode { Windowed, Borderless };
-// í“¬‚ÌƒJƒƒ‰‚ÌŒX‚«F’­‚ß‚é‚ÍÎ‚ßAƒJ[ƒh‚ğ‘I‚Ô‚Æ^ãBg‚Á‚½Œã‚ÉÎ‚ß‚Ö–ß‚é‚Ü‚Å‚Ì‘Ò‚¿‚ªˆá‚¤iTilted‚¸‚Á‚ÆÎ‚ß^OffŒX‚¯‚È‚¢E¡‚Ü‚Å‚Ì^ã‚Ì‚Ü‚Üj
+// æˆ¦é—˜ã®ã‚«ãƒ¡ãƒ©ã®å‚¾ãï¼šçœºã‚ã‚‹æ™‚ã¯æ–œã‚ã€ã‚«ãƒ¼ãƒ‰ã‚’é¸ã¶ã¨çœŸä¸Šã€‚ä½¿ã£ãŸå¾Œã«æ–œã‚ã¸æˆ»ã‚‹ã¾ã§ã®å¾…ã¡ãŒé•ã†ï¼ˆTiltedï¼ãšã£ã¨æ–œã‚ï¼Offï¼å‚¾ã‘ãªã„ãƒ»ä»Šã¾ã§ã®çœŸä¸Šã®ã¾ã¾ï¼‰
 enum class CameraTilt { Instant, Short, Long, Tilted, Off };
-// ƒtƒŒ[ƒ€ƒŒ[ƒg‚ÌãŒÀi•À‚Ñİ’èƒ{ƒ^ƒ“‚ÌØ‚è‘Ö‚¦‡jBŠù’è‚Ì60‚ÍA“à‘ GPU‚Å‚àƒRƒ}‚ÌŠÔŠu‚ª‚»‚ë‚¤
+// ãƒ•ãƒ¬ãƒ¼ãƒ ãƒ¬ãƒ¼ãƒˆã®ä¸Šé™ï¼ˆä¸¦ã³ï¼è¨­å®šãƒœã‚¿ãƒ³ã®åˆ‡ã‚Šæ›¿ãˆé †ï¼‰ã€‚æ—¢å®šã®60ã¯ã€å†…è”µGPUã§ã‚‚ã‚³ãƒã®é–“éš”ãŒãã‚ã†
 enum class FrameLimit { Fps60, Fps120, Unlimited };
-inline int FrameLimitFps(FrameLimit f) { return f == FrameLimit::Fps60 ? 60 : f == FrameLimit::Fps120 ? 120 : 0; }   // 0ãŒÀ‚È‚µ
-// Œõ‚Ì‰‰oií“¬‚Ì‰æ–Ê‚Ìdã‚°jF‹­Œ©–{‚Ç‚¨‚è^ã‚É‚¶‚İEŒõ‚é•¨E‹ó‹C‚Ì‰‰o‚ğ‚¤‚·‚­i‰½”{‚©‚Í post_look.json ‚Ì "weak"j^ƒIƒtdã‚°‚ğ‚µ‚È‚¢iˆê”ÔŒy‚¢j
+inline int FrameLimitFps(FrameLimit f) { return f == FrameLimit::Fps60 ? 60 : f == FrameLimit::Fps120 ? 120 : 0; }   // 0ï¼ä¸Šé™ãªã—
+// å…‰ã®æ¼”å‡ºï¼ˆæˆ¦é—˜ã®ç”»é¢ã®ä»•ä¸Šã’ï¼‰ï¼šå¼·ï¼è¦‹æœ¬ã©ãŠã‚Šï¼å¼±ï¼ã«ã˜ã¿ãƒ»å…‰ã‚‹ç‰©ãƒ»ç©ºæ°—ã®æ¼”å‡ºã‚’ã†ã™ãï¼ˆä½•å€ã‹ã¯ post_look.json ã® "weak"ï¼‰ï¼ã‚ªãƒ•ï¼ä»•ä¸Šã’ã‚’ã—ãªã„ï¼ˆä¸€ç•ªè»½ã„ï¼‰
 enum class LightFx { Strong, Weak, Off };
 
 struct SettingsData
@@ -16,9 +16,9 @@ struct SettingsData
     float seVolume = 0.8f;     // 0..1
     bool  screenShake = true;
     CameraTilt cameraTilt = CameraTilt::Short;
-    bool  aimCamera = true;    // ‘_‚¢’†‚ÉƒJƒƒ‰‚ª©“®‚ÅŠñ‚éièD‚É‰B‚ê‚éƒ}ƒXEˆÚ“®—\’è‚Ìƒ}ƒXj
-    FrameLimit frameLimit = FrameLimit::Fps60;   // 1•b‚É•`‚­‰ñ”‚ÌãŒÀ
-    LightFx lightFx = LightFx::Strong;           // Œõ‚Ì‰‰o
+    bool  aimCamera = true;    // ç‹™ã„ä¸­ã«ã‚«ãƒ¡ãƒ©ãŒè‡ªå‹•ã§å¯„ã‚‹ï¼ˆæ‰‹æœ­ã«éš ã‚Œã‚‹ãƒã‚¹ãƒ»ç§»å‹•äºˆå®šã®ãƒã‚¹ï¼‰
+    FrameLimit frameLimit = FrameLimit::Fps60;   // 1ç§’ã«æãå›æ•°ã®ä¸Šé™
+    LightFx lightFx = LightFx::Strong;           // å…‰ã®æ¼”å‡º
 };
 
 class Settings
@@ -33,5 +33,5 @@ private:
     static const char* PATH;
 };
 
-// Às‚É•\¦ƒ‚[ƒhØ‘ÖiƒEƒBƒ“ƒhƒE“K—p{•Û‘¶jB’è‹`‚Í main.cpp
+// å®Ÿè¡Œæ™‚ã«è¡¨ç¤ºãƒ¢ãƒ¼ãƒ‰åˆ‡æ›¿ï¼ˆã‚¦ã‚£ãƒ³ãƒ‰ã‚¦é©ç”¨ï¼‹ä¿å­˜ï¼‰ã€‚å®šç¾©ã¯ main.cpp
 void SetDisplayMode(DisplayMode mode);

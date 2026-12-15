@@ -1,21 +1,21 @@
-#pragma once
-#include "Gpu.h"   // GPU ‚Ì‘‹Œû
+ï»¿#pragma once
+#include "Gpu.h"   // GPU ã®çª“å£
 #include <DirectXMath.h>
 #include <string>
 #include <vector>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
-#include "Gfx.h"        // •`‰æ‚Ì‹¤’Ê‚Ì‘‹ŒûiGPU ‚Ö‚Ì—Š‚İ•û‚Í‘S•”‚±‚±‚ğ’Ê‚·j
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
+#include "Gfx.h"        // æç”»ã®å…±é€šã®çª“å£ï¼ˆGPU ã¸ã®é ¼ã¿æ–¹ã¯å…¨éƒ¨ã“ã“ã‚’é€šã™ï¼‰
 
 using namespace DirectX;
 
-// ’¸“_\‘¢‘Ì
+// é ‚ç‚¹æ§‹é€ ä½“
 struct SpriteVertex
 {
-    XMFLOAT3 Pos;   // ˆÊ’u
-    XMFLOAT2 Tex;   // ƒeƒNƒXƒ`ƒƒÀ•W
+    XMFLOAT3 Pos;   // ä½ç½®
+    XMFLOAT2 Tex;   // ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™
 };
 
-// ƒXƒvƒ‰ƒCƒg•`‰æƒNƒ‰ƒX
+// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆæç”»ã‚¯ãƒ©ã‚¹
 class SpriteRenderer
 {
 public:
@@ -25,22 +25,22 @@ public:
     bool Init(const Gpu& gpu, int screenWidth, int screenHeight);
     void Shutdown();
 
-    // ƒXƒvƒ‰ƒCƒg•`‰æ
+    // ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆæç”»
     void DrawSprite(TextureRef texture,
         float x, float y, float width, float height,
         float rotation = 0.0f,
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1),
         const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));
 
-    // ‘½ŠpŒ`i‰æ–Ê‚ğØ‚è•ª‚¯‚½”j•Ğ‚È‚ÇjBpts‰æ–Ê‚ÌÀ•W‚ÅŒv‰ñ‚èBŠG‚Í‰æ–Ê‚Æ“¯‚¶”ÍˆÍipts / ‰æ–Ê‚Ì‘å‚«‚³j‚ğ“Ç‚ŞB
-    // pivot ‚ğ’†S‚É rot ‰ñ‚µ‚Ä scale ”{‚µAmove ‚¾‚¯“®‚©‚·
+    // å¤šè§’å½¢ï¼ˆç”»é¢ã‚’åˆ‡ã‚Šåˆ†ã‘ãŸç ´ç‰‡ãªã©ï¼‰ã€‚ptsï¼ç”»é¢ã®åº§æ¨™ã§æ™‚è¨ˆå›ã‚Šã€‚çµµã¯ç”»é¢ã¨åŒã˜ç¯„å›²ï¼ˆpts / ç”»é¢ã®å¤§ãã•ï¼‰ã‚’èª­ã‚€ã€‚
+    // pivot ã‚’ä¸­å¿ƒã« rot å›ã—ã¦ scale å€ã—ã€move ã ã‘å‹•ã‹ã™
     void DrawPolygon(TextureRef texture, const std::vector<XMFLOAT2>& pts, const XMFLOAT2& pivot,
         const XMFLOAT2& move, float rot, float scale, const XMFLOAT4& color);
 
     void SetCardFade(float topY, float bottomY, float progress, float feather);
     void ClearCardFade();
 
-    // ‚±‚±‚©‚ç ClearStretch ‚Ü‚ÅA(cx, cy) ‚ğ’†S‚Éc‰¡•Ê‚ÉL‚Ñk‚İ‚³‚¹‚Ä•`‚­iƒJ[ƒh‚ª‚Â‚Ô‚ê‚éEL‚Ñ‚é‰‰oj
+    // ã“ã“ã‹ã‚‰ ClearStretch ã¾ã§ã€(cx, cy) ã‚’ä¸­å¿ƒã«ç¸¦æ¨ªåˆ¥ã«ä¼¸ã³ç¸®ã¿ã•ã›ã¦æãï¼ˆã‚«ãƒ¼ãƒ‰ãŒã¤ã¶ã‚Œã‚‹ãƒ»ä¼¸ã³ã‚‹æ¼”å‡ºï¼‰
     void SetStretch(float cx, float cy, float sx, float sy) { m_stretch = XMFLOAT4(cx, cy, sx, sy); }
     void ClearStretch() { m_stretch = XMFLOAT4(0, 0, 1, 1); }
 
@@ -49,12 +49,12 @@ public:
 
 private:
     bool CreateBuffers();
-    void SetConstants(const XMMATRIX& world, const XMFLOAT4& color, const XMFLOAT4& uvRect);   // ’è”‚ğ‘—‚Á‚ÄA—¼•û‚ÌƒVƒF[ƒ_[‚É“n‚·
+    void SetConstants(const XMMATRIX& world, const XMFLOAT4& color, const XMFLOAT4& uvRect);   // å®šæ•°ã‚’é€ã£ã¦ã€ä¸¡æ–¹ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æ¸¡ã™
 
     const Gfx::Program* m_program = nullptr;
     Gfx::BufferPtr m_vertexBuffer;
     Gfx::BufferPtr m_indexBuffer;
-    Gfx::BufferPtr m_polyBuffer;   // DrawPolygon —pi•`‚­‚½‚Ñ‚É‘‚«Š·‚¦‚éj
+    Gfx::BufferPtr m_polyBuffer;   // DrawPolygon ç”¨ï¼ˆæããŸã³ã«æ›¸ãæ›ãˆã‚‹ï¼‰
     Gfx::BufferPtr m_constantBuffer;
 
     XMMATRIX m_projectionMatrix;
@@ -62,16 +62,16 @@ private:
     int m_screenHeight;
 
     XMFLOAT4 m_fade = XMFLOAT4(0, 0, 0, 0);
-    XMFLOAT4 m_stretch = XMFLOAT4(0, 0, 1, 1);   // L‚Ñk‚İi’†Sx, ’†Sy, ‰¡, cj
+    XMFLOAT4 m_stretch = XMFLOAT4(0, 0, 1, 1);   // ä¼¸ã³ç¸®ã¿ï¼ˆä¸­å¿ƒx, ä¸­å¿ƒy, æ¨ª, ç¸¦ï¼‰
 };
 
-// ’è”ƒoƒbƒtƒ@
+// å®šæ•°ãƒãƒƒãƒ•ã‚¡
 struct ConstantBuffer
 {
     XMMATRIX World;
     XMMATRIX Projection;
     XMFLOAT4 Color;
     XMFLOAT4 UVRect;
-    XMFLOAT4 Fade;  // x=‹«ŠEY, y=‚Ú‚©‚µ•(px), z=—LŒø(1/0), w=–¢g—p
+    XMFLOAT4 Fade;  // x=å¢ƒç•ŒY, y=ã¼ã‹ã—å¹…(px), z=æœ‰åŠ¹(1/0), w=æœªä½¿ç”¨
 
 };

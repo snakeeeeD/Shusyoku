@@ -1,14 +1,14 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 
-// ƒ‰ƒ“‚Ì‰Šúó‘Ô‚ğ‘g‚Şˆ—iƒfƒoƒbƒO‚Ì‘wƒWƒƒƒ“ƒv‚ÆƒNƒCƒbƒNƒvƒŒƒC‚Å‹¤—Lj
+// ãƒ©ãƒ³ã®åˆæœŸçŠ¶æ…‹ã‚’çµ„ã‚€å‡¦ç†ï¼ˆãƒ‡ãƒãƒƒã‚°ã®å±¤ã‚¸ãƒ£ãƒ³ãƒ—ã¨ã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ã§å…±æœ‰ï¼‰
 namespace RunSetup
 {
-    // Šî–{4–‡{²ƒ^ƒO‚ÌƒJ[ƒharchN–‡{•â•suppN–‡{Š®‘Sƒ‰ƒ“ƒ_ƒ€randN–‡‚Å pd.deck ‚ğì‚è’¼‚·
+    // åŸºæœ¬4æšï¼‹è»¸ã‚¿ã‚°ã®ã‚«ãƒ¼ãƒ‰archNæšï¼‹è£œåŠ©suppNæšï¼‹å®Œå…¨ãƒ©ãƒ³ãƒ€ãƒ randNæšã§ pd.deck ã‚’ä½œã‚Šç›´ã™
     void BuildArchetypeDeck(const std::string& tag, int archN, int suppN, int randN);
-    // rarities ‚ÌŠe—v‘f‚É‚Â‚«1ŒÂ‚¸‚ÂA–¢Š‚ÌƒŒƒŠƒbƒN‚ğƒ‰ƒ“ƒ_ƒ€‚É•t—^i—á: {"common","rare"}j
+    // rarities ã®å„è¦ç´ ã«ã¤ã1å€‹ãšã¤ã€æœªæ‰€æŒã®ãƒ¬ãƒªãƒƒã‚¯ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã«ä»˜ä¸ï¼ˆä¾‹: {"common","rare"}ï¼‰
     void GrantRelics(const std::vector<std::string>& rarities);
-    // ‘SƒŒƒA“xiƒ{ƒXŠÜ‚Şj‚ğ perRarity ŒÂ‚¸‚Â•t—^iƒfƒoƒbƒO‚Ì‘wƒWƒƒƒ“ƒv—pj
+    // å…¨ãƒ¬ã‚¢åº¦ï¼ˆãƒœã‚¹å«ã‚€ï¼‰ã‚’ perRarity å€‹ãšã¤ä»˜ä¸ï¼ˆãƒ‡ãƒãƒƒã‚°ã®å±¤ã‚¸ãƒ£ãƒ³ãƒ—ç”¨ï¼‰
     void GrantRandomRelics(int perRarity);
 }

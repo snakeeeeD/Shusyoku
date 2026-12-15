@@ -1,10 +1,10 @@
-#include "ScreenImage.h"
+ï»¿#include "ScreenImage.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "screenImage"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "screenImage"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> ScreenImageDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<ScreenImageDef>();
@@ -14,7 +14,7 @@ std::unique_ptr<EffectPartDef> ScreenImageDef::Load(const nlohmann::json& j)
     d->delay = j.value("delay", d->delay);
     d->moveTime = j.value("moveTime", d->moveTime);
     d->ease = j.value("ease", d->ease);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->fadeIn = j.value("fadeIn", d->fadeIn);
     d->fadeOut = j.value("fadeOut", d->fadeOut);
     d->additive = j.value("additive", d->additive);
@@ -28,7 +28,7 @@ std::unique_ptr<EffectPart> ScreenImageDef::Spawn(const SpawnAt& at) const
     return std::make_unique<ScreenImage>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 ScreenImage::ScreenImage(const ScreenImageDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
@@ -36,17 +36,17 @@ ScreenImage::ScreenImage(const ScreenImageDef& def, const SpawnAt& at) : m_def(d
     m_elapsed = -def.delay;
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void ScreenImage::Draw(Renderer3D* r, EffectLayer layer)
 {
     if (layer != (m_def.overUI ? EffectLayer::Top : EffectLayer::Screen) || !m_tex) return;
-    if (m_elapsed < 0.0f) return;   // ‘Ò‚¿idelayj‚ÌŠÔ‚Í‚Ü‚¾o‚³‚È‚¢
+    if (m_elapsed < 0.0f) return;   // å¾…ã¡ï¼ˆdelayï¼‰ã®é–“ã¯ã¾ã å‡ºã•ãªã„
     float u = (m_def.moveTime > 0.0f) ? (std::min)(m_elapsed / m_def.moveTime, 1.0f) : 1.0f;
-    float rest = 1.0f - powf(u, m_def.ease);   // ~‚Ü‚éŠ‚Ü‚Å‚Ìc‚èi1¨0Bease ‚ª‘å‚«‚¢‚Ù‚ÇÅŒã‚Éˆê‹C‚É‹l‚ß‚éj
+    float rest = 1.0f - powf(u, m_def.ease);   // æ­¢ã¾ã‚‹æ‰€ã¾ã§ã®æ®‹ã‚Šï¼ˆ1â†’0ã€‚ease ãŒå¤§ãã„ã»ã©æœ€å¾Œã«ä¸€æ°—ã«è©°ã‚ã‚‹ï¼‰
     float dx = m_def.from.x * rest, dy = m_def.from.y * rest;
     XMFLOAT4 c = m_color;
     if (m_def.fadeIn > 0.0f) c.w *= (std::min)(1.0f, m_elapsed / m_def.fadeIn);
-    float left = m_def.life - m_elapsed;       // Á‚¦‚é‚Ü‚Å‚Ìc‚è•b”
+    float left = m_def.life - m_elapsed;       // æ¶ˆãˆã‚‹ã¾ã§ã®æ®‹ã‚Šç§’æ•°
     if (m_def.fadeOut > 0.0f && left < m_def.fadeOut) c.w *= (std::max)(0.0f, left / m_def.fadeOut);
     if (m_def.additive) r->SetAdditive(true);
     r->DrawScreenImage(m_tex, m_def.rect.x + dx, m_def.rect.y + dy, m_def.rect.z + dx, m_def.rect.w + dy, c);

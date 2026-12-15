@@ -1,8 +1,8 @@
-#pragma once
-#include "Gpu.h"   // GPU ‚Ì‘‹Œû
+ï»¿#pragma once
+#include "Gpu.h"   // GPU ã®çª“å£
 #include<DirectXMath.h>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
-#include "Gfx.h"        // •`‰æ‚Ì‹¤’Ê‚Ì‘‹Œû
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
+#include "Gfx.h"        // æç”»ã®å…±é€šã®çª“å£
 
 using namespace DirectX;
 
@@ -20,53 +20,53 @@ struct ConstantBuffer3D
 	XMMATRIX Projection;
 	XMFLOAT4 Color;
     XMFLOAT4 UvRect = { 0, 0, 1, 1 };
-    XMFLOAT4 Extra = { 0, 0, 0, 0 };   // x=”’‚ğ¬‚º‚é—Êi0`1j y=ü‚è‚ÌˆÃ‚³‚ğó‚¯‚é“x‡‚¢ z=‹ß‚­‚ÌŒõ‚ğó‚¯‚é“x‡‚¢iSetColor ‚ª“ü‚ê‚éj
+    XMFLOAT4 Extra = { 0, 0, 0, 0 };   // x=ç™½ã‚’æ··ãœã‚‹é‡ï¼ˆ0ï½1ï¼‰ y=å‘¨ã‚Šã®æš—ã•ã‚’å—ã‘ã‚‹åº¦åˆã„ z=è¿‘ãã®å…‰ã‚’å—ã‘ã‚‹åº¦åˆã„ï¼ˆSetColor ãŒå…¥ã‚Œã‚‹ï¼‰
 };
 
-// ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[iFx_PS.hlslj‚É“n‚·”šBƒVƒF[ƒ_[‚Ì FxParams ‚Æ“¯‚¶•À‚Ñi16ƒoƒCƒg’PˆÊj
+// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼ˆFx_PS.hlslï¼‰ã«æ¸¡ã™æ•°å­—ã€‚ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã® FxParams ã¨åŒã˜ä¸¦ã³ï¼ˆ16ãƒã‚¤ãƒˆå˜ä½ï¼‰
 struct FxParams
 {
-    float life = 0.0f;           // õ–½‚Ìi‚İ‹ï‡i0¨1j
-    float erodeStart = 0.5f;     // ‚±‚Ìi‚İ‹ï‡‚©‚çÁ‚¦n‚ß‚é
-    float erodeEnd = 1.0f;       // ‚±‚±‚ÅÁ‚¦‚«‚é
-    float glow = 1.0f;           // F‚ğ‰½”{‚ÉŒõ‚ç‚¹‚é‚©
-    XMFLOAT2 scroll = { 0, 0 };  // ƒmƒCƒY‚ğ—¬‚·Œü‚«‚Æ‘¬‚³
-    float noiseScale = 1.0f;     // ƒmƒCƒY‚Ì×‚©‚³
-    float time = 0.0f;           // Œo‰ßŠÔi•bj
-    float seed = 0.0f;           // —±‚²‚Æ‚Ì—”
-    float appear = 0.0f;         // o‚Ä‚­‚é‚Ì‚É‚©‚©‚éõ–½‚ÌŠ„‡B0‚È‚çÅ‰‚©‚ç‘S•”o‚Ä‚¢‚éB0‚æ‚è‘å‚«‚¢‚ÆAŒ`‚Ì‰æ‘œ‚Ì G ‚ª¬‚³‚¢Š‚©‚ç‡‚Éo‚Ä‚­‚é
+    float life = 0.0f;           // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
+    float erodeStart = 0.5f;     // ã“ã®é€²ã¿å…·åˆã‹ã‚‰æ¶ˆãˆå§‹ã‚ã‚‹
+    float erodeEnd = 1.0f;       // ã“ã“ã§æ¶ˆãˆãã‚‹
+    float glow = 1.0f;           // è‰²ã‚’ä½•å€ã«å…‰ã‚‰ã›ã‚‹ã‹
+    XMFLOAT2 scroll = { 0, 0 };  // ãƒã‚¤ã‚ºã‚’æµã™å‘ãã¨é€Ÿã•
+    float noiseScale = 1.0f;     // ãƒã‚¤ã‚ºã®ç´°ã‹ã•
+    float time = 0.0f;           // çµŒéæ™‚é–“ï¼ˆç§’ï¼‰
+    float seed = 0.0f;           // ç²’ã”ã¨ã®ä¹±æ•°
+    float appear = 0.0f;         // å‡ºã¦ãã‚‹ã®ã«ã‹ã‹ã‚‹å¯¿å‘½ã®å‰²åˆã€‚0ãªã‚‰æœ€åˆã‹ã‚‰å…¨éƒ¨å‡ºã¦ã„ã‚‹ã€‚0ã‚ˆã‚Šå¤§ãã„ã¨ã€å½¢ã®ç”»åƒã® G ãŒå°ã•ã„æ‰€ã‹ã‚‰é †ã«å‡ºã¦ãã‚‹
     float pad[2] = {};
 };
 
-// —n‚¯‚éƒVƒF[ƒ_[iDissolve_PS.hlslj‚É“n‚·”šBƒVƒF[ƒ_[‚Ì DissolveParams ‚Æ“¯‚¶•À‚Ñi48ƒoƒCƒgj
+// æº¶ã‘ã‚‹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼ˆDissolve_PS.hlslï¼‰ã«æ¸¡ã™æ•°å­—ã€‚ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã® DissolveParams ã¨åŒã˜ä¸¦ã³ï¼ˆ48ãƒã‚¤ãƒˆï¼‰
 struct DissolveParams
 {
-    float progress = 0.0f;       // —n‚¯‚½Š„‡i0¨1j
-    float edge = 0.07f;          // Œõ‚é‹«–Ú‚Ì•
-    float noiseScale = 1.6f;     // ƒmƒCƒY‚Ì×‚©‚³
-    float glow = 1.0f;           // ‹«–Ú‚Ì–¾‚é‚³
-    float bias = 0.22f;          // ã‚©‚ç—n‚¯‚é‹­‚³i0ƒmƒCƒY‚¾‚¯j
-    float seed = 0.0f;           // –Í—l‚ğ‚¸‚ç‚·—”
-    float white = 0.0f;          // ”’‚ğ¬‚º‚é—Êi‚Æ‚Ç‚ß‚Ìˆêuj
-    float premultiplied = 0.0f;  // 1ŠG‚ÌF‚É“§–¾“x‚ª‚à‚¤Š|‚©‚Á‚Ä‚¢‚éiƒIƒtƒXƒNƒŠ[ƒ“‚É‚Ü‚Æ‚ß‚½ŠGj
-    XMFLOAT4 radial = { 0, 0, 0, 1 };   // x’†S‚©‚çŠO‚Ö—n‚¯‚é‹­‚³i0g‚í‚È‚¢j yz’†Si0`1j w‰¡c‚Ì”ä
+    float progress = 0.0f;       // æº¶ã‘ãŸå‰²åˆï¼ˆ0â†’1ï¼‰
+    float edge = 0.07f;          // å…‰ã‚‹å¢ƒç›®ã®å¹…
+    float noiseScale = 1.6f;     // ãƒã‚¤ã‚ºã®ç´°ã‹ã•
+    float glow = 1.0f;           // å¢ƒç›®ã®æ˜ã‚‹ã•
+    float bias = 0.22f;          // ä¸Šã‹ã‚‰æº¶ã‘ã‚‹å¼·ã•ï¼ˆ0ï¼ãƒã‚¤ã‚ºã ã‘ï¼‰
+    float seed = 0.0f;           // æ¨¡æ§˜ã‚’ãšã‚‰ã™ä¹±æ•°
+    float white = 0.0f;          // ç™½ã‚’æ··ãœã‚‹é‡ï¼ˆã¨ã©ã‚ã®ä¸€ç¬ï¼‰
+    float premultiplied = 0.0f;  // 1ï¼çµµã®è‰²ã«é€æ˜åº¦ãŒã‚‚ã†æ›ã‹ã£ã¦ã„ã‚‹ï¼ˆã‚ªãƒ•ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã«ã¾ã¨ã‚ãŸçµµï¼‰
+    XMFLOAT4 radial = { 0, 0, 0, 1 };   // xï¼ä¸­å¿ƒã‹ã‚‰å¤–ã¸æº¶ã‘ã‚‹å¼·ã•ï¼ˆ0ï¼ä½¿ã‚ãªã„ï¼‰ yzï¼ä¸­å¿ƒï¼ˆ0ï½1ï¼‰ wï¼æ¨ªç¸¦ã®æ¯”
 };
 
-// “®‚«‚Ìƒuƒ‰[iMotionBlur_PS.hlslj‚É“n‚·”šBƒVƒF[ƒ_[‚Ì MotionBlurParams ‚Æ“¯‚¶•À‚Ñi32ƒoƒCƒgj
+// å‹•ãã®ãƒ–ãƒ©ãƒ¼ï¼ˆMotionBlur_PS.hlslï¼‰ã«æ¸¡ã™æ•°å­—ã€‚ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã® MotionBlurParams ã¨åŒã˜ä¸¦ã³ï¼ˆ32ãƒã‚¤ãƒˆï¼‰
 struct MotionBlurParams
 {
-    XMFLOAT2 blurUv = { 0, 0 };  // Œã‚ë‚ÖL‚Î‚·Œü‚«‚Æ’·‚³iŠG‚Ì uv ‚Åj
-    float strength = 1.0f;       // ƒuƒ‰[‚Ì”Z‚³
+    XMFLOAT2 blurUv = { 0, 0 };  // å¾Œã‚ã¸ä¼¸ã°ã™å‘ãã¨é•·ã•ï¼ˆçµµã® uv ã§ï¼‰
+    float strength = 1.0f;       // ãƒ–ãƒ©ãƒ¼ã®æ¿ƒã•
     float pad0 = 0.0f;
-    XMFLOAT4 rect = { 0, 0, 1, 1 };   // –{—ˆ‚ÌŠG‚Ì uv ‚Ì”ÍˆÍixy¬‚³‚¢•ûAzw‘å‚«‚¢•ûj
+    XMFLOAT4 rect = { 0, 0, 1, 1 };   // æœ¬æ¥ã®çµµã® uv ã®ç¯„å›²ï¼ˆxyï¼å°ã•ã„æ–¹ã€zwï¼å¤§ãã„æ–¹ï¼‰
 };
 
-// —‚¿‰e‚Ì’è”ƒoƒbƒtƒ@ib1jB‰e‚ğó‚¯‚éƒVƒF[ƒ_[iShadow_Receive_VS / PSj‚Åg‚¤
+// è½ã¡å½±ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ï¼ˆb1ï¼‰ã€‚å½±ã‚’å—ã‘ã‚‹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼ˆShadow_Receive_VS / PSï¼‰ã§ä½¿ã†
 struct ShadowCB
 {
     XMMATRIX LightView;
     XMMATRIX LightProj;
-    XMFLOAT4 Params;   // x=‰e‚Ì”Z‚³i0`1j y=‚¸‚ê~‚ßibiasj z=1/‰e‚ÌŠG‚Ì‘å‚«‚³i‚Ú‚©‚·‚Ég‚¤j w=–¢g—p
+    XMFLOAT4 Params;   // x=å½±ã®æ¿ƒã•ï¼ˆ0ï½1ï¼‰ y=ãšã‚Œæ­¢ã‚ï¼ˆbiasï¼‰ z=1/å½±ã®çµµã®å¤§ãã•ï¼ˆã¼ã‹ã™æ™‚ã«ä½¿ã†ï¼‰ w=æœªä½¿ç”¨
 };
 
 class Renderer3D
@@ -81,7 +81,7 @@ public:
     void Begin();
     void End();
 
-    // °ƒ^ƒCƒ‹•`‰æ
+    // åºŠã‚¿ã‚¤ãƒ«æç”»
     void DrawTile(TextureRef texture,
         float x, float z, float size,
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1), float y = 0.0f);
@@ -92,7 +92,7 @@ public:
         const XMFLOAT4& color = XMFLOAT4(1, 1, 1, 1),
         float y = 0.03f);
 
-    // ƒJƒƒ‰İ’è
+    // ã‚«ãƒ¡ãƒ©è¨­å®š
     void SetCamera(XMFLOAT3 pos, XMFLOAT3 target, XMFLOAT3 up);
 
     XMMATRIX GetViewMatrix() const { return m_viewMatrix; }
@@ -109,141 +109,141 @@ public:
         float baseX, float baseZ, float width, float lenX, float lenZ,
         const XMFLOAT4& color = XMFLOAT4(0.0f, 0.0f, 0.0f, 0.3f));
 
-    // ‘¬‚³‚ÌŒü‚«‚ÉL‚Î‚µ‚½”Âi‰Î‰ÔE‚µ‚¸‚­jBhead“ªi—±‚ÌˆÊ’ujA”ö‚Í dir ‚Ì‹t‚Ö lengthB”Â‚Ì–Ê‚ÍƒJƒƒ‰‚ÉŒü‚¯‚é
+    // é€Ÿã•ã®å‘ãã«ä¼¸ã°ã—ãŸæ¿ï¼ˆç«èŠ±ãƒ»ã—ãšãï¼‰ã€‚headï¼é ­ï¼ˆç²’ã®ä½ç½®ï¼‰ã€å°¾ã¯ dir ã®é€†ã¸ lengthã€‚æ¿ã®é¢ã¯ã‚«ãƒ¡ãƒ©ã«å‘ã‘ã‚‹
     void DrawStreak(TextureRef texture, const XMFLOAT3& head, const XMFLOAT3& dir,
         float length, float width, const XMFLOAT4& color);
 
-    // l‹÷‚ğ©—R‚ÉŒˆ‚ß‚½”Âi‘äŒ`‚È‚ÇjBtl/tr/bl/br¶ãE‰EãE¶‰ºE‰E‰ºiƒ[ƒ‹ƒhjAuv(¶‚Ìu, ã‚Ìv, ‰E‚Ìu, ‰º‚Ìv)
+    // å››éš…ã‚’è‡ªç”±ã«æ±ºã‚ãŸæ¿ï¼ˆå°å½¢ãªã©ï¼‰ã€‚tl/tr/bl/brï¼å·¦ä¸Šãƒ»å³ä¸Šãƒ»å·¦ä¸‹ãƒ»å³ä¸‹ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰ã€uvï¼(å·¦ã®u, ä¸Šã®v, å³ã®u, ä¸‹ã®v)
     void DrawQuad(TextureRef texture,
         const XMFLOAT3& tl, const XMFLOAT3& tr, const XMFLOAT3& bl, const XMFLOAT3& br,
         const XMFLOAT4& uv, const XMFLOAT4& color);
-    // a¨b ‚Ì‘Ñ1–‡iƒJƒƒ‰‚Ì•û‚ğŒü‚­B‘¾‚³‚Í a ‘¤ waAb ‘¤ wbjB‚Â‚È‚®•¨E‚ç‚¹‚ñ‚Å‹¤’Ê
+    // aâ†’b ã®å¸¯1æšï¼ˆã‚«ãƒ¡ãƒ©ã®æ–¹ã‚’å‘ãã€‚å¤ªã•ã¯ a å´ waã€b å´ wbï¼‰ã€‚ã¤ãªãç‰©ãƒ»ã‚‰ã›ã‚“ã§å…±é€š
     void DrawBand(TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb,
         const XMFLOAT3& camFwd, const XMFLOAT4& color);
 
-    // ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚Å”Â‚ğ•`‚­it0=Œ` t1=ƒmƒCƒY t2=F‚Ì‘ÑjBˆÊ’u‚ÌŠî€‚ÆŒX‚«‚Í DrawBillboard ‚Æ“¯‚¶
+    // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§æ¿ã‚’æãï¼ˆt0=å½¢ t1=ãƒã‚¤ã‚º t2=è‰²ã®å¸¯ï¼‰ã€‚ä½ç½®ã®åŸºæº–ã¨å‚¾ãã¯ DrawBillboard ã¨åŒã˜
     void DrawFxBillboard(TextureRef shape, TextureRef noise, TextureRef ramp,
         const FxParams& fx, float x, float y, float z, float size, const XMFLOAT4& color);
-    // —n‚¯‚éƒVƒF[ƒ_[‚Å”Â‚ğ•`‚­it0=—n‚©‚·ŠG t1=ƒmƒCƒY t2=F‚Ì‘ÑjBˆÊ’uE‘å‚«‚³Euv ‚Í DrawBillboard ‚Æ“¯‚¶
+    // æº¶ã‘ã‚‹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§æ¿ã‚’æãï¼ˆt0=æº¶ã‹ã™çµµ t1=ãƒã‚¤ã‚º t2=è‰²ã®å¸¯ï¼‰ã€‚ä½ç½®ãƒ»å¤§ãã•ãƒ»uv ã¯ DrawBillboard ã¨åŒã˜
     void DrawDissolveBillboard(TextureRef texture, TextureRef noise, TextureRef ramp,
         const DissolveParams& dp, float x, float y, float z, float width, float height, float rotation,
         const XMFLOAT4& color, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));
-    // —n‚¯‚éƒVƒF[ƒ_[‚ÅA‰æ–Ê‚Ì (x, y, w, h)i˜_—À•Wj‚É•`‚­Btexture ‚Í‰æ–Ê‚Æ“¯‚¶‘å‚«‚³‚ÌŠG‚ÅA“¯‚¶”ÍˆÍ‚ğ“Ç‚ŞB
-    // UI ‚ğ•`‚¢‚Ä‚¢‚é“r’†‚Å‚àŒÄ‚×‚é‚æ‚¤‚ÉA•K—v‚Èİ’è‚Í‚±‚Ì’†‚Å‘S•”‚·‚é
+    // æº¶ã‘ã‚‹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§ã€ç”»é¢ã® (x, y, w, h)ï¼ˆè«–ç†åº§æ¨™ï¼‰ã«æãã€‚texture ã¯ç”»é¢ã¨åŒã˜å¤§ãã•ã®çµµã§ã€åŒã˜ç¯„å›²ã‚’èª­ã‚€ã€‚
+    // UI ã‚’æã„ã¦ã„ã‚‹é€”ä¸­ã§ã‚‚å‘¼ã¹ã‚‹ã‚ˆã†ã«ã€å¿…è¦ãªè¨­å®šã¯ã“ã®ä¸­ã§å…¨éƒ¨ã™ã‚‹
     void DrawDissolveScreen(TextureRef texture, TextureRef noise, TextureRef ramp,
         const DissolveParams& dp, float x, float y, float w, float h, const XMFLOAT4& color);
-    // “®‚«‚Ìƒuƒ‰[‚Å”Â‚ğ•`‚­BˆÊ’uE‘å‚«‚³Euv ‚Í DrawBillboard ‚Æ“¯‚¶B(blurX, blurZ)Œã‚ë‚ÖL‚Î‚·ƒ[ƒ‹ƒh‚ÌŒü‚«‚Æ’·‚³
+    // å‹•ãã®ãƒ–ãƒ©ãƒ¼ã§æ¿ã‚’æãã€‚ä½ç½®ãƒ»å¤§ãã•ãƒ»uv ã¯ DrawBillboard ã¨åŒã˜ã€‚(blurX, blurZ)ï¼å¾Œã‚ã¸ä¼¸ã°ã™ãƒ¯ãƒ¼ãƒ«ãƒ‰ã®å‘ãã¨é•·ã•
     void DrawMotionBlurBillboard(TextureRef texture, float x, float y, float z, float width, float height,
         float rotation, const XMFLOAT4& color, const XMFLOAT4& uvRect, float blurX, float blurZ, float strength);
-    // ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚ÅA‰æ–Ê‚¢‚Á‚Ï‚¢‚É1–‡•`‚­iBegin`End ‚ÌŠÔ‚ÅŒÄ‚ÔB‰œs‚«‚ÍŒ©‚È‚¢j
+    // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§ã€ç”»é¢ã„ã£ã±ã„ã«1æšæãï¼ˆBeginï½End ã®é–“ã§å‘¼ã¶ã€‚å¥¥è¡Œãã¯è¦‹ãªã„ï¼‰
     void DrawFxScreen(TextureRef shape, TextureRef noise, TextureRef ramp,
         const FxParams& fx, const XMFLOAT4& color);
-    // ‰æ–Ê‚ÉŠG‚ğ1–‡“\‚éix0,y0`x1,y1‰æ–Ê‚ÌŠ„‡B¶ã‚ª0,0A‰E‰º‚ª1,1B‚Í‚İo‚µ‚Ä‚à‚æ‚¢jB‚¢‚Â‚à‚ÌƒVƒF[ƒ_[‚Å•`‚­B‰œs‚«‚Ìİ’è‚Í•Ï‚¦‚È‚¢
+    // ç”»é¢ã«çµµã‚’1æšè²¼ã‚‹ï¼ˆx0,y0ï½x1,y1ï¼ç”»é¢ã®å‰²åˆã€‚å·¦ä¸ŠãŒ0,0ã€å³ä¸‹ãŒ1,1ã€‚ã¯ã¿å‡ºã—ã¦ã‚‚ã‚ˆã„ï¼‰ã€‚ã„ã¤ã‚‚ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§æãã€‚å¥¥è¡Œãã®è¨­å®šã¯å¤‰ãˆãªã„
     void DrawScreenImage(TextureRef texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color);
 
-    // HPƒo[—p
-    static constexpr float DEFAULT_BILLBOARD_PITCH = -60.0f;   // ƒrƒ‹ƒ{[ƒh‚ÌŒX‚«Šp“xií“¬‚ÌƒJƒƒ‰‚ª^ãŠñ‚è‚Ìj
+    // HPãƒãƒ¼ç”¨
+    static constexpr float DEFAULT_BILLBOARD_PITCH = -60.0f;   // ãƒ“ãƒ«ãƒœãƒ¼ãƒ‰ã®å‚¾ãè§’åº¦ï¼ˆæˆ¦é—˜ã®ã‚«ãƒ¡ãƒ©ãŒçœŸä¸Šå¯„ã‚Šã®æ™‚ï¼‰
     static float GetBillboardPitch() { return s_billboardPitch; }
-    static void  SetBillboardPitch(float deg) { s_billboardPitch = deg; }   // ƒJƒƒ‰‚ÌŠp“x‚É‡‚í‚¹‚ÄA”Â‚ğƒJƒƒ‰‚Ì•û‚ÖŒü‚¯‚éiBattleCameraj
+    static void  SetBillboardPitch(float deg) { s_billboardPitch = deg; }   // ã‚«ãƒ¡ãƒ©ã®è§’åº¦ã«åˆã‚ã›ã¦ã€æ¿ã‚’ã‚«ãƒ¡ãƒ©ã®æ–¹ã¸å‘ã‘ã‚‹ï¼ˆBattleCameraï¼‰
 
     void SetDepthWrite(bool enabled);
     void SetDepthEnabled(bool enabled);
-    void SetAdditive(bool on);   // ‰ÁZ‡¬i‰º‚Ì–Í—l‚ğ‰B‚³‚¸Aã‚©‚çŒõ‚ç‚¹‚é•`‰æ—pj
-    void SetWhiteMix(float v) { m_whiteMix = v; }   // DrawTileEx ‚ÉŒø‚­ig‚Á‚½‚ç0‚É–ß‚·j
+    void SetAdditive(bool on);   // åŠ ç®—åˆæˆï¼ˆä¸‹ã®æ¨¡æ§˜ã‚’éš ã•ãšã€ä¸Šã‹ã‚‰å…‰ã‚‰ã›ã‚‹æç”»ç”¨ï¼‰
+    void SetWhiteMix(float v) { m_whiteMix = v; }   // DrawTileEx ã«åŠ¹ãï¼ˆä½¿ã£ãŸã‚‰0ã«æˆ»ã™ï¼‰
 
-    // Œõ‚é•¨FSetEmissive(k) ‚ÌŠÔ‚É•`‚­•¨‚ÍAF‚ğ k ”{‚ÉiHDR ‚ÌŠÔ‚¾‚¯B1 ‚æ‚è–¾‚é‚¢Š‚ªƒuƒ‹[ƒ€‚Å‚É‚¶‚Şj
+    // å…‰ã‚‹ç‰©ï¼šSetEmissive(k) ã®é–“ã«æãç‰©ã¯ã€è‰²ã‚’ k å€ã«ï¼ˆHDR ã®é–“ã ã‘ã€‚1 ã‚ˆã‚Šæ˜ã‚‹ã„æ‰€ãŒãƒ–ãƒ«ãƒ¼ãƒ ã§ã«ã˜ã‚€ï¼‰
     void SetEmissive(float k) { m_emissive = k; }
-    // “_ŒõŒ¹FSetLights ‚ÅŒõ‚ğ“n‚·‚ÆASetLit ‚ÌŠÔ‚É•`‚­•¨‚¾‚¯Æ‚ç‚·iClearLights ‚Å~‚ß‚éj
-    static constexpr int MAX_LIGHTS = 24;   // ƒVƒF[ƒ_[‚Ì LightBuffer ‚Æ“¯‚¶”
+    // ç‚¹å…‰æºï¼šSetLights ã§å…‰ã‚’æ¸¡ã™ã¨ã€SetLit ã®é–“ã«æãç‰©ã ã‘ç…§ã‚‰ã™ï¼ˆClearLights ã§æ­¢ã‚ã‚‹ï¼‰
+    static constexpr int MAX_LIGHTS = 24;   // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã® LightBuffer ã¨åŒã˜æ•°
     void SetLights(const XMFLOAT3& ambient, int count, const XMFLOAT4* pos, const XMFLOAT4* col, float cap);
     void ClearLights() { m_lightsOn = false; }
-    void SetLit(float ambient, float add) { m_litAmbient = ambient; m_litAdd = add; }   // ambient=ü‚è‚ÌˆÃ‚³‚ğó‚¯‚é“x‡‚¢ add=‹ß‚­‚ÌŒõ‚ğó‚¯‚é“x‡‚¢i0,0 ‚Åó‚¯‚È‚¢j
+    void SetLit(float ambient, float add) { m_litAmbient = ambient; m_litAdd = add; }   // ambient=å‘¨ã‚Šã®æš—ã•ã‚’å—ã‘ã‚‹åº¦åˆã„ add=è¿‘ãã®å…‰ã‚’å—ã‘ã‚‹åº¦åˆã„ï¼ˆ0,0 ã§å—ã‘ãªã„ï¼‰
     bool InitPostProcess();
-    // Œãˆ—iHDRjFBeginHDR ‚©‚ç EndHDR ‚Ü‚Å‚É•`‚¢‚½•¨‚ğA–¾‚é‚³‚Ì•‚ªL‚¢ŠGi1 ‚æ‚è–¾‚é‚¢F‚àc‚éj‚É•`‚«A
-    // EndHDR ‚Åƒuƒ‹[ƒ€E–¾‚é‚³EFEƒrƒlƒbƒg‚ğ‚©‚¯‚ÄŒ³‚ÌŠG‚Ö–ß‚·B”’l‚Í PostLookipost_look.jsonj
-    struct PostParams { XMFLOAT4 bloom, grade, tone, vig, texel, band; };   // ƒVƒF[ƒ_[‚Ì PostCB ‚Æ“¯‚¶•À‚Ñ
-    bool BeginHDR();                     // g‚¦‚È‚¢‚Í falsei‚»‚Ì‚Í EndHDR ‚ğŒÄ‚Î‚È‚¢j
+    // å¾Œå‡¦ç†ï¼ˆHDRï¼‰ï¼šBeginHDR ã‹ã‚‰ EndHDR ã¾ã§ã«æã„ãŸç‰©ã‚’ã€æ˜ã‚‹ã•ã®å¹…ãŒåºƒã„çµµï¼ˆ1 ã‚ˆã‚Šæ˜ã‚‹ã„è‰²ã‚‚æ®‹ã‚‹ï¼‰ã«æãã€
+    // EndHDR ã§ãƒ–ãƒ«ãƒ¼ãƒ ãƒ»æ˜ã‚‹ã•ãƒ»è‰²ãƒ»ãƒ“ãƒãƒƒãƒˆã‚’ã‹ã‘ã¦å…ƒã®çµµã¸æˆ»ã™ã€‚æ•°å€¤ã¯ PostLookï¼ˆpost_look.jsonï¼‰
+    struct PostParams { XMFLOAT4 bloom, grade, tone, vig, texel, band; };   // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã® PostCB ã¨åŒã˜ä¸¦ã³
+    bool BeginHDR();                     // ä½¿ãˆãªã„æ™‚ã¯ falseï¼ˆãã®æ™‚ã¯ EndHDR ã‚’å‘¼ã°ãªã„ï¼‰
     void EndHDR(const PostParams& p);
-    void BeginOffscreen();               // ˆÈ~‚Ì•`‰æ‚ğƒIƒtƒXƒNƒŠ[ƒ“‚Ö
-    void EndOffscreenBlur(float radius); // ‚Ú‚©‚µ‚ÄƒoƒbƒNƒoƒbƒtƒ@‚Ö‡¬
+    void BeginOffscreen();               // ä»¥é™ã®æç”»ã‚’ã‚ªãƒ•ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã¸
+    void EndOffscreenBlur(float radius); // ã¼ã‹ã—ã¦ãƒãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡ã¸åˆæˆ
 
-    // ---- —‚¿‰eiƒVƒƒƒhƒEƒ}ƒbƒvjFŒõ‚©‚çŒ©‚½[‚³‚ğ‰e—p‚ÌŠG‚É‘‚«A’n–Ê‚ğ•`‚­‚É”ä‚×‚é ----
-    bool InitShadowMap(int size = 2048);   // ‰e—p‚ÌŠGiR32_FLOATjE‚»‚Ì[“xEƒVƒF[ƒ_[‚ğì‚éB4096 ‚Í“à‘ GPU‚Åd‚©‚Á‚½iŒ©‚½–Ú‚Í“¯‚¶j
-    void BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize);   // ˆÈ~‚ÍŒõ‚ÌƒJƒƒ‰‚Å[‚³‚ğ‘‚­
-    void EndShadowPass();                  // Œ³‚Ì‰æ–ÊEƒJƒƒ‰‚Ö–ß‚·
+    // ---- è½ã¡å½±ï¼ˆã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ï¼‰ï¼šå…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ã‚’å½±ç”¨ã®çµµã«æ›¸ãã€åœ°é¢ã‚’æãæ™‚ã«æ¯”ã¹ã‚‹ ----
+    bool InitShadowMap(int size = 2048);   // å½±ç”¨ã®çµµï¼ˆR32_FLOATï¼‰ãƒ»ãã®æ·±åº¦ãƒ»ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ä½œã‚‹ã€‚4096 ã¯å†…è”µGPUã§é‡ã‹ã£ãŸï¼ˆè¦‹ãŸç›®ã¯åŒã˜ï¼‰
+    void BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize);   // ä»¥é™ã¯å…‰ã®ã‚«ãƒ¡ãƒ©ã§æ·±ã•ã‚’æ›¸ã
+    void EndShadowPass();                  // å…ƒã®ç”»é¢ãƒ»ã‚«ãƒ¡ãƒ©ã¸æˆ»ã™
     void DrawShadowCaster(TextureRef texture, float x, float y, float z,
-        float width, float height, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));   // ‰e‚ğ—‚Æ‚·”ÂiŒõ‚Ì•û‚Ö—§‚Ä‚Ä•`‚­j
-    void SetShadowReceive(bool on);        // on ‚ÌŠÔ‚Ì DrawTile / DrawTileEx ‚Í‰e‚ğó‚¯‚é
+        float width, float height, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));   // å½±ã‚’è½ã¨ã™æ¿ï¼ˆå…‰ã®æ–¹ã¸ç«‹ã¦ã¦æãï¼‰
+    void SetShadowReceive(bool on);        // on ã®é–“ã® DrawTile / DrawTileEx ã¯å½±ã‚’å—ã‘ã‚‹
     void SetShadowStrength(float s) { m_shadowParams.x = s; }
     bool HasShadowMap() const { return m_shadowDepth != nullptr; }
 
 private:
-    static inline float s_billboardPitch = DEFAULT_BILLBOARD_PITCH;   // ¡‚Ì”Â‚ÌŒX‚«
+    static inline float s_billboardPitch = DEFAULT_BILLBOARD_PITCH;   // ä»Šã®æ¿ã®å‚¾ã
     bool CreateShaders();
     bool CreateBuffers();
-    bool InitFx();   // ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[E’è”ƒoƒbƒtƒ@E‚­‚è•Ô‚µ‚ÌƒTƒ“ƒvƒ‰[
+    bool InitFx();   // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãƒ»å®šæ•°ãƒãƒƒãƒ•ã‚¡ãƒ»ãã‚Šè¿”ã—ã®ã‚µãƒ³ãƒ—ãƒ©ãƒ¼
 
-    void DrawWith(const Gfx::Buffer* vb, const ConstantBuffer3D& cb, TextureRef texture);   // ”Â‚ğ1–‡•`‚­i”š b0EŠG t0j
-    void WriteQuad(const Vertex3D* v);   // DrawQuad —p‚Ì”Â‚Ìl‹÷i4‚Âj‚ğ‘‚«Š·‚¦‚é
+    void DrawWith(const Gfx::Buffer* vb, const ConstantBuffer3D& cb, TextureRef texture);   // æ¿ã‚’1æšæãï¼ˆæ•°å­— b0ãƒ»çµµ t0ï¼‰
+    void WriteQuad(const Vertex3D* v);   // DrawQuad ç”¨ã®æ¿ã®å››éš…ï¼ˆ4ã¤ï¼‰ã‚’æ›¸ãæ›ãˆã‚‹
 
-    const Gfx::Program* m_prog = nullptr;             // ‚¢‚Â‚à‚Ì”Âi3D_VS + 3D_PSj
-    const Gfx::Program* m_fxProg = nullptr;           // ƒGƒtƒFƒNƒg—piFx_PS.hlslj
-    const Gfx::Program* m_dissolveProg = nullptr;     // —n‚¯‚éiDissolve_PS.hlslj
-    const Gfx::Program* m_motionBlurProg = nullptr;   // “®‚«‚Ìƒuƒ‰[iMotionBlur_PS.hlslj
+    const Gfx::Program* m_prog = nullptr;             // ã„ã¤ã‚‚ã®æ¿ï¼ˆ3D_VS + 3D_PSï¼‰
+    const Gfx::Program* m_fxProg = nullptr;           // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ï¼ˆFx_PS.hlslï¼‰
+    const Gfx::Program* m_dissolveProg = nullptr;     // æº¶ã‘ã‚‹ï¼ˆDissolve_PS.hlslï¼‰
+    const Gfx::Program* m_motionBlurProg = nullptr;   // å‹•ãã®ãƒ–ãƒ©ãƒ¼ï¼ˆMotionBlur_PS.hlslï¼‰
     Gfx::BufferPtr m_vertexBuffer;
     Gfx::BufferPtr m_indexBuffer;
     Gfx::BufferPtr m_constantBuffer;
-    float m_whiteMix = 0.0f;               // ”’‚ğ¬‚º‚é—Ê
-    Gfx::BufferPtr m_fxCB;                 // ƒGƒtƒFƒNƒg—p‚Ì”šiFxParamsj
-    Gfx::BufferPtr m_dissolveCB;           // —n‚¯‚éƒVƒF[ƒ_[‚Ì”šiDissolveParamsj
-    Gfx::BufferPtr m_motionBlurCB;         // “®‚«‚Ìƒuƒ‰[‚Ì”šiMotionBlurParamsj
-    Gfx::TexturePtr m_depth;               // [“xi‰œs‚«j
+    float m_whiteMix = 0.0f;               // ç™½ã‚’æ··ãœã‚‹é‡
+    Gfx::BufferPtr m_fxCB;                 // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã®æ•°å­—ï¼ˆFxParamsï¼‰
+    Gfx::BufferPtr m_dissolveCB;           // æº¶ã‘ã‚‹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®æ•°å­—ï¼ˆDissolveParamsï¼‰
+    Gfx::BufferPtr m_motionBlurCB;         // å‹•ãã®ãƒ–ãƒ©ãƒ¼ã®æ•°å­—ï¼ˆMotionBlurParamsï¼‰
+    Gfx::TexturePtr m_depth;               // æ·±åº¦ï¼ˆå¥¥è¡Œãï¼‰
 
     Gfx::BufferPtr m_billboardVertexBuffer;
-    Gfx::BufferPtr m_quadVertexBuffer;     // DrawQuad —pi•`‚­‚½‚Ñ‚Él‹÷‚ğ‘‚«Š·‚¦‚éj
+    Gfx::BufferPtr m_quadVertexBuffer;     // DrawQuad ç”¨ï¼ˆæããŸã³ã«å››éš…ã‚’æ›¸ãæ›ãˆã‚‹ï¼‰
 
-    // ƒ|ƒXƒgƒvƒƒZƒXiƒuƒ‰[j
-    Gfx::TexturePtr m_ppTex;                         // ‚Ú‚©‚·‘O‚Ìê–Ê
+    // ãƒã‚¹ãƒˆãƒ—ãƒ­ã‚»ã‚¹ï¼ˆãƒ–ãƒ©ãƒ¼ï¼‰
+    Gfx::TexturePtr m_ppTex;                         // ã¼ã‹ã™å‰ã®å ´é¢
     const Gfx::Program* m_blurProg = nullptr;        // Blur_VS + Blur_PS
     Gfx::BufferPtr m_blurCB;
-    Gfx::BufferPtr m_blurVB;                         // ‰æ–Ê‚¢‚Á‚Ï‚¢‚ÌOŠpŒ`2–‡iŒãˆ—‚Å‹¤’Êj
-    bool m_offscreenActive = false;                  // BeginOffscreen ‚©‚ç EndOffscreenBlur ‚Ü‚Å
-    // Œãˆ—iHDRj
-    void SetColor(ConstantBuffer3D& cb, const XMFLOAT4& color) const;   // F{Œõ‚é•¨‚Ì”{—¦{“_ŒõŒ¹‚Ìó‚¯•û‚ğ cb ‚É“ü‚ê‚éi•`‚­ŠÖ”‚Í‘S•”‚±‚ê‚ğ’Ê‚·j
-    float m_emissive = 1.0f;                 // Œõ‚é•¨‚Ì”{—¦
+    Gfx::BufferPtr m_blurVB;                         // ç”»é¢ã„ã£ã±ã„ã®ä¸‰è§’å½¢2æšï¼ˆå¾Œå‡¦ç†ã§å…±é€šï¼‰
+    bool m_offscreenActive = false;                  // BeginOffscreen ã‹ã‚‰ EndOffscreenBlur ã¾ã§
+    // å¾Œå‡¦ç†ï¼ˆHDRï¼‰
+    void SetColor(ConstantBuffer3D& cb, const XMFLOAT4& color) const;   // è‰²ï¼‹å…‰ã‚‹ç‰©ã®å€ç‡ï¼‹ç‚¹å…‰æºã®å—ã‘æ–¹ã‚’ cb ã«å…¥ã‚Œã‚‹ï¼ˆæãé–¢æ•°ã¯å…¨éƒ¨ã“ã‚Œã‚’é€šã™ï¼‰
+    float m_emissive = 1.0f;                 // å…‰ã‚‹ç‰©ã®å€ç‡
     float m_litAmbient = 0.0f, m_litAdd = 0.0f;
     bool m_lightsOn = false;
-    Gfx::BufferPtr m_lightCB;                // “_ŒõŒ¹ib2j
-    bool MakeRT(Gfx::TexturePtr& rt, int w, int h);   // ‘å‚«‚³‚ª•Ï‚í‚Á‚½‚¾‚¯ì‚è’¼‚·
-    void PostPass(const Gfx::Program* prog, TextureRef dst, TextureRef src, const PostParams& p);   // src ‚ğ“Ç‚ñ‚Å dst ‚Ö1‰ñ•`‚­iƒuƒ‹[ƒ€‚ÌŠe’ij
-    Gfx::TexturePtr m_hdr, m_bloomA, m_bloomB, m_bloomC, m_bloomD;   // Œ³‚Ì‘å‚«‚³^ƒuƒ‹[ƒ€ 1/4 ~2^L‚¢ƒuƒ‹[ƒ€ 1/8 ~2
-    Gfx::TexturePtr m_bandH, m_bandA, m_bandB;                       // ‰æ–Ê‚Ìã‰º‚Ì‘Ñ‚Ì‚Ú‚©‚µF‚Ú‚©‚µ‚½ê–Êi1/2 ¨ 1/4 ~2j
-    const Gfx::Program* m_postBrightProg = nullptr;   // –¾‚é‚¢Š‚ğ”²‚«o‚·iPostBright_PSj
-    const Gfx::Program* m_postBlurProg = nullptr;     // ‚Ú‚©‚·iPostBlur_PSj
-    const Gfx::Program* m_postFinalProg = nullptr;    // dã‚°iPostFinal_PSj
+    Gfx::BufferPtr m_lightCB;                // ç‚¹å…‰æºï¼ˆb2ï¼‰
+    bool MakeRT(Gfx::TexturePtr& rt, int w, int h);   // å¤§ãã•ãŒå¤‰ã‚ã£ãŸæ™‚ã ã‘ä½œã‚Šç›´ã™
+    void PostPass(const Gfx::Program* prog, TextureRef dst, TextureRef src, const PostParams& p);   // src ã‚’èª­ã‚“ã§ dst ã¸1å›æãï¼ˆãƒ–ãƒ«ãƒ¼ãƒ ã®å„æ®µï¼‰
+    Gfx::TexturePtr m_hdr, m_bloomA, m_bloomB, m_bloomC, m_bloomD;   // å…ƒã®å¤§ãã•ï¼ãƒ–ãƒ«ãƒ¼ãƒ  1/4 Ã—2ï¼åºƒã„ãƒ–ãƒ«ãƒ¼ãƒ  1/8 Ã—2
+    Gfx::TexturePtr m_bandH, m_bandA, m_bandB;                       // ç”»é¢ã®ä¸Šä¸‹ã®å¸¯ã®ã¼ã‹ã—ï¼šã¼ã‹ã—ãŸå ´é¢ï¼ˆ1/2 â†’ 1/4 Ã—2ï¼‰
+    const Gfx::Program* m_postBrightProg = nullptr;   // æ˜ã‚‹ã„æ‰€ã‚’æŠœãå‡ºã™ï¼ˆPostBright_PSï¼‰
+    const Gfx::Program* m_postBlurProg = nullptr;     // ã¼ã‹ã™ï¼ˆPostBlur_PSï¼‰
+    const Gfx::Program* m_postFinalProg = nullptr;    // ä»•ä¸Šã’ï¼ˆPostFinal_PSï¼‰
     Gfx::BufferPtr m_postCB;
-    bool m_postFailed = false;           // ƒVƒF[ƒ_[‚ªì‚ê‚È‚©‚Á‚½i–ˆƒtƒŒ[ƒ€ì‚è’¼‚³‚È‚¢j
+    bool m_postFailed = false;           // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ãŒä½œã‚Œãªã‹ã£ãŸï¼ˆæ¯ãƒ•ãƒ¬ãƒ¼ãƒ ä½œã‚Šç›´ã•ãªã„ï¼‰
     bool m_hdrActive = false;
 
-    // —‚¿‰e
-    Gfx::TexturePtr m_shadowDepth;                   // Œõ‚©‚çŒ©‚½[‚³i‰œs‚«‚ÌŠGB”Â‚ªd‚È‚Á‚½‚çŒõ‚É‹ß‚¢•û‚ªc‚éB’n–Ê‚ğ•`‚­‚É”ä‚×‚Ä“Ç‚Şj
-    const Gfx::Program* m_shadowWriteProg = nullptr; // [‚³‚ğ‘‚­i3D_VS + Shadow_WriteDepth_PSj
-    const Gfx::Program* m_shadowRecvProg = nullptr;  // ‰e‚ğó‚¯‚éiShadow_Receive_VS + Shadow_Receive_PSj
+    // è½ã¡å½±
+    Gfx::TexturePtr m_shadowDepth;                   // å…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ï¼ˆå¥¥è¡Œãã®çµµã€‚æ¿ãŒé‡ãªã£ãŸã‚‰å…‰ã«è¿‘ã„æ–¹ãŒæ®‹ã‚‹ã€‚åœ°é¢ã‚’æãæ™‚ã«æ¯”ã¹ã¦èª­ã‚€ï¼‰
+    const Gfx::Program* m_shadowWriteProg = nullptr; // æ·±ã•ã‚’æ›¸ãï¼ˆ3D_VS + Shadow_WriteDepth_PSï¼‰
+    const Gfx::Program* m_shadowRecvProg = nullptr;  // å½±ã‚’å—ã‘ã‚‹ï¼ˆShadow_Receive_VS + Shadow_Receive_PSï¼‰
     Gfx::BufferPtr m_shadowCB;
     int      m_shadowSize = 0;
     XMFLOAT4 m_shadowParams = { 0.45f, 0.001f, 0.0f, 0.0f };
     XMMATRIX m_lightView = XMMatrixIdentity(), m_lightProj = XMMatrixIdentity();
     XMFLOAT3 m_lightDir = { 0.0f, -1.0f, 0.0f };
-    XMMATRIX m_shadowSavedView = XMMatrixIdentity(), m_shadowSavedProj = XMMatrixIdentity();   // ‰e‚ÌƒpƒX‚ÌŠÔAŒ³‚É–ß‚·ƒJƒƒ‰
+    XMMATRIX m_shadowSavedView = XMMatrixIdentity(), m_shadowSavedProj = XMMatrixIdentity();   // å½±ã®ãƒ‘ã‚¹ã®é–“ã€å…ƒã«æˆ»ã™ã‚«ãƒ¡ãƒ©
 
     XMMATRIX m_viewMatrix;
     XMMATRIX m_projectionMatrix;
 
-    // ƒJƒƒ‰ŠÖŒW
+    // ã‚«ãƒ¡ãƒ©é–¢ä¿‚
     XMFLOAT3 m_cameraPos;
-    float m_cameraPitchAngle; // ƒJƒƒ‰‚Ì‹ÂŠp
+    float m_cameraPitchAngle; // ã‚«ãƒ¡ãƒ©ã®ä»°è§’
 
-    // ƒXƒNƒŠ[ƒ“ŠÖŒW
+    // ã‚¹ã‚¯ãƒªãƒ¼ãƒ³é–¢ä¿‚
     int m_screenWidth;
     int m_screenHeight;
 

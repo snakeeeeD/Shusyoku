@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "MaterialData.h"
 #include <string>
 #include <unordered_map>
@@ -6,14 +6,14 @@
 class MaterialDataBase {
 public:
     static void Load(const std::string& path);
-    static void Reload(const std::string& path);   // ‘S•”Á‚µ‚Ä‚©‚ç“Ç‚İ’¼‚·iƒGƒfƒBƒ^‚Ì•Û‘¶Œãj
-    // JSON1Œ•ª‚Ì•¶š—ñ‚©‚çì‚éiƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[—pBƒQ[ƒ€‚Æ“¯‚¶“Ç‚İ•ûj
+    static void Reload(const std::string& path);   // å…¨éƒ¨æ¶ˆã—ã¦ã‹ã‚‰èª­ã¿ç›´ã™ï¼ˆã‚¨ãƒ‡ã‚£ã‚¿ã®ä¿å­˜å¾Œï¼‰
+    // JSON1ä»¶åˆ†ã®æ–‡å­—åˆ—ã‹ã‚‰ä½œã‚‹ï¼ˆã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ç”¨ã€‚ã‚²ãƒ¼ãƒ ã¨åŒã˜èª­ã¿æ–¹ï¼‰
     static bool ParseBaseText(const std::string& jsonText, BaseDef& out);
     static bool ParseMaterialText(const std::string& jsonText, MaterialDef& out);
     static const BaseDef* GetBase(const std::string& id);
     static const MaterialDef* GetMaterial(const std::string& id);
 
-    static std::string RandomId(int layer = 0);   // ƒNƒ‰ƒtƒg‰Â”\‘fŞ‚©‚çƒ‰ƒ“ƒ_ƒ€ilayer=0‚Å‘S‘wj
+    static std::string RandomId(int layer = 0);   // ã‚¯ãƒ©ãƒ•ãƒˆå¯èƒ½ç´ æã‹ã‚‰ãƒ©ãƒ³ãƒ€ãƒ ï¼ˆlayer=0ã§å…¨å±¤ï¼‰
 
     static const std::unordered_map<std::string, BaseDef>& AllBases() { return s_bases; }
     static const std::unordered_map<std::string, MaterialDef>& AllMaterials() { return s_materials; }

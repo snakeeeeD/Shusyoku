@@ -1,13 +1,13 @@
-#pragma once
-#include "Gfx.h"   // •`‰æ‚Ì‹¤’Ê‚Ì‘‹ŒûiGPU ‚ÉŠG‚ğ’u‚­j
+ï»¿#pragma once
+#include "Gfx.h"   // æç”»ã®å…±é€šã®çª“å£ï¼ˆGPU ã«çµµã‚’ç½®ãï¼‰
 
 struct ImageRGBA;
 
-// ‰æ‘œƒtƒ@ƒCƒ‹‚ğ“Ç‚ñ‚ÅAGPU ‚É’u‚¢‚½ŠG‚É‚·‚é
-//   “Ç‚Ş‚Ì‚Í ImageFilei‚Ç‚Ì‹@í‚Å‚à“¯‚¶jBGPU ‚É’u‚­‚Ì‚Í Gfx
+// ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã‚“ã§ã€GPU ã«ç½®ã„ãŸçµµã«ã™ã‚‹
+//   èª­ã‚€ã®ã¯ ImageFileï¼ˆã©ã®æ©Ÿç¨®ã§ã‚‚åŒã˜ï¼‰ã€‚GPU ã«ç½®ãã®ã¯ Gfx
 class TextureLoader
 {
 public:
-    static Gfx::TexturePtr LoadFromFile(const wchar_t* filename);   // “Ç‚ß‚È‚¯‚ê‚Î nullptr
-    static Gfx::TexturePtr CreateFromImage(const ImageRGBA& img);   // “Ç‚ñ‚Å‚ ‚é‰æ‘f‚ğ GPU ‚É’u‚­
+    static Gfx::TexturePtr LoadFromFile(const wchar_t* filename);   // èª­ã‚ãªã‘ã‚Œã° nullptr
+    static Gfx::TexturePtr CreateFromImage(const ImageRGBA& img);   // èª­ã‚“ã§ã‚ã‚‹ç”»ç´ ã‚’ GPU ã«ç½®ã
 };

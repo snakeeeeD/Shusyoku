@@ -167,7 +167,7 @@ void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URe
     ui.text->Begin();
     ui.text->DrawTextCentered(text, sw / 2.0f + iconW / 2.0f, b.y + 10.0f, b.w - 40.0f - iconW, 24.0f, Rgba(1, 1, 1));   // 窓の幅で中央に
     if (note) ui.text->DrawTextCentered(note, sw / 2.0f + iconW / 2.0f, b.y + 44.0f, b.w - 40.0f - iconW, 17.0f, Rgba(1.0f, 0.88f, 0.55f));   // 目的の一文
-    wchar_t sub[64]; swprintf_s(sub, L"手順 %d / %d　言われた操作をすると次へ進みます", m_step + 1, m_count);
+    wchar_t sub[64]; std::swprintf(sub, std::size(sub), L"手順 %d / %d　言われた操作をすると次へ進みます", m_step + 1, m_count);
     ui.text->DrawString(sub, b.x + 18.0f + iconW, b.y + b.h - 28.0f, 15.0f, Rgba(0.75f, 0.78f, 0.85f));
     const URect sk = SkipRect();
     const bool hov = sk.has(ui.input->GetMousePos());

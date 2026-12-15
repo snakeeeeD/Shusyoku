@@ -278,7 +278,7 @@ void RewardListPanel::Draw(UiContext& ui)
     for (int i = 0; i < (int)rs.size() && active; i++)
     {
         URect r = RowRect(i);
-        char key[16]; sprintf_s(key, "reward%d", i);
+        char key[16]; std::snprintf(key, std::size(key), "reward%d", i);
         if (UiHover(r.x, r.y, r.w, r.h, mp, key, m_lastHoverKey)) hov = i;
     }
     auto rows = [&](bool textPass) {

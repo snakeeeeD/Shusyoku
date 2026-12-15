@@ -1,4 +1,4 @@
-#pragma once
+Ôªø#pragma once
 #include <DirectXMath.h>
 #include <string>
 #include "EffectManager.h"
@@ -8,24 +8,24 @@
 
 using namespace DirectX;
 
-// É_ÉÅÅ[ÉWÇÃéøä¥ÅBä˘íËÇÕHitÅiâ£ë≈ÅjÅBDoTÇÕÇªÇÍÇºÇÍÇÃå©ÇΩñ⁄Ç…
-enum class DamageFeel { Hit, Poison, Burn, Holy };   // Holy=êπínÇÃèƒÇ´Åiå≈íËÉ_ÉÅÅ[ÉWÅj
+// „ÉÄ„É°„Éº„Ç∏„ÅÆË≥™ÊÑü„ÄÇÊó¢ÂÆö„ÅØHitÔºàÊÆ¥ÊâìÔºâ„ÄÇDoT„ÅØ„Åù„Çå„Åû„Çå„ÅÆË¶ã„ÅüÁõÆ„Å´
+enum class DamageFeel { Hit, Poison, Burn, Holy };   // Holy=ËÅñÂú∞„ÅÆÁÑº„ÅçÔºàÂõ∫ÂÆö„ÉÄ„É°„Éº„Ç∏Ôºâ
 
-// îÌÉ_ÉÅÅ[ÉWÇÃê¢äEç¿ïWÉtÉBÅ[ÉhÉoÉbÉNÅiêîéöÅ{ÉpÅ[ÉeÉBÉNÉãÅjÇ1â”èäÇ…èWñÒ
+// Ë¢´„ÉÄ„É°„Éº„Ç∏„ÅÆ‰∏ñÁïåÂ∫ßÊ®ô„Éï„Ç£„Éº„Éâ„Éê„ÉÉ„ÇØÔºàÊï∞Â≠óÔºã„Éë„Éº„ÉÜ„Ç£„ÇØ„É´Ôºâ„Çí1ÁÆáÊâÄ„Å´ÈõÜÁ¥Ñ
 namespace DamageFeedback
 {
     inline void Play(DamageFeel feel, float x, float y, float z, int dmg, int blocked)
     {
-        // É_ÉÅÅ[ÉWêîéö
+        // „ÉÄ„É°„Éº„Ç∏Êï∞Â≠ó
         if (dmg > 0)
         {
             XMFLOAT4 col;
             switch (feel)
             {
-            case DamageFeel::Poison: col = BuffInfo::Get(BuffType::Poison).color; break;    // éá
-            case DamageFeel::Burn: col = BuffInfo::Get(BuffType::Burn).color; break;        // ÉIÉåÉìÉW
-            case DamageFeel::Holy: col = BuffInfo::Get(BuffType::HolyGround).color; break;  // ã‡
-            default:                 col = XMFLOAT4(1.0f, 0.3f, 0.2f, 1.0f); break;         // ê‘
+            case DamageFeel::Poison: col = BuffInfo::Get(BuffType::Poison).color; break;    // Á¥´
+            case DamageFeel::Burn: col = BuffInfo::Get(BuffType::Burn).color; break;        // „Ç™„É¨„É≥„Ç∏
+            case DamageFeel::Holy: col = BuffInfo::Get(BuffType::HolyGround).color; break;  // Èáë
+            default:                 col = XMFLOAT4(1.0f, 0.3f, 0.2f, 1.0f); break;         // Ëµ§
             }
             FloatingTextManager::Spawn(x, y, z, std::to_wstring(dmg), col, 44.0f);
         }
@@ -35,13 +35,13 @@ namespace DamageFeedback
                 XMFLOAT4(0.4f, 0.7f, 1.0f, 1.0f), 32.0f);
         }
 
-        // ÉpÅ[ÉeÉBÉNÉã
+        // „Éë„Éº„ÉÜ„Ç£„ÇØ„É´
         if (dmg <= 0) return;
         switch (feel)
         {
         case DamageFeel::Poison: EffectManager::Play("poison", x, y, z); break;
         case DamageFeel::Burn:   EffectManager::Play("burn", x, y, z + 0.4f); break;
-        case DamageFeel::Holy:   break;   // åıÇÃââèoÇÕ faith_smite ë§Ç≈èoÇµÇƒÇ¢ÇÈ
+        case DamageFeel::Holy:   break;   // ÂÖâ„ÅÆÊºîÂá∫„ÅØ faith_smite ÂÅ¥„ÅßÂá∫„Åó„Å¶„ÅÑ„Çã
         default:                 EffectManager::Play("hit", x, y, z); break;
         }
     }

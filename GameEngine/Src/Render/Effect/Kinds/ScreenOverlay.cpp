@@ -1,17 +1,17 @@
-#include "ScreenOverlay.h"
+ï»¿#include "ScreenOverlay.h"
 #include "DebugLog.h"
-#include "EffectDataBase.h"   // FxMaterialEGetMaterial
+#include "EffectDataBase.h"   // FxMaterialãƒ»GetMaterial
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cstdlib>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "screen"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "screen"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> ScreenOverlayDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<ScreenOverlayDef>();
     d->material = j.value("material", d->material);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->fadeIn = j.value("fadeIn", d->fadeIn);
     if (j.contains("color"))
     {
@@ -26,7 +26,7 @@ std::unique_ptr<EffectPart> ScreenOverlayDef::Spawn(const SpawnAt& at) const
     return std::make_unique<ScreenOverlay>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 ScreenOverlay::ScreenOverlay(const ScreenOverlayDef& def, const SpawnAt& at) : m_def(def)
 {
     m_mat = EffectDataBase::GetMaterial(def.material);
@@ -42,12 +42,12 @@ ScreenOverlay::ScreenOverlay(const ScreenOverlayDef& def, const SpawnAt& at) : m
     m_seed = (float)rand() / RAND_MAX * 10.0f;
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void ScreenOverlay::Draw(Renderer3D* r, EffectLayer layer)
 {
     if (layer != EffectLayer::Screen || !m_mat) return;
     FxParams fx;
-    fx.life = (std::min)(m_elapsed / m_def.life, 1.0f);   // õ–½‚Ìi‚İ‹ï‡i0¨1j
+    fx.life = (std::min)(m_elapsed / m_def.life, 1.0f);   // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
     fx.erodeStart = m_mat->erodeStart; fx.erodeEnd = m_mat->erodeEnd;
     fx.glow = m_mat->glow; fx.scroll = m_mat->scroll; fx.noiseScale = m_mat->noiseScale;
     fx.time = m_elapsed; fx.seed = m_seed;

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 
@@ -6,22 +6,22 @@ struct EventOutcome
 {
 	std::string type, param; 
 	int value = 0; 
-	int chance = 100;   // ”­“®Šm—¦%iÈ—ª100=•K‚¸j
+	int chance = 100;   // ç™ºå‹•ç¢ºç‡%ï¼ˆçœç•¥æ™‚100=å¿…ãšï¼‰
 };
 
 struct EventChoice
 {
 	std::string label, result;
 	std::vector<EventOutcome> outcomes; 
-	std::string group;   // ˜g‚Ì–¼‘OiEventDef::slots ‚Æ‡‚í‚¹‚éB‹ó˜g‚ÉŠÖŒW‚È‚­–ˆ‰ño‚·j
+	std::string group;   // æ ã®åå‰ï¼ˆEventDef::slots ã¨åˆã‚ã›ã‚‹ã€‚ç©ºï¼æ ã«é–¢ä¿‚ãªãæ¯å›å‡ºã™ï¼‰
 };
 
 struct EventDef 
 { 
 	int layer = 0;
-	int maxLayer = 0;   // layer`maxLayer ‚Ì‘w‚Åo‚éiÈ—ª‚Í layer ‚Æ“¯‚¶‚»‚Ì‘w‚¾‚¯j
+	int maxLayer = 0;   // layerï½maxLayer ã®å±¤ã§å‡ºã‚‹ï¼ˆçœç•¥æ™‚ã¯ layer ã¨åŒã˜ï¼ãã®å±¤ã ã‘ï¼‰
 	bool random = true;
 	std::string id, title, desc; std::vector<EventChoice> choices; 
-	std::string art;    // ‘}ŠG‚Ì–¼‘OiAssets/Event/BÈ—ª‚Í idB–³‚¯‚ê‚Î‘w‚Ì‹¤’Ê‚ÌŠGj
-	std::vector<std::string> slots;   // ˜gi‹ó‚Å‚È‚¯‚ê‚ÎA˜g‚²‚Æ‚É“¯‚¶ group ‚Ì‘I‘ğˆ‚©‚ç1‚Â‚ğƒ‰ƒ“ƒ_ƒ€‚Éo‚·j
+	std::string art;    // æŒ¿çµµã®åå‰ï¼ˆAssets/Event/ã€‚çœç•¥æ™‚ã¯ idã€‚ç„¡ã‘ã‚Œã°å±¤ã®å…±é€šã®çµµï¼‰
+	std::vector<std::string> slots;   // æ ï¼ˆç©ºã§ãªã‘ã‚Œã°ã€æ ã”ã¨ã«åŒã˜ group ã®é¸æŠè‚¢ã‹ã‚‰1ã¤ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã«å‡ºã™ï¼‰
 };

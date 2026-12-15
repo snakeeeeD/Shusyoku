@@ -5,7 +5,8 @@ class SpriteRenderer;
 class TextRenderer;
 
 // 起動ロゴ：作者のロゴ → 顎に光が走って名前が出る → 顎の先で星（キラーん）→ 暗転してタイトルへ
-//   ロゴを出したまま、SceneManager がゲームの読み込みを1コマに1つずつ進める（読み込み中は光らせない＝カクつきを見せない）
+//   星が終わってから、ロゴと名前を出したまま、SceneManager がゲームの読み込みを1コマに1つずつ進める
+//   （読み込み中は動かさない＝カクつきを見せない。読み込みが終わったら暗転）
 class Splash
 {
 public:
@@ -13,7 +14,7 @@ public:
 	void Update(float deltaTime, bool loaded);    // loaded＝ゲームの読み込みが全部終わった
 	void Draw(SpriteRenderer* sprite, TextRenderer* text) const;
 	void Skip();                                  // クリック：暗転へ飛ぶ（読み込み中なら、終わりしだい）
-	bool ReadyToLoad() const;                     // ロゴが出きった：読み込みを始めてよい
+	bool ReadyToLoad() const;                     // 光・名前・星が出し終わった：読み込みを始めてよい
 	bool Finished() const;                        // 暗転し終わった：タイトルへ
 
 private:
@@ -25,6 +26,6 @@ private:
 	static void At(const Path& path, float d, float& x, float& y, float& angle);   // 線の上の d の位置と傾き
 
 	float m_in = 0.0f;    // 出てからの時間
-	float m_t = -1.0f;    // 読み込みが終わってからの時間（-1＝まだ）
+	float m_t = -1.0f;    // ロゴが出きってからの時間（-1＝まだ）
 	bool m_skip = false;  // 飛ばされた
 };

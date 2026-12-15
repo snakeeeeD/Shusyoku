@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Scene.h"
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
@@ -13,7 +13,7 @@
 #include <vector>
 #include <string>
 #include <functional>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 enum class ShopKind
 {
@@ -34,31 +34,31 @@ public:
     void Draw() override;
     void HandleInput() override;
 
-    std::function<void()> onProceed;   // uæ‚Éi‚Şv
+    std::function<void()> onProceed;   // ã€Œå…ˆã«é€²ã‚€ã€
 
 private:
-    struct ShopItem { std::string id; int price; bool bought; ShopKind kind; bool sale = false; };   // sale“Á‰¿
+    struct ShopItem { std::string id; int price; bool bought; ShopKind kind; bool sale = false; };   // saleï¼ç‰¹ä¾¡
     void GenerateStock();
     void GetSlotBase(int i, float& cardX, float& baseY) const;
     int  PriceFor(const CardData* data) const;
-    int  PriceOf(const ShopItem& it) const;   // ¡‚Ì’l’iií˜A‚ÌŠ„•„FÅ‰‚É”ƒ‚¤•¨‚ÍŠ„ˆøj
-    bool m_firstBuy = true;                   // ‚±‚ÌƒVƒ‡ƒbƒv‚ÅA‚Ü‚¾‰½‚à”ƒ‚Á‚Ä‚¢‚È‚¢
+    int  PriceOf(const ShopItem& it) const;   // ä»Šã®å€¤æ®µï¼ˆå¸¸é€£ã®å‰²ç¬¦ï¼šæœ€åˆã«è²·ã†ç‰©ã¯å‰²å¼•ï¼‰
+    bool m_firstBuy = true;                   // ã“ã®ã‚·ãƒ§ãƒƒãƒ—ã§ã€ã¾ã ä½•ã‚‚è²·ã£ã¦ã„ãªã„
 
-    // ’lDiƒJ[ƒh‚Ì‰º’[‚©‚ç‚Ô‚ç‰º‚°‚éjB•`‰æ‚Æ•¶š‚Å“¯‚¶‹éŒ`‚ğg‚¤
+    // å€¤æœ­ï¼ˆã‚«ãƒ¼ãƒ‰ã®ä¸‹ç«¯ã‹ã‚‰ã¶ã‚‰ä¸‹ã’ã‚‹ï¼‰ã€‚æç”»ã¨æ–‡å­—ã§åŒã˜çŸ©å½¢ã‚’ä½¿ã†
     URect PriceTagRect(float cardX, float drawY) const
     {
         float x, y, w, h; CardVisual::GetRect(cardX, drawY, SHOP_SCALE, x, y, w, h);
         const float tw = 92.0f, th = 30.0f;
-        return { x + (w - tw) / 2.0f, y + h - 8.0f, tw, th };   // ‰º’[‚É­‚µd‚Ë‚Äu•t‚¢‚Ä‚¢‚évŠ´‚¶‚É
+        return { x + (w - tw) / 2.0f, y + h - 8.0f, tw, th };   // ä¸‹ç«¯ã«å°‘ã—é‡ã­ã¦ã€Œä»˜ã„ã¦ã„ã‚‹ã€æ„Ÿã˜ã«
     }
-    // ƒZ[ƒ‹‚ÌDiƒJ[ƒh‚Ì‰Eã‚ÌŠp‚ÉA­‚µŒX‚¯‚Äd‚Ë‚éjB•`‰æ‚Æ•¶š‚Å“¯‚¶‹éŒ`‚ğg‚¤
+    // ã‚»ãƒ¼ãƒ«ã®æœ­ï¼ˆã‚«ãƒ¼ãƒ‰ã®å³ä¸Šã®è§’ã«ã€å°‘ã—å‚¾ã‘ã¦é‡ã­ã‚‹ï¼‰ã€‚æç”»ã¨æ–‡å­—ã§åŒã˜çŸ©å½¢ã‚’ä½¿ã†
     URect SaleTagRect(float cardX, float drawY) const
     {
         float x, y, w, h; CardVisual::GetRect(cardX, drawY, SHOP_SCALE, x, y, w, h);
         const float tw = 72.0f, th = 30.0f;
         return { x + w - tw + 14.0f, y - 10.0f, tw, th };
     }
-    static constexpr float SALE_TILT = 0.2f;   // D‚ÌŒX‚«iƒ‰ƒWƒAƒ“A–ñ11“xj
+    static constexpr float SALE_TILT = 0.2f;   // æœ­ã®å‚¾ãï¼ˆãƒ©ã‚¸ã‚¢ãƒ³ã€ç´„11åº¦ï¼‰
 
     SpriteRenderer* m_spriteRenderer = nullptr;
     TextRenderer* m_textRenderer = nullptr;
@@ -86,11 +86,11 @@ private:
     static constexpr int RELIC_STOCK = 3;
 
     static constexpr int REMOVE_BASE = 75;
-    static constexpr int REMOVE_STEP = 25;   // 1‰ñ‚²‚Æ‚Ì’lã‚°
+    static constexpr int REMOVE_STEP = 25;   // 1å›ã”ã¨ã®å€¤ä¸Šã’
 
     bool m_removeMode = false;
-    ScrollList m_removeScroll;   // íœ‚Ìˆê——iƒfƒbƒL‚ª‘½‚¢‚ÉƒXƒNƒ[ƒ‹j
-    bool m_removedThisShop = false;          // ‚±‚ÌƒVƒ‡ƒbƒv‚ÅíœÏ‚İ‚©
+    ScrollList m_removeScroll;   // å‰Šé™¤ã®ä¸€è¦§ï¼ˆãƒ‡ãƒƒã‚­ãŒå¤šã„æ™‚ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ï¼‰
+    bool m_removedThisShop = false;          // ã“ã®ã‚·ãƒ§ãƒƒãƒ—ã§å‰Šé™¤æ¸ˆã¿ã‹
     void DrawDeckRemoval();
     void GetDeckSlot(int i, float& x, float& y) const;
     int  DeckCardAt(Point p) const;
@@ -104,7 +104,7 @@ private:
 
     int m_prevHovered = -1;
 
-    bool  m_removing = false;                          // íœ‚Ì‰‰o’†iI‚í‚Á‚½‚çˆê——‚ğ•Â‚¶‚éj
-    float m_removeMsgTimer = 0.0f;                     // uíœ‚Å‚«‚È‚¢v‚Ì•\¦ŠÔ
+    bool  m_removing = false;                          // å‰Šé™¤ã®æ¼”å‡ºä¸­ï¼ˆçµ‚ã‚ã£ãŸã‚‰ä¸€è¦§ã‚’é–‰ã˜ã‚‹ï¼‰
+    float m_removeMsgTimer = 0.0f;                     // ã€Œå‰Šé™¤ã§ããªã„ã€ã®è¡¨ç¤ºæ™‚é–“
     static constexpr float REMOVE_MSG_DUR = 1.6f;
 };

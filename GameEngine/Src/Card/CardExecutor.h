@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "CardData.h"
 #include "Player.h"
 #include "Enemy.h"
@@ -16,14 +16,14 @@ public:
     {
         bool success;
         bool cardUsed;
-        int  moveDist = 0;                    // ‚±‚ÌƒJ[ƒh‚ÅˆÚ“®‚µ‚½ƒ}ƒX”
+        int  moveDist = 0;                    // ã“ã®ã‚«ãƒ¼ãƒ‰ã§ç§»å‹•ã—ãŸãƒã‚¹æ•°
         std::vector<std::string> drawnCards;
         CardEffectType pendingSelection = CardEffectType::None;
         int pendingDiscard = 0;
-        std::vector<Enemy*> multiHitTargets;  // ’ÇŒ‚‘ÎÛ
-        int    multiHitRemain = 0;         // c‚èƒqƒbƒg”
-        int    multiHitDamage = 0;         // 1”­‚ÌŠm’èƒ_ƒ[ƒW
-        CardEffectData multiHitOnHit, multiHitOnHit2;   // ’ÇŒ‚‚Ìƒqƒbƒg‚²‚Æ‚É‚à•t‚¯‚é–½’†‚ÌŒø‰Êiã‘ÌE“Å‚È‚Çj
+        std::vector<Enemy*> multiHitTargets;  // è¿½æ’ƒå¯¾è±¡
+        int    multiHitRemain = 0;         // æ®‹ã‚Šãƒ’ãƒƒãƒˆæ•°
+        int    multiHitDamage = 0;         // 1ç™ºã®ç¢ºå®šãƒ€ãƒ¡ãƒ¼ã‚¸
+        CardEffectData multiHitOnHit, multiHitOnHit2;   // è¿½æ’ƒã®ãƒ’ãƒƒãƒˆã”ã¨ã«ã‚‚ä»˜ã‘ã‚‹å‘½ä¸­æ™‚ã®åŠ¹æœï¼ˆå¼±ä½“ãƒ»æ¯’ãªã©ï¼‰
         bool startChainDetonate = false;
         int  chainCol = 0, chainRow = 0;
         bool chainFull = false;
@@ -32,23 +32,23 @@ public:
         bool seqFull = false;
         bool placeDecoy = false;
         int  decoyCol = 0, decoyRow = 0;
-        bool purgeHandCurses = false;   // ò‰»FèD‚Ìô‚¢‚ğ”pŠü‚µ‚Ä‚Ù‚µ‚¢i‰‰o‚ª‚ ‚é‚Ì‚ÅƒV[ƒ“‘¤‚Ås‚¤j
-        int  pendingBurn = 0;           // èD‚ğ”R‚â‚·–‡”i”R‚â‚·‰‰oE‘I‚Ô‰æ–Ê‚ÍƒV[ƒ“‘¤j
-        bool burnRandom = false;        // true ‚È‚çƒ‰ƒ“ƒ_ƒ€‚É”R‚â‚·ifalse ‚È‚ç‘I‚Ô‰æ–Ê‚ğŠJ‚­j
-        Enemy* hitTarget = nullptr;     // ’P‘ÌUŒ‚‚Å‘_‚Á‚½“Gi”R‚â‚µ‚½Œã‚Ì’ÇŒ‚‚Ég‚¤j
-        std::vector<std::string> addToHand;   // ƒ‰ƒ“ƒ_ƒ€‚Éo‚µ‚½ƒJ[ƒhièD‚Ö“ü‚ê‚é‚Ì‚ÍA^‚ñ’†‚ÅŒ©‚¹‚é‰‰o‚ª‚ ‚éƒV[ƒ“‘¤j
-        int  addCost = -1;                    // ‚»‚ÌƒJ[ƒh‚Ì‚±‚Ìƒ^[ƒ“‚ÌƒRƒXƒgi-1‚¢‚Â‚àj
+        bool purgeHandCurses = false;   // æµ„åŒ–ï¼šæ‰‹æœ­ã®å‘ªã„ã‚’å»ƒæ£„ã—ã¦ã»ã—ã„ï¼ˆæ¼”å‡ºãŒã‚ã‚‹ã®ã§ã‚·ãƒ¼ãƒ³å´ã§è¡Œã†ï¼‰
+        int  pendingBurn = 0;           // æ‰‹æœ­ã‚’ç‡ƒã‚„ã™æšæ•°ï¼ˆç‡ƒã‚„ã™æ¼”å‡ºãƒ»é¸ã¶ç”»é¢ã¯ã‚·ãƒ¼ãƒ³å´ï¼‰
+        bool burnRandom = false;        // true ãªã‚‰ãƒ©ãƒ³ãƒ€ãƒ ã«ç‡ƒã‚„ã™ï¼ˆfalse ãªã‚‰é¸ã¶ç”»é¢ã‚’é–‹ãï¼‰
+        Enemy* hitTarget = nullptr;     // å˜ä½“æ”»æ’ƒã§ç‹™ã£ãŸæ•µï¼ˆç‡ƒã‚„ã—ãŸå¾Œã®è¿½æ’ƒã«ä½¿ã†ï¼‰
+        std::vector<std::string> addToHand;   // ãƒ©ãƒ³ãƒ€ãƒ ã«å‡ºã—ãŸã‚«ãƒ¼ãƒ‰ï¼ˆæ‰‹æœ­ã¸å…¥ã‚Œã‚‹ã®ã¯ã€çœŸã‚“ä¸­ã§è¦‹ã›ã‚‹æ¼”å‡ºãŒã‚ã‚‹ã‚·ãƒ¼ãƒ³å´ï¼‰
+        int  addCost = -1;                    // ãã®ã‚«ãƒ¼ãƒ‰ã®ã“ã®ã‚¿ãƒ¼ãƒ³ã®ã‚³ã‚¹ãƒˆï¼ˆ-1ï¼ã„ã¤ã‚‚ï¼‰
     };
 
     struct MovePreview 
     {
         bool immovable = false;
-        int destCol, destRow;      // ˆÚ“®æ
-        bool hitsWall = false;     // •Çor“G‚É‚Ô‚Â‚©‚é‚©
+        int destCol, destRow;      // ç§»å‹•å…ˆ
+        bool hitsWall = false;     // å£oræ•µã«ã¶ã¤ã‹ã‚‹ã‹
 
-        // Pull: immovable‚ÌƒvƒŒƒCƒ„[ˆÚ“®æ
+        // Pull: immovableæ™‚ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ç§»å‹•å…ˆ
         int playerDestCol = -1, playerDestRow = -1;
-        // Knockback: Œã‚ë‚Ì“G‚ÉÕ“Ë
+        // Knockback: å¾Œã‚ã®æ•µã«è¡çª
         bool hasCollision = false;
         int collisionCol = -1, collisionRow = -1;
     };
@@ -74,7 +74,7 @@ public:
         int distance, GridMap* gridMap, std::vector<Enemy*>& enemies,
         int aimCol, int aimRow);
 
-    // ã©‚Ìƒ_ƒ[ƒW‚Ìãæ‚¹iƒŒƒŠƒbƒNuã©‚Ì’Blv{ƒvƒŒƒCƒ„[‚Ìã©pƒoƒtjBí“¬‚ÌƒvƒŒƒCƒ„[‚Í BattleScene ‚ªİ’è
+    // ç½ ã®ãƒ€ãƒ¡ãƒ¼ã‚¸ã®ä¸Šä¹—ã›ï¼ˆãƒ¬ãƒªãƒƒã‚¯ã€Œç½ ã®é”äººã€ï¼‹ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ç½ è¡“ãƒãƒ•ï¼‰ã€‚æˆ¦é—˜ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¯ BattleScene ãŒè¨­å®š
     static void SetBattlePlayer(const Player* p) { s_battlePlayer = p; }
     static int  TrapDamageBonus();
     static inline const Player* s_battlePlayer = nullptr;
@@ -89,16 +89,16 @@ public:
         bool fullPower = false, bool chain = false);
 
 private:
-    // ‚Ç‚Ìƒtƒ@ƒCƒ‹‚©‚ç‚àg‚¤¬‚³‚ÈŠÖ”iCardExecutor.cppj
-    static int  EffectiveHits(const CardData& data, const Player* player);                 // ˜AŒ‚‚Ì‰ñ”i¹ˆæEƒŒƒŠƒbƒN‚İj
-    static void ReflectThorns(Enemy* enemy, Player* player);   // “G‚Ì™F‰£‚Á‚½‚É•Ô‚Á‚Ä‚­‚é
-    static void BurnOnMove(Player* player, int moveDist);      // ‰ÎFˆÚ“®‚µ‚½ƒ}ƒX‚Ì•ª‚¾‚¯ƒ_ƒ[ƒW
-    static void PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* gridMap);     // –½’†‚Ìƒfƒoƒt‚Ì‰‰o
-    static void ApplyOnHitFaith(const CardEffectData& e, Enemy* enemy, GridMap* gridMap);  // –½’†‚Ìu‚Şv
-    static void ApplyAllEnemyEffect(const CardData& data, std::vector<Enemy*>& enemies, GridMap* gridMap);   // ‘S‘ÌŒø‰Ê
+    // ã©ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚‚ä½¿ã†å°ã•ãªé–¢æ•°ï¼ˆCardExecutor.cppï¼‰
+    static int  EffectiveHits(const CardData& data, const Player* player);                 // é€£æ’ƒã®å›æ•°ï¼ˆè–åŸŸãƒ»ãƒ¬ãƒªãƒƒã‚¯è¾¼ã¿ï¼‰
+    static void ReflectThorns(Enemy* enemy, Player* player);   // æ•µã®æ£˜ï¼šæ®´ã£ãŸæ™‚ã«è¿”ã£ã¦ãã‚‹
+    static void BurnOnMove(Player* player, int moveDist);      // ç«å‚·ï¼šç§»å‹•ã—ãŸãƒã‚¹ã®åˆ†ã ã‘ãƒ€ãƒ¡ãƒ¼ã‚¸
+    static void PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* gridMap);     // å‘½ä¸­æ™‚ã®ãƒ‡ãƒãƒ•ã®æ¼”å‡º
+    static void ApplyOnHitFaith(const CardEffectData& e, Enemy* enemy, GridMap* gridMap);  // å‘½ä¸­æ™‚ã®ã€Œåˆ»ã‚€ã€
+    static void ApplyAllEnemyEffect(const CardData& data, std::vector<Enemy*>& enemies, GridMap* gridMap);   // å…¨ä½“åŠ¹æœ
 
-    // 1‰ñ‚ÌƒJ[ƒhg—piExecute ‚Ìˆø”‚ÆA“r’†‚Ì’ljBg‚¢•û‚²‚Æ‚Ìˆ—‚Í‚±‚Ìƒƒ“ƒo[ŠÖ”‚ÅA‹@”\‚²‚Æ‚Ìƒtƒ@ƒCƒ‹‚É‚ ‚é
-    // –ß‚è’l‚ª bool ‚ÌŠÖ”Ftrueg‚¦‚½‚Ì‚ÅŒã•Ğ•t‚¯‚ÖAfalse‚±‚±‚ÅI‚í‚èig‚¦‚È‚©‚Á‚½^‚»‚Ìê‚Åg‚¢Ø‚Á‚½j
+    // 1å›ã®ã‚«ãƒ¼ãƒ‰ä½¿ç”¨ï¼ˆExecute ã®å¼•æ•°ã¨ã€é€”ä¸­ã®å€¤ï¼‰ã€‚ä½¿ã„æ–¹ã”ã¨ã®å‡¦ç†ã¯ã“ã®ãƒ¡ãƒ³ãƒãƒ¼é–¢æ•°ã§ã€æ©Ÿèƒ½ã”ã¨ã®ãƒ•ã‚¡ã‚¤ãƒ«ã«ã‚ã‚‹
+    // æˆ»ã‚Šå€¤ãŒ bool ã®é–¢æ•°ï¼štrueï¼ä½¿ãˆãŸã®ã§å¾Œç‰‡ä»˜ã‘ã¸ã€falseï¼ã“ã“ã§çµ‚ã‚ã‚Šï¼ˆä½¿ãˆãªã‹ã£ãŸï¼ãã®å ´ã§ä½¿ã„åˆ‡ã£ãŸï¼‰
     struct Play
     {
         const CardData& data;
@@ -118,7 +118,7 @@ private:
         int pendingDiscard = 0;
         ExecuteResult result{ false, false };
 
-        // UŒ‚iCardExecutorAttack.cppj
+        // æ”»æ’ƒï¼ˆCardExecutorAttack.cppï¼‰
         bool Attack();
         bool AnyEnemyInRange() const;
         bool AttackAllOnly();
@@ -129,22 +129,22 @@ private:
         void DashToTarget(Enemy* target, int range);
         int  ApplySpecialAttack(Enemy* target);
         void ApplyHitEffects(Enemy* target);
-        // ˆÚ“®iCardExecutorMove.cppj
+        // ç§»å‹•ï¼ˆCardExecutorMove.cppï¼‰
         bool Move();
         bool FindMovePath(std::vector<std::pair<int, int>>& path);
         void ApplyMoveExtras();
-        // ƒXƒLƒ‹iCardExecutorSkill.cppj
+        // ã‚¹ã‚­ãƒ«ï¼ˆCardExecutorSkill.cppï¼‰
         bool Skill();
         bool CanUseSkill() const;
         bool InRange(int c, int r) const;
         bool ApplySkillEffect();
         void ApplySub(const CardEffectData& sub);
-        // ã©iCardExecutorTrap.cppj
+        // ç½ ï¼ˆCardExecutorTrap.cppï¼‰
         void SkillPlaceTrap();  void SkillPlaceTrapArea();  void SkillDetonate();  void SkillRecallTraps();
         void SkillClearFloors();  void SkillDetonateAt();  void SkillDetonateChain();
-        // M‹ÂiCardExecutorFaith.cppj
+        // ä¿¡ä»°ï¼ˆCardExecutorFaith.cppï¼‰
         void SkillEngrave();  void SkillEngraveArea();  void SkillJudgement();  void SkillMiracle();  void SkillPurify();
-        // ƒpƒ[EŒã•Ğ•t‚¯iCardExecutorFinish.cppjE‰‰oiCardExecutorVfx.cppj
+        // ãƒ‘ãƒ¯ãƒ¼ãƒ»å¾Œç‰‡ä»˜ã‘ï¼ˆCardExecutorFinish.cppï¼‰ãƒ»æ¼”å‡ºï¼ˆCardExecutorVfx.cppï¼‰
         bool Power();
         void Finish();
         void ApplySelfDamage();

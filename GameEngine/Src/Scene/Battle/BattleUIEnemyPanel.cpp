@@ -232,7 +232,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
 
         // HP数値
         wchar_t hpText[32];
-        swprintf_s(hpText, L"%d/%d", enemy->GetHp(), enemy->GetMaxHp());
+        std::swprintf(hpText, std::size(hpText), L"%d/%d", enemy->GetHp(), enemy->GetMaxHp());
         m_textRenderer->DrawOutlinedText(hpText,
             panelX + iconSize + 10.0f, entryY + 16.0f, 15.0f,
             Rgba(Rgba::White), OL, OLT);
@@ -246,7 +246,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
             float bIconX = barX - bIconSize * 0.35f;
             float bIconY = barY + (barH - bIconSize) / 2.0f;
             wchar_t blockText[16];
-            swprintf_s(blockText, L"%d", enemy->GetBlock());
+            std::swprintf(blockText, std::size(blockText), L"%d", enemy->GetBlock());
             float bFont = 11.0f;
             float bTextW = wcslen(blockText) * bFont * 0.5f;
             m_textRenderer->DrawOutlinedText(blockText,

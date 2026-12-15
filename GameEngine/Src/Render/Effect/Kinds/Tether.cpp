@@ -1,16 +1,16 @@
-#include "Tether.h"
+ï»¿#include "Tether.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "tether"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "tether"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> TetherDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<TetherDef>();
     d->texture = j.value("texture", d->texture);
     d->tipTexture = j.value("tipTexture", d->tipTexture);
-    d->extendTime = (std::max)(0.01f, j.value("extendTime", d->extendTime));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->extendTime = (std::max)(0.01f, j.value("extendTime", d->extendTime));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->maxHold = j.value("maxHold", d->maxHold);
     d->tileLen = (std::max)(0.05f, j.value("tileLen", d->tileLen));
     d->widthBase = j.value("widthBase", d->widthBase);
@@ -33,23 +33,23 @@ std::unique_ptr<EffectPart> TetherDef::Spawn(const SpawnAt& at) const
     return std::make_unique<Tether>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 Tether::Tether(const TetherDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
     m_tipTex = def.tipTexture.empty() ? nullptr : TextureManager::Get(def.tipTexture);
     m_to = XMFLOAT3(at.x, at.y, at.z);
-    m_from = at.hasFrom ? at.from : m_to;   // ªŒ³‚ª–³‚¯‚ê‚Î’·‚³0i‰½‚ào‚È‚¢j
+    m_from = at.hasFrom ? at.from : m_to;   // æ ¹å…ƒãŒç„¡ã‘ã‚Œã°é•·ã•0ï¼ˆä½•ã‚‚å‡ºãªã„ï¼‰
     if (at.hasCam) m_fwd = at.camFwd;
     m_color = XMFLOAT4(def.color.x * at.tint.x, def.color.y * at.tint.y, def.color.z * at.tint.z, def.color.w * at.tint.w);
     m_scale = at.scale;
 }
 
-// ---------- “®‚©‚· ----------
+// ---------- å‹•ã‹ã™ ----------
 void Tether::Update(float dt)
 {
     m_elapsed += dt;
-    if (m_releaseAt < 0.0f && m_elapsed > m_def.extendTime + m_def.maxHold) Stop(0.15f);   // ~‚ß–Y‚ê‘Îô
+    if (m_releaseAt < 0.0f && m_elapsed > m_def.extendTime + m_def.maxHold) Stop(0.15f);   // æ­¢ã‚å¿˜ã‚Œå¯¾ç­–
 }
 
 void Tether::SetEnds(const XMFLOAT3& from, const XMFLOAT3& to) { m_from = from; m_to = to; }
@@ -64,7 +64,7 @@ void Tether::Stop(float fadeSec)
 
 bool Tether::IsDone() const { return m_releaseAt >= 0.0f && m_elapsed - m_releaseAt >= m_retract; }
 
-// L‚Ñ‹ï‡FL‚Ñ‚éiƒC[ƒYƒAƒEƒgj¨ 1‚Ì‚Ü‚Ü ¨ –ß‚éi‚¾‚ñ‚¾‚ñ‘¬‚­k‚Şj
+// ä¼¸ã³å…·åˆï¼šä¼¸ã³ã‚‹ï¼ˆã‚¤ãƒ¼ã‚ºã‚¢ã‚¦ãƒˆï¼‰â†’ 1ã®ã¾ã¾ â†’ æˆ»ã‚‹ï¼ˆã ã‚“ã ã‚“é€Ÿãç¸®ã‚€ï¼‰
 float Tether::Reach() const
 {
     if (m_releaseAt >= 0.0f)
@@ -77,7 +77,7 @@ float Tether::Reach() const
     return 1.0f - (1.0f - u) * (1.0f - u) * (1.0f - u);
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void Tether::Draw(Renderer3D* r, EffectLayer layer)
 {
     if (layer != EffectLayer::Overlay || !m_tex) return;
@@ -86,9 +86,9 @@ void Tether::Draw(Renderer3D* r, EffectLayer layer)
     float len = XMVectorGetX(XMVector3Length(full)) * Reach();
     if (len < 0.01f) return;
     XMVECTOR dir = XMVector3Normalize(full);
-    XMVECTOR side = XMVector3Normalize(XMVector3Cross(dir, XMLoadFloat3(&m_fwd)));   // ‰æ–Ê‚Ì’†‚ÅAü‚É’¼Šp
-    int n = (std::max)(1, (int)(len / (m_def.tileLen * m_scale) + 0.5f));         // ‹æØ‚è‚Ì”i’·‚³‚É‡‚í‚¹‚Ä‘‚¦‚éj
-    auto pointAt = [&](float f) {   // ªŒ³‚©‚ç fi0‚©‚ç1j‚ÌŠB‚¤‚Ë‚è‚Í^‚ñ’†‚Ù‚Ç‘å‚«‚­A—¼’[‚Í0
+    XMVECTOR side = XMVector3Normalize(XMVector3Cross(dir, XMLoadFloat3(&m_fwd)));   // ç”»é¢ã®ä¸­ã§ã€ç·šã«ç›´è§’
+    int n = (std::max)(1, (int)(len / (m_def.tileLen * m_scale) + 0.5f));         // åŒºåˆ‡ã‚Šã®æ•°ï¼ˆé•·ã•ã«åˆã‚ã›ã¦å¢—ãˆã‚‹ï¼‰
+    auto pointAt = [&](float f) {   // æ ¹å…ƒã‹ã‚‰ fï¼ˆ0ã‹ã‚‰1ï¼‰ã®æ‰€ã€‚ã†ã­ã‚Šã¯çœŸã‚“ä¸­ã»ã©å¤§ããã€ä¸¡ç«¯ã¯0
         float w = m_def.wave * m_scale * sinf(f * XM_PI) * sinf(f * m_def.waveFreq - m_elapsed * m_def.waveSpeed);
         XMFLOAT3 p; XMStoreFloat3(&p, XMVectorAdd(XMVectorAdd(a, XMVectorScale(dir, len * f)), XMVectorScale(side, w)));
         return p;
@@ -103,7 +103,7 @@ void Tether::Draw(Renderer3D* r, EffectLayer layer)
         DrawSegment(r, m_tex, p0, p1, widthAt((float)(i - 1) / n), widthAt((float)i / n));
         prev = p0; p0 = p1;
     }
-    if (m_tipTex)   // æ‚ÌŠGFÅŒã‚Ì‹æØ‚è‚ÌŒü‚«‚É‚»‚ë‚¦Aæ’[‚É­‚µd‚Ë‚Ä•t‚¯‚é
+    if (m_tipTex)   // å…ˆã®çµµï¼šæœ€å¾Œã®åŒºåˆ‡ã‚Šã®å‘ãã«ãã‚ãˆã€å…ˆç«¯ã«å°‘ã—é‡ã­ã¦ä»˜ã‘ã‚‹
     {
         XMVECTOR d = XMVector3Normalize(XMVectorSubtract(XMLoadFloat3(&p1), XMLoadFloat3(&prev)));
         float w = widthAt(1.0f), h = w * m_def.tipAspect;
@@ -115,8 +115,8 @@ void Tether::Draw(Renderer3D* r, EffectLayer layer)
     if (m_def.additive) r->SetAdditive(false);
 }
 
-// a ‚©‚ç b ‚ÖA‘¾‚³ wa ¨ wb ‚Ì‘Ñ‚ğ1–‡iŠG‚Ìã‚ª b ‚Ì‘¤j
+// a ã‹ã‚‰ b ã¸ã€å¤ªã• wa â†’ wb ã®å¸¯ã‚’1æšï¼ˆçµµã®ä¸ŠãŒ b ã®å´ï¼‰
 void Tether::DrawSegment(Renderer3D* r, TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb)
 {
-    r->DrawBand(tex, a, b, wa, wb, m_fwd, m_color);   // ‘Ñ‚Ìì‚è•û‚Í Renderer3D ‚É1‚Âi‚ç‚¹‚ñ‚Æ‹¤’Êj
+    r->DrawBand(tex, a, b, wa, wb, m_fwd, m_color);   // å¸¯ã®ä½œã‚Šæ–¹ã¯ Renderer3D ã«1ã¤ï¼ˆã‚‰ã›ã‚“ã¨å…±é€šï¼‰
 }

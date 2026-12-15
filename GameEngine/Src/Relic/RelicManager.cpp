@@ -1,4 +1,4 @@
-#include "RelicManager.h"
+ï»¿#include "RelicManager.h"
 #include "Clock.h"
 #include "DebugLog.h"
 #include "PlayerDataManager.h"
@@ -37,7 +37,7 @@ void RelicManager::Load(const std::string& path) {
                 for (auto& e : r["extra"]) d.extra.push_back({ e.value("kind", ""), e.value("value", 0), e.value("param", "") });
             s_defs[d.id] = d;
         }
-        char buf[64]; sprintf_s(buf, "[Relic] loaded %d\n", (int)s_defs.size());
+        char buf[64]; std::snprintf(buf, std::size(buf), "[Relic] loaded %d\n", (int)s_defs.size());
         DebugLog(buf);
     }
     catch (const std::exception& e) {
@@ -58,9 +58,9 @@ void RelicManager::LoadIcons()
     {
         const std::string& icon = kv.second.icon;
         if (icon.empty() || TextureManager::Get(icon)) continue;
-        files.push_back({ icon, L"Assets/UI/" + std::wstring(icon.begin(), icon.end()) + L".png" });   // ƒAƒCƒRƒ“–¼‚Í‰p”š‚Ì‚İ
+        files.push_back({ icon, L"Assets/UI/" + std::wstring(icon.begin(), icon.end()) + L".png" });   // ã‚¢ã‚¤ã‚³ãƒ³åã¯è‹±æ•°å­—ã®ã¿
     }
-    TextureManager::LoadMany(files);   // ‚Ü‚Æ‚ß‚Ä“Ç‚Şi•¡”‚ÌƒRƒA‚Å“¯‚Éj
+    TextureManager::LoadMany(files);   // ã¾ã¨ã‚ã¦èª­ã‚€ï¼ˆè¤‡æ•°ã®ã‚³ã‚¢ã§åŒæ™‚ã«ï¼‰
 }
 
 DirectX::XMFLOAT4 RelicManager::RarityColor(const std::string& r)
@@ -70,8 +70,8 @@ DirectX::XMFLOAT4 RelicManager::RarityColor(const std::string& r)
     if (r == "boss")     return { 0.9f, 0.3f, 0.3f, 1 };
     if (r == "event")    return { 0.3f, 0.8f, 0.4f, 1 };
     if (r == "shop")     return { 0.7f, 0.4f, 0.9f, 1 };
-    if (r == "starter")  return { 1.0f, 0.55f, 0.75f, 1 };   // ƒsƒ“ƒNiÅ‰‚ÌƒŒƒŠƒbƒNE—·—§‚¿‚Ì²‚ÌƒŒƒŠƒbƒNj
-    return { 0.85f, 0.85f, 0.88f, 1 };   // commoni–¾‚é‚¢‹âFj
+    if (r == "starter")  return { 1.0f, 0.55f, 0.75f, 1 };   // ãƒ”ãƒ³ã‚¯ï¼ˆæœ€åˆã®ãƒ¬ãƒªãƒƒã‚¯ãƒ»æ—…ç«‹ã¡ã®è»¸ã®ãƒ¬ãƒªãƒƒã‚¯ï¼‰
+    return { 0.85f, 0.85f, 0.88f, 1 };   // commonï¼ˆæ˜ã‚‹ã„éŠ€è‰²ï¼‰
 }
 
 const RelicDef* RelicManager::Get(const std::string& id) {
@@ -86,7 +86,7 @@ bool RelicManager::Owns(const std::string& id) {
 int RelicManager::SumValue(const std::string& kind) {
     int sum = 0;
     for (auto& id : PlayerDataManager::GetData().relics)
-        if (auto d = Get(id)) sum += d->ValueOf(kind);   // ’Ç‰ÁŒø‰Êi‘ãj‚à‡Z
+        if (auto d = Get(id)) sum += d->ValueOf(kind);   // è¿½åŠ åŠ¹æœï¼ˆä»£å„Ÿï¼‰ã‚‚åˆç®—
     return sum;
 }
 std::vector<std::string> RelicManager::OwnedTags() {
@@ -126,17 +126,17 @@ std::vector<std::string> RelicManager::RandomUnownedMany(const std::string& tier
     std::vector<std::string> pool;
     for (auto& kv : s_defs)
         if (!Owns(kv.first) && kv.second.rarity == tier) pool.push_back(kv.first);
-    for (int i = (int)pool.size() - 1; i > 0; i--) std::swap(pool[i], pool[rand() % (i + 1)]);   // ƒVƒƒƒbƒtƒ‹
+    for (int i = (int)pool.size() - 1; i > 0; i--) std::swap(pool[i], pool[rand() % (i + 1)]);   // ã‚·ãƒ£ãƒƒãƒ•ãƒ«
     if ((int)pool.size() > n) pool.resize(n);
     return pool;
 }
 
-std::string RelicManager::RandomDrop()   // ƒŒƒA“x‚ğæ‚ÉŠm—¦‚ÅŒˆ‚ß‚ÄA‚»‚Ì’†‚©‚ç‘I‚Ôicommon 70%Euncommon 25%Erare 5%j
+std::string RelicManager::RandomDrop()   // ãƒ¬ã‚¢åº¦ã‚’å…ˆã«ç¢ºç‡ã§æ±ºã‚ã¦ã€ãã®ä¸­ã‹ã‚‰é¸ã¶ï¼ˆcommon 70%ãƒ»uncommon 25%ãƒ»rare 5%ï¼‰
 {
     struct W { const char* t; int w; }; W tiers[] = { {"common",70},{"uncommon",25},{"rare",5} };
     int roll = rand() % 100, k = 0;
     for (int acc = 0; k < 2; k++) { acc += tiers[k].w; if (roll < acc) break; }
-    for (int n = 0; n < 3; n++)   // ‚»‚ÌƒŒƒA“x‚ğ‘S•”‚Á‚Ä‚¢‚½‚çA•Ê‚ÌƒŒƒA“x‚©‚ç
+    for (int n = 0; n < 3; n++)   // ãã®ãƒ¬ã‚¢åº¦ã‚’å…¨éƒ¨æŒã£ã¦ã„ãŸã‚‰ã€åˆ¥ã®ãƒ¬ã‚¢åº¦ã‹ã‚‰
     {
         std::string id = RandomUnowned(tiers[(k + n) % 3].t);
         if (!id.empty()) return id;
@@ -151,7 +151,7 @@ std::vector<std::string> RelicManager::ShopPool()
     {
         if (Owns(kv.first)) continue;
         const std::string& r = kv.second.rarity;
-        if (r == "boss" || r == "event" || r == "starter") continue;   // ƒVƒ‡ƒbƒv‚Å‚Í”„‚ç‚È‚¢iÅ‰‚ÌƒŒƒŠƒbƒNE—·—§‚¿‚Ì²‚ÌƒŒƒŠƒbƒN‚àj
+        if (r == "boss" || r == "event" || r == "starter") continue;   // ã‚·ãƒ§ãƒƒãƒ—ã§ã¯å£²ã‚‰ãªã„ï¼ˆæœ€åˆã®ãƒ¬ãƒªãƒƒã‚¯ãƒ»æ—…ç«‹ã¡ã®è»¸ã®ãƒ¬ãƒªãƒƒã‚¯ã‚‚ï¼‰
         pool.push_back(kv.first);
     }
     return pool;
@@ -205,7 +205,7 @@ float RelicManager::BarExtraHeight(int screenW)
     if (n <= 0) return 0.0f;
     int per = BarPerRow(screenW);
     int rows = (n + per - 1) / per;
-    const float ROWH = 38.0f;   // h(34)+ŠÔŠu(4)
+    const float ROWH = 38.0f;   // h(34)+é–“éš”(4)
     return (rows > 1) ? (rows - 1) * ROWH : 0.0f;
 }
 
@@ -214,6 +214,6 @@ float RelicManager::BarTotalHeight(int screenW)
     int n = (int)PlayerDataManager::GetData().relics.size();
     int per = BarPerRow(screenW);
     int rows = (n > 0) ? (n + per - 1) / per : 0;
-    if (rows < 1) rows = 1;      // ‰Šú‚©‚çÅ’á1s•ª‚Í‰º‚°‚é
-    return rows * 38.0f;         // h(34)+ŠÔŠu(4)
+    if (rows < 1) rows = 1;      // åˆæœŸã‹ã‚‰æœ€ä½1è¡Œåˆ†ã¯ä¸‹ã’ã‚‹
+    return rows * 38.0f;         // h(34)+é–“éš”(4)
 }

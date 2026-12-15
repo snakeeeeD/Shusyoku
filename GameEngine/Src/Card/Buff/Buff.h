@@ -1,14 +1,14 @@
-#pragma once
+ï»¿#pragma once
 
 #include "BuffType.h"
 #include <string>
 
 struct Buff
 {
-	BuffType	 type;			// ƒoƒt‚Ìí—Ş
-	int			 value;			// Œø‰Ê—Ê
-	int			 duration;		// c‚èƒ^[ƒ“(-1‚Å‰i‘±)
-	std::wstring name;			// •\¦–¼
-	std::wstring description;	// à–¾•ª
+	BuffType	 type;			// ãƒãƒ•ã®ç¨®é¡
+	int			 value;			// åŠ¹æœé‡
+	int			 duration;		// æ®‹ã‚Šã‚¿ãƒ¼ãƒ³(-1ã§æ°¸ç¶š)
+	std::wstring name;			// è¡¨ç¤ºå
+	std::wstring description;	// èª¬æ˜åˆ†
 	bool		 isPermanent()const { return duration == -1; }
 };

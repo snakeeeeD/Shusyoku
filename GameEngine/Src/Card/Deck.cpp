@@ -1,4 +1,5 @@
-#include "Deck.h"
+ï»¿#include "Deck.h"
+#include <cstdlib>   // rand
 
 Deck::Deck() {}
 
@@ -10,18 +11,18 @@ void Deck::AddCard(const std::string& id)
 void Deck::AddCardRandom(const std::string& id)
 {
     if (m_drawPile.empty()) { m_drawPile.push_back(id); return; }
-    int idx = rand() % ((int)m_drawPile.size() + 1);   // 0~size ‚Ì‚Ç‚±‚©
+    int idx = rand() % ((int)m_drawPile.size() + 1);   // 0~size ã®ã©ã“ã‹
     m_drawPile.insert(m_drawPile.begin() + idx, id);
 }
 
 std::string Deck::DrawCard()
 {
-    // RD‚ª‹ó‚È‚çÌ‚ÄD‚ğƒVƒƒƒbƒtƒ‹‚µ‚ÄRD‚É–ß‚·
+    // å±±æœ­ãŒç©ºãªã‚‰æ¨ã¦æœ­ã‚’ã‚·ãƒ£ãƒƒãƒ•ãƒ«ã—ã¦å±±æœ­ã«æˆ»ã™
     if (m_drawPile.empty())
     {
-        if (m_discardPile.empty()) return ""; // —¼•û‹ó‚È‚ç‰½‚à‚È‚µ
+        if (m_discardPile.empty()) return ""; // ä¸¡æ–¹ç©ºãªã‚‰ä½•ã‚‚ãªã—
         Reset();
-        m_reshuffled = true;   // ‰‰o‚Í BattleScene ‚ªE‚¤
+        m_reshuffled = true;   // æ¼”å‡ºã¯ BattleScene ãŒæ‹¾ã†
     }
 
     std::string card = m_drawPile.back();
@@ -56,7 +57,7 @@ void Deck::Reset()
 
 std::string Deck::DrawSpecificCard(const std::string& id)
 {
-    // RD‚©‚ç’T‚·
+    // å±±æœ­ã‹ã‚‰æ¢ã™
     for (int i = (int)m_drawPile.size() - 1; i >= 0; i--)
     {
         if (m_drawPile[i] == id)
@@ -65,7 +66,7 @@ std::string Deck::DrawSpecificCard(const std::string& id)
             return id;
         }
     }
-    // Ì‚ÄD‚©‚ç’T‚·
+    // æ¨ã¦æœ­ã‹ã‚‰æ¢ã™
     for (int i = (int)m_discardPile.size() - 1; i >= 0; i--)
     {
         if (m_discardPile[i] == id)
@@ -88,7 +89,7 @@ std::string Deck::SalvageCard(const std::string& id)
     return "";
 }
 
-// ŠD‚©‚ç‚ÌÄ¶F”pŠüD‚©‚çæ‚èo‚·
+// ç°ã‹ã‚‰ã®å†ç”Ÿï¼šå»ƒæ£„æœ­ã‹ã‚‰å–ã‚Šå‡ºã™
 std::string Deck::ReclaimCard(const std::string& id)
 {
     auto it = std::find(m_exhaustPile.begin(), m_exhaustPile.end(), id);

@@ -1,4 +1,4 @@
-#include "SpriteRenderer.h"
+ï»¿#include "SpriteRenderer.h"
 #include <cstdio>
 #include <iterator>
 #include "DebugLog.h"
@@ -21,7 +21,7 @@ bool SpriteRenderer::Init(const Gpu&, int screenWidth, int screenHeight)
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
-    // Ë‰es—ñì¬i2D—p‚Ì³Ë‰ej
+    // å°„å½±è¡Œåˆ—ä½œæˆï¼ˆ2Dç”¨ã®æ­£å°„å½±ï¼‰
     m_projectionMatrix = XMMatrixOrthographicOffCenterLH(
         0.0f, (float)screenWidth,
         (float)screenHeight, 0.0f,
@@ -29,10 +29,10 @@ bool SpriteRenderer::Init(const Gpu&, int screenWidth, int screenHeight)
     );
 
     wchar_t buffer[256];
-    swprintf_s(buffer, L"Screen: %d x %d\n", screenWidth, screenHeight);
+    std::swprintf(buffer, std::size(buffer), L"Screen: %d x %d\n", screenWidth, screenHeight);
     DebugLog(buffer);
 
-    // ƒVƒF[ƒ_[i’¸“_‚Ì•À‚ÑFˆÊ’u xyzEƒeƒNƒXƒ`ƒƒÀ•W uvj
+    // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼ˆé ‚ç‚¹ã®ä¸¦ã³ï¼šä½ç½® xyzãƒ»ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ uvï¼‰
     const Gfx::VertexAttr layout[] =
     {
         { "POSITION", 0, Gfx::Format::Float3, 0 },
@@ -50,12 +50,12 @@ bool SpriteRenderer::Init(const Gpu&, int screenWidth, int screenHeight)
 
 void SpriteRenderer::Shutdown()
 {
-    // BufferPtr ‚ª©“®“I‚É‰ğ•ú
+    // BufferPtr ãŒè‡ªå‹•çš„ã«è§£æ”¾
 }
 
 bool SpriteRenderer::CreateBuffers()
 {
-    // ’¸“_ƒoƒbƒtƒ@ì¬ilŠpŒ`j
+    // é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ä½œæˆï¼ˆå››è§’å½¢ï¼‰
     SpriteVertex vertices[] =
     {
         { XMFLOAT3(-0.5f,  -0.5f, 0.0f), XMFLOAT2(0.0f, 0.0f) },
@@ -65,11 +65,11 @@ bool SpriteRenderer::CreateBuffers()
     };
     m_vertexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(vertices), vertices);
 
-    // ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@ì¬
+    // ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ä½œæˆ
     const uint16_t indices[] = { 0, 1, 2, 2, 1, 3 };
     m_indexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Index16, sizeof(indices), indices);
 
-    // ’è”ƒoƒbƒtƒ@ì¬
+    // å®šæ•°ãƒãƒƒãƒ•ã‚¡ä½œæˆ
     m_constantBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(ConstantBuffer));
 
     return m_vertexBuffer && m_indexBuffer && m_constantBuffer;
@@ -77,17 +77,17 @@ bool SpriteRenderer::CreateBuffers()
 
 void SpriteRenderer::Begin()
 {
-    Gfx::SetProgram(m_program);                                        // ƒVƒF[ƒ_[İ’è
-    Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(SpriteVertex));  // ƒoƒbƒtƒ@İ’è
+    Gfx::SetProgram(m_program);                                        // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼è¨­å®š
+    Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(SpriteVertex));  // ãƒãƒƒãƒ•ã‚¡è¨­å®š
     Gfx::SetIndexBuffer(m_indexBuffer.get());
-    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);                     // ƒTƒ“ƒvƒ‰[İ’è
-    Gfx::SetBlend(Gfx::Blend::Alpha);                                  // ƒAƒ‹ƒtƒ@ƒuƒŒƒ“ƒh
-    Gfx::SetDepth(Gfx::Depth::Off);                                    // [“xƒeƒXƒg–³Œø
+    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);                     // ã‚µãƒ³ãƒ—ãƒ©ãƒ¼è¨­å®š
+    Gfx::SetBlend(Gfx::Blend::Alpha);                                  // ã‚¢ãƒ«ãƒ•ã‚¡ãƒ–ãƒ¬ãƒ³ãƒ‰
+    Gfx::SetDepth(Gfx::Depth::Off);                                    // æ·±åº¦ãƒ†ã‚¹ãƒˆç„¡åŠ¹
 }
 
 void SpriteRenderer::End()
 {
-    // •K—v‚É‰‚¶‚ÄƒXƒe[ƒg‚ğƒŠƒZƒbƒg
+    // å¿…è¦ã«å¿œã˜ã¦ã‚¹ãƒ†ãƒ¼ãƒˆã‚’ãƒªã‚»ãƒƒãƒˆ
 }
 
 void SpriteRenderer::SetConstants(const XMMATRIX& world, const XMFLOAT4& color, const XMFLOAT4& uvRect)
@@ -112,23 +112,23 @@ void SpriteRenderer::DrawSprite(TextureRef texture,
         return;
     }
 
-    // ƒ[ƒ‹ƒhs—ñì¬
+    // ãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ä½œæˆ
     XMMATRIX scale = XMMatrixScaling(width, height, 1.0f);
     XMMATRIX rotationMat = XMMatrixRotationZ(rotation);
     XMMATRIX translation = XMMatrixTranslation(x + width / 2, y + height / 2, 0.0f);
     XMMATRIX world = scale * rotationMat * translation
         * XMMatrixTranslation(-m_stretch.x, -m_stretch.y, 0.0f) * XMMatrixScaling(m_stretch.z, m_stretch.w, 1.0f)
-        * XMMatrixTranslation(m_stretch.x, m_stretch.y, 0.0f);   // L‚Ñk‚İiSetStretchj
+        * XMMatrixTranslation(m_stretch.x, m_stretch.y, 0.0f);   // ä¼¸ã³ç¸®ã¿ï¼ˆSetStretchï¼‰
 
     SetConstants(world, color, uvRect);
-    Gfx::SetTexture(0, texture);   // ƒeƒNƒXƒ`ƒƒİ’è
-    Gfx::DrawIndexed(6);           // •`‰æ
+    Gfx::SetTexture(0, texture);   // ãƒ†ã‚¯ã‚¹ãƒãƒ£è¨­å®š
+    Gfx::DrawIndexed(6);           // æç”»
 }
 
 void SpriteRenderer::DrawPolygon(TextureRef texture, const std::vector<XMFLOAT2>& pts, const XMFLOAT2& pivot,
     const XMFLOAT2& move, float rot, float scale, const XMFLOAT4& color)
 {
-    const int MAX_VERTS = 96;   // OŠpŒ`32–‡‚Ü‚Å
+    const int MAX_VERTS = 96;   // ä¸‰è§’å½¢32æšã¾ã§
     const int n = ((int)pts.size() - 2) * 3;
     if (!texture || n <= 0 || n > MAX_VERTS) return;
     if (!m_polyBuffer)
@@ -139,7 +139,7 @@ void SpriteRenderer::DrawPolygon(TextureRef texture, const std::vector<XMFLOAT2>
     SpriteVertex verts[MAX_VERTS];
     SpriteVertex* v = verts;
     auto put = [&](const XMFLOAT2& p) { *v++ = { XMFLOAT3(p.x, p.y, 0.0f), XMFLOAT2(p.x / m_screenWidth, p.y / m_screenHeight) }; };
-    for (size_t i = 1; i + 1 < pts.size(); i++) { put(pts[0]); put(pts[i]); put(pts[i + 1]); }   // îŒ`‚ÉOŠpŒ`‚Ö•ª‚¯‚é
+    for (size_t i = 1; i + 1 < pts.size(); i++) { put(pts[0]); put(pts[i]); put(pts[i + 1]); }   // æ‰‡å½¢ã«ä¸‰è§’å½¢ã¸åˆ†ã‘ã‚‹
     Gfx::UpdateBuffer(m_polyBuffer.get(), verts, sizeof(SpriteVertex) * n);
 
     SetConstants(XMMatrixTranslation(-pivot.x, -pivot.y, 0.0f) * XMMatrixScaling(scale, scale, 1.0f)
@@ -148,13 +148,13 @@ void SpriteRenderer::DrawPolygon(TextureRef texture, const std::vector<XMFLOAT2>
 
     Gfx::SetVertexBuffer(m_polyBuffer.get(), sizeof(SpriteVertex));
     Gfx::Draw(n);
-    Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(SpriteVertex));   // ‚¢‚Â‚à‚ÌlŠp‚É–ß‚·
+    Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(SpriteVertex));   // ã„ã¤ã‚‚ã®å››è§’ã«æˆ»ã™
 }
 
 void SpriteRenderer::SetCardFade(float topY, float bottomY, float progress, float feather)
 {
     if (feather < 1.0f) feather = 1.0f;
-    // “§–¾‰»‚·‚é‹«ŠEüY‚ğ‰º’[‚©‚çã’[‚Ö“®‚©‚·iprogress 0¨1j
+    // é€æ˜åŒ–ã™ã‚‹å¢ƒç•Œç·šYã‚’ä¸‹ç«¯ã‹ã‚‰ä¸Šç«¯ã¸å‹•ã‹ã™ï¼ˆprogress 0â†’1ï¼‰
     float lineY = bottomY + feather - progress * ((bottomY - topY) + feather);
     m_fade = XMFLOAT4(lineY, feather, 1.0f, 0.0f);
 }

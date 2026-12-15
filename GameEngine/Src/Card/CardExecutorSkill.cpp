@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,9 +15,9 @@
 #include <queue>
 #include <map>
 
-// ƒXƒLƒ‹ƒJ[ƒhig‚¦‚é‚©‚ÌŠm”FEŒø‰ÊEƒTƒuŒø‰Êj
+// ã‚¹ã‚­ãƒ«ã‚«ãƒ¼ãƒ‰ï¼ˆä½¿ãˆã‚‹ã‹ã®ç¢ºèªãƒ»åŠ¹æœãƒ»ã‚µãƒ–åŠ¹æœï¼‰
 
-// ƒXƒLƒ‹ƒJ[ƒhió‘ÔˆÙíEô‚¢‚à“¯‚¶BŒø‰Ê‚È‚µ”pŠü/Ì‚ÄD‚Öj
+// ã‚¹ã‚­ãƒ«ã‚«ãƒ¼ãƒ‰ï¼ˆçŠ¶æ…‹ç•°å¸¸ãƒ»å‘ªã„ã‚‚åŒã˜ã€‚åŠ¹æœãªã—ï¼å»ƒæ£„/æ¨ã¦æœ­ã¸ï¼‰
 bool CardExecutor::Play::Skill()
 {
     if (!CanUseSkill()) return false;
@@ -25,13 +25,13 @@ bool CardExecutor::Play::Skill()
     return ApplySkillEffect();
 }
 
-// ƒXƒLƒ‹‚ªg‚¦‚é‚©ig‚¦‚È‚¢‚ÍƒGƒiƒW[‚ğg‚í‚¸‚É•s”­jFã©‚ğ’u‚­ƒ}ƒXE‹N”š‚·‚éã©E“G‚Ì°EM‹Â
+// ã‚¹ã‚­ãƒ«ãŒä½¿ãˆã‚‹ã‹ï¼ˆä½¿ãˆãªã„æ™‚ã¯ã‚¨ãƒŠã‚¸ãƒ¼ã‚’ä½¿ã‚ãšã«ä¸ç™ºï¼‰ï¼šç½ ã‚’ç½®ããƒã‚¹ãƒ»èµ·çˆ†ã™ã‚‹ç½ ãƒ»æ•µã®åºŠãƒ»ä¿¡ä»°
 bool CardExecutor::Play::CanUseSkill() const
 {
-    // İ’uƒJ[ƒhFƒGƒiƒW[Á”ï‘O‚É‘ÎÛƒZƒ‹‚ğŒŸØ
+    // è¨­ç½®ã‚«ãƒ¼ãƒ‰ï¼šã‚¨ãƒŠã‚¸ãƒ¼æ¶ˆè²»å‰ã«å¯¾è±¡ã‚»ãƒ«ã‚’æ¤œè¨¼
     if (data.mainEffect.type == CardEffectType::PlaceTrap)
     {
-        bool ownCell = (targetCol == playerCol && targetRow == playerRow);   // ‘«Œ³‚à’u‚¯‚é
+        bool ownCell = (targetCol == playerCol && targetRow == playerRow);   // è¶³å…ƒã‚‚ç½®ã‘ã‚‹
         if (!ownCell && !RangeShape::Contains(playerCol, playerRow, targetCol, targetRow,
             data.rangeType, data.range))
             return false;
@@ -45,16 +45,16 @@ bool CardExecutor::Play::CanUseSkill() const
 
     if (data.mainEffect.type == CardEffectType::Detonate)
     {
-        bool all = (data.rangeType == RangeType::None);   // ”ÍˆÍ‚È‚µ”Õ–Ê‚Ì‘S•”
+        bool all = (data.rangeType == RangeType::None);   // ç¯„å›²ãªã—ï¼ç›¤é¢ã®å…¨éƒ¨
         bool any = false;
         for (int r = 0; r < gridMap->GetRows() && !any; r++)
             for (int c = 0; c < gridMap->GetCols() && !any; c++)
                 if (gridMap->GetCell(c, r).tileEffect.active && !gridMap->GetCell(c, r).tileEffect.enemyOwned && (all || InRange(c, r)))
                     any = true;
-        if (!any) return false;   // ”ÍˆÍ“à‚Éã©‚ª–³‚¯‚ê‚Î•s”­iƒm[ƒRƒXƒgj
+        if (!any) return false;   // ç¯„å›²å†…ã«ç½ ãŒç„¡ã‘ã‚Œã°ä¸ç™ºï¼ˆãƒãƒ¼ã‚³ã‚¹ãƒˆï¼‰
     }
 
-    if (data.mainEffect.type == CardEffectType::ClearFloors)   // ”ÍˆÍ‚É“G‚Ì°‚ª–³‚¯‚ê‚Î•s”­iƒm[ƒRƒXƒgj
+    if (data.mainEffect.type == CardEffectType::ClearFloors)   // ç¯„å›²ã«æ•µã®åºŠãŒç„¡ã‘ã‚Œã°ä¸ç™ºï¼ˆãƒãƒ¼ã‚³ã‚¹ãƒˆï¼‰
     {
         bool all = (data.rangeType == RangeType::None), any = false;
         for (int r = 0; r < gridMap->GetRows() && !any; r++)
@@ -69,7 +69,7 @@ bool CardExecutor::Play::CanUseSkill() const
         if (!InRange(targetCol, targetRow))
             return false;
         if (!gridMap->GetCell(targetCol, targetRow).tileEffect.active)
-            return false;   // ã©‚ª–³‚¢ƒ}ƒX‚Í•s‰Âiƒm[ƒRƒXƒgj
+            return false;   // ç½ ãŒç„¡ã„ãƒã‚¹ã¯ä¸å¯ï¼ˆãƒãƒ¼ã‚³ã‚¹ãƒˆï¼‰
     }
     if (data.mainEffect.type == CardEffectType::DetonateChain)
     {
@@ -77,17 +77,17 @@ bool CardExecutor::Play::CanUseSkill() const
         if (!gridMap->GetCell(targetCol, targetRow).tileEffect.active) return false;
     }
 
-    // ¹’nŒ^Fg‚¦‚È‚¢‚Í•s”­iƒm[ƒRƒXƒgj
+    // è–åœ°å‹ï¼šä½¿ãˆãªã„æ™‚ã¯ä¸ç™ºï¼ˆãƒãƒ¼ã‚³ã‚¹ãƒˆï¼‰
     {
         int myFaith = Faith::At(gridMap, playerCol, playerRow);
         CardEffectType mt = data.mainEffect.type;
         if (mt == CardEffectType::Engrave && data.range > 0
-            && !(targetCol == playerCol && targetRow == playerRow)   // ‘«Œ³‚à‚ß‚é
+            && !(targetCol == playerCol && targetRow == playerRow)   // è¶³å…ƒã‚‚åˆ»ã‚ã‚‹
             && (!RangeShape::Contains(playerCol, playerRow, targetCol, targetRow, data.rangeType, data.range)
                 || targetCol < 0 || targetRow < 0 || targetCol >= gridMap->GetCols() || targetRow >= gridMap->GetRows()))
-            return false;                                                       // ‚Şƒ}ƒX‚ªË’öŠO
-        if (mt == CardEffectType::Miracle && myFaith <= 0) return false;       // •¥‚¤M‹Â‚ª–³‚¢
-        if (mt == CardEffectType::Purify && myFaith < data.mainEffect.value) return false;   // M‹Â‚ª‘«‚è‚È‚¢
+            return false;                                                       // åˆ»ã‚€ãƒã‚¹ãŒå°„ç¨‹å¤–
+        if (mt == CardEffectType::Miracle && myFaith <= 0) return false;       // æ‰•ã†ä¿¡ä»°ãŒç„¡ã„
+        if (mt == CardEffectType::Purify && myFaith < data.mainEffect.value) return false;   // ä¿¡ä»°ãŒè¶³ã‚Šãªã„
         if (mt == CardEffectType::Judgement)
         {
             bool any = false;
@@ -95,20 +95,20 @@ bool CardExecutor::Play::CanUseSkill() const
                 if (en && en->GetHp() > 0)
                     for (auto& c : en->OccupiedCells())
                         if (Faith::At(gridMap, c.first, c.second) > 0) { any = true; break; }
-            if (!any) return false;                                             // ¹’n‚É“G‚ª‚¢‚È‚¢
+            if (!any) return false;                                             // è–åœ°ã«æ•µãŒã„ãªã„
         }
     }
     return true;
 }
 
-// ƒXƒLƒ‹‚ÌË’öi‹N”š‚È‚Ç‚Í‘«Œ³‚Ìã©‚àŠÜ‚Şj
+// ã‚¹ã‚­ãƒ«ã®å°„ç¨‹ï¼ˆèµ·çˆ†ãªã©ã¯è¶³å…ƒã®ç½ ã‚‚å«ã‚€ï¼‰
 bool CardExecutor::Play::InRange(int c, int r) const
 {
     return (CanPickOwnCell(data) && c == playerCol && r == playerRow)
         || RangeShape::Contains(playerCol, playerRow, c, r, data.rangeType, data.range);
 }
 
-// ƒXƒLƒ‹‚ÌŒø‰Êiã©‚Í CardExecutorTrap.cppAM‹Â‚Í CardExecutorFaith.cppj
+// ã‚¹ã‚­ãƒ«ã®åŠ¹æœï¼ˆç½ ã¯ CardExecutorTrap.cppã€ä¿¡ä»°ã¯ CardExecutorFaith.cppï¼‰
 bool CardExecutor::Play::ApplySkillEffect()
 {
     switch (data.mainEffect.type)
@@ -150,7 +150,7 @@ bool CardExecutor::Play::ApplySkillEffect()
             result.drawnCards.push_back(data.mainEffect.cardId);
         }
         break;
-    case CardEffectType::CreateRandom:   // ƒ‰ƒ“ƒ_ƒ€‚ÈƒJ[ƒh‚ğ value –‡i©•ª‚Ío‚³‚È‚¢jBèD‚Ö“ü‚ê‚é‚Ì‚ÍƒV[ƒ“‘¤
+    case CardEffectType::CreateRandom:   // ãƒ©ãƒ³ãƒ€ãƒ ãªã‚«ãƒ¼ãƒ‰ã‚’ value æšï¼ˆè‡ªåˆ†ã¯å‡ºã•ãªã„ï¼‰ã€‚æ‰‹æœ­ã¸å…¥ã‚Œã‚‹ã®ã¯ã‚·ãƒ¼ãƒ³å´
         for (int i = 0; i < data.mainEffect.value; i++)
         {
             std::string id = CardDataBase::RandomPoolCard(cardId, data.mainEffect.pool);
@@ -161,7 +161,7 @@ bool CardExecutor::Play::ApplySkillEffect()
     case CardEffectType::Discard:
         pendingDiscard += data.mainEffect.value;
         break;
-    case CardEffectType::Incinerate:   // èD‚ğ”R‚â‚·F–‡”‚Æ‘I‚Ñ•û‚¾‚¯ƒV[ƒ“‚Ö“n‚·
+    case CardEffectType::Incinerate:   // æ‰‹æœ­ã‚’ç‡ƒã‚„ã™ï¼šæšæ•°ã¨é¸ã³æ–¹ã ã‘ã‚·ãƒ¼ãƒ³ã¸æ¸¡ã™
         result.pendingBurn += data.mainEffect.value;
         result.burnRandom = data.mainEffect.random;
         break;
@@ -198,7 +198,7 @@ bool CardExecutor::Play::ApplySkillEffect()
     return true;
 }
 
-// ƒTƒuŒø‰Êiƒhƒ[E‰ñ•œ‚È‚ÇjBsubEffect ‚Æ subEffect2 ‚Å‹¤’ÊAƒpƒ[E©‚Å‚àg‚¤
+// ã‚µãƒ–åŠ¹æœï¼ˆãƒ‰ãƒ­ãƒ¼ãƒ»å›å¾©ãªã©ï¼‰ã€‚subEffect ã¨ subEffect2 ã§å…±é€šã€ãƒ‘ãƒ¯ãƒ¼ãƒ»è‡ªå‚·ã§ã‚‚ä½¿ã†
 void CardExecutor::Play::ApplySub(const CardEffectData& sub)
 {
     if (!sub.hasEffect) return;
@@ -238,13 +238,13 @@ void CardExecutor::Play::ApplySub(const CardEffectData& sub)
             result.drawnCards.push_back(sub.cardId);
         }
         break;
-    case CardEffectType::Engrave:   // ©•ª‚Ìƒ}ƒXiˆÚ“®ƒJ[ƒh‚È‚çˆÚ“®‘O‚Ìƒ}ƒXj‚É‚Ş
+    case CardEffectType::Engrave:   // è‡ªåˆ†ã®ãƒã‚¹ï¼ˆç§»å‹•ã‚«ãƒ¼ãƒ‰ãªã‚‰ç§»å‹•å‰ã®ãƒã‚¹ï¼‰ã«åˆ»ã‚€
         Faith::Engrave(gridMap, playerCol, playerRow, sub.value);
         break;
     case CardEffectType::Discard:
         pendingDiscard += sub.value;
         break;
-    case CardEffectType::Incinerate:   // UŒ‚‚ÌŒã‚ÉèD‚ğ”R‚â‚·i¶æÑ‚Ìnj
+    case CardEffectType::Incinerate:   // æ”»æ’ƒã®å¾Œã«æ‰‹æœ­ã‚’ç‡ƒã‚„ã™ï¼ˆç”Ÿè´„ã®åˆƒï¼‰
         result.pendingBurn += sub.value;
         result.burnRandom = sub.random;
         break;

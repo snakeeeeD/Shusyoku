@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <string>
 
@@ -11,9 +11,9 @@ enum class EncCategory { Normal, Elite, Boss, Event };
 struct EscalationTier
 {
     EscalationKind kind = EscalationKind::HpUp;
-    int value = 0;              // HpUp/AtkUp: %,  ‚»‚êˆÈŠO: –¢g—p
-    std::string id;             // AddEnemy: “GID
-    int col = 0, row = 0;       // AddEnemy: ˆÊ’u
+    int value = 0;              // HpUp/AtkUp: %,  ãã‚Œä»¥å¤–: æœªä½¿ç”¨
+    std::string id;             // AddEnemy: æ•µID
+    int col = 0, row = 0;       // AddEnemy: ä½ç½®
 };
 
 struct EncounterData
@@ -24,5 +24,5 @@ struct EncounterData
     EncCategory category = EncCategory::Normal;
     int weight;
     std::vector<EscalationTier> escalation;
-    std::string id;   // ’Ç‰ÁiÈ—ª‰ÂBw–¼í—p‚Ì–¼‘Oj
+    std::string id;   // è¿½åŠ ï¼ˆçœç•¥å¯ã€‚æŒ‡åæˆ¦ç”¨ã®åå‰ï¼‰
 };

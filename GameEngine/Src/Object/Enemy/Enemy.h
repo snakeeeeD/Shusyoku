@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "GameObject.h"
 #include "GridMap.h"
 #include "Enemydata.h"
@@ -7,7 +7,7 @@
 #include "BuffManager.h"
 #include "DamageFeedback.h"
 
-// < --- EnemyƒNƒ‰ƒX --- >(‰¼‚Åì¬AƒXƒe[ƒ^ƒX‚Í“K“–)
+// < --- Enemyã‚¯ãƒ©ã‚¹ --- >(ä»®ã§ä½œæˆã€ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã¯é©å½“)
 class Enemy : public GameObject
 {
 public:
@@ -15,32 +15,32 @@ public:
 	void Init(const std::string& id);
 	void Update(float deltaTime) override;
 	void Draw3D(class Renderer3D* renderer) override;
-	void DrawShadowCaster(class Renderer3D* renderer);   // —‚¿‰eF—§‚Ä‚½”Â‚Å[‚³‚ÌŠG‚É•`‚­
+	void DrawShadowCaster(class Renderer3D* renderer);   // è½ã¡å½±ï¼šç«‹ã¦ãŸæ¿ã§æ·±ã•ã®çµµã«æã
 
 	
-	// ƒQƒbƒ^[
+	// ã‚²ãƒƒã‚¿ãƒ¼
 	int GetHp() const override { return m_HP; }
 	int GetMaxHp() const { return m_maxHP; }
 	int GetBlock() const { return m_block; }
 	int GetAimDx() const { return m_aimDx; }
 	int GetAimDy() const { return m_aimDy; }
-	float GetDrawZ() const { return m_drawZ; }   // ŠG‚ğè‘O‚É‚¸‚ç‚µ‚Ä‚¢‚é—Êi‰‰o‚ğŠG‚É‡‚í‚¹‚éj
-	XMFLOAT3 SpritePoint(float lx, float ly) const;   // ŠG‚Ì’†‚Ì“_‚Ìƒ[ƒ‹ƒhÀ•Wilx^‚ñ’†‚©‚ç +x ‚ÖŠG‚Ì•‚Ì‰½Š„Aly‘«Œ³‚©‚çŠG‚Ì‚‚³‚Ì‰½Š„B”Â‚ÌŒX‚«‚à“ü‚ê‚éj
-	XMFLOAT3 MouthWorld() const;                       // Œû‚ÌˆÊ’uienemies.json ‚Ì mouthBŠç‚ÌŒü‚«‚É‡‚í‚¹‚Ä¶‰E‚ğ”½“]j
+	float GetDrawZ() const { return m_drawZ; }   // çµµã‚’æ‰‹å‰ã«ãšã‚‰ã—ã¦ã„ã‚‹é‡ï¼ˆæ¼”å‡ºã‚’çµµã«åˆã‚ã›ã‚‹ï¼‰
+	XMFLOAT3 SpritePoint(float lx, float ly) const;   // çµµã®ä¸­ã®ç‚¹ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ï¼ˆlxï¼çœŸã‚“ä¸­ã‹ã‚‰ +x ã¸çµµã®å¹…ã®ä½•å‰²ã€lyï¼è¶³å…ƒã‹ã‚‰çµµã®é«˜ã•ã®ä½•å‰²ã€‚æ¿ã®å‚¾ãã‚‚å…¥ã‚Œã‚‹ï¼‰
+	XMFLOAT3 MouthWorld() const;                       // å£ã®ä½ç½®ï¼ˆenemies.json ã® mouthã€‚é¡”ã®å‘ãã«åˆã‚ã›ã¦å·¦å³ã‚’åè»¢ï¼‰
 	int GetActionIndex() const { return m_actionIndex; }
 	int GetLastHitDamage() const { return m_lastHitDamage; }
 	int GetLastHitCount()  const { return m_lastHitCount; }
 	BuffManager& GetBuffManager() { return m_buffManager; }
 	const std::string& GetTextureName() const { return m_textureName; }
 	void SetTexture(const std::string& t) { m_textureName = t; }
-	void AddOverlay(const std::string& t) { m_overlays.push_back(t); }   // –{‘Ì‚Ìã‚Éd‚Ë‚éŠGiƒ{ƒX‚Ì½‚È‚Çj
-	bool RemoveOverlay(const std::string& t);                            // ŠO‚¹‚½‚ç true
+	void AddOverlay(const std::string& t) { m_overlays.push_back(t); }   // æœ¬ä½“ã®ä¸Šã«é‡ã­ã‚‹çµµï¼ˆãƒœã‚¹ã®é–ãªã©ï¼‰
+	bool RemoveOverlay(const std::string& t);                            // å¤–ã›ãŸã‚‰ true
 	const std::string& GetId() const { return m_id; }
 	const std::vector<std::pair<int, int>>& GetMovePath() const { return m_movePath; }
 
 	bool DidDash() const { return m_didDash; }
 
-	// ƒZƒbƒ^[
+	// ã‚»ãƒƒã‚¿ãƒ¼
 	void SetHp(int hp) { m_HP = hp; }
 	void SetActionIndex(int i) { m_actionIndex = i; }
 
@@ -53,8 +53,8 @@ public:
 
 	void TakeDamage(int damage, DamageFeel feel = DamageFeel::Hit);
 
-	void DecideNextAction(int playerCol, int playerRow, int turn);               // Ÿ‚Ìs“®‚ğŒˆ’è
-	void SetAwakenIntent();   // —\‚ğuŠoÁv‚É·‚µ‘Ö‚¦iŠoÁƒ^[ƒ“—pj
+	void DecideNextAction(int playerCol, int playerRow, int turn);               // æ¬¡ã®è¡Œå‹•ã‚’æ±ºå®š
+	void SetAwakenIntent();   // äºˆå‘Šã‚’ã€Œè¦šé†’ã€ã«å·®ã—æ›¿ãˆï¼ˆè¦šé†’ã‚¿ãƒ¼ãƒ³ç”¨ï¼‰
 	const EnemyAction* GetNextAction() const
 	{
 		return m_plannedActions.empty() ? nullptr : &m_plannedActions[0];
@@ -64,7 +64,7 @@ public:
 	void MoveToward(int playerCol, int playerRow, class GridMap* gridMap, int steps = 1);
 	void MoveAway(int playerCol, int playerRow, class GridMap* gridMap, int steps = 1);
 	bool MoveDash(int playerCol, int playerRow, class GridMap* gridMap, int steps = 1);
-	void MoveAlongPlanned(GridMap* gridMap);   // ƒeƒŒƒOƒ‰ƒtŒo˜H(m_plannedMovePath)‚Ç‚¨‚è‚É“®‚­
+	void MoveAlongPlanned(GridMap* gridMap);   // ãƒ†ãƒ¬ã‚°ãƒ©ãƒ•çµŒè·¯(m_plannedMovePath)ã©ãŠã‚Šã«å‹•ã
 	void AlignToTarget(int playerCol, int playerRow, GridMap* gridMap, int steps);
 
 	void MoveToCenter(GridMap* gridMap, int steps);
@@ -98,7 +98,7 @@ public:
 	void ClearFootprint(GridMap* gridMap);
 	void MarkFootprint(GridMap* gridMap);
 	bool CanOccupy(GridMap* gridMap, int newCol, int newRow) const;
-	void CenterWorld(int col, int row, GridMap* gridMap, float& x, float& z) const;   // Œ`‚Ì’†S‚Ìƒ[ƒ‹ƒhÀ•W
+	void CenterWorld(int col, int row, GridMap* gridMap, float& x, float& z) const;   // å½¢ã®ä¸­å¿ƒã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
 
 	void ApplyDifficulty(float hpMul, float dmgMul, int bonusActions);
 
@@ -107,9 +107,9 @@ public:
 	void SetPlannedMovePath(std::vector<std::pair<int, int>> p) { m_plannedMovePath = std::move(p); }
 	const std::vector<std::pair<int, int>>& GetPlannedMovePath() const { return m_plannedMovePath; }
 
-	bool hitsPlayer = false;   // Œ»İ‚ÌƒvƒŒƒCƒ„[ˆÊ’u‚ğUŒ‚”ÍˆÍ‚ÉŠÜ‚Ş”ğ‚¯‚ç‚ê‚Ä‚¢‚È‚¢
-	DirectX::XMFLOAT4 hueColor{ 1, 1, 1, 1 };   // “G‚²‚Æ‚Ì¯•ÊFiƒ}[ƒJ[‚Ìƒtƒ`—pj
-	int colorIndex = -1;   // ¯•ÊF‚Ì”Ô†ioŒ»‚ÉŒˆ‚ß‚Äí“¬’†‚Í•Ï‚¦‚È‚¢j
+	bool hitsPlayer = false;   // ç¾åœ¨ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ä½ç½®ã‚’æ”»æ’ƒç¯„å›²ã«å«ã‚€ï¼é¿ã‘ã‚‰ã‚Œã¦ã„ãªã„
+	DirectX::XMFLOAT4 hueColor{ 1, 1, 1, 1 };   // æ•µã”ã¨ã®è­˜åˆ¥è‰²ï¼ˆãƒãƒ¼ã‚«ãƒ¼ã®ãƒ•ãƒç”¨ï¼‰
+	int colorIndex = -1;   // è­˜åˆ¥è‰²ã®ç•ªå·ï¼ˆå‡ºç¾æ™‚ã«æ±ºã‚ã¦æˆ¦é—˜ä¸­ã¯å¤‰ãˆãªã„ï¼‰
 
 	void SetAllyCount(int n) { m_allyCount = n; }
 	void MarkJustSummoned() { m_justSummoned = true; }
@@ -118,18 +118,18 @@ public:
 	{
 		auto s = m_pendingSummons; m_pendingSummons.clear(); return s;
 	}
-	std::string TakePendingHatch() { auto s = m_pendingHatch; m_pendingHatch.clear(); return s; }   // —‘‚ª‚©‚¦‚éæi“ü‚ê‘Ö‚¦‚Í BattleScenej
-	void StartShake(float sec, float amp);   // ƒ^ƒ‚ÌŠÔ‚Ô‚é‚Ô‚ék‚¦‚éisec •b‚©‚¯‚Ä‚¾‚ñ‚¾‚ñ‹­‚­j
+	std::string TakePendingHatch() { auto s = m_pendingHatch; m_pendingHatch.clear(); return s; }   // åµãŒã‹ãˆã‚‹å…ˆï¼ˆå…¥ã‚Œæ›¿ãˆã¯ BattleSceneï¼‰
+	void StartShake(float sec, float amp);   // ã‚¿ãƒ¡ã®é–“ã¶ã‚‹ã¶ã‚‹éœ‡ãˆã‚‹ï¼ˆsec ç§’ã‹ã‘ã¦ã ã‚“ã ã‚“å¼·ãï¼‰
 	void UpdateShake(float deltaTime);
-	float ShakeOffset() const;               // ¡‚Ì‰¡‚Ì—h‚êiƒ[ƒ‹ƒhj
+	float ShakeOffset() const;               // ä»Šã®æ¨ªã®æºã‚Œï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰
 
 	bool IsSnake() const { return m_isSnake; }
 	const std::vector<std::pair<int, int>>& GetBodyCells() const { return m_bodyCells; }
-	std::vector<std::pair<int, int>> VisualChain();   // •`‰æ—p‚Ì‘Ì‚Ì—ñi”öc“ªj
-	bool IsWeakPoint(int c, int r) const { return (c == gridCol && r == gridRow) || (c == m_weakCell.first && r == m_weakCell.second); }   // “ª{Œõ‚éƒEƒƒR
+	std::vector<std::pair<int, int>> VisualChain();   // æç”»ç”¨ã®ä½“ã®åˆ—ï¼ˆå°¾â€¦é ­ï¼‰
+	bool IsWeakPoint(int c, int r) const { return (c == gridCol && r == gridRow) || (c == m_weakCell.first && r == m_weakCell.second); }   // é ­ï¼‹å…‰ã‚‹ã‚¦ãƒ­ã‚³
 	const std::pair<int, int>& GetWeakCell() const { return m_weakCell; }
 	void PickWeakCell(int playerCol, int playerRow);
-	// è—L‚µ‚Ä‚¢‚é‘Sƒ}ƒXiÖ‚Í“ª{‘ÌA‘½ƒ}ƒX“G‚ÍŒ`‚Ì‘Sƒ}ƒXj
+	// å æœ‰ã—ã¦ã„ã‚‹å…¨ãƒã‚¹ï¼ˆè›‡ã¯é ­ï¼‹ä½“ã€å¤šãƒã‚¹æ•µã¯å½¢ã®å…¨ãƒã‚¹ï¼‰
 	std::vector<std::pair<int, int>> OccupiedCells() const
 	{
 		std::vector<std::pair<int, int>> v;
@@ -142,36 +142,36 @@ public:
 	const std::vector<std::pair<int, int>>& SummonPlan() const { return m_summonPlan; }
 	void ClearSummonPlan() { m_summonPlan.clear(); }
 	void GrowCoil(GridMap* gridMap, int steps, class Player* player);
-	void LungeTo(GridMap* gridMap);                                 // —\‚µ‚½Œo˜H‚Åñ‚ğL‚Î‚·
-	std::vector<std::pair<int, int>> LungePath(int aimCol, int aimRow) const;   // Œo˜H‚ğ’T‚·
-	void RetractNeck(GridMap* gridMap);                             // L‚Î‚µ‚½ñ‚ğ–ß‚·
+	void LungeTo(GridMap* gridMap);                                 // äºˆå‘Šã—ãŸçµŒè·¯ã§é¦–ã‚’ä¼¸ã°ã™
+	std::vector<std::pair<int, int>> LungePath(int aimCol, int aimRow) const;   // çµŒè·¯ã‚’æ¢ã™
+	void RetractNeck(GridMap* gridMap);                             // ä¼¸ã°ã—ãŸé¦–ã‚’æˆ»ã™
 	bool PushPlayerToCenter(GridMap* gridMap, class Player* player);
 	bool OccupiesCell(int col, int row) const;
-	enum class HitPart { None, Head, Body };                     // ƒJ[ƒh‚ª“–‚½‚Á‚½•”ˆÊiÖj
+	enum class HitPart { None, Head, Body };                     // ã‚«ãƒ¼ãƒ‰ãŒå½“ãŸã£ãŸéƒ¨ä½ï¼ˆè›‡ï¼‰
 	void MarkHeadHit(bool h) { m_hitPart = h ? HitPart::Head : HitPart::Body; m_lastPart = m_hitPart; }
-	void ReuseHitPart() { m_hitPart = m_lastPart; }              // ˜AŒ‚‚Ì2”­–ÚˆÈ~‚à“¯‚¶•”ˆÊ
-	void MarkWeakHit(int c, int r) { m_hitWeak = (c == m_weakCell.first && r == m_weakCell.second); }   // Œõ‚éƒEƒƒR‚É“–‚½‚Á‚½‚©
-	bool ConsumeShed() { bool b = m_shedPending; m_shedPending = false; return b; }   // ’E”ç‚µ‚½uŠÔ‚©i‰‰o—pj
-	static constexpr int SHED_DAMAGE = 120;   // ‚±‚ê‚¾‚¯ƒJ[ƒh‚Å‰£‚ç‚ê‚é‚Æ’E”ç
-	void ClearHitMark() { m_hitPart = HitPart::None; m_hitWeak = false; }   // •”ˆÊ‚Ìˆó‚ğÁ‚·iã©E‹N”š‚Í•”ˆÊ‚ÉŠÖŒW‚È‚µE’E”ç‚É‚à”‚¦‚È‚¢j
-	void MarkHitCell(int c, int r) { m_hitCell = { c, r }; }      // ƒJ[ƒh‚ª“–‚½‚Á‚½ƒ}ƒX
+	void ReuseHitPart() { m_hitPart = m_lastPart; }              // é€£æ’ƒã®2ç™ºç›®ä»¥é™ã‚‚åŒã˜éƒ¨ä½
+	void MarkWeakHit(int c, int r) { m_hitWeak = (c == m_weakCell.first && r == m_weakCell.second); }   // å…‰ã‚‹ã‚¦ãƒ­ã‚³ã«å½“ãŸã£ãŸã‹
+	bool ConsumeShed() { bool b = m_shedPending; m_shedPending = false; return b; }   // è„±çš®ã—ãŸç¬é–“ã‹ï¼ˆæ¼”å‡ºç”¨ï¼‰
+	static constexpr int SHED_DAMAGE = 120;   // ã“ã‚Œã ã‘ã‚«ãƒ¼ãƒ‰ã§æ®´ã‚‰ã‚Œã‚‹ã¨è„±çš®
+	void ClearHitMark() { m_hitPart = HitPart::None; m_hitWeak = false; }   // éƒ¨ä½ã®å°ã‚’æ¶ˆã™ï¼ˆç½ ãƒ»èµ·çˆ†ã¯éƒ¨ä½ã«é–¢ä¿‚ãªã—ãƒ»è„±çš®ã«ã‚‚æ•°ãˆãªã„ï¼‰
+	void MarkHitCell(int c, int r) { m_hitCell = { c, r }; }      // ã‚«ãƒ¼ãƒ‰ãŒå½“ãŸã£ãŸãƒã‚¹
 	const std::pair<int, int>& HitCell() const { return m_hitCell; }
-	int ShedCount() const { return m_coilBonus / 2; }             // ’E”ç‚µ‚½‰ñ”
+	int ShedCount() const { return m_coilBonus / 2; }             // è„±çš®ã—ãŸå›æ•°
 
 	struct PendingCurse { std::string cardId, target; int count; };
 	std::vector<PendingCurse>& PendingCurses() { return m_pendingCurses; }
 	std::vector<Buff>& PendingPlayerBuffs() { return m_pendingPlayerBuffs; }
 
-	// ”ÍˆÍ‚Ì’†Sƒ}ƒXi‰‰o‚Ì’…’e“_‚Ég‚¤jBSelf ‚Ì‚Í“n‚µ‚½Šù’è’l‚ğ•Ô‚·
+	// ç¯„å›²ã®ä¸­å¿ƒãƒã‚¹ï¼ˆæ¼”å‡ºã®ç€å¼¾ç‚¹ã«ä½¿ã†ï¼‰ã€‚Self ã®æ™‚ã¯æ¸¡ã—ãŸæ—¢å®šå€¤ã‚’è¿”ã™
 	void GetAnchorCell(const EnemyAction& a, int defC, int defR, int& outC, int& outR) const { GetAnchorCell(a.target, defC, defR, outC, outR); }
-	void GetAnchorCell(const TargetSpec& tg, int defC, int defR, int& outC, int& outR) const   // ”ÍˆÍ1‚Â•ªi’Ç‰Á‚Ì”ÍˆÍ‚É‚àg‚¤j
+	void GetAnchorCell(const TargetSpec& tg, int defC, int defR, int& outC, int& outR) const   // ç¯„å›²1ã¤åˆ†ï¼ˆè¿½åŠ ã®ç¯„å›²ã«ã‚‚ä½¿ã†ï¼‰
 	{
 		if (tg.anchor == AnchorType::Player) { outC = m_lockC;      outR = m_lockR; }
 		else if (tg.anchor == AnchorType::Fixed) { outC = tg.anchorCol; outR = tg.anchorRow; }
 		else { outC = defC;         outR = defR; }
 	}
 
-	void FaceToward(float targetX);                 // ƒvƒŒƒCƒ„[‚Ì•û‚ğŒü‚­i‰æ‘œ‚Í¶Œü‚«‚ªŠî€j
+	void FaceToward(float targetX);                 // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ–¹ã‚’å‘ãï¼ˆç”»åƒã¯å·¦å‘ããŒåŸºæº–ï¼‰
 	XMFLOAT4 FacingUV() const { return m_faceRight ? XMFLOAT4(1, 0, -1, 1) : XMFLOAT4(0, 0, 1, 1); }
 
 private:
@@ -189,22 +189,22 @@ private:
 
 	bool  m_dying = false;
 	float m_deathTimer = 0.0f;
-	static constexpr float DEATH_FLASH = 0.08f;      // ‚Æ‚Ç‚ß‚ÌuŠÔA”’‚­Œõ‚é•b”
-	static constexpr float DEATH_DISSOLVE = 0.65f;   // Ä‚¯‚é‚æ‚¤‚É—n‚¯‚ÄÁ‚¦‚é•b”
+	static constexpr float DEATH_FLASH = 0.08f;      // ã¨ã©ã‚ã®ç¬é–“ã€ç™½ãå…‰ã‚‹ç§’æ•°
+	static constexpr float DEATH_DISSOLVE = 0.65f;   // ç„¼ã‘ã‚‹ã‚ˆã†ã«æº¶ã‘ã¦æ¶ˆãˆã‚‹ç§’æ•°
 	static constexpr float DEATH_DUR = DEATH_FLASH + DEATH_DISSOLVE;
-	float m_deathSeed = 0.0f;      // —n‚¯‚é–Í—l‚ğ“G‚²‚Æ‚É•Ï‚¦‚é
-	float m_emberTimer = 0.0f;     // Ÿ‚Ì‰Î‚Ì•²‚Ü‚Å‚Ì•b”
-	void DrawDeath(Renderer3D* renderer);   // “|‚ê‚Ä‚¢‚­“r’†‚ÌŠGi”’‚­Œõ‚é ¨ —n‚¯‚éj
+	float m_deathSeed = 0.0f;      // æº¶ã‘ã‚‹æ¨¡æ§˜ã‚’æ•µã”ã¨ã«å¤‰ãˆã‚‹
+	float m_emberTimer = 0.0f;     // æ¬¡ã®ç«ã®ç²‰ã¾ã§ã®ç§’æ•°
+	void DrawDeath(Renderer3D* renderer);   // å€’ã‚Œã¦ã„ãé€”ä¸­ã®çµµï¼ˆç™½ãå…‰ã‚‹ â†’ æº¶ã‘ã‚‹ï¼‰
 
 	float m_dmgScale = 1.0f;
 	int   m_bonusActions = 0;
 	int	  m_seqIndex = 0; 
-	bool m_lastAttackWhiffed = false;   // ’¼‘O‚ÌUŒ‚‚ª”ğ‚¯‚ç‚ê‚½(‹óU‚è)‚© ¨ afterDodgeğŒ‚Åg‚¤
-	int m_missStreak = 0;   // ˜A‘±‚ÅUŒ‚‚ğŠO‚µ‚½‰ñ”iƒuƒƒbƒN‚Ì‚İ‚Ìƒ^[ƒ“‚Í•Ï‰»‚µ‚È‚¢j
+	bool m_lastAttackWhiffed = false;   // ç›´å‰ã®æ”»æ’ƒãŒé¿ã‘ã‚‰ã‚ŒãŸ(ç©ºæŒ¯ã‚Š)ã‹ â†’ afterDodgeæ¡ä»¶ã§ä½¿ã†
+	int m_missStreak = 0;   // é€£ç¶šã§æ”»æ’ƒã‚’å¤–ã—ãŸå›æ•°ï¼ˆãƒ–ãƒ­ãƒƒã‚¯ã®ã¿ã®ã‚¿ãƒ¼ãƒ³ã¯å¤‰åŒ–ã—ãªã„ï¼‰
 
 	int m_idleTurns = 0;
 	int m_lastDecideCol = -999, m_lastDecideRow = -999;
-	int m_lockC = 0, m_lockR = 0;   // PlayerƒAƒ“ƒJ[Fs“®Œˆ’è‚ÌƒvƒŒƒCƒ„[ˆÊ’u
+	int m_lockC = 0, m_lockR = 0;   // Playerã‚¢ãƒ³ã‚«ãƒ¼ï¼šè¡Œå‹•æ±ºå®šæ™‚ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ä½ç½®
 
 	int m_lastHitDamage = 0;
 	int m_lastHitCount = 1;
@@ -212,7 +212,7 @@ private:
 	std::string m_textureName;
 	std::vector<std::string> m_overlays;
 	std::string m_id;
-	std::vector<EnemyAction> m_plannedActions;   // ‚±‚Ìƒ^[ƒ“‚ÌÀsƒvƒ‰ƒ“iƒƒCƒ“{ƒTƒuj
+	std::vector<EnemyAction> m_plannedActions;   // ã“ã®ã‚¿ãƒ¼ãƒ³ã®å®Ÿè¡Œãƒ—ãƒ©ãƒ³ï¼ˆãƒ¡ã‚¤ãƒ³ï¼‹ã‚µãƒ–ï¼‰
 	int m_actionIndex = 0;
 
 	bool m_immovable = false;
@@ -223,92 +223,92 @@ private:
 
 	std::vector<std::pair<int, int>> m_gridShape;
 
-	std::vector<std::pair<int, int>> m_movePath;   // ‚±‚ÌƒAƒNƒVƒ‡ƒ“‚Å’Ê‰ß‚µ‚½ƒ}ƒXiã©”»’è{ƒ_ƒbƒVƒ…‚ÌƒOƒ‰ƒCƒh—pj
-	bool m_didDash = false;                        // ’¼‹ß‚ÌˆÚ“®‚ªƒ_ƒbƒVƒ…‚©iƒOƒ‰ƒCƒh‰‰o‚Ì”»•Êj
+	std::vector<std::pair<int, int>> m_movePath;   // ã“ã®ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã§é€šéã—ãŸãƒã‚¹ï¼ˆç½ åˆ¤å®šï¼‹ãƒ€ãƒƒã‚·ãƒ¥ã®ã‚°ãƒ©ã‚¤ãƒ‰ç”¨ï¼‰
+	bool m_didDash = false;                        // ç›´è¿‘ã®ç§»å‹•ãŒãƒ€ãƒƒã‚·ãƒ¥ã‹ï¼ˆã‚°ãƒ©ã‚¤ãƒ‰æ¼”å‡ºã®åˆ¤åˆ¥ï¼‰
 
-	void DropTrail(GridMap* gridMap, int col, int row);   // EmberTrail’†‚Í’Ê‚Á‚½ƒ}ƒX‚É‰Š
-	void StepTo(GridMap* gridMap, int col, int row);      // 1ƒ}ƒX“®‚­iè—LEc‚è‰ÎE’Ê‚Á‚½“¹‚ğ‚Ü‚Æ‚ß‚Äj
+	void DropTrail(GridMap* gridMap, int col, int row);   // EmberTrailä¸­ã¯é€šã£ãŸãƒã‚¹ã«ç‚
+	void StepTo(GridMap* gridMap, int col, int row);      // 1ãƒã‚¹å‹•ãï¼ˆå æœ‰ãƒ»æ®‹ã‚Šç«ãƒ»é€šã£ãŸé“ã‚’ã¾ã¨ã‚ã¦ï¼‰
 
 	int  m_allyCount = 0;
-	std::vector<int> m_actionUses;   // s“®‚²‚Æ‚Ìg—p‰ñ”iselect.maxUses ‚Ì”»’è—pj
+	std::vector<int> m_actionUses;   // è¡Œå‹•ã”ã¨ã®ä½¿ç”¨å›æ•°ï¼ˆselect.maxUses ã®åˆ¤å®šç”¨ï¼‰
 	bool m_justSummoned = false;
 	std::vector<std::pair<std::string, int>> m_pendingSummons;
 	std::string m_pendingHatch;
-	float m_shakeTime = 0.0f, m_shakeDur = 0.0f, m_shakeAmp = 0.0f;   // ‚Ô‚é‚Ô‚éiŒo‰ßE’·‚³E•j
+	float m_shakeTime = 0.0f, m_shakeDur = 0.0f, m_shakeAmp = 0.0f;   // ã¶ã‚‹ã¶ã‚‹ï¼ˆçµŒéãƒ»é•·ã•ãƒ»å¹…ï¼‰
 
 
 
 	bool m_isSnake = false;
-	std::vector<std::pair<int, int>> m_bodyCells;   // “·‘Ìi’Ê‚Á‚½Õj
-	std::pair<int, int> m_weakCell{ -1, -1 };       // Œõ‚éƒEƒƒRi‰£‚é‚Æ“ª‚Æ“¯‚¶2”{j
+	std::vector<std::pair<int, int>> m_bodyCells;   // èƒ´ä½“ï¼ˆé€šã£ãŸè·¡ï¼‰
+	std::pair<int, int> m_weakCell{ -1, -1 };       // å…‰ã‚‹ã‚¦ãƒ­ã‚³ï¼ˆæ®´ã‚‹ã¨é ­ã¨åŒã˜2å€ï¼‰
 	bool m_hitWeak = false;
 	std::pair<int, int> m_hitCell{ -1, -1 };
-	int m_cardDamage = 0;                           // ƒJ[ƒh‚ÌUŒ‚‚Åó‚¯‚½—İŒvi’E”ç‚Ì”»’èj
-	int m_coilBonus = 0;                            // ’E”ç‚Å‘‚¦‚½Šª‚«‚Â‚«‚Ì‘¬‚³
+	int m_cardDamage = 0;                           // ã‚«ãƒ¼ãƒ‰ã®æ”»æ’ƒã§å—ã‘ãŸç´¯è¨ˆï¼ˆè„±çš®ã®åˆ¤å®šï¼‰
+	int m_coilBonus = 0;                            // è„±çš®ã§å¢—ãˆãŸå·»ãã¤ãã®é€Ÿã•
 	bool m_shedPending = false;
-	int m_neckLen = 0;                              // L‚Î‚µ‚Ä‚¢‚éñ‚Ìƒ}ƒX”
-	std::vector<std::pair<int, int>> m_lungePlan;   // Šš‚İ‚Â‚«‚ÌŒo˜Hi—\‚Ì‚ÉŒˆ‚ß‚éj
-	std::vector<std::pair<int, int>> m_summonPlan;   // ¶¬ˆÊ’ui—\‚Ì‚ÉŒˆ‚ß‚éj
+	int m_neckLen = 0;                              // ä¼¸ã°ã—ã¦ã„ã‚‹é¦–ã®ãƒã‚¹æ•°
+	std::vector<std::pair<int, int>> m_lungePlan;   // å™›ã¿ã¤ãã®çµŒè·¯ï¼ˆäºˆå‘Šã®æ™‚ã«æ±ºã‚ã‚‹ï¼‰
+	std::vector<std::pair<int, int>> m_summonPlan;   // ç”Ÿæˆä½ç½®ï¼ˆäºˆå‘Šã®æ™‚ã«æ±ºã‚ã‚‹ï¼‰
 	void PlanSummon(const EnemyAction& a);
-	struct SnakeOp { bool push; std::pair<int, int> cell; };   // 1ƒ}ƒX•ª‚ÌŒ©‚½–Ú‚Ì‘€ì
+	struct SnakeOp { bool push; std::pair<int, int> cell; };   // 1ãƒã‚¹åˆ†ã®è¦‹ãŸç›®ã®æ“ä½œ
 	std::vector<SnakeOp> m_snakeOps;
 	int m_opApplied = 0;
 	std::vector<std::pair<int, int>> m_visualBase;
 	void QueueSnakeOp(bool push, std::pair<int, int> cell);
-	GridMap* m_grid = nullptr;                      // Œo˜H’T‚µ—piInitSnake‚Å“ü‚ê‚éj
-	int m_turnsSinceLunge = 0;                      // ‘O‚ÌŠš‚İ‚Â‚«‚©‚ç‚Ìƒ^[ƒ“”
-	int m_gridCols = 0, m_gridRows = 0;             // ”Õ–Ê‚Ì‘å‚«‚³i‰Q‚Ì“à‘¤‚ğ”‚¦‚éj
-	std::vector<std::pair<int, int>> m_spiral;      // “ª‚ª’H‚é‰QŠª‚«
+	GridMap* m_grid = nullptr;                      // çµŒè·¯æ¢ã—ç”¨ï¼ˆInitSnakeã§å…¥ã‚Œã‚‹ï¼‰
+	int m_turnsSinceLunge = 0;                      // å‰ã®å™›ã¿ã¤ãã‹ã‚‰ã®ã‚¿ãƒ¼ãƒ³æ•°
+	int m_gridCols = 0, m_gridRows = 0;             // ç›¤é¢ã®å¤§ãã•ï¼ˆæ¸¦ã®å†…å´ã‚’æ•°ãˆã‚‹ï¼‰
+	std::vector<std::pair<int, int>> m_spiral;      // é ­ãŒè¾¿ã‚‹æ¸¦å·»ã
 	int  m_spiralIdx = 0;
 	bool m_coilComplete = false;
 	HitPart m_hitPart = HitPart::None;
 	HitPart m_lastPart = HitPart::None;
-	bool m_coilReached = false;   // ’†‰›i‹——£1ˆÈ“àj‚É“’B‚µ‚½‚©
+	bool m_coilReached = false;   // ä¸­å¤®ï¼ˆè·é›¢1ä»¥å†…ï¼‰ã«åˆ°é”ã—ãŸã‹
 
 	std::vector<PendingCurse> m_pendingCurses;
-	std::vector<Buff> m_pendingPlayerBuffs;   // ƒ_ƒ[ƒW“K—pŒã‚É•t—^‚·‚éó‘ÔˆÙí
+	std::vector<Buff> m_pendingPlayerBuffs;   // ãƒ€ãƒ¡ãƒ¼ã‚¸é©ç”¨å¾Œã«ä»˜ä¸ã™ã‚‹çŠ¶æ…‹ç•°å¸¸
 
-	bool m_faceRight = false;                       // true‰EŒü‚«i¶Œü‚«‚Ì‰æ‘œ‚ğ¶‰E”½“]j
+	bool m_faceRight = false;                       // trueï¼å³å‘ãï¼ˆå·¦å‘ãã®ç”»åƒã‚’å·¦å³åè»¢ï¼‰
 
-	// ---- s“®‚ÌÀsiEnemyAction.cppjB1‰ñ‚Ìs“®‚Ìó‘Ô‚ğ ActionRun ‚É‚Ü‚Æ‚ß‚ÄAŒø‰Ê‚ÌŠÖ”iEnemyEffect*.cppj‚É“n‚· ----
+	// ---- è¡Œå‹•ã®å®Ÿè¡Œï¼ˆEnemyAction.cppï¼‰ã€‚1å›ã®è¡Œå‹•ã®çŠ¶æ…‹ã‚’ ActionRun ã«ã¾ã¨ã‚ã¦ã€åŠ¹æœã®é–¢æ•°ï¼ˆEnemyEffect*.cppï¼‰ã«æ¸¡ã™ ----
 	struct ActionRun
 	{
 		const EnemyAction& act;
 		const TargetSpec& tg;
-		int playerCol, playerRow;   // ƒvƒŒƒCƒ„[‚ÌˆÊ’u
-		int mtC, mtR;               // “®‚¢‚Ä‘_‚¤æiƒfƒRƒC‚ª‚ ‚ê‚ÎƒfƒRƒCj
+		int playerCol, playerRow;   // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½ç½®
+		int mtC, mtR;               // å‹•ã„ã¦ç‹™ã†å…ˆï¼ˆãƒ‡ã‚³ã‚¤ãŒã‚ã‚Œã°ãƒ‡ã‚³ã‚¤ï¼‰
 		GridMap* gridMap;
 		Player* player;
 		std::vector<Enemy*>& enemies;
 		bool* didAttack;
-		int moveTargetCol;          // ŒÄ‚Ô‘¤‚ª“n‚µ‚½‘_‚¤æi-1ƒvƒŒƒCƒ„[j
-		bool hitPlayer = false;     // ƒvƒŒƒCƒ„[‚É“–‚½‚é‚©i“®‚­‘O‚ÉŒˆ‚ß‚éj
-		bool hitTarget = false;     // ‘_‚¤æ‚É“–‚½‚é‚©
-		bool isAttack = false;      // ƒ_ƒ[ƒW‚Ì‚ ‚és“®‚©
-		int damage = 0;             // —^‚¦‚éƒ_ƒ[ƒW‚Ì‡Œv
+		int moveTargetCol;          // å‘¼ã¶å´ãŒæ¸¡ã—ãŸç‹™ã†å…ˆï¼ˆ-1ï¼ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼‰
+		bool hitPlayer = false;     // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«å½“ãŸã‚‹ã‹ï¼ˆå‹•ãå‰ã«æ±ºã‚ã‚‹ï¼‰
+		bool hitTarget = false;     // ç‹™ã†å…ˆã«å½“ãŸã‚‹ã‹
+		bool isAttack = false;      // ãƒ€ãƒ¡ãƒ¼ã‚¸ã®ã‚ã‚‹è¡Œå‹•ã‹
+		int damage = 0;             // ä¸ãˆã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸ã®åˆè¨ˆ
 	};
 	void DecideHit(ActionRun& r);
 	void ApproachTarget(ActionRun& r);                          // EnemyMove.cpp
-	void ApplyEffect(ActionRun& r, const Effect& e);            // Œø‰Ê‚ÌŒÄ‚Ñ•ª‚¯
+	void ApplyEffect(ActionRun& r, const Effect& e);            // åŠ¹æœã®å‘¼ã³åˆ†ã‘
 	void PlayActionFx(ActionRun& r);
 	void RecordAttackResult(ActionRun& r);
 	void NudgeIfNotMoved(ActionRun& r);
-	// Œø‰ÊiEnemyEffect*.cppj
+	// åŠ¹æœï¼ˆEnemyEffect*.cppï¼‰
 	void EffectDamage(ActionRun& r, const Effect& e);      // Attack
 	void EffectHeal(ActionRun& r, const Effect& e);        // Attack
 	void EffectAddCard(ActionRun& r, const Effect& e);     // Attack
 	void EffectBlock(ActionRun& r, const Effect& e);       // Guard
-	void EffectBuff(ActionRun& r, const Effect& e);        // GuardiƒoƒtEƒfƒoƒtj
+	void EffectBuff(ActionRun& r, const Effect& e);        // Guardï¼ˆãƒãƒ•ãƒ»ãƒ‡ãƒãƒ•ï¼‰
 	void EffectMoveToward(ActionRun& r, const Effect& e);  // Move
 	void EffectMoveAway(ActionRun& r, const Effect& e);    // Move
-	void EffectCoil(ActionRun& r, const Effect& e);        // Movei‘åÖj
-	void EffectLunge(ActionRun& r, const Effect& e);       // Movei‘åÖj
-	void EffectRetract(ActionRun& r, const Effect& e);     // Movei‘åÖj
+	void EffectCoil(ActionRun& r, const Effect& e);        // Moveï¼ˆå¤§è›‡ï¼‰
+	void EffectLunge(ActionRun& r, const Effect& e);       // Moveï¼ˆå¤§è›‡ï¼‰
+	void EffectRetract(ActionRun& r, const Effect& e);     // Moveï¼ˆå¤§è›‡ï¼‰
 	void EffectPull(ActionRun& r, const Effect& e);        // Player
 	void EffectKnockback(ActionRun& r, const Effect& e);   // Player
 	void EffectSummon(ActionRun& r, const Effect& e);      // Field
 	void EffectHatch(ActionRun& r, const Effect& e);       // Field
 	void EffectHazard(ActionRun& r, const Effect& e);      // Field
-	static bool HasLunge(const EnemyAction& a);            // EnemyThreat.cppFñ‚ğL‚Î‚·s“®‚©iAIE”ÍˆÍEŒo˜H‚Åg‚¤j
+	static bool HasLunge(const EnemyAction& a);            // EnemyThreat.cppï¼šé¦–ã‚’ä¼¸ã°ã™è¡Œå‹•ã‹ï¼ˆAIãƒ»ç¯„å›²ãƒ»çµŒè·¯ã§ä½¿ã†ï¼‰
 };
 

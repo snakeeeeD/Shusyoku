@@ -1,4 +1,4 @@
-#include "MaterialDataBase.h"
+ï»¿#include "MaterialDataBase.h"
 #include <fstream>
 #include <vector>
 #include <cstdlib>
@@ -35,11 +35,11 @@ std::string MaterialDataBase::RandomId(int layer) {
     std::vector<std::string> pool;
     for (auto& kv : s_materials) {
         const MaterialDef& m = kv.second;
-        if (m.entries.empty()) continue;               // Œø‰Ê‚È‚µ(Š·‹à—p‚È‚Ç)‚ÍœŠO
-        if (layer != 0 && m.layer != layer) continue;   // ‘ww’è
+        if (m.entries.empty()) continue;               // åŠ¹æœãªã—(æ›é‡‘ç”¨ãªã©)ã¯é™¤å¤–
+        if (layer != 0 && m.layer != layer) continue;   // å±¤æŒ‡å®š
         pool.push_back(kv.first);
     }
-    if (pool.empty() && layer != 0)                      // ŠY“–‘w‚ª–³‚¯‚ê‚Î‘S‘Ì‚©‚ç
+    if (pool.empty() && layer != 0)                      // è©²å½“å±¤ãŒç„¡ã‘ã‚Œã°å…¨ä½“ã‹ã‚‰
         for (auto& kv : s_materials)
             if (!kv.second.entries.empty()) pool.push_back(kv.first);
     if (pool.empty()) return "";
@@ -65,7 +65,7 @@ static MaterialDef parseMaterial(const json& m) {
     MaterialDef d;
     d.id = m["id"]; d.name = m.value("name", "");
     d.desc = m.value("desc", "");
-    d.tag = m.value("tag", d.name);   // –¢w’è‚È‚çƒtƒ‹–¼‚ÉƒtƒH[ƒ‹ƒoƒbƒN
+    d.tag = m.value("tag", d.name);   // æœªæŒ‡å®šãªã‚‰ãƒ•ãƒ«åã«ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯
     d.cost = m.value("cost", 0);
     d.buyPrice = m.value("buyPrice", 40);
     d.sellPrice = m.value("sellPrice", 20);

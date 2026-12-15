@@ -1,17 +1,17 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 
 class Audio {
 public:
     static bool Init();
     static void Shutdown();
-    static void PlaySE(const std::string& path, float volume = 1.0f);   // volume‚±‚Ì1‰ñ‚¾‚¯‚Ì‰¹—Ê‚Ì”{—¦
-    static void PlayBGM(const std::string& path, float volume = 0.5f);   // ƒ‹[ƒvE“¯‚¶‹È‚È‚çŒp‘±
+    static void PlaySE(const std::string& path, float volume = 1.0f);   // volumeï¼ã“ã®1å›ã ã‘ã®éŸ³é‡ã®å€ç‡
+    static void PlayBGM(const std::string& path, float volume = 0.5f);   // ãƒ«ãƒ¼ãƒ—ãƒ»åŒã˜æ›²ãªã‚‰ç¶™ç¶š
     static void StopBGM();
-    static void FadeOutBGM(float seconds);   // ‚¾‚ñ‚¾‚ñ¬‚³‚­‚µ‚ÄÁ‚·BŸ‚Ì PlayBGM ‚ÍA“¯‚¶‹È‚Å‚àÅ‰‚©‚ç–Â‚é
-    static void SetMasterVolume(float v);   // ‘S‘Ì
-    static void SetBgmVolume(float v);      // BGM‚Ì‚İi‘Š‘Îj
+    static void FadeOutBGM(float seconds);   // ã ã‚“ã ã‚“å°ã•ãã—ã¦æ¶ˆã™ã€‚æ¬¡ã® PlayBGM ã¯ã€åŒã˜æ›²ã§ã‚‚æœ€åˆã‹ã‚‰é³´ã‚‹
+    static void SetMasterVolume(float v);   // å…¨ä½“
+    static void SetBgmVolume(float v);      // BGMã®ã¿ï¼ˆç›¸å¯¾ï¼‰
     static void SetBgmTrackVolume(const std::string& path, float v);
     static void SetSeVolume(const std::string& path, float v);
-    static void SetSeMasterVolume(float v);   // SE‘S‘Ìi‘Š‘Îj
+    static void SetSeMasterVolume(float v);   // SEå…¨ä½“ï¼ˆç›¸å¯¾ï¼‰
 };

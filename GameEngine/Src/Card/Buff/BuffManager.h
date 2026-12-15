@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Buff.h"
 #include <vector>
 
@@ -9,20 +9,20 @@ public:
 
     void AddBuff(const Buff& buff);
     void RemoveBuff(BuffType type);
-    // c‚èƒ^[ƒ“‚ğ1Œ¸‚ç‚µA0‚É‚È‚Á‚½‚à‚Ì‚ğÁ‚·Bdebuffstrue ‚È‚çƒfƒoƒt‚¾‚¯Afalse ‚È‚çƒoƒt‚¾‚¯
-    //iƒfƒoƒt‚Í‚¿å‚Ìƒ^[ƒ“‚ÌI‚í‚èAƒoƒt‚Í‚¿å‚Ìƒ^[ƒ“‚Ìn‚ß‚ÉŒÄ‚ÔB“Å‚Í’l‚ÅŒ¸‚é‚Ì‚Å TickPoison ‚Åj
+    // æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ã‚’1æ¸›ã‚‰ã—ã€0ã«ãªã£ãŸã‚‚ã®ã‚’æ¶ˆã™ã€‚debuffsï¼true ãªã‚‰ãƒ‡ãƒãƒ•ã ã‘ã€false ãªã‚‰ãƒãƒ•ã ã‘
+    //ï¼ˆãƒ‡ãƒãƒ•ã¯æŒã¡ä¸»ã®ã‚¿ãƒ¼ãƒ³ã®çµ‚ã‚ã‚Šã€ãƒãƒ•ã¯æŒã¡ä¸»ã®ã‚¿ãƒ¼ãƒ³ã®å§‹ã‚ã«å‘¼ã¶ã€‚æ¯’ã¯å€¤ã§æ¸›ã‚‹ã®ã§ TickPoison ã§ï¼‰
     void TickDurations(bool debuffs);
 
     int  TickPoison();
 
     bool  HasBuff(BuffType type) const;
     int   GetBuffValue(BuffType type) const;
-    const std::vector<Buff>& GetBuffs() const { return m_buffs; }   // c‚èƒ^[ƒ“ˆá‚¢‚Ì“¯‚¶í—Ş‚Í•ÊX‚É“ü‚Á‚Ä‚¢‚é
+    const std::vector<Buff>& GetBuffs() const { return m_buffs; }   // æ®‹ã‚Šã‚¿ãƒ¼ãƒ³é•ã„ã®åŒã˜ç¨®é¡ã¯åˆ¥ã€…ã«å…¥ã£ã¦ã„ã‚‹
     std::vector<Buff> GetBuffsSummed() const;
-    struct TimedPart { int value; int turns; };              // ŠúŒÀ‚Â‚«‚Ì•ªi’l‚Æc‚èƒ^[ƒ“j
-    std::vector<TimedPart> TimedParts(BuffType t) const;     // ‚»‚Ìí—Ş‚ÌŠúŒÀ‚Â‚«‚Ì•ªic‚è‚Ì’Z‚¢‡j                       // •\¦—pF“¯‚¶í—Ş‚ğ1‚Â‚É‚Ü‚Æ‚ß‚½‚à‚Ì
+    struct TimedPart { int value; int turns; };              // æœŸé™ã¤ãã®åˆ†ï¼ˆå€¤ã¨æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ï¼‰
+    std::vector<TimedPart> TimedParts(BuffType t) const;     // ãã®ç¨®é¡ã®æœŸé™ã¤ãã®åˆ†ï¼ˆæ®‹ã‚Šã®çŸ­ã„é †ï¼‰                       // è¡¨ç¤ºç”¨ï¼šåŒã˜ç¨®é¡ã‚’1ã¤ã«ã¾ã¨ã‚ãŸã‚‚ã®
 
-    // ÅI’liƒoƒt+ƒfƒoƒt‚İj
+    // æœ€çµ‚å€¤ï¼ˆãƒãƒ•+ãƒ‡ãƒãƒ•è¾¼ã¿ï¼‰
     int  GetFinalAttack(int baseAttack) const;
     int  GetFinalBlock(int baseBlock) const;
     int  GetFinalMoveRange(int baseRange) const;

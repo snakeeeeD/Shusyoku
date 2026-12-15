@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "CardData.h"
 #include <unordered_map>
 #include <vector>
@@ -11,12 +11,12 @@ class CardDataBase
 public:
     static void Init();
     static void Reload();
-    // JSON1–‡•ª‚Ì•¶š—ñ‚©‚ç CardData ‚ğì‚éiƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[—pjBupgrade ‚ª‚ ‚ê‚Î‹­‰»”Å‚àì‚è hasUpgrade=true
+    // JSON1æšåˆ†ã®æ–‡å­—åˆ—ã‹ã‚‰ CardData ã‚’ä½œã‚‹ï¼ˆã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ç”¨ï¼‰ã€‚upgrade ãŒã‚ã‚Œã°å¼·åŒ–ç‰ˆã‚‚ä½œã‚Š hasUpgrade=true
     static bool ParseCardText(const std::string& jsonText, CardData& base, CardData& upgraded, bool& hasUpgrade);
     static const CardData* Get(const std::string& id);
-    // ƒfƒbƒL‚©‚çŠO‚¹‚é‚©iíœE•Ï‰»‚Ì‘ÎÛ‚É‚Å‚«‚é‚©jBpermanent ‚ÌƒJ[ƒh‚ÍŠO‚¹‚È‚¢
+    // ãƒ‡ãƒƒã‚­ã‹ã‚‰å¤–ã›ã‚‹ã‹ï¼ˆå‰Šé™¤ãƒ»å¤‰åŒ–ã®å¯¾è±¡ã«ã§ãã‚‹ã‹ï¼‰ã€‚permanent ã®ã‚«ãƒ¼ãƒ‰ã¯å¤–ã›ãªã„
     static bool CanRemove(const std::string& id) { const CardData* d = Get(id); return !(d && d->permanent); }
-    // ‹­‰»‚Å‚«‚é‚©F+”Å‚ª‚ ‚é‚©i‡¬ƒJ[ƒhE‹­‰»Ï‚İ‚Í•s‰ÂjBƒfƒbƒL‰{——EƒCƒxƒ“ƒg‚Å‹¤—L
+    // å¼·åŒ–ã§ãã‚‹ã‹ï¼š+ç‰ˆãŒã‚ã‚‹ã‹ï¼ˆåˆæˆã‚«ãƒ¼ãƒ‰ãƒ»å¼·åŒ–æ¸ˆã¿ã¯ä¸å¯ï¼‰ã€‚ãƒ‡ãƒƒã‚­é–²è¦§ãƒ»ã‚¤ãƒ™ãƒ³ãƒˆã§å…±æœ‰
     static bool CanUpgrade(const std::string& id)
     {
         if (id.rfind("CRAFT:", 0) == 0) return false;
@@ -27,20 +27,20 @@ public:
     static const std::unordered_map<std::string, CardData>& GetAll() { return m_data; }
     static CardData BuildCrafted(const std::string& id);
 
-    // “y‘ä‚Æ‘fŞ‚ğ’¼Ú“n‚µ‚Ä‡¬ƒJ[ƒh‚ğì‚éiBuildCrafted ‚ÌŒvZ–{‘ÌBƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[‚Å‚àg‚¤j
+    // åœŸå°ã¨ç´ æã‚’ç›´æ¥æ¸¡ã—ã¦åˆæˆã‚«ãƒ¼ãƒ‰ã‚’ä½œã‚‹ï¼ˆBuildCrafted ã®è¨ˆç®—æœ¬ä½“ã€‚ã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã§ã‚‚ä½¿ã†ï¼‰
     static CardData BuildCraftedFrom(const std::string& id, const BaseDef& baseDef, const std::vector<const MaterialDef*>& mats);
 
     static std::vector<std::string> RewardPool();
     static std::string RandomCard();
-    static std::string RandomPoolCard(const std::string& exclude, const std::string& type = "");   // ƒ‰ƒ“ƒ_ƒ€‚È1–‡itypeí—ŞB‹ó‚È‚ç–â‚í‚È‚¢jB•Ï—eE‘M‚«‚Ìn^p
+    static std::string RandomPoolCard(const std::string& exclude, const std::string& type = "");   // ãƒ©ãƒ³ãƒ€ãƒ ãª1æšï¼ˆtypeï¼ç¨®é¡ã€‚ç©ºãªã‚‰å•ã‚ãªã„ï¼‰ã€‚å¤‰å®¹ãƒ»é–ƒãã®åˆƒï¼è¡“
 
-    // ƒfƒbƒL‚Ìƒ^ƒO\¬‚ÉŠñ‚¹‚Ä count –‡‚ğd•¡‚È‚µ’Š‘Ii•ñV/ƒVƒ‡ƒbƒv‹¤’Êj
+    // ãƒ‡ãƒƒã‚­ã®ã‚¿ã‚°æ§‹æˆã«å¯„ã›ã¦ count æšã‚’é‡è¤‡ãªã—æŠ½é¸ï¼ˆå ±é…¬/ã‚·ãƒ§ãƒƒãƒ—å…±é€šï¼‰
     static std::vector<std::string> PickRewardCards(int count, bool rareBias,
         const std::vector<std::string>& deck, bool rareOnly = false, bool upgradableOnly = false);
 
 private:
     static void LoadHardcodedData();
     static std::unordered_map<std::string, CardData> m_data;
-    static int  s_craftDiscount;     // ‡¬ƒJ[ƒh‚ÌƒRƒXƒg‚ğŒvZ‚µ‚½‚Ìu‡¬ƒJ[ƒh‚ÌƒRƒXƒg-v‚Ì‡Œv
-    static void SyncCraftCosts();    // Š„ˆø‚ª•Ï‚í‚Á‚Ä‚¢‚½‚çAŠo‚¦‚Ä‚¢‚é‡¬ƒJ[ƒh‚ÌƒRƒXƒg‚¾‚¯ŒvZ‚µ’¼‚·
+    static int  s_craftDiscount;     // åˆæˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆã‚’è¨ˆç®—ã—ãŸæ™‚ã®ã€Œåˆæˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆ-ã€ã®åˆè¨ˆ
+    static void SyncCraftCosts();    // å‰²å¼•ãŒå¤‰ã‚ã£ã¦ã„ãŸã‚‰ã€è¦šãˆã¦ã„ã‚‹åˆæˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆã ã‘è¨ˆç®—ã—ç›´ã™
 };

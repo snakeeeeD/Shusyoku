@@ -1,8 +1,8 @@
-#pragma once
+Ôªø#pragma once
 
 enum class NoticeType { None, HandFull };
 
-// âÊñ íÜâõÇ…íZÇ≠èoÇ∑í ímÅiï\é¶ï∂ÇÕUIë§Ç™åàÇﬂÇÈÅj
+// ÁîªÈù¢‰∏≠Â§Æ„Å´Áü≠„ÅèÂá∫„ÅôÈÄöÁü•ÔºàË°®Á§∫Êñá„ÅØUIÂÅ¥„ÅåÊ±∫„ÇÅ„ÇãÔºâ
 class UiNotice
 {
 public:
@@ -13,7 +13,7 @@ public:
         m_triggered = true;
     }
 
-    // î≠ê∂ÇµÇΩèuä‘Ç1âÒÇæÇØéÛÇØéÊÇÈÅiUIë§ÇÃââèoäJénópÅj
+    // Áô∫Áîü„Åó„ÅüÁû¨Èñì„Çí1Âõû„Å†„ÅëÂèó„ÅëÂèñ„ÇãÔºàUIÂÅ¥„ÅÆÊºîÂá∫ÈñãÂßãÁî®Ôºâ
     static bool ConsumeTriggered()
     {
         bool t = m_triggered;
@@ -31,7 +31,7 @@ public:
     static bool  IsActive() { return m_timer > 0.0f; }
     static NoticeType GetType() { return m_type; }
     static float GetAlpha() { return (m_timer > 0.4f) ? 1.0f : m_timer / 0.4f; }
-    static float GetRise() { return (1.5f - m_timer) * 20.0f; }   // Ç”ÇÌÇ¡Ç∆è„Ç÷
+    static float GetRise() { return (1.5f - m_timer) * 20.0f; }   // „Åµ„Çè„Å£„Å®‰∏ä„Å∏
     static void Clear() { m_timer = 0.0f; m_type = NoticeType::None; m_triggered = false; }
 
 private:

@@ -61,7 +61,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 	for (int i = 0; i < n; i++)
 	{
 		URect r = CardRect(i, n);
-		char key[16]; sprintf_s(key, "boss%d", i);
+		char key[16]; std::snprintf(key, std::size(key), "boss%d", i);
 		bool hov = UiHover(r.x, r.y, r.w, r.h, mp, key, m_lastHoverKey);
 		if (hov) hovIdx = i;
 		float y = hov ? r.y - 6.0f : r.y;

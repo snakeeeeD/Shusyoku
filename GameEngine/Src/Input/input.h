@@ -1,55 +1,55 @@
-#pragma once
-#include "Point.h"   // ‰æ–Ê‚Ìã‚Ì“_
+ï»¿#pragma once
+#include "Point.h"   // ç”»é¢ã®ä¸Šã®ç‚¹
 
-// ƒL[‚Ì–¼‘OBƒQ[ƒ€‚Åg‚¤ƒL[‚¾‚¯‚ğ•À‚×‚éi‘‚â‚·‚ÍA‚±‚±‚Æ input.cpp ‚Ì KEY_CODES ‚É1s‚¸‚Âj
-// ’†giSDL3 ‚ÌƒL[‚Ì”Ô†j‚Í input.cpp ‚¾‚¯‚ª’m‚Á‚Ä‚¢‚éBƒQ[ƒ€‘¤‚Í SDL ‚à Windows ‚à’m‚ç‚È‚¢
+// ã‚­ãƒ¼ã®åå‰ã€‚ã‚²ãƒ¼ãƒ ã§ä½¿ã†ã‚­ãƒ¼ã ã‘ã‚’ä¸¦ã¹ã‚‹ï¼ˆå¢—ã‚„ã™æ™‚ã¯ã€ã“ã“ã¨ input.cpp ã® KEY_CODES ã«1è¡Œãšã¤ï¼‰
+// ä¸­èº«ï¼ˆSDL3 ã®ã‚­ãƒ¼ã®ç•ªå·ï¼‰ã¯ input.cpp ã ã‘ãŒçŸ¥ã£ã¦ã„ã‚‹ã€‚ã‚²ãƒ¼ãƒ å´ã¯ SDL ã‚‚ Windows ã‚‚çŸ¥ã‚‰ãªã„
 enum class Key
 {
-	Escape,      // —pŒêW‚ğ•Â‚¶‚é
-	Backspace,   // —pŒêW‚Å1‚Â‘O‚É–ß‚é
-	F3,          // d‚³‚ÌŒv‘ª‚ğo‚·
-	F4,          // •¶š‚Ì•`‚«•û‚ğØ‚è‘Ö‚¦‚éiŒ©”ä‚×j
-	F7,          // ‰æ–Ê‚ÌŠG‚ğ‘‚«o‚·iDebugBD3D11 ”Å‚Æ GL ”Å‚ÌŒ©”ä‚×j
-	F8,          // ‚»‚ÌêƒtƒB[ƒhƒoƒbƒN‚Ìƒ}[ƒJ[
+	Escape,      // ç”¨èªé›†ã‚’é–‰ã˜ã‚‹
+	Backspace,   // ç”¨èªé›†ã§1ã¤å‰ã«æˆ»ã‚‹
+	F3,          // é‡ã•ã®è¨ˆæ¸¬ã‚’å‡ºã™
+	F4,          // æ–‡å­—ã®æãæ–¹ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹ï¼ˆè¦‹æ¯”ã¹ï¼‰
+	F7,          // ç”»é¢ã®çµµã‚’æ›¸ãå‡ºã™ï¼ˆDebugã€‚D3D11 ç‰ˆã¨ GL ç‰ˆã®è¦‹æ¯”ã¹ï¼‰
+	F8,          // ãã®å ´ãƒ•ã‚£ãƒ¼ãƒ‰ãƒãƒƒã‚¯ã®ãƒãƒ¼ã‚«ãƒ¼
 	Count
 };
 
-// ƒL[‚Æƒ}ƒEƒX‚Ìó‘ÔB–ˆƒtƒŒ[ƒ€ Update ‚Å“Ç‚İ’¼‚·i’†g‚Í SDL3j
-// ê–Ê‚²‚Æ‚É1‚Â‚¸‚Â‚ÂB‰Ÿ‚µn‚ßE—£‚µ‚½uŠÔ‚ÍA‚±‚Ì Input ‚Ì‘O‰ñ‚Ì Update ‚Æ”ä‚×‚é
+// ã‚­ãƒ¼ã¨ãƒã‚¦ã‚¹ã®çŠ¶æ…‹ã€‚æ¯ãƒ•ãƒ¬ãƒ¼ãƒ  Update ã§èª­ã¿ç›´ã™ï¼ˆä¸­èº«ã¯ SDL3ï¼‰
+// å ´é¢ã”ã¨ã«1ã¤ãšã¤æŒã¤ã€‚æŠ¼ã—å§‹ã‚ãƒ»é›¢ã—ãŸç¬é–“ã¯ã€ã“ã® Input ã®å‰å›ã® Update ã¨æ¯”ã¹ã‚‹
 class Input {
 private:
 	bool m_key[(int)Key::Count] = {};
 	bool m_keyOld[(int)Key::Count] = {};
 
-	static int s_wheelDelta;   // main.cpp ‚ª SDL3 ‚ÌƒzƒC[ƒ‹‚Ì’m‚ç‚¹‚©‚ç‘‚«‚Ş
+	static int s_wheelDelta;   // main.cpp ãŒ SDL3 ã®ãƒ›ã‚¤ãƒ¼ãƒ«ã®çŸ¥ã‚‰ã›ã‹ã‚‰æ›¸ãè¾¼ã‚€
 
-	bool mouseState[3] = {};       // 0¶, 1‰E, 2^‚ñ’†
+	bool mouseState[3] = {};       // 0ï¼å·¦, 1ï¼å³, 2ï¼çœŸã‚“ä¸­
 	bool mouseState_old[3] = {};
 
 	bool m_away = false;
 
-	bool CursorInside() const;   // ƒJ[ƒ\ƒ‹‚ª©‘‹‚Ì’†•©‘‹‚ªƒtƒH[ƒJƒX‚³‚ê‚Ä‚¢‚é‚¾‚¯ true
+	bool CursorInside() const;   // ã‚«ãƒ¼ã‚½ãƒ«ãŒè‡ªçª“ã®ä¸­ï¼†è‡ªçª“ãŒãƒ•ã‚©ãƒ¼ã‚«ã‚¹ã•ã‚Œã¦ã„ã‚‹æ™‚ã ã‘ true
 
-	float m_moveRemX = 0.0f, m_moveRemY = 0.0f;   // MoveMouseBy ‚ÌA1px –¢–‚Ì’[”iÀƒsƒNƒZƒ‹j
+	float m_moveRemX = 0.0f, m_moveRemY = 0.0f;   // MoveMouseBy ã®ã€1px æœªæº€ã®ç«¯æ•°ï¼ˆå®Ÿãƒ”ã‚¯ã‚»ãƒ«ï¼‰
 
 public:
-	void Update(); //XV
+	void Update(); //æ›´æ–°
 
-	//ƒL[“ü—Í
-	bool GetKeyPress(Key key) const;     //ƒvƒŒƒX(‰Ÿ‚µ‚Ä‚¢‚éŠÔ‚¸‚Á‚Æ)
-	bool GetKeyTrigger(Key key) const;   //ƒgƒŠƒK[(‰Ÿ‚µn‚ß‚½)
-	bool GetKeyRelease(Key key) const;   //ƒŠƒŠ[ƒX(‰Ÿ‚µI‚í‚Á‚½)
-	static bool IsKeyDown(Key key);      // ¡‰Ÿ‚µ‚Ä‚¢‚é‚©iInput ‚ğ‚½‚È‚¢Š—pB‘O‰ñ‚Æ‚Ì”ä‚×‚ÍŒÄ‚Ô‘¤‚Åj
+	//ã‚­ãƒ¼å…¥åŠ›
+	bool GetKeyPress(Key key) const;     //ãƒ—ãƒ¬ã‚¹(æŠ¼ã—ã¦ã„ã‚‹é–“ãšã£ã¨)
+	bool GetKeyTrigger(Key key) const;   //ãƒˆãƒªã‚¬ãƒ¼(æŠ¼ã—å§‹ã‚ãŸæ™‚)
+	bool GetKeyRelease(Key key) const;   //ãƒªãƒªãƒ¼ã‚¹(æŠ¼ã—çµ‚ã‚ã£ãŸæ™‚)
+	static bool IsKeyDown(Key key);      // ä»ŠæŠ¼ã—ã¦ã„ã‚‹ã‹ï¼ˆInput ã‚’æŒãŸãªã„æ‰€ç”¨ã€‚å‰å›ã¨ã®æ¯”ã¹ã¯å‘¼ã¶å´ã§ï¼‰
 
-	//ƒ}ƒEƒX
-	Point GetMousePos() const;   // 1280x720 Šî€B‘‹‚ÌŠO‚Í (-1, -1)
-	void SetAway(bool away) { m_away = away; }   // true ‚ÌŠÔAƒ}ƒEƒX‚Í‚Ç‚±‚É‚àæ‚Á‚Ä‚¢‚È‚¢ˆµ‚¢iŒã‚ë‚Ì‘‹‚ğ”½‰‚³‚¹‚È‚¢j
+	//ãƒã‚¦ã‚¹
+	Point GetMousePos() const;   // 1280x720 åŸºæº–ã€‚çª“ã®å¤–ã¯ (-1, -1)
+	void SetAway(bool away) { m_away = away; }   // true ã®é–“ã€ãƒã‚¦ã‚¹ã¯ã©ã“ã«ã‚‚ä¹—ã£ã¦ã„ãªã„æ‰±ã„ï¼ˆå¾Œã‚ã®çª“ã‚’åå¿œã•ã›ãªã„ï¼‰
 	bool GetMouseButtonPress(int button);
-	bool GetMouseButtonTrigger(int button);	//ƒNƒŠƒbƒN‚µ‚½uŠÔ
-	bool GetMouseButtonRelease(int button); //—£‚µ‚½uŠÔ
-	void MoveMouseBy(float dx, float dy);   // 1280x720 Šî€‚Ì—Ê‚¾‚¯ƒJ[ƒ\ƒ‹‚ğ‚¸‚ç‚·i’[”‚Í’™‚ß‚ÄŸ‚É‰ñ‚·Bƒuƒ‰ƒEƒU‚Å‚Í“®‚©‚¹‚È‚¢’iŠK6‚Ål‚¦‚éj
+	bool GetMouseButtonTrigger(int button);	//ã‚¯ãƒªãƒƒã‚¯ã—ãŸç¬é–“
+	bool GetMouseButtonRelease(int button); //é›¢ã—ãŸç¬é–“
+	void MoveMouseBy(float dx, float dy);   // 1280x720 åŸºæº–ã®é‡ã ã‘ã‚«ãƒ¼ã‚½ãƒ«ã‚’ãšã‚‰ã™ï¼ˆç«¯æ•°ã¯è²¯ã‚ã¦æ¬¡ã«å›ã™ã€‚ãƒ–ãƒ©ã‚¦ã‚¶ã§ã¯å‹•ã‹ã›ãªã„ï¼æ®µéš6ã§è€ƒãˆã‚‹ï¼‰
 
-	// ƒ}ƒEƒXƒzƒC[ƒ‹
+	// ãƒã‚¦ã‚¹ãƒ›ã‚¤ãƒ¼ãƒ«
 	static void SetWheelDelta(int delta) { s_wheelDelta += delta; }
 	static int  GetPendingWheel() { return s_wheelDelta; }
 	static void ClearWheel() { s_wheelDelta = 0; }

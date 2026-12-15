@@ -1,4 +1,4 @@
-#include "EncounterDataBase.h"
+ï»¿#include "EncounterDataBase.h"
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include <algorithm>
@@ -95,7 +95,7 @@ const EncounterData* EncounterDataBase::GetEncounter(int layer, EncCategory cat,
             if (enc.layer == 1 && enc.category == cat) cand.push_back(&enc);
     if (cand.empty()) return nullptr;
 
-    // ’¼‘O‚Æ“¯‚¶‚Í”ğ‚¯‚éiƒGƒŠ[ƒg‚Íê—p‹L‰¯‚Å˜A‘±“¯ˆê‚ğ–h‚®j
+    // ç›´å‰ã¨åŒã˜ã¯é¿ã‘ã‚‹ï¼ˆã‚¨ãƒªãƒ¼ãƒˆã¯å°‚ç”¨è¨˜æ†¶ã§é€£ç¶šåŒä¸€ã‚’é˜²ãï¼‰
     const EncounterData* avoid = (cat == EncCategory::Elite) ? s_lastElite : s_last;
     std::vector<EncounterData*> pool;
     for (auto* e : cand) if (e != avoid) pool.push_back(e);
@@ -124,7 +124,7 @@ const EncounterData* EncounterDataBase::GetEncounterAvoiding(int layer, EncCateg
 {
     auto used = [&](const EncounterData& e) { return std::find(usedIds.begin(), usedIds.end(), e.id) != usedIds.end(); };
     auto sameLead = [&](const EncounterData& e) { return !e.enemies.empty() && e.enemies.front().id == avoidId; };
-    // ğŒ‚É‡‚¤‚à‚Ì‚ğu¡‚Ì’i ¨ ‰º‚Ì’iv‚Ì‡‚Å’T‚·
+    // æ¡ä»¶ã«åˆã†ã‚‚ã®ã‚’ã€Œä»Šã®æ®µ â†’ ä¸‹ã®æ®µã€ã®é †ã§æ¢ã™
     auto collect = [&](auto ok) {
         std::vector<EncounterData*> v;
         for (int tt = tier; tt >= 1 && v.empty(); tt--)
@@ -132,7 +132,7 @@ const EncounterData* EncounterDataBase::GetEncounterAvoiding(int layer, EncCateg
                 if (enc.layer == layer && enc.category == cat && enc.tier == tt && ok(enc)) v.push_back(&enc);
         return v;
     };
-    // —DæF‚Ü‚¾í‚Á‚Ä‚¢‚È‚¢•’¼‘O‚Æˆá‚¤“G ¨ ‚Ü‚¾í‚Á‚Ä‚¢‚È‚¢ ¨ ’¼‘O‚Æˆá‚¤“G ¨ ‘S•”
+    // å„ªå…ˆï¼šã¾ã æˆ¦ã£ã¦ã„ãªã„ï¼†ç›´å‰ã¨é•ã†æ•µ â†’ ã¾ã æˆ¦ã£ã¦ã„ãªã„ â†’ ç›´å‰ã¨é•ã†æ•µ â†’ å…¨éƒ¨
     std::vector<EncounterData*> pool = collect([&](const EncounterData& e) { return !used(e) && !sameLead(e); });
     if (pool.empty()) pool = collect([&](const EncounterData& e) { return !used(e); });
     if (pool.empty()) pool = collect([&](const EncounterData& e) { return !sameLead(e); });
@@ -154,10 +154,10 @@ const EncounterData* EncounterDataBase::GetEncounterAvoiding(int layer, EncCateg
 const std::vector<EscalationTier>& EncounterDataBase::DefaultEscalation()
 {
     static const std::vector<EscalationTier> def = {
-        { EscalationKind::HpUp,      30, "", 0, 0 },   // 1•àFHP+30%
-        { EscalationKind::AtkUp,     25, "", 0, 0 },   // 2•àFUŒ‚+25%
-        { EscalationKind::AddAction,  0, "", 0, 0 },   // 3•àFs“®+1
-        { EscalationKind::AddEnemy,   0, "reaper", 4, 6 }, // 4•àF“G’Ç‰Á
+        { EscalationKind::HpUp,      30, "", 0, 0 },   // 1æ­©ï¼šHP+30%
+        { EscalationKind::AtkUp,     25, "", 0, 0 },   // 2æ­©ï¼šæ”»æ’ƒ+25%
+        { EscalationKind::AddAction,  0, "", 0, 0 },   // 3æ­©ï¼šè¡Œå‹•+1
+        { EscalationKind::AddEnemy,   0, "reaper", 4, 6 }, // 4æ­©ï¼šæ•µè¿½åŠ 
     };
     return def;
 }

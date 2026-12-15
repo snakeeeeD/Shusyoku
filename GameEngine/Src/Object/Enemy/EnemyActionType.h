@@ -1,12 +1,12 @@
-#pragma once
+ï»¿#pragma once
 
 enum class EnemyActionType
 {
-	Attack,	// UŒ‚
-	Move,	// ˆÚ“®
-	Defend,	// –hŒä
-	Debuf,	// ƒfƒoƒt
-	Buf,	// ƒoƒt
-	Retreat,	// Œã‘Ş
+	Attack,	// æ”»æ’ƒ
+	Move,	// ç§»å‹•
+	Defend,	// é˜²å¾¡
+	Debuf,	// ãƒ‡ãƒãƒ•
+	Buf,	// ãƒãƒ•
+	Retreat,	// å¾Œé€€
 };
 

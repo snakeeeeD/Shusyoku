@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Scene.h"
 #include "Scenetype.h"
 #include "SpriteRenderer.h"
@@ -8,9 +8,9 @@
 #include <functional>
 #include <string>
 #include <vector>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ƒNƒCƒbƒNƒvƒŒƒC‚ÌƒfƒbƒL‘I‘ğF¶‚ÅƒfƒbƒL‚ğ‘I‚Ô ¨ ‰E‚É’†giƒzƒo[‚ÅŠg‘å{Ú×j¨ ŠJn
+// ã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ã®ãƒ‡ãƒƒã‚­é¸æŠï¼šå·¦ã§ãƒ‡ãƒƒã‚­ã‚’é¸ã¶ â†’ å³ã«ä¸­èº«ï¼ˆãƒ›ãƒãƒ¼ã§æ‹¡å¤§ï¼‹è©³ç´°ï¼‰â†’ é–‹å§‹
 class QuickSelectScene : public Scene
 {
 public:
@@ -24,16 +24,16 @@ public:
     std::function<void(SceneType)> onChangeScene;
 
 private:
-    void Select(int i);   // ƒfƒbƒL‚ğ‘g‚ñ‚Åˆê——‚ğì‚è’¼‚·
+    void Select(int i);   // ãƒ‡ãƒƒã‚­ã‚’çµ„ã‚“ã§ä¸€è¦§ã‚’ä½œã‚Šç›´ã™
 
-    // ƒŒƒCƒAƒEƒgi•`‰æ‚Æ”»’è‚Å‹¤—Lj
+    // ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆï¼ˆæç”»ã¨åˆ¤å®šã§å…±æœ‰ï¼‰
     URect DeckBtn(int i) const { return { 40.0f, 140.0f + i * 74.0f, 300.0f, 60.0f }; }
     URect InfoRect() const { return { 40.0f, 372.0f, 300.0f, 250.0f }; }
     URect GridRect() const { return { 370.0f, 130.0f, 870.0f, 482.0f }; }
     URect BackBtn() const { return { 40.0f, 640.0f, 160.0f, 50.0f }; }
     URect StartBtn() const { return { 960.0f, 634.0f, 280.0f, 60.0f }; }
     URect RelicRow(int i) const { URect r = InfoRect(); return { r.x + 20.0f, r.y + 142.0f + i * 21.0f, r.w - 40.0f, 20.0f }; }
-    void CardSlot(int i, float& x, float& y) const;   // ˆê——‚Ìi–‡–Ú‚Ì¶ã
+    void CardSlot(int i, float& x, float& y) const;   // ä¸€è¦§ã®iæšç›®ã®å·¦ä¸Š
 
     SpriteRenderer* m_sprite = nullptr;
     TextRenderer* m_text = nullptr;
@@ -41,14 +41,14 @@ private:
     Input m_input;
     int m_screenWidth = 0, m_screenHeight = 0;
 
-    int   m_selected = -1;              // ‘I‚ñ‚¾ƒfƒbƒLi-1=–¢‘I‘ğj
-    int   m_hoverCard = -1;             // ƒ}ƒEƒX‚ªæ‚Á‚Ä‚¢‚éƒJ[ƒh
-    int   m_hoverKey = -1;              // ƒzƒo[‰¹‚ÌƒGƒbƒW”»’è—piƒ{ƒ^ƒ“”Ô†j
+    int   m_selected = -1;              // é¸ã‚“ã ãƒ‡ãƒƒã‚­ï¼ˆ-1=æœªé¸æŠï¼‰
+    int   m_hoverCard = -1;             // ãƒã‚¦ã‚¹ãŒä¹—ã£ã¦ã„ã‚‹ã‚«ãƒ¼ãƒ‰
+    int   m_hoverKey = -1;              // ãƒ›ãƒãƒ¼éŸ³ã®ã‚¨ãƒƒã‚¸åˆ¤å®šç”¨ï¼ˆãƒœã‚¿ãƒ³ç•ªå·ï¼‰
     float m_time = 0.0f;
     bool  m_readyForInput = false;
-    std::vector<std::string> m_cards;   // •\¦—pií—Ş‡‚É•À‚×‚½ƒfƒbƒLj
+    std::vector<std::string> m_cards;   // è¡¨ç¤ºç”¨ï¼ˆç¨®é¡é †ã«ä¸¦ã¹ãŸãƒ‡ãƒƒã‚­ï¼‰
 
-    static constexpr float CARD_SCALE = 0.75f;   // ˆê——‚ÌƒJ[ƒh‚Ì‘å‚«‚³
-    static constexpr float ZOOM_SCALE = 1.7f;    // ƒzƒo[‚ÌŠg‘å
+    static constexpr float CARD_SCALE = 0.75f;   // ä¸€è¦§ã®ã‚«ãƒ¼ãƒ‰ã®å¤§ãã•
+    static constexpr float ZOOM_SCALE = 1.7f;    // ãƒ›ãƒãƒ¼æ™‚ã®æ‹¡å¤§
     static constexpr int   GRID_COLS = 10;
 };

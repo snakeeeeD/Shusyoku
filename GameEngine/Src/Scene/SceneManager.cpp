@@ -90,7 +90,7 @@ std::vector<std::function<void()>> SceneManager::BootLoadSteps()
 	return {
 		[] {
 			Audio::Init();
-			srand((unsigned int)time(nullptr));   // 乱数の種（起動ごとに変える）
+			srand((unsigned int)time(nullptr));   // ゲーム全体の乱数（rand：山札・報酬・敵など）の種。起動ごとに変える。決めるのはここだけ
 		},
 		[] {
 			EnemyDataBase::Init();
@@ -468,7 +468,7 @@ void SceneManager::DrawOverlay()
 		};
 	{
 		URect db2 = Lifted(BarButtonRect(2));
-		wchar_t t[16]; swprintf_s(t, L"%d", deckCount);
+		wchar_t t[16]; std::swprintf(t, std::size(t), L"%d", deckCount);
 		m_textRenderer->DrawOutlinedText(t, db2.x + db2.w - 18.0f, db2.y + db2.h - 20.0f, 17.0f,
 			Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
 	}
@@ -480,7 +480,7 @@ void SceneManager::DrawOverlay()
 
 	
 	wchar_t gbuf[32];
-	swprintf_s(gbuf, L"%d", (std::max)(0, PlayerDataManager::GetData().gold - IconGainFx::PendingGold()));   // 飛んでいる間は増やさない
+	std::swprintf(gbuf, std::size(gbuf), L"%d", (std::max)(0, PlayerDataManager::GetData().gold - IconGainFx::PendingGold()));   // 飛んでいる間は増やさない
 	statText(3, gbuf, Rgba(1, 0.9f, 0.3f));          // ゴールド
 
 	auto& pd = PlayerDataManager::GetData();
@@ -491,14 +491,14 @@ void SceneManager::DrawOverlay()
 	}
 
 	wchar_t hbuf[48];
-	swprintf_s(hbuf, L"%d/%d", hp, mhp);
+	std::swprintf(hbuf, std::size(hbuf), L"%d/%d", hp, mhp);
 	statText(0, hbuf, Rgba(1.0f, 0.5f, 0.5f));       // HP
 
 	wchar_t sbuf[48];
-	swprintf_s(sbuf, L"%d", pd.fieldSteps);
+	std::swprintf(sbuf, std::size(sbuf), L"%d", pd.fieldSteps);
 	statText(1, sbuf, Rgba(0.6f, 0.9f, 0.6f));       // Steps
 
-	wchar_t lbuf[32]; swprintf_s(lbuf, L"%d/3", pd.layer);
+	wchar_t lbuf[32]; std::swprintf(lbuf, std::size(lbuf), L"%d/3", pd.layer);
 	statText(2, lbuf, Rgba(0.75f, 0.8f, 1.0f));      // Layer
 
 	m_textRenderer->End();
@@ -688,7 +688,7 @@ void SceneManager::LogInputState()
 		static int _c = 0;
 		if (++_c % 60 == 0) {
 			char b[300];
-			sprintf_s(b, "[IN] type=%d fade=%d tutO=%d tutW=%d cfx=%.2f rest=%d craft=%d ev=%d map=%d inv=%d deck=%d set=%d\n",
+			std::snprintf(b, std::size(b), "[IN] type=%d fade=%d tutO=%d tutW=%d cfx=%.2f rest=%d craft=%d ev=%d map=%d inv=%d deck=%d set=%d\n",
 				(int)m_currentType, (int)m_fadeState, (int)m_tutorial.IsOpen(), (int)m_tutorial.Waiting(), m_craftFxTimer,
 				(int)m_rest.IsShown(), (int)m_items.IsCraft(), (int)m_event.IsOpen(), (int)m_map.IsOpen(), (int)m_items.IsInventory(), (int)m_deck.IsOpen(), (int)m_settings.IsOpen());
 			DebugLog(b);
@@ -1496,7 +1496,7 @@ void SceneManager::DrawRelicBar()
 			auto& rc = PlayerDataManager::GetData().relicCounters;
 			auto it = rc.find(relics[i]);
 			int cur = (it != rc.end()) ? it->second : 0;
-			wchar_t cnt[16]; swprintf_s(cnt, L"%d/%d", cur, d->count);
+			wchar_t cnt[16]; std::swprintf(cnt, std::size(cnt), L"%d/%d", cur, d->count);
 			const float fs = 12.0f;   // 枠の中の右下に収める（枠の下に出すと、下の段のレリックや左上のバフ欄と重なる）
 			TextSize sz = m_textRenderer->Measure(cnt, fs);
 			m_textRenderer->DrawOutlinedText(cnt, x + w - sz.width - 3.0f, y + h - sz.height - 1.0f, fs,

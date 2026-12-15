@@ -1,5 +1,5 @@
-#pragma once
-#include "Gpu.h"   // GPU ‚Ì‘‹Œû
+ï»¿#pragma once
+#include "Gpu.h"   // GPU ã®çª“å£
 #include"SpriteRenderer.h"
 #include "input.h"
 #include "GridMap.h"
@@ -21,6 +21,6 @@ public:
 private:
     SceneManager* m_sceneManager = nullptr;
 
-    bool m_prevF8 = false;      // F8ƒGƒbƒWŒŸo—p
-    int  m_feedbackCount = 0;   // ƒtƒB[ƒhƒoƒbƒN’Ê‚µ”Ô†
+    bool m_prevF8 = false;      // F8ã‚¨ãƒƒã‚¸æ¤œå‡ºç”¨
+    int  m_feedbackCount = 0;   // ãƒ•ã‚£ãƒ¼ãƒ‰ãƒãƒƒã‚¯é€šã—ç•ªå·
 };

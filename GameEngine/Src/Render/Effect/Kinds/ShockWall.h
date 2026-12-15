@@ -1,49 +1,49 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// —Ö‚©‚ç—§‚¿ã‚ª‚éÕŒ‚”g‚Ì•Ç‚Ìí—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "parts" ‚Ì "type": "wall"jB
-// ã‚Ì‰‚ª‚Æ‚°‚Æ‚°‚Ì‰~’Œ‚ğAŠO‚ÖŒX‚¯‚È‚ª‚çL‚°AÅŒã‚ÍŠ„‚ê‚Ä‰‚©‚ç”j•Ğ‚ğU‚ç‚·
+// è¼ªã‹ã‚‰ç«‹ã¡ä¸ŠãŒã‚‹è¡æ’ƒæ³¢ã®å£ã®ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "parts" ã® "type": "wall"ï¼‰ã€‚
+// ä¸Šã®ç¸ãŒã¨ã’ã¨ã’ã®å††æŸ±ã‚’ã€å¤–ã¸å‚¾ã‘ãªãŒã‚‰åºƒã’ã€æœ€å¾Œã¯å‰²ã‚Œã¦ç¸ã‹ã‚‰ç ´ç‰‡ã‚’æ•£ã‚‰ã™
 struct ShockWallDef : EffectPartDef
 {
-    std::string texture = "fx_wall";   // •Ç‚Ì‰æ‘œi‰¡ˆêüAcã¨‰ºBã‚Ì‰‚ª‚Æ‚°‚Æ‚°j
-    float life = 0.35f;                // —§‚¿ã‚ª‚Á‚ÄÁ‚¦‚é‚Ü‚Å‚Ì•b”
-    float radiusStart = 0.14f;         // ª‚à‚Æ‚Ì”¼ŒaiÅ‰j
-    float radiusEnd = 1.1f;            // ª‚à‚Æ‚Ì”¼ŒaiÅŒãj
-    float height = 0.6f;               // ‚¢‚¿‚Î‚ñ‚‚¢‚Æ‚«‚Ì‚‚³
-    float slant = 0.7f;                // ŠO‚Ö‚ÌŒX‚«i‚‚³1‚É‚Â‚«AŠO‚Ö‚Ç‚ê‚¾‚¯L‚ª‚é‚©j
-    float ease = 3.0f;                 // L‚ª‚è•û‚Ì¨‚¢i—Ö‚Æ“¯‚¶‚É‚·‚é‚ÆA—Ö‚É‚»‚ë‚Á‚ÄL‚ª‚éj
-    float spin = 0.6f;                 // ‰ñ‚é‘¬‚³iƒ‰ƒWƒAƒ“/•bB‚Æ‚°‚ª~‚Ü‚Á‚ÄŒ©‚¦‚È‚¢‚æ‚¤‚Éj
-    int segments = 32;                 // ‰~’Œ‚ğ‰½–‡‚Ì”Â‚Åì‚é‚©
+    std::string texture = "fx_wall";   // å£ã®ç”»åƒï¼ˆæ¨ªï¼ä¸€å‘¨ã€ç¸¦ï¼ä¸Šâ†’ä¸‹ã€‚ä¸Šã®ç¸ãŒã¨ã’ã¨ã’ï¼‰
+    float life = 0.35f;                // ç«‹ã¡ä¸ŠãŒã£ã¦æ¶ˆãˆã‚‹ã¾ã§ã®ç§’æ•°
+    float radiusStart = 0.14f;         // æ ¹ã‚‚ã¨ã®åŠå¾„ï¼ˆæœ€åˆï¼‰
+    float radiusEnd = 1.1f;            // æ ¹ã‚‚ã¨ã®åŠå¾„ï¼ˆæœ€å¾Œï¼‰
+    float height = 0.6f;               // ã„ã¡ã°ã‚“é«˜ã„ã¨ãã®é«˜ã•
+    float slant = 0.7f;                // å¤–ã¸ã®å‚¾ãï¼ˆé«˜ã•1ã«ã¤ãã€å¤–ã¸ã©ã‚Œã ã‘åºƒãŒã‚‹ã‹ï¼‰
+    float ease = 3.0f;                 // åºƒãŒã‚Šæ–¹ã®å‹¢ã„ï¼ˆè¼ªã¨åŒã˜ã«ã™ã‚‹ã¨ã€è¼ªã«ãã‚ã£ã¦åºƒãŒã‚‹ï¼‰
+    float spin = 0.6f;                 // å›ã‚‹é€Ÿã•ï¼ˆãƒ©ã‚¸ã‚¢ãƒ³/ç§’ã€‚ã¨ã’ãŒæ­¢ã¾ã£ã¦è¦‹ãˆãªã„ã‚ˆã†ã«ï¼‰
+    int segments = 32;                 // å††æŸ±ã‚’ä½•æšã®æ¿ã§ä½œã‚‹ã‹
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    bool additive = true;              // ‰ÁZ‡¬‚ÅŒõ‚ç‚¹‚é
-    float breakAt = 0.55f;             // õ–½‚Ì‚Ç‚±‚ÅŠ„‚ê‚é‚©i0`1jBŠ„‚ê‚½Œã‚Í‹}‚É”–‚­‚È‚Á‚ÄÁ‚¦‚é
-    std::string breakFx;               // Š„‚ê‚½‚Æ‚«‚É‰‚©‚ço‚·‰‰oieffects.json ‚Ì idB‹ó‚È‚ço‚³‚È‚¢j
-    int breakCount = 12;               // ‚»‚Ì‰‰o‚ğ‰‚Ì‰½‚©Š‚©‚ço‚·‚©
-    float breakHeight = 0.8f;          // ‰‚Ì‚Ç‚Ì‚‚³‚©‚ço‚·‚©i•Ç‚Ì‚‚³‚É‘Î‚·‚éŠ„‡j
+    bool additive = true;              // åŠ ç®—åˆæˆã§å…‰ã‚‰ã›ã‚‹
+    float breakAt = 0.55f;             // å¯¿å‘½ã®ã©ã“ã§å‰²ã‚Œã‚‹ã‹ï¼ˆ0ï½1ï¼‰ã€‚å‰²ã‚ŒãŸå¾Œã¯æ€¥ã«è–„ããªã£ã¦æ¶ˆãˆã‚‹
+    std::string breakFx;               // å‰²ã‚ŒãŸã¨ãã«ç¸ã‹ã‚‰å‡ºã™æ¼”å‡ºï¼ˆeffects.json ã® idã€‚ç©ºãªã‚‰å‡ºã•ãªã„ï¼‰
+    int breakCount = 12;               // ãã®æ¼”å‡ºã‚’ç¸ã®ä½•ã‹æ‰€ã‹ã‚‰å‡ºã™ã‹
+    float breakHeight = 0.8f;          // ç¸ã®ã©ã®é«˜ã•ã‹ã‚‰å‡ºã™ã‹ï¼ˆå£ã®é«˜ã•ã«å¯¾ã™ã‚‹å‰²åˆï¼‰
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚é•Ç1‚Â
+// å‡ºã¦ã„ã‚‹å£1ã¤
 class ShockWall : public EffectPart
 {
 public:
     ShockWall(const ShockWallDef& def, const SpawnAt& at);
     void Update(float dt) override;
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ‰œ”¼•ª‚Í’n–Ê‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒã‚ëjAè‘O”¼•ª‚Íã‚Ì‡”ÔiƒLƒƒƒ‰‚Ì‘Oj
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // å¥¥åŠåˆ†ã¯åœ°é¢ã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œã‚ï¼‰ã€æ‰‹å‰åŠåˆ†ã¯ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å‰ï¼‰
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    void Shape(float t, float& radius, float& height) const;   // õ–½‚Ìi‚İ‹ï‡ ti0¨1j‚Å‚Ìª‚à‚Æ‚Ì”¼Œa‚Æ‚‚³
-    void Break();                                              // Š„‚ê‚éF‰‚Ì breakCount ‚©Š‚©‚ç breakFx ‚ğŠOŒü‚«‚Éo‚·
-    const ShockWallDef& m_def;           // ‘å‚«‚³Eõ–½‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    void Shape(float t, float& radius, float& height) const;   // å¯¿å‘½ã®é€²ã¿å…·åˆ tï¼ˆ0â†’1ï¼‰ã§ã®æ ¹ã‚‚ã¨ã®åŠå¾„ã¨é«˜ã•
+    void Break();                                              // å‰²ã‚Œã‚‹ï¼šç¸ã® breakCount ã‹æ‰€ã‹ã‚‰ breakFx ã‚’å¤–å‘ãã«å‡ºã™
+    const ShockWallDef& m_def;           // å¤§ãã•ãƒ»å¯¿å‘½ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     float m_x = 0.0f, m_z = 0.0f;
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
-    float m_scale = 1.0f;                // ŒÄ‚ñ‚¾‘¤‚Ì‘å‚«‚³‚Ì”{—¦i”¼Œa‚Æ”j•Ğ‚Ì”‚ÉŠ|‚¯‚éB‚‚³‚Í‚»‚Ì‚Ü‚Üj
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
+    float m_scale = 1.0f;                // å‘¼ã‚“ã å´ã®å¤§ãã•ã®å€ç‡ï¼ˆåŠå¾„ã¨ç ´ç‰‡ã®æ•°ã«æ›ã‘ã‚‹ã€‚é«˜ã•ã¯ãã®ã¾ã¾ï¼‰
     float m_elapsed = 0.0f;
     bool m_broken = false;
 };

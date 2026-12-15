@@ -397,7 +397,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 		{
 			float x, y, w, h; ChoiceRect(i, x, y, w, h);
 			bool en = ChoiceEnabled(e->choices[i]);
-			char key[16]; sprintf_s(key, "evc%d", i);
+			char key[16]; std::snprintf(key, std::size(key), "evc%d", i);
 			bool hov = en && UiHover(x, y, w, h, mp, key, m_lastHoverKey);   // ホバーSE＋判定
 			float yy = hov ? y - 4.0f : y;                                    // 浮く
 			UiWindow::Draw(ui.sprite, white, x, yy, w, h);
@@ -498,7 +498,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 			if (g.kind == "hp" && g.value < 0)   // バーの上に今のHP
 			{
 				const auto& pdh = PlayerDataManager::GetData();
-				wchar_t hb[32]; swprintf_s(hb, L"%d / %d", pdh.hp, pdh.maxHp);
+				wchar_t hb[32]; std::swprintf(hb, std::size(hb), L"%d / %d", pdh.hp, pdh.maxHp);
 				ui.text->DrawOutlinedTextCentered(hb, r.x + 150.0f + (r.w - 164.0f) / 2.0f, r.y + 14.0f, r.w - 164.0f, 16.0f,
 					13.0f, Rgba(1, 1, 1), Rgba(0, 0, 0), 1.5f);
 			}

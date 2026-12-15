@@ -1,30 +1,30 @@
-#pragma once
+ï»¿#pragma once
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
 #include "UiWindow.h"
 #include "MaterialDataBase.h"
 #include "RelicManager.h"
 #include "CardVisual.h"
-#include "CardTooltip.h"   // TypeInfo —¬—p
+#include "CardTooltip.h"   // TypeInfo æµç”¨
 #include "BuffInfo.h"
 #include "GameUtils.h"     // StringToBuffType / StringToCardEffectType
 #include <string>
 #include <vector>
 #include <set>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 class ItemTooltip
 {
 public:
     static bool Info(const std::string& id, std::wstring& name, std::wstring& desc, std::wstring& tag)
     {
-        if (auto b = MaterialDataBase::GetBase(id)) { name = ToWString(b->name); desc = ToWString(b->desc); tag = L"ƒRƒA";     return true; }
-        if (auto m = MaterialDataBase::GetMaterial(id)) { name = ToWString(m->name); desc = ToWString(m->desc); tag = L"‘fŞ";     return true; }
-        if (auto r = RelicManager::Get(id)) { name = ToWString(r->name); desc = ToWString(r->desc); tag = L"ƒŒƒŠƒbƒN"; return true; }
+        if (auto b = MaterialDataBase::GetBase(id)) { name = ToWString(b->name); desc = ToWString(b->desc); tag = L"ã‚³ã‚¢";     return true; }
+        if (auto m = MaterialDataBase::GetMaterial(id)) { name = ToWString(m->name); desc = ToWString(m->desc); tag = L"ç´ æ";     return true; }
+        if (auto r = RelicManager::Get(id)) { name = ToWString(r->name); desc = ToWString(r->desc); tag = L"ãƒ¬ãƒªãƒƒã‚¯"; return true; }
         return false;
     }
 
-    // ‘fŞ/ƒRƒA‚ªŠÖ‚í‚éƒoƒtEŒø‰Ê‚ÌƒL[ƒ[ƒhà–¾‚ğW‚ß‚éid•¡‚È‚µj
+    // ç´ æ/ã‚³ã‚¢ãŒé–¢ã‚ã‚‹ãƒãƒ•ãƒ»åŠ¹æœã®ã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰èª¬æ˜ã‚’é›†ã‚ã‚‹ï¼ˆé‡è¤‡ãªã—ï¼‰
     static std::vector<std::pair<std::wstring, std::wstring>> Keywords(const std::string& id)
     {
         std::vector<std::pair<std::wstring, std::wstring>> out;
@@ -43,7 +43,7 @@ public:
                 std::wstring n, d;
                 if (CardTooltip::TypeInfo(StringToCardEffectType(e.type), n, d)) push(n, d);
             }
-            if (e.slot == "hits") push(L"˜AŒ‚", L"UŒ‚‚ª•¡”‰ñƒqƒbƒg‚·‚é");
+            if (e.slot == "hits") push(L"é€£æ’ƒ", L"æ”»æ’ƒãŒè¤‡æ•°å›ãƒ’ãƒƒãƒˆã™ã‚‹");
             };
 
         if (auto m = MaterialDataBase::GetMaterial(id))

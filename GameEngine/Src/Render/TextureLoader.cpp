@@ -1,4 +1,4 @@
-#include "TextureLoader.h"
+ï»¿#include "TextureLoader.h"
 #include "ImageFile.h"
 
 Gfx::TexturePtr TextureLoader::LoadFromFile(const wchar_t* filename)
@@ -10,5 +10,5 @@ Gfx::TexturePtr TextureLoader::LoadFromFile(const wchar_t* filename)
 
 Gfx::TexturePtr TextureLoader::CreateFromImage(const ImageRGBA& img)
 {
-    return Gfx::CreateTexture(img.w, img.h, Gfx::TexFormat::RGBA8, img.pixels.data());   // 1‰æ‘f 4byteiF{“§–¾“xj
+    return Gfx::CreateTexture(img.w, img.h, Gfx::TexFormat::RGBA8, img.pixels.data());   // 1ç”»ç´  4byteï¼ˆè‰²ï¼‹é€æ˜åº¦ï¼‰
 }

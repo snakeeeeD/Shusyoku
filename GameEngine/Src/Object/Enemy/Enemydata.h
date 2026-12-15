@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "EnemyAction.h"
 #include <vector>
 #include <string>
@@ -12,19 +12,19 @@ struct DropDef {
 
 struct EnemyData
 {
-    std::string id;          // Enemy‚Ì–¼‘O
-    std::string textureName; // TextureManager‚ÌƒL[
+    std::string id;          // Enemyã®åå‰
+    std::string textureName; // TextureManagerã®ã‚­ãƒ¼
     int hp;
     float width;
     float height;
-    float drawZ = 0.4f;   // •`‰æ‚ÌZƒIƒtƒZƒbƒgi‘åŒ^ƒLƒƒƒ‰‚Ì‘«Œ³‡‚í‚¹—pj
-    float mouthX = 0.3f, mouthY = 0.5f;   // Œû‚ÌˆÊ’uiŠG‚Ì^‚ñ’†‚©‚çŠç‚ÌŒü‚«‚ÖŠG‚Ì•‚Ì‰½Š„^‘«Œ³‚©‚çŠG‚Ì‚‚³‚Ì‰½Š„jBenemies.json ‚Ì "mouth": [x, y]
+    float drawZ = 0.4f;   // æç”»ã®Zã‚ªãƒ•ã‚»ãƒƒãƒˆï¼ˆå¤§å‹ã‚­ãƒ£ãƒ©ã®è¶³å…ƒåˆã‚ã›ç”¨ï¼‰
+    float mouthX = 0.3f, mouthY = 0.5f;   // å£ã®ä½ç½®ï¼ˆçµµã®çœŸã‚“ä¸­ã‹ã‚‰é¡”ã®å‘ãã¸çµµã®å¹…ã®ä½•å‰²ï¼è¶³å…ƒã‹ã‚‰çµµã®é«˜ã•ã®ä½•å‰²ï¼‰ã€‚enemies.json ã® "mouth": [x, y]
     bool isBoss;
     bool immovable;
-    bool sequential = false;   // true‚È‚çs“®‚ğ’è‹`‡‚É1‚Â‚¸‚Â‰ñ‚·
+    bool sequential = false;   // trueãªã‚‰è¡Œå‹•ã‚’å®šç¾©é †ã«1ã¤ãšã¤å›ã™
     std::vector<std::pair<int, int>> gridShape;
     std::vector<EnemyAction> actions;
     std::vector<DropDef> drops;
     bool snake = false;
-    std::string moveStyle = "walk";   // ˆÚ“®‚Ì“®‚«•ûiwalk / hop / float / glideBMoveFeelj
+    std::string moveStyle = "walk";   // ç§»å‹•ã®å‹•ãæ–¹ï¼ˆwalk / hop / float / glideã€‚MoveFeelï¼‰
 };

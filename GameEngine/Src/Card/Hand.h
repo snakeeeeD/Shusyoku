@@ -1,8 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include "Card.h"
 #include <vector>
 
-class Deck;                       // ‘O•ûéŒ¾
+class Deck;                       // å‰æ–¹å®£è¨€
 
 class Hand
 {
@@ -10,10 +10,10 @@ public:
 	Hand();
 	~Hand();
 
-	void SetDeck(Deck* deck) { m_deck = deck; }   // ˆì‚ê‚½•ª‚Ìs‚«æ
+	void SetDeck(Deck* deck) { m_deck = deck; }   // æº¢ã‚ŒãŸåˆ†ã®è¡Œãå…ˆ
 
-	Card* AddCard(const std::string& id);          // –”t‚È‚çÌ‚ÄD‚Öi“ü‚ê‚½ƒJ[ƒh‚ğ•Ô‚·BÌ‚ÄD‚Ös‚Á‚½‚ç nullptrj
-	bool AddCardFront(const std::string& id);     // ˆê”Ô¶‚É“ü‚ê‚éi“G‚É“ü‚ê‚ç‚ê‚½‚¨×–‚ƒJ[ƒhjB–”t‚È‚çÌ‚ÄD‚Ös‚« false
+	Card* AddCard(const std::string& id);          // æº€æ¯ãªã‚‰æ¨ã¦æœ­ã¸ï¼ˆå…¥ã‚ŒãŸã‚«ãƒ¼ãƒ‰ã‚’è¿”ã™ã€‚æ¨ã¦æœ­ã¸è¡Œã£ãŸã‚‰ nullptrï¼‰
+	bool AddCardFront(const std::string& id);     // ä¸€ç•ªå·¦ã«å…¥ã‚Œã‚‹ï¼ˆæ•µã«å…¥ã‚Œã‚‰ã‚ŒãŸãŠé‚ªé­”ã‚«ãƒ¼ãƒ‰ï¼‰ã€‚æº€æ¯ãªã‚‰æ¨ã¦æœ­ã¸è¡Œã false
 	void RemoveCard(int index);
 	void Clear();
 	void UpgradeAll();

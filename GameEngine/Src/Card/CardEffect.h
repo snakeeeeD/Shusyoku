@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "BuffManager.h"
 #include "RelicManager.h"
 #include "BuffType.h"
@@ -9,43 +9,43 @@
 
 namespace CardEffect
 {
-    // “Å•t—^
+    // æ¯’ä»˜ä¸
     inline void ApplyPoison(BuffManager& target, int value, int duration)
     {
         Buff buff;
         buff.type = BuffType::Poison;
         buff.value = value;
         buff.duration = duration;
-        buff.name = L"“Å";
-        buff.description = L"–ˆƒ^[ƒ“{value}ƒ_ƒ[ƒW";
+        buff.name = L"æ¯’";
+        buff.description = L"æ¯ã‚¿ãƒ¼ãƒ³{value}ãƒ€ãƒ¡ãƒ¼ã‚¸";
         target.AddBuff(buff);
     }
 
-    // UŒ‚—Íƒ_ƒEƒ“•t—^
+    // æ”»æ’ƒåŠ›ãƒ€ã‚¦ãƒ³ä»˜ä¸
     inline void ApplyAttackDown(BuffManager& target, int value, int duration)
     {
         Buff buff;
         buff.type = BuffType::AttackDown;
         buff.value = value;
         buff.duration = duration;
-        buff.name = L"UŒ‚—ÍDOWN";
-        buff.description = L"UŒ‚—Í‚ª{value}‰º‚ª‚é";
+        buff.name = L"æ”»æ’ƒåŠ›DOWN";
+        buff.description = L"æ”»æ’ƒåŠ›ãŒ{value}ä¸‹ãŒã‚‹";
         target.AddBuff(buff);
     }
 
-    // –hŒä—Íƒ_ƒEƒ“•t—^
+    // é˜²å¾¡åŠ›ãƒ€ã‚¦ãƒ³ä»˜ä¸
     inline void ApplyDefenseDown(BuffManager& target, int value, int duration)
     {
         Buff buff;
         buff.type = BuffType::DefenseDown;
         buff.value = value;
         buff.duration = duration;
-        buff.name = L"–hŒäDOWN";
-        buff.description = L"ƒuƒƒbƒN—Ê‚ª{value}‰º‚ª‚é";
+        buff.name = L"é˜²å¾¡DOWN";
+        buff.description = L"ãƒ–ãƒ­ãƒƒã‚¯é‡ãŒ{value}ä¸‹ãŒã‚‹";
         target.AddBuff(buff);
     }
 
-    // onHitEffect“K—pi“G‚É‘Î‚µ‚Äj
+    // onHitEffecté©ç”¨ï¼ˆæ•µã«å¯¾ã—ã¦ï¼‰
     inline void ApplyOnHitEffect(const CardEffectData& effect, BuffManager& target)
     {
         if (!effect.hasEffect) return;
@@ -55,14 +55,14 @@ namespace CardEffect
         Buff buff;
         buff.type = bt;
         buff.value = effect.value;
-        if (bt == BuffType::Poison) buff.value += RelicManager::SumValue("poisonAdd");   // “Å‚ÌS“¾
+        if (bt == BuffType::Poison) buff.value += RelicManager::SumValue("poisonAdd");   // æ¯’ã®å¿ƒå¾—
         buff.duration = effect.duration;
         buff.name = BuffInfo::Get(bt).name;
         buff.description = L"";
         target.AddBuff(buff);
     }
 
-    // ƒvƒŒƒCƒ„[‚Ö‚ÌŒø‰Ê“K—p
+    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¸ã®åŠ¹æœé©ç”¨
     inline void ApplyEffectToPlayer(const CardEffectData& effect, Player* player)
     {
         if (!effect.hasEffect) return;
@@ -74,31 +74,31 @@ namespace CardEffect
             buff.duration = effect.duration;
             buff.type = StringToBuffType(effect.buffType);
 
-            // buffType‚É‰‚¶‚Ä–¼‘O‚Æà–¾‚ğİ’è
+            // buffTypeã«å¿œã˜ã¦åå‰ã¨èª¬æ˜ã‚’è¨­å®š
             if (effect.buffType == "AttackUp")
             {
-                buff.name = L"UŒ‚—ÍUP";
-                buff.description = L"UŒ‚—Í+" + std::to_wstring(effect.value);
+                buff.name = L"æ”»æ’ƒåŠ›UP";
+                buff.description = L"æ”»æ’ƒåŠ›+" + std::to_wstring(effect.value);
             }
             else if (effect.buffType == "AttackUpTurn")
             {
-                buff.name = L"UŒ‚—ÍUP(¡ƒ^[ƒ“)";
-                buff.description = L"‚±‚Ìƒ^[ƒ“UŒ‚—Í+" + std::to_wstring(effect.value);
+                buff.name = L"æ”»æ’ƒåŠ›UP(ä»Šã‚¿ãƒ¼ãƒ³)";
+                buff.description = L"ã“ã®ã‚¿ãƒ¼ãƒ³æ”»æ’ƒåŠ›+" + std::to_wstring(effect.value);
             }
             else if (effect.buffType == "AttackGrowth")
             {
-                buff.name = L"“¬‹C";
-                buff.description = L"–ˆƒ^[ƒ“UŒ‚—Í+" + std::to_wstring(effect.value);
+                buff.name = L"é—˜æ°—";
+                buff.description = L"æ¯ã‚¿ãƒ¼ãƒ³æ”»æ’ƒåŠ›+" + std::to_wstring(effect.value);
             }
             else if (effect.buffType == "DefenseUp")
             {
-                buff.name = L"–hŒäUP";
-                buff.description = L"ƒuƒƒbƒN—Ê+" + std::to_wstring(effect.value);
+                buff.name = L"é˜²å¾¡UP";
+                buff.description = L"ãƒ–ãƒ­ãƒƒã‚¯é‡+" + std::to_wstring(effect.value);
             }
             else if (effect.buffType == "MoveUp")
             {
-                buff.name = L"ˆÚ“®UP";
-                buff.description = L"ˆÚ“®—Í+" + std::to_wstring(effect.value);
+                buff.name = L"ç§»å‹•UP";
+                buff.description = L"ç§»å‹•åŠ›+" + std::to_wstring(effect.value);
             }
             else
             {

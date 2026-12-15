@@ -103,7 +103,7 @@ void BattleStage::DrawCell(Renderer3D* r, const BattleTheme& th, int col, int ro
     const float size = 1.0f + 0.02f * (lift / 0.10f);
     const char* tex = th.cellTex;   // 石板は数種をマスごとに使い分け（模様の繰り返しを消す）
     char name[24];
-    if (th.cellVariants > 1) { sprintf_s(name, "%s_%d", th.cellTex, (col * 7 + row * 3) % th.cellVariants); tex = name; }
+    if (th.cellVariants > 1) { std::snprintf(name, std::size(name), "%s_%d", th.cellTex, (col * 7 + row * 3) % th.cellVariants); tex = name; }
     if (lift > 0.01f)               // 浮いたマス：元の位置に暗い台を残して、厚みに見せる
         r->DrawTile(TextureManager::Get("white"), x, z, size,
             XMFLOAT4(color.x * 0.4f, color.y * 0.4f, color.z * 0.4f, 1.0f), 0.005f);

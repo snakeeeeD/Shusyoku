@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "BuffType.h"
 #include "BuffManager.h"
 #include <string>
@@ -16,60 +16,60 @@ struct BuffInfo
     static const BuffInfo& Get(BuffType type)
     {
         static const BuffInfo infos[] = {
-            // ƒoƒt
-        { L"UŒ‚UP",                  L"UŒ‚—Í‚ğ{value}ã¸‚³‚¹‚é",                   {0.9f, 0.3f, 0.1f, 1.0f}, "buff_attackup" },     // AttackUp
-            { L"Ë’öUP",              L"UŒ‚”ÍˆÍ‚ª{value}L‚ª‚é",                     {0.9f, 0.7f, 0.2f, 1.0f}, "buff_rangeup" },      // RangeUp
-  { L"–hŒäUP",                        L"ƒuƒƒbƒN’l‚ğ{value}ã¸‚³‚¹‚é",               {0.2f, 0.5f, 0.9f, 1.0f}, "buff_defenseup" },    // DefenseUp
-            { L"ƒoƒŠƒP[ƒh",          L"ƒuƒƒbƒN‚ªŒ¸‚ç‚¸‚É Ÿ‚Ìƒ^[ƒ“‚Ö‚¿‰z‚³‚ê‚é",  {0.3f, 0.4f, 0.8f, 1.0f}, "buff_barricade" },    // Barricade
-            { L"™",                  L"—×ÚUŒ‚‚ğó‚¯‚½{value}‚Ì”½Ëƒ_ƒ[ƒW",     {0.7f, 0.5f, 0.2f, 1.0f}, "buff_thorns" },       // Thorns
-            { L"ƒ‚ƒƒ“ƒ^ƒ€",          L"ˆÚ“®1ƒ}ƒX‚É‚Â‚«ƒuƒƒbƒN+{value}",             {0.3f, 0.6f, 0.9f, 1.0f}, "buff_momentum" },     // Momentum
-            { L"ˆÚ“®UP",              L"ˆÚ“®‹——£‚ª{value}‘‰Á‚·‚é",                   {0.2f, 0.8f, 0.2f, 1.0f}, "buff_moveup" },       // MoveUp
-            { L"ƒ`ƒƒ[ƒW",            L"ˆÚ“®1ƒ}ƒX‚É‚Â‚« ‚±‚Ìƒ^[ƒ“UŒ‚—Í+{value}",     {0.9f, 0.6f, 0.1f, 1.0f}, "buff_charge" },       // Charge
-            { L"ƒqƒbƒgƒAƒ“ƒhƒ‰ƒ“",    L"ˆÚ“®‚É—×Ú‚·‚é“G‚É{value}ƒ_ƒ[ƒW",         {0.9f, 0.2f, 0.2f, 1.0f}, "buff_hitandrun" },    // HitAndRun
-            { L"ƒŠƒ|ƒWƒVƒ‡ƒ“",        L"ˆÚ“®ŒãAŸ‚ÌUŒ‚‚ÌË’ö+{value}",              {0.4f, 0.7f, 0.4f, 1.0f}, "buff_reposition" },   // Reposition
-            // ƒfƒoƒt
-            { L"UŒ‚DOWN",            L"UŒ‚—Í‚ª{value}’á‰º‚·‚é",                     {0.6f, 0.2f, 0.2f, 1.0f}, "buff_attackdown" },   // AttackDown
-            { L"’E—Í",                L"—^ƒ_ƒ[ƒW‚ª25%Œ¸­ic‚è{value}ƒ^[ƒ“j",    {0.5f,0.3f,0.3f,1.0f},    "buff_weak" },         // Weak
-            { L"–hŒäDOWN",            L"ƒuƒƒbƒN’l‚ª{value}’á‰º‚·‚é",                 {0.3f, 0.3f, 0.6f, 1.0f},	"buff_defensedown" },  // DefenseDown
-            { L"‹•ã",                L"ƒuƒƒbƒN’l‚ª25%Œ¸­‚·‚éic‚è{value}ƒ^[ƒ“j",{0.4f, 0.4f, 0.6f, 1.0f}, "buff_frail" },        // Frail
-            { L"ã‘Ì",                L"ó‚¯‚éƒ_ƒ[ƒW‚ª50%‘‰Áic‚è{value}ƒ^[ƒ“j",{0.8f,0.2f,0.2f,1.0f},    "buff_vulnerable" },   // Vulnerable
-            { L"S‘©",                L"ˆÚ“®‚Å‚«‚È‚¢ic‚è{value}ƒ^[ƒ“j",           {0.4f, 0.2f, 0.1f, 1.0f}, "buff_root" },         // Root
-            { L"“İ‰»",                L"ˆÚ“®‹——£‚ª{value}Œ¸­‚·‚é",                   {0.5f, 0.5f, 0.3f, 1.0f},	"buff_slow" },         // Slow
-            { L"‰Î",                L"ˆÚ“®‚·‚é‚½‚Ñ{value}ƒ_ƒ[ƒW‚ğó‚¯‚é",         {0.9f,0.4f,0.1f,1.0f},    "buff_burn" },         // Burn
-            { L"“Å",                  L"–ˆƒ^[ƒ“{value}ƒ_ƒ[ƒW‚ğó‚¯A1‚¸‚ÂŒ¸­",    {0.5f,0.0f,0.8f,1.0f},    "buff_poison" },       // Poison
+            // ãƒãƒ•
+        { L"æ”»æ’ƒUP",                  L"æ”»æ’ƒåŠ›ã‚’{value}ä¸Šæ˜‡ã•ã›ã‚‹",                   {0.9f, 0.3f, 0.1f, 1.0f}, "buff_attackup" },     // AttackUp
+            { L"å°„ç¨‹UP",              L"æ”»æ’ƒç¯„å›²ãŒ{value}åºƒãŒã‚‹",                     {0.9f, 0.7f, 0.2f, 1.0f}, "buff_rangeup" },      // RangeUp
+  { L"é˜²å¾¡UP",                        L"ãƒ–ãƒ­ãƒƒã‚¯å€¤ã‚’{value}ä¸Šæ˜‡ã•ã›ã‚‹",               {0.2f, 0.5f, 0.9f, 1.0f}, "buff_defenseup" },    // DefenseUp
+            { L"ãƒãƒªã‚±ãƒ¼ãƒ‰",          L"ãƒ–ãƒ­ãƒƒã‚¯ãŒæ¸›ã‚‰ãšã« æ¬¡ã®ã‚¿ãƒ¼ãƒ³ã¸æŒã¡è¶Šã•ã‚Œã‚‹",  {0.3f, 0.4f, 0.8f, 1.0f}, "buff_barricade" },    // Barricade
+            { L"æ£˜",                  L"éš£æ¥æ”»æ’ƒã‚’å—ã‘ãŸæ™‚{value}ã®åå°„ãƒ€ãƒ¡ãƒ¼ã‚¸",     {0.7f, 0.5f, 0.2f, 1.0f}, "buff_thorns" },       // Thorns
+            { L"ãƒ¢ãƒ¡ãƒ³ã‚¿ãƒ ",          L"ç§»å‹•1ãƒã‚¹ã«ã¤ããƒ–ãƒ­ãƒƒã‚¯+{value}",             {0.3f, 0.6f, 0.9f, 1.0f}, "buff_momentum" },     // Momentum
+            { L"ç§»å‹•UP",              L"ç§»å‹•è·é›¢ãŒ{value}å¢—åŠ ã™ã‚‹",                   {0.2f, 0.8f, 0.2f, 1.0f}, "buff_moveup" },       // MoveUp
+            { L"ãƒãƒ£ãƒ¼ã‚¸",            L"ç§»å‹•1ãƒã‚¹ã«ã¤ã ã“ã®ã‚¿ãƒ¼ãƒ³æ”»æ’ƒåŠ›+{value}",     {0.9f, 0.6f, 0.1f, 1.0f}, "buff_charge" },       // Charge
+            { L"ãƒ’ãƒƒãƒˆã‚¢ãƒ³ãƒ‰ãƒ©ãƒ³",    L"ç§»å‹•æ™‚ã«éš£æ¥ã™ã‚‹æ•µã«{value}ãƒ€ãƒ¡ãƒ¼ã‚¸",         {0.9f, 0.2f, 0.2f, 1.0f}, "buff_hitandrun" },    // HitAndRun
+            { L"ãƒªãƒã‚¸ã‚·ãƒ§ãƒ³",        L"ç§»å‹•å¾Œã€æ¬¡ã®æ”»æ’ƒã®å°„ç¨‹+{value}",              {0.4f, 0.7f, 0.4f, 1.0f}, "buff_reposition" },   // Reposition
+            // ãƒ‡ãƒãƒ•
+            { L"æ”»æ’ƒDOWN",            L"æ”»æ’ƒåŠ›ãŒ{value}ä½ä¸‹ã™ã‚‹",                     {0.6f, 0.2f, 0.2f, 1.0f}, "buff_attackdown" },   // AttackDown
+            { L"è„±åŠ›",                L"ä¸ãƒ€ãƒ¡ãƒ¼ã‚¸ãŒ25%æ¸›å°‘ï¼ˆæ®‹ã‚Š{value}ã‚¿ãƒ¼ãƒ³ï¼‰",    {0.5f,0.3f,0.3f,1.0f},    "buff_weak" },         // Weak
+            { L"é˜²å¾¡DOWN",            L"ãƒ–ãƒ­ãƒƒã‚¯å€¤ãŒ{value}ä½ä¸‹ã™ã‚‹",                 {0.3f, 0.3f, 0.6f, 1.0f},	"buff_defensedown" },  // DefenseDown
+            { L"è™šå¼±",                L"ãƒ–ãƒ­ãƒƒã‚¯å€¤ãŒ25%æ¸›å°‘ã™ã‚‹ï¼ˆæ®‹ã‚Š{value}ã‚¿ãƒ¼ãƒ³ï¼‰",{0.4f, 0.4f, 0.6f, 1.0f}, "buff_frail" },        // Frail
+            { L"å¼±ä½“",                L"å—ã‘ã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸ãŒ50%å¢—åŠ ï¼ˆæ®‹ã‚Š{value}ã‚¿ãƒ¼ãƒ³ï¼‰",{0.8f,0.2f,0.2f,1.0f},    "buff_vulnerable" },   // Vulnerable
+            { L"æ‹˜æŸ",                L"ç§»å‹•ã§ããªã„ï¼ˆæ®‹ã‚Š{value}ã‚¿ãƒ¼ãƒ³ï¼‰",           {0.4f, 0.2f, 0.1f, 1.0f}, "buff_root" },         // Root
+            { L"éˆåŒ–",                L"ç§»å‹•è·é›¢ãŒ{value}æ¸›å°‘ã™ã‚‹",                   {0.5f, 0.5f, 0.3f, 1.0f},	"buff_slow" },         // Slow
+            { L"ç«å‚·",                L"ç§»å‹•ã™ã‚‹ãŸã³{value}ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ã‚‹",         {0.9f,0.4f,0.1f,1.0f},    "buff_burn" },         // Burn
+            { L"æ¯’",                  L"æ¯ã‚¿ãƒ¼ãƒ³{value}ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ã€1ãšã¤æ¸›å°‘",    {0.5f,0.0f,0.8f,1.0f},    "buff_poison" },       // Poison
 
-            { L"UŒ‚UP(¡)",          L"‚±‚Ìƒ^[ƒ“UŒ‚—Í‚ª{value}ã¸‚·‚é",                      {0.9f, 0.45f, 0.15f, 1.0f},  "buff_attackupturn" },  // AttackUpTurn
-            { L"“¬‹C",                L"2ƒ^[ƒ“‚Éˆê“xAUŒ‚—Í‚ª{value}ã¸‚·‚é",                 {0.95f, 0.35f, 0.05f, 1.0f}, "buff_attackgrowth" },  // AttackGrowth
-            { L"‹¶—",                L"—^ƒ_ƒ[ƒW+{pct}%^”íƒ_ƒ[ƒW+{pct}%^ˆÚ“®‚Å©{self}", {0.85f, 0.15f, 0.15f, 1.0f}, "buff_frenzy" },        // Frenzy
-            { L"“Å‚Ìá‹C",            L"2ƒ^[ƒ“‚Éˆê“x ‘S‚Ä‚Ì“G‚É“Å{value}",                      {0.6f, 0.3f, 0.9f, 1.0f},    "buff_noxiousfumes" },  // NoxiousFumes
-            { L"“Å‚Ì–¬“®",            L"“Å‚Ìƒ_ƒ[ƒW‰ñ”+{value}",                               {0.65f, 0.4f, 0.95f, 1.0f},  "buff_toxicrhythm" },   // ToxicRhythm
-            { L"“¥‚ñ’£‚è",            L"‚±‚Ìƒ^[ƒ“ˆÚ“®‚Å‚«‚È‚¢B‚»‚Ì‚©‚í‚èA“G‚ÌƒmƒbƒNƒoƒbƒN‚âˆø‚«Šñ‚¹‚Å“®‚©‚È‚¢", {0.5f, 0.5f, 0.6f, 1.0f},    "buff_movelock" },      // MoveLock
-            { L"ó‚¯•Ô‚µ",            L"ƒuƒƒbƒN‚Å–h‚¢‚¾ƒ_ƒ[ƒW‚Ì{value}%‚ğ UŒ‚‚µ‚½“G‚É•Ô‚·",                 {0.4f, 0.7f, 1.0f, 1.0f}, 	  "buff_riposte" },       // Riposte
-            { L"Œ¤–",                L"ƒiƒCƒt‚Ìƒ_ƒ[ƒW+{value}",                               {0.7f, 0.7f, 0.8f, 1.0f},	  "buff_knifepower" },    // KnifePower
-            { L"“Š±p",              L"ƒiƒCƒt‚ª‰“‹——£UŒ‚‚É‚È‚é",                               {0.6f, 0.75f, 0.9f, 1.0f},   "buff_knifethrow" },    // KnifeThrow
-            { L"n‚Ìç‚è",            L"ƒJ[ƒh‚ğg‚¤‚½‚Ñ ƒuƒƒbƒN{value}",                       {0.3f, 0.6f, 0.9f, 1.0f},    "buff_cardblock" },     // CardBlock
-            { L"n‚ÌS“¾",            L"–ˆƒ^[ƒ“ ƒiƒCƒt‚ğ{value}–‡¶¬",                         {0.7f, 0.7f, 0.8f, 1.0f},	  "buff_knifegen" },      // KnifeGen
-            { L"‰Î–ê‚Ì—Í",          L"HP”¼•ªˆÈ‰º‚ÅUŒ‚+{value}",                               {0.9f, 0.4f, 0.2f, 1.0f},	  "buff_laststand" },     // LastStand
-            { L"Œˆ€‚ÌŠoŒå",          L"HP1/4ˆÈ‰º‚ÅUŒ‚+{value}",                                {0.9f, 0.2f, 0.2f, 1.0f},	  "buff_deepstand" },     // DeepStand
-            { L"‰Š‚Ì‹OÕ",            L"ˆÚ“®‚µ‚½’Ê‚è“¹‚É‰Š‚ğc‚·",                               {1.0f, 0.4f, 0.1f, 1.0f},	  "buff_embertrail" },    // EmberTrail
-            { L"’Ç‰Áƒhƒ[+",         L"–ˆƒ^[ƒ“ŠJn ƒJ[ƒh‚ğ{value}–‡‘½‚­ˆø‚­",               {0.4f, 0.8f, 0.9f, 1.0f},    "buff_drawperturn" },      // DrawPerTurn
-            { L"–³“G",                L"ƒ_ƒ[ƒW‚ğŠ®‘S‚É–³Œø‰»‚·‚é",                             {0.55f, 0.8f, 1.0f, 1.0f},   "buff_invincible" },     // Invincible
-            { L"ã“_",                L"“ª‚ÆŒõ‚éƒEƒƒR‚Ö‚ÌUŒ‚‚Í{value}”{A‘Ì‚Ö‚Í”¼•ªB“Å‚Í”¼Œ¸",                     {0.9f, 0.3f, 0.3f, 1.0f},    "buff_headweak" },   // HeadWeak
-            { L"¹’n‚Ì‰ÁŒì",          L"¹’n‚É—§‚Á‚Ä‚¢‚éŠÔ UŒ‚—Í+{value}",                      {1.0f, 0.85f, 0.35f, 1.0f},  "buff_holyground" }, // HolyGround
-            { L"¹ˆæ‚Ì‰ÁŒì",          L"¹ˆæ‚É—§‚Á‚Ä‚¢‚éŠÔ ó‚¯‚éƒ_ƒ[ƒW”¼•ª",                  {1.0f, 0.95f, 0.6f, 1.0f},   "buff_sanctuary" },  // Sanctuary
-            { L"çŒì‚Ì¾‚¢",          L"ƒ^[ƒ“I—¹ ¹’n‚É—§‚Á‚Ä‚¢‚ê‚Î ƒuƒƒbƒN+{value}",       {1.0f, 0.85f, 0.35f, 1.0f},  "buff_guardianvow" }, // GuardianVow
-            { L"‘å¹“°",              L"ƒ^[ƒ“ŠJn ¹’n‚É—§‚Á‚Ä‚¢‚ê‚Î ü‚è‚Ìƒ}ƒX‚ÉM‹Â+{value}", {1.0f, 0.85f, 0.35f, 1.0f},  "buff_cathedral" },   // Cathedral
-            { L"’E”ç",                L"ƒJ[ƒh‚ÌUŒ‚‚Å‚ ‚Æ{value}ƒ_ƒ[ƒWó‚¯‚é‚Æ’E”ç‚µAŠª‚«‚Â‚«‚ÆUŒ‚—Í‚ªã‚ª‚éB“ÅEã©E¹’n‚Å‚Í’E”ç‚µ‚È‚¢", {0.5f, 1.0f, 0.4f, 1.0f}, "buff_molt" },   // Molt
-            { L"À",                  L"ˆÚ“®ƒJ[ƒh‚ÌƒRƒXƒg+{value}iÀ‚Ìã‚É‚¢‚éŠÔj",  {0.5f, 0.5f, 0.3f, 1.0f},	"buff_mire" },         // Mire
-            { L"ˆÚ“®•s‰Â",            L"‰Ÿ‚µo‚µ‚âˆø‚«Šñ‚¹‚Å“®‚©‚È‚¢Bˆø‚«Šñ‚¹‚é‚Æ©•ª‚Ì‚Ù‚¤‚ªŠñ‚Á‚Ä‚¢‚­", {0.75f, 0.7f, 0.6f, 1.0f}, "buff_immovable" }, // Immovable
-            { L"ã©p",                L"ã©‚Ìƒ_ƒ[ƒW+{value}",                                   {1.0f, 0.55f, 0.15f, 1.0f},  "buff_trappower" },   // TrapPower
-            { L"cS",                L"ƒ^[ƒ“‚Ìn‚ß‚ÉAƒuƒƒbƒN‚ğ”¼•ª‚¿‰z‚·",                 {0.45f, 0.6f, 0.9f, 1.0f},   "buff_halfcarry" },   // HalfCarry
-            { L"•s‘Ş“]",              L"ƒ^[ƒ“‚ÌI‚í‚è‚ÉA—×‚Ì“G‘Sˆõ‚Éc‚Á‚½ƒuƒƒbƒN‚Ì{value}%‚Ìƒ_ƒ[ƒW", {0.95f, 0.75f, 0.3f, 1.0f}, "buff_standfirm" },   // StandFirm
-            { L"ŒŒ‚ÌŠ‰–]",            L"“G‚ğ“|‚·‚½‚ÑHP+{value}",                                 {0.85f, 0.2f, 0.25f, 1.0f},  "buff_bloodthirst" },   // BloodThirst
-            { L"‹¶ím",              L"ƒJ[ƒh‚Å©‚·‚é‚½‚ÑA‚±‚Ìƒ^[ƒ“‚ÌUŒ‚+{value}",         {0.95f, 0.3f, 0.2f, 1.0f},   "buff_berserker" },     // Berserker
-            { L"ŒŒ‚Ì‘M‚«",            L"ƒJ[ƒh‚Å©‚·‚é‚½‚ÑAƒJ[ƒh‚ğ{value}–‡ˆø‚­",            {0.9f, 0.45f, 0.55f, 1.0f},  "buff_bloodflash" },    // BloodFlash
-            { L"˜FS",                L"ƒJ[ƒh‚ğ”pŠü‚·‚é‚½‚ÑAƒ‰ƒ“ƒ_ƒ€‚È“G‚É{value}ƒ_ƒ[ƒW",       {1.0f, 0.5f, 0.15f, 1.0f},   "buff_burnstrike" },    // BurnStrike
-            { L"c‚è‰Î‚Ì‚",          L"ƒJ[ƒh‚ğ”pŠü‚·‚é‚½‚ÑAƒuƒƒbƒN+{value}",                    {1.0f, 0.6f, 0.3f, 1.0f},    "buff_burnguard" },     // BurnGuard
+            { L"æ”»æ’ƒUP(ä»Š)",          L"ã“ã®ã‚¿ãƒ¼ãƒ³æ”»æ’ƒåŠ›ãŒ{value}ä¸Šæ˜‡ã™ã‚‹",                      {0.9f, 0.45f, 0.15f, 1.0f},  "buff_attackupturn" },  // AttackUpTurn
+            { L"é—˜æ°—",                L"2ã‚¿ãƒ¼ãƒ³ã«ä¸€åº¦ã€æ”»æ’ƒåŠ›ãŒ{value}ä¸Šæ˜‡ã™ã‚‹",                 {0.95f, 0.35f, 0.05f, 1.0f}, "buff_attackgrowth" },  // AttackGrowth
+            { L"ç‹‚ä¹±",                L"ä¸ãƒ€ãƒ¡ãƒ¼ã‚¸+{pct}%ï¼è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸+{pct}%ï¼ç§»å‹•ã§è‡ªå‚·{self}", {0.85f, 0.15f, 0.15f, 1.0f}, "buff_frenzy" },        // Frenzy
+            { L"æ¯’ã®ç˜´æ°—",            L"2ã‚¿ãƒ¼ãƒ³ã«ä¸€åº¦ å…¨ã¦ã®æ•µã«æ¯’{value}",                      {0.6f, 0.3f, 0.9f, 1.0f},    "buff_noxiousfumes" },  // NoxiousFumes
+            { L"æ¯’ã®è„ˆå‹•",            L"æ¯’ã®ãƒ€ãƒ¡ãƒ¼ã‚¸å›æ•°+{value}",                               {0.65f, 0.4f, 0.95f, 1.0f},  "buff_toxicrhythm" },   // ToxicRhythm
+            { L"è¸ã‚“å¼µã‚Š",            L"ã“ã®ã‚¿ãƒ¼ãƒ³ç§»å‹•ã§ããªã„ã€‚ãã®ã‹ã‚ã‚Šã€æ•µã®ãƒãƒƒã‚¯ãƒãƒƒã‚¯ã‚„å¼•ãå¯„ã›ã§å‹•ã‹ãªã„", {0.5f, 0.5f, 0.6f, 1.0f},    "buff_movelock" },      // MoveLock
+            { L"å—ã‘è¿”ã—",            L"ãƒ–ãƒ­ãƒƒã‚¯ã§é˜²ã„ã ãƒ€ãƒ¡ãƒ¼ã‚¸ã®{value}%ã‚’ æ”»æ’ƒã—ãŸæ•µã«è¿”ã™",                 {0.4f, 0.7f, 1.0f, 1.0f}, 	  "buff_riposte" },       // Riposte
+            { L"ç ”ç£¨",                L"ãƒŠã‚¤ãƒ•ã®ãƒ€ãƒ¡ãƒ¼ã‚¸+{value}",                               {0.7f, 0.7f, 0.8f, 1.0f},	  "buff_knifepower" },    // KnifePower
+            { L"æŠ•æ“²è¡“",              L"ãƒŠã‚¤ãƒ•ãŒé è·é›¢æ”»æ’ƒã«ãªã‚‹",                               {0.6f, 0.75f, 0.9f, 1.0f},   "buff_knifethrow" },    // KnifeThrow
+            { L"åˆƒã®å®ˆã‚Š",            L"ã‚«ãƒ¼ãƒ‰ã‚’ä½¿ã†ãŸã³ ãƒ–ãƒ­ãƒƒã‚¯{value}",                       {0.3f, 0.6f, 0.9f, 1.0f},    "buff_cardblock" },     // CardBlock
+            { L"åˆƒã®å¿ƒå¾—",            L"æ¯ã‚¿ãƒ¼ãƒ³ ãƒŠã‚¤ãƒ•ã‚’{value}æšç”Ÿæˆ",                         {0.7f, 0.7f, 0.8f, 1.0f},	  "buff_knifegen" },      // KnifeGen
+            { L"ç«äº‹å ´ã®åŠ›",          L"HPåŠåˆ†ä»¥ä¸‹ã§æ”»æ’ƒ+{value}",                               {0.9f, 0.4f, 0.2f, 1.0f},	  "buff_laststand" },     // LastStand
+            { L"æ±ºæ­»ã®è¦šæ‚Ÿ",          L"HP1/4ä»¥ä¸‹ã§æ”»æ’ƒ+{value}",                                {0.9f, 0.2f, 0.2f, 1.0f},	  "buff_deepstand" },     // DeepStand
+            { L"ç‚ã®è»Œè·¡",            L"ç§»å‹•ã—ãŸé€šã‚Šé“ã«ç‚ã‚’æ®‹ã™",                               {1.0f, 0.4f, 0.1f, 1.0f},	  "buff_embertrail" },    // EmberTrail
+            { L"è¿½åŠ ãƒ‰ãƒ­ãƒ¼+",         L"æ¯ã‚¿ãƒ¼ãƒ³é–‹å§‹æ™‚ ã‚«ãƒ¼ãƒ‰ã‚’{value}æšå¤šãå¼•ã",               {0.4f, 0.8f, 0.9f, 1.0f},    "buff_drawperturn" },      // DrawPerTurn
+            { L"ç„¡æ•µ",                L"ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å®Œå…¨ã«ç„¡åŠ¹åŒ–ã™ã‚‹",                             {0.55f, 0.8f, 1.0f, 1.0f},   "buff_invincible" },     // Invincible
+            { L"å¼±ç‚¹",                L"é ­ã¨å…‰ã‚‹ã‚¦ãƒ­ã‚³ã¸ã®æ”»æ’ƒã¯{value}å€ã€ä½“ã¸ã¯åŠåˆ†ã€‚æ¯’ã¯åŠæ¸›",                     {0.9f, 0.3f, 0.3f, 1.0f},    "buff_headweak" },   // HeadWeak
+            { L"è–åœ°ã®åŠ è­·",          L"è–åœ°ã«ç«‹ã£ã¦ã„ã‚‹é–“ æ”»æ’ƒåŠ›+{value}",                      {1.0f, 0.85f, 0.35f, 1.0f},  "buff_holyground" }, // HolyGround
+            { L"è–åŸŸã®åŠ è­·",          L"è–åŸŸã«ç«‹ã£ã¦ã„ã‚‹é–“ å—ã‘ã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸åŠåˆ†",                  {1.0f, 0.95f, 0.6f, 1.0f},   "buff_sanctuary" },  // Sanctuary
+            { L"å®ˆè­·ã®èª“ã„",          L"ã‚¿ãƒ¼ãƒ³çµ‚äº†æ™‚ è–åœ°ã«ç«‹ã£ã¦ã„ã‚Œã° ãƒ–ãƒ­ãƒƒã‚¯+{value}",       {1.0f, 0.85f, 0.35f, 1.0f},  "buff_guardianvow" }, // GuardianVow
+            { L"å¤§è–å ‚",              L"ã‚¿ãƒ¼ãƒ³é–‹å§‹æ™‚ è–åœ°ã«ç«‹ã£ã¦ã„ã‚Œã° å‘¨ã‚Šã®ãƒã‚¹ã«ä¿¡ä»°+{value}", {1.0f, 0.85f, 0.35f, 1.0f},  "buff_cathedral" },   // Cathedral
+            { L"è„±çš®",                L"ã‚«ãƒ¼ãƒ‰ã®æ”»æ’ƒã§ã‚ã¨{value}ãƒ€ãƒ¡ãƒ¼ã‚¸å—ã‘ã‚‹ã¨è„±çš®ã—ã€å·»ãã¤ãã¨æ”»æ’ƒåŠ›ãŒä¸ŠãŒã‚‹ã€‚æ¯’ãƒ»ç½ ãƒ»è–åœ°ã§ã¯è„±çš®ã—ãªã„", {0.5f, 1.0f, 0.4f, 1.0f}, "buff_molt" },   // Molt
+            { L"æ²¼",                  L"ç§»å‹•ã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆ+{value}ï¼ˆæ²¼ã®ä¸Šã«ã„ã‚‹é–“ï¼‰",  {0.5f, 0.5f, 0.3f, 1.0f},	"buff_mire" },         // Mire
+            { L"ç§»å‹•ä¸å¯",            L"æŠ¼ã—å‡ºã—ã‚„å¼•ãå¯„ã›ã§å‹•ã‹ãªã„ã€‚å¼•ãå¯„ã›ã‚‹ã¨è‡ªåˆ†ã®ã»ã†ãŒå¯„ã£ã¦ã„ã", {0.75f, 0.7f, 0.6f, 1.0f}, "buff_immovable" }, // Immovable
+            { L"ç½ è¡“",                L"ç½ ã®ãƒ€ãƒ¡ãƒ¼ã‚¸+{value}",                                   {1.0f, 0.55f, 0.15f, 1.0f},  "buff_trappower" },   // TrapPower
+            { L"æ®‹å¿ƒ",                L"ã‚¿ãƒ¼ãƒ³ã®å§‹ã‚ã«ã€ãƒ–ãƒ­ãƒƒã‚¯ã‚’åŠåˆ†æŒã¡è¶Šã™",                 {0.45f, 0.6f, 0.9f, 1.0f},   "buff_halfcarry" },   // HalfCarry
+            { L"ä¸é€€è»¢",              L"ã‚¿ãƒ¼ãƒ³ã®çµ‚ã‚ã‚Šã«ã€éš£ã®æ•µå…¨å“¡ã«æ®‹ã£ãŸãƒ–ãƒ­ãƒƒã‚¯ã®{value}%ã®ãƒ€ãƒ¡ãƒ¼ã‚¸", {0.95f, 0.75f, 0.3f, 1.0f}, "buff_standfirm" },   // StandFirm
+            { L"è¡€ã®æ¸‡æœ›",            L"æ•µã‚’å€’ã™ãŸã³HP+{value}",                                 {0.85f, 0.2f, 0.25f, 1.0f},  "buff_bloodthirst" },   // BloodThirst
+            { L"ç‹‚æˆ¦å£«",              L"ã‚«ãƒ¼ãƒ‰ã§è‡ªå‚·ã™ã‚‹ãŸã³ã€ã“ã®ã‚¿ãƒ¼ãƒ³ã®æ”»æ’ƒ+{value}",         {0.95f, 0.3f, 0.2f, 1.0f},   "buff_berserker" },     // Berserker
+            { L"è¡€ã®é–ƒã",            L"ã‚«ãƒ¼ãƒ‰ã§è‡ªå‚·ã™ã‚‹ãŸã³ã€ã‚«ãƒ¼ãƒ‰ã‚’{value}æšå¼•ã",            {0.9f, 0.45f, 0.55f, 1.0f},  "buff_bloodflash" },    // BloodFlash
+            { L"ç‚‰å¿ƒ",                L"ã‚«ãƒ¼ãƒ‰ã‚’å»ƒæ£„ã™ã‚‹ãŸã³ã€ãƒ©ãƒ³ãƒ€ãƒ ãªæ•µã«{value}ãƒ€ãƒ¡ãƒ¼ã‚¸",       {1.0f, 0.5f, 0.15f, 1.0f},   "buff_burnstrike" },    // BurnStrike
+            { L"æ®‹ã‚Šç«ã®ç›¾",          L"ã‚«ãƒ¼ãƒ‰ã‚’å»ƒæ£„ã™ã‚‹ãŸã³ã€ãƒ–ãƒ­ãƒƒã‚¯+{value}",                    {1.0f, 0.6f, 0.3f, 1.0f},    "buff_burnguard" },     // BurnGuard
         };
         return infos[static_cast<int>(type)];
     }
@@ -83,14 +83,14 @@ struct BuffInfo
         if (pos != std::wstring::npos)
             desc.replace(pos, placeholder.size(), std::to_wstring(value));
 
-        // {pct} = value ~ 50iƒXƒ^ƒbƒN%•\¦E‘S‚Ä’uŠ·j
+        // {pct} = value Ã— 50ï¼ˆã‚¹ã‚¿ãƒƒã‚¯%è¡¨ç¤ºãƒ»å…¨ã¦ç½®æ›ï¼‰
         std::wstring pct = L"{pct}";
         std::wstring pctVal = std::to_wstring(value * 50);
         size_t pp;
         while ((pp = desc.find(pct)) != std::wstring::npos)
             desc.replace(pp, pct.size(), pctVal);
 
-        // {self} = ˆÚ“®©‚ÌÀ’liŠî€1 ~ ”íƒ_ƒ”{—¦j
+        // {self} = ç§»å‹•è‡ªå‚·ã®å®Ÿå€¤ï¼ˆåŸºæº–1 Ã— è¢«ãƒ€ãƒ¡å€ç‡ï¼‰
         std::wstring self = L"{self}";
         std::wstring selfVal = std::to_wstring(1 * (100 + 50 * value) / 100);
         size_t ps;
@@ -100,38 +100,38 @@ struct BuffInfo
         return desc;
     }
 
-    // “ñ’lƒfƒoƒti’l‚Å‚È‚­c‚èƒ^[ƒ“‚Å•\¦‚·‚é‚à‚Ìj
+    // äºŒå€¤ãƒ‡ãƒãƒ•ï¼ˆå€¤ã§ãªãæ®‹ã‚Šã‚¿ãƒ¼ãƒ³ã§è¡¨ç¤ºã™ã‚‹ã‚‚ã®ï¼‰
     static bool IsDurationBased(BuffType t)
     {
         return t == BuffType::Weak || t == BuffType::Vulnerable
             || t == BuffType::Frail || t == BuffType::Root;
     }
 
-    // ƒAƒCƒRƒ“‚¾‚¯‚Å”š‚ğo‚³‚È‚¢ƒoƒtió‘Ô‚ğ¦‚·‚¾‚¯‚Ì‚à‚Ìj
+    // ã‚¢ã‚¤ã‚³ãƒ³ã ã‘ã§æ•°å­—ã‚’å‡ºã•ãªã„ãƒãƒ•ï¼ˆçŠ¶æ…‹ã‚’ç¤ºã™ã ã‘ã®ã‚‚ã®ï¼‰
     static bool HidesValue(BuffType t) { return t == BuffType::Immovable; }
 
-    // c‚èƒ^[ƒ“‚Ì•¶i’l‚ğ‘«‚·í—Ş‚Ìƒoƒt—pB•\¦‚Í‚·‚×‚Ä‚±‚ê‚ğg‚¤j
-    //   ‘S•”‚ªŠúŒÀ‚Â‚«i1‚Âj¨u‚ ‚Æ2ƒ^[ƒ“v^‰i‘±‚Æ¬‚´‚éEŠúŒÀ‚Â‚«‚ª•¡” ¨u+2‚Í‚ ‚Æ2ƒ^[ƒ“viuAv‚Å‚Â‚È‚®j^‘S•”‰i‘± ¨ ‹ó
+    // æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ã®æ–‡ï¼ˆå€¤ã‚’è¶³ã™ç¨®é¡ã®ãƒãƒ•ç”¨ã€‚è¡¨ç¤ºã¯ã™ã¹ã¦ã“ã‚Œã‚’ä½¿ã†ï¼‰
+    //   å…¨éƒ¨ãŒæœŸé™ã¤ãï¼ˆ1ã¤ï¼‰â†’ã€Œã‚ã¨2ã‚¿ãƒ¼ãƒ³ã€ï¼æ°¸ç¶šã¨æ··ã–ã‚‹ãƒ»æœŸé™ã¤ããŒè¤‡æ•° â†’ã€Œ+2ã¯ã‚ã¨2ã‚¿ãƒ¼ãƒ³ã€ï¼ˆã€Œã€ã€ã§ã¤ãªãï¼‰ï¼å…¨éƒ¨æ°¸ç¶š â†’ ç©º
     static std::wstring TurnsNote(const BuffManager& bm, BuffType t)
     {
         if (IsDurationBased(t) || t == BuffType::Poison || HidesValue(t)) return L"";
         auto parts = bm.TimedParts(t);
         if (parts.empty()) return L"";
         if (parts.size() == 1 && parts[0].value == bm.GetBuffValue(t))
-            return L"‚ ‚Æ" + std::to_wstring(parts[0].turns) + L"ƒ^[ƒ“";
+            return L"ã‚ã¨" + std::to_wstring(parts[0].turns) + L"ã‚¿ãƒ¼ãƒ³";
         std::wstring s;
         for (auto& p : parts)
         {
-            if (!s.empty()) s += L"A";
-            s += (p.value >= 0 ? L"+" : L"") + std::to_wstring(p.value) + L"‚Í‚ ‚Æ" + std::to_wstring(p.turns) + L"ƒ^[ƒ“";
+            if (!s.empty()) s += L"ã€";
+            s += (p.value >= 0 ? L"+" : L"") + std::to_wstring(p.value) + L"ã¯ã‚ã¨" + std::to_wstring(p.turns) + L"ã‚¿ãƒ¼ãƒ³";
         }
         return s;
     }
-    // –¼‘O‚Æ’l‚ÌŒã‚ë‚É‚Â‚¯‚éŒ`Fu ‚ ‚Æ2ƒ^[ƒ“v‚Ü‚½‚Íui+2‚Í‚ ‚Æ2ƒ^[ƒ“jv
+    // åå‰ã¨å€¤ã®å¾Œã‚ã«ã¤ã‘ã‚‹å½¢ï¼šã€Œ ã‚ã¨2ã‚¿ãƒ¼ãƒ³ã€ã¾ãŸã¯ã€Œï¼ˆ+2ã¯ã‚ã¨2ã‚¿ãƒ¼ãƒ³ï¼‰ã€
     static std::wstring TurnsSuffix(const std::wstring& note)
     {
         if (note.empty()) return L"";
-        return (note.rfind(L"‚ ‚Æ", 0) == 0) ? L" " + note : L"i" + note + L"j";
+        return (note.rfind(L"ã‚ã¨", 0) == 0) ? L" " + note : L"ï¼ˆ" + note + L"ï¼‰";
     }
 
 };

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "CardData.h"
 
 class Card
@@ -9,7 +9,7 @@ public:
 	const CardData* GetData() const { return m_data; }
 	const std::string& GetId() const { return m_data->id; }
 
-	int  CostThisTurn() const { return m_costThisTurn; }   // ‚±‚Ì1–‡‚ÌA‚±‚Ìƒ^[ƒ“‚¾‚¯‚ÌƒRƒXƒgi-1‚¢‚Â‚à‚ÌƒRƒXƒgj
+	int  CostThisTurn() const { return m_costThisTurn; }   // ã“ã®1æšã®ã€ã“ã®ã‚¿ãƒ¼ãƒ³ã ã‘ã®ã‚³ã‚¹ãƒˆï¼ˆ-1ï¼ã„ã¤ã‚‚ã®ã‚³ã‚¹ãƒˆï¼‰
 	void SetCostThisTurn(int c) { m_costThisTurn = c; }
 
 private:

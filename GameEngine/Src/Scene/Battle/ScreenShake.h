@@ -1,16 +1,16 @@
-#pragma once
+ï»¿#pragma once
 #include <cmath>
 #include "Settings.h"
 
 
-// ‰æ–Ê—h‚êB‹­‚³‚ğ—^‚¦‚é‚ÆŒ¸Š‚µ‚È‚ª‚ç—h‚ê‚é
+// ç”»é¢æºã‚Œã€‚å¼·ã•ã‚’ä¸ãˆã‚‹ã¨æ¸›è¡°ã—ãªãŒã‚‰æºã‚Œã‚‹
 class ScreenShake
 {
 public:
     static void Add(float power)
     {
-        if (!Settings::Get().screenShake) return;   // İ’è‚ÅOFF‚È‚ç–³‹
-        if (power > m_power) m_power = power;   // ‰ÁZ‚¾‚Æ˜A‘±”í’e‚Å–\‚ê‚é‚Ì‚Å‹­‚¢•û‚ğÌ—p
+        if (!Settings::Get().screenShake) return;   // è¨­å®šã§OFFãªã‚‰ç„¡è¦–
+        if (power > m_power) m_power = power;   // åŠ ç®—ã ã¨é€£ç¶šè¢«å¼¾ã§æš´ã‚Œã‚‹ã®ã§å¼·ã„æ–¹ã‚’æ¡ç”¨
         if (m_power > 1.0f) m_power = 1.0f;
     }
 
@@ -30,11 +30,11 @@ public:
 
     static void Clear() { m_power = 0.0f; }
 
-    // ƒ_ƒ[ƒW—Ê ¨ —h‚ê‚Ì‹­‚³
+    // ãƒ€ãƒ¡ãƒ¼ã‚¸é‡ â†’ æºã‚Œã®å¼·ã•
     static float PowerForDamage(int dmg)
     {
-        float p = dmg / 12.0f;                              // •ª•ê‚ğ¬‚³‚­ƒ_ƒ[ƒW‚ ‚½‚è‹­‚­
-        return p < 0.3f ? 0.3f : (p > 2.5f ? 2.5f : p);     // ãŒÀ2.5‘åƒ_ƒ[ƒW‚Ù‚Ç‘å‚«‚­—h‚ê‚é
+        float p = dmg / 12.0f;                              // åˆ†æ¯ã‚’å°ã•ãï¼ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚ãŸã‚Šå¼·ã
+        return p < 0.3f ? 0.3f : (p > 2.5f ? 2.5f : p);     // ä¸Šé™2.5ï¼å¤§ãƒ€ãƒ¡ãƒ¼ã‚¸ã»ã©å¤§ããæºã‚Œã‚‹
     }
 
 private:

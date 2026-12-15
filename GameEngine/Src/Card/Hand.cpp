@@ -1,7 +1,8 @@
-#include "Hand.h"
+ï»¿#include "Hand.h"
 #include "Deck.h"
 #include "UiNotice.h"
 #include "CardDataBase.h"
+#include <cstdlib>   // rand
 
 Hand::Hand() {}
 
@@ -16,7 +17,7 @@ Card* Hand::AddCard(const std::string& id)
 
 	if ((int)m_cards.size() - (m_reserved ? 1 : 0) >= MAX_CARDS)
 	{
-		if (m_deck) m_deck->DiscardCard(id);   // èDãŒÀ‚ğ’´‚¦‚½•ª‚ÍÌ‚ÄD‚Ö
+		if (m_deck) m_deck->DiscardCard(id);   // æ‰‹æœ­ä¸Šé™ã‚’è¶…ãˆãŸåˆ†ã¯æ¨ã¦æœ­ã¸
 		UiNotice::Show(NoticeType::HandFull);
 		return nullptr;
 	}
@@ -29,7 +30,7 @@ bool Hand::AddCardFront(const std::string& id)
 	if (!CardDataBase::Get(id)) return false;
 	if ((int)m_cards.size() - (m_reserved ? 1 : 0) >= MAX_CARDS)
 	{
-		if (m_deck) m_deck->DiscardCard(id);   // èDãŒÀ‚ğ’´‚¦‚½•ª‚ÍÌ‚ÄD‚ÖiAddCard ‚Æ“¯‚¶j
+		if (m_deck) m_deck->DiscardCard(id);   // æ‰‹æœ­ä¸Šé™ã‚’è¶…ãˆãŸåˆ†ã¯æ¨ã¦æœ­ã¸ï¼ˆAddCard ã¨åŒã˜ï¼‰
 		UiNotice::Show(NoticeType::HandFull);
 		return false;
 	}
@@ -56,9 +57,9 @@ void Hand::UpgradeAll()
 	for (auto& card : m_cards)
 	{
 		std::string id = card->GetId();
-		if (!id.empty() && id.back() == '+') continue;      // Šù‚É‹­‰»Ï‚İ
-		if (id.rfind("CRAFT:", 0) == 0) continue;           // ‡¬ƒJ[ƒh‚Í‹­‰»•s‰Âi+‚ÅID‚ª‰ó‚ê‚éj
-		if (!CardDataBase::Get(id + "+")) continue;         // ‹­‰»”Å‚ª–³‚¢ƒJ[ƒh
+		if (!id.empty() && id.back() == '+') continue;      // æ—¢ã«å¼·åŒ–æ¸ˆã¿
+		if (id.rfind("CRAFT:", 0) == 0) continue;           // åˆæˆã‚«ãƒ¼ãƒ‰ã¯å¼·åŒ–ä¸å¯ï¼ˆ+ã§IDãŒå£Šã‚Œã‚‹ï¼‰
+		if (!CardDataBase::Get(id + "+")) continue;         // å¼·åŒ–ç‰ˆãŒç„¡ã„ã‚«ãƒ¼ãƒ‰
 		delete card;
 		card = new Card(id + "+");
 	}

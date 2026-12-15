@@ -1,4 +1,4 @@
-#include "RunSetup.h"
+ï»¿#include "RunSetup.h"
 #include "PlayerDataManager.h"
 #include "CardDataBase.h"
 #include "RelicManager.h"
@@ -13,7 +13,7 @@ void RunSetup::BuildArchetypeDeck(const std::string& tag, int archN, int suppN, 
     pd.deck.push_back("MOV_move");   pd.deck.push_back("MOV_move");
     bool isBulwark = (tag == "Bulwark");
 
-    // ğŒ‚É‡‚¤ƒJ[ƒh‚©‚çƒ‰ƒ“ƒ_ƒ€‚Én–‡’Ç‰Á
+    // æ¡ä»¶ã«åˆã†ã‚«ãƒ¼ãƒ‰ã‹ã‚‰ãƒ©ãƒ³ãƒ€ãƒ ã«næšè¿½åŠ 
     auto pickCards = [&](auto pred, int n) {
         std::vector<std::string> pool;
         for (auto& [id, data] : CardDataBase::GetAll()) {
@@ -25,26 +25,26 @@ void RunSetup::BuildArchetypeDeck(const std::string& tag, int archN, int suppN, 
             pd.deck.push_back(pool[rand() % (int)pool.size()]);
         };
 
-    // ²ƒJ[ƒh
+    // è»¸ã‚«ãƒ¼ãƒ‰
     pickCards([&](const std::string& id, const CardData& d) {
         for (auto& t : d.tags) if (t == tag) return true;
         return false; }, archN);
 
-    // •â•ƒJ[ƒh
+    // è£œåŠ©ã‚«ãƒ¼ãƒ‰
     if (isBulwark)
-        // Bulwark‚ÍƒuƒƒbƒN‚ª² ¨ •â•‚Íu‘¼²v‚Ìƒ‰ƒ“ƒ_ƒ€
+        // Bulwarkã¯ãƒ–ãƒ­ãƒƒã‚¯ãŒè»¸ â†’ è£œåŠ©ã¯ã€Œä»–è»¸ã€ã®ãƒ©ãƒ³ãƒ€ãƒ 
         pickCards([&](const std::string& id, const CardData& d) {
         for (auto& t : d.tags) if (t == "Bulwark") return false;
         return true; }, suppN);
     else
-        // ‚»‚êˆÈŠO‚ÍˆÚ“®{ƒuƒƒbƒN‚ğ•â•‚É
+        // ãã‚Œä»¥å¤–ã¯ç§»å‹•ï¼‹ãƒ–ãƒ­ãƒƒã‚¯ã‚’è£œåŠ©ã«
         pickCards([&](const std::string& id, const CardData& d) {
         if (d.type == CardType::Move) return true;
         if (d.mainEffect.type == CardEffectType::Block) return true;
         for (auto& t : d.tags) if (t == "Bulwark") return true;
         return false; }, suppN);
 
-    // Š®‘Sƒ‰ƒ“ƒ_ƒ€
+    // å®Œå…¨ãƒ©ãƒ³ãƒ€ãƒ 
     pickCards([&](const std::string& id, const CardData& d) { return true; }, randN);
 }
 

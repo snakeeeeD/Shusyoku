@@ -1,4 +1,4 @@
-#include "ShopScene.h"
+ï»¿#include "ShopScene.h"
 #include "CardConfirm.h"
 #include "CardTooltip.h"
 #include "ItemTooltip.h"
@@ -27,7 +27,7 @@ static int SellPriceOf(const std::string& id)
     int price = 0;
     if (auto b = MaterialDataBase::GetBase(id)) price = b->sellPrice;
     else if (auto m = MaterialDataBase::GetMaterial(id)) price = m->sellPrice;
-    return price * (100 + RelicManager::SumValue("sellBonus")) / 100;   // –Ú—˜‚«‚Ì•ĞŠá‹¾
+    return price * (100 + RelicManager::SumValue("sellBonus")) / 100;   // ç›®åˆ©ãã®ç‰‡çœ¼é¡
 }
 
 static std::string s_hoverKey;
@@ -53,7 +53,7 @@ int ShopScene::PriceFor(const CardData* data) const
     return 55;
 }
 
-static int RelicPriceFor(const std::string& id)   // ƒŒƒŠƒbƒN‚Ì’l’i‚ÍƒŒƒA“x‚Å
+static int RelicPriceFor(const std::string& id)   // ãƒ¬ãƒªãƒƒã‚¯ã®å€¤æ®µã¯ãƒ¬ã‚¢åº¦ã§
 {
     const RelicDef* r = RelicManager::Get(id);
     const std::string ra = r ? r->rarity : "common";
@@ -65,7 +65,7 @@ static int RelicPriceFor(const std::string& id)   // ƒŒƒŠƒbƒN‚Ì’l’i‚ÍƒŒƒA“x‚Å
 
 int ShopScene::PriceOf(const ShopItem& it) const
 {
-    int off = m_firstBuy ? RelicManager::SumValue("firstBuyHalf") : 0;   // í˜A‚ÌŠ„•„
+    int off = m_firstBuy ? RelicManager::SumValue("firstBuyHalf") : 0;   // å¸¸é€£ã®å‰²ç¬¦
     return off > 0 ? it.price * (100 - (std::min)(off, 90)) / 100 : it.price;
 }
 
@@ -79,9 +79,9 @@ void ShopScene::GenerateStock()
         for (int i = 0; i < n && i < (int)ids.size(); i++) pushFn(ids[i]);
         };
     int layer = PlayerDataManager::GetData().layer;
-    auto inLayer = [&](int L) { return L == 0 || L == layer; };   // 0=‘S‘w
+    auto inLayer = [&](int L) { return L == 0 || L == layer; };   // 0=å…¨å±¤
 
-    // ƒJ[ƒhiƒfƒbƒL‚Ìƒ^ƒO‚ÉŠñ‚¹‚Ä’Š‘IjBGetSlotBase‚Íuæ“ªcardNŒÂ=ƒJ[ƒh’iv‘O’ñ‚È‚Ì‚Å•K‚¸Å‰‚ÉÏ‚Ş
+    // ã‚«ãƒ¼ãƒ‰ï¼ˆãƒ‡ãƒƒã‚­ã®ã‚¿ã‚°ã«å¯„ã›ã¦æŠ½é¸ï¼‰ã€‚GetSlotBaseã¯ã€Œå…ˆé ­cardNå€‹=ã‚«ãƒ¼ãƒ‰æ®µã€å‰æãªã®ã§å¿…ãšæœ€åˆã«ç©ã‚€
     auto cardIds = CardDataBase::PickRewardCards(CARD_COUNT, false, PlayerDataManager::GetData().deck);
     for (const auto& id : cardIds)
     {
@@ -99,19 +99,19 @@ void ShopScene::GenerateStock()
 
     std::vector<std::string> matIds;
     for (auto& kv : MaterialDataBase::AllMaterials())
-        if (kv.second.buyPrice > 0 && inLayer(kv.second.layer)) matIds.push_back(kv.first);   // ‰¿Ši0/‘wŠO‚Í“X‚Éo‚³‚È‚¢
+        if (kv.second.buyPrice > 0 && inLayer(kv.second.layer)) matIds.push_back(kv.first);   // ä¾¡æ ¼0/å±¤å¤–ã¯åº—ã«å‡ºã•ãªã„
     pickShuffled(matIds, MAT_COUNT, [&](const std::string& id) {
         m_items.push_back({ id, MaterialDataBase::GetMaterial(id)->buyPrice, false, ShopKind::Material });
         });
 
-    // ƒŒƒŠƒbƒN
+    // ãƒ¬ãƒªãƒƒã‚¯
     auto relicPool = RelicManager::ShopPool();
     pickShuffled(relicPool, RELIC_STOCK, [&](const std::string& id) {
         m_items.push_back({ id, RelicPriceFor(id), false, ShopKind::Relic });
         });
 
-    for (auto& it : m_items) it.price = it.price * (90 + rand() % 21) / 100;   // }10%‚Å‚Î‚ç‚¯‚³‚¹‚é
-    std::vector<int> cards;                                                    // ƒJ[ƒh1–‡‚¾‚¯“Á‰¿i60%ƒIƒtj
+    for (auto& it : m_items) it.price = it.price * (90 + rand() % 21) / 100;   // Â±10%ã§ã°ã‚‰ã‘ã•ã›ã‚‹
+    std::vector<int> cards;                                                    // ã‚«ãƒ¼ãƒ‰1æšã ã‘ç‰¹ä¾¡ï¼ˆ60%ã‚ªãƒ•ï¼‰
     for (int i = 0; i < (int)m_items.size(); i++) if (m_items[i].kind == ShopKind::Card) cards.push_back(i);
     if (!cards.empty()) { auto& it = m_items[cards[rand() % cards.size()]]; it.price = it.price * 40 / 100; it.sale = true; }
 
@@ -127,7 +127,7 @@ void ShopScene::Update(float deltaTime)
     m_time += deltaTime;
     if (m_removeMsgTimer > 0.0f) m_removeMsgTimer -= deltaTime;
     m_input.Update();
-    if (m_removeMode)   // íœ‚Ìˆê——FƒzƒC[ƒ‹‚ÅƒXƒNƒ[ƒ‹i‰º‚ÌˆÄ“à•¶‚Ìã‚Ü‚ÅŒ©‚¹‚éj
+    if (m_removeMode)   // å‰Šé™¤ã®ä¸€è¦§ï¼šãƒ›ã‚¤ãƒ¼ãƒ«ã§ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ï¼ˆä¸‹ã®æ¡ˆå†…æ–‡ã®ä¸Šã¾ã§è¦‹ã›ã‚‹ï¼‰
     {
         const float ch = CardVisual::CARD_H * 0.9f;
         int rows = ((int)PlayerDataManager::GetData().deck.size() + 7) / 8;
@@ -138,7 +138,7 @@ void ShopScene::Update(float deltaTime)
         m_removeScroll.Update(deltaTime);
     }
 
-    if (m_removing && !RemoveFx::Active()) { m_removing = false; m_removeMode = false; }   // Ø‚êI‚í‚Á‚½‚çˆê——‚ğ•Â‚¶‚é
+    if (m_removing && !RemoveFx::Active()) { m_removing = false; m_removeMode = false; }   // åˆ‡ã‚Œçµ‚ã‚ã£ãŸã‚‰ä¸€è¦§ã‚’é–‰ã˜ã‚‹
 }
 
 void ShopScene::GetSlotBase(int i, float& cardX, float& baseY) const
@@ -151,10 +151,10 @@ void ShopScene::GetSlotBase(int i, float& cardX, float& baseY) const
     int itemN = (int)m_items.size() - cardN;
 
     int row, col, rowCount;
-    if (i < cardN) { row = 0; col = i;          rowCount = cardN; }   // 1s–ÚFƒJ[ƒh
-    else { row = 1; col = i - cardN;  rowCount = itemN; }   // 2s–ÚFƒAƒCƒeƒ€
+    if (i < cardN) { row = 0; col = i;          rowCount = cardN; }   // 1è¡Œç›®ï¼šã‚«ãƒ¼ãƒ‰
+    else { row = 1; col = i - cardN;  rowCount = itemN; }   // 2è¡Œç›®ï¼šã‚¢ã‚¤ãƒ†ãƒ 
 
-    float row0Y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth);   // ƒŒƒŠƒbƒN‚ª2’i‚È‚ç‰º‚°‚é
+    float row0Y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth);   // ãƒ¬ãƒªãƒƒã‚¯ãŒ2æ®µãªã‚‰ä¸‹ã’ã‚‹
     baseY = (row == 0) ? row0Y : row0Y + ch + 46.0f;
 
     float totalW = rowCount * cw + (rowCount - 1) * 30.0f;
@@ -188,8 +188,8 @@ void ShopScene::Draw()
                 : (m_items[i].kind == ShopKind::Core) ? XMFLOAT4(0.42f, 0.32f, 0.22f, 1.0f)
                 : (m_items[i].kind == ShopKind::Relic) ? XMFLOAT4(0.40f, 0.30f, 0.55f, 1.0f)
                 : XMFLOAT4(0.20f, 0.35f, 0.35f, 1.0f);
-            UiWindow::Button(m_spriteRenderer, m_whiteTexture, x, y, w, h, col);   // 9ƒXƒ‰ƒCƒX˜g{í—ŞF‚Ì‰º’n
-            // ¶ã‚ÉƒAƒCƒRƒ“iƒRƒA=‹à‚Ì•óÎ^‘fŞ=Â‚¢Œ‹»^ƒŒƒŠƒbƒN=ŒÂ•ÊƒAƒCƒRƒ“‚ğƒŒƒA“x‚ÌF‚Åj
+            UiWindow::Button(m_spriteRenderer, m_whiteTexture, x, y, w, h, col);   // 9ã‚¹ãƒ©ã‚¤ã‚¹æ ï¼‹ç¨®é¡è‰²ã®ä¸‹åœ°
+            // å·¦ä¸Šã«ã‚¢ã‚¤ã‚³ãƒ³ï¼ˆã‚³ã‚¢=é‡‘ã®å®çŸ³ï¼ç´ æ=é’ã„çµæ™¶ï¼ãƒ¬ãƒªãƒƒã‚¯=å€‹åˆ¥ã‚¢ã‚¤ã‚³ãƒ³ã‚’ãƒ¬ã‚¢åº¦ã®è‰²ã§ï¼‰
             TextureRef icon = nullptr;
             XMFLOAT4 iconCol(1, 1, 1, 1);
             if (m_items[i].kind == ShopKind::Core) icon = TextureManager::Get("mat_core");
@@ -202,18 +202,18 @@ void ShopScene::Draw()
             if (icon)
             {
                 if (m_items[i].bought) iconCol = XMFLOAT4(0.35f, 0.35f, 0.35f, 1.0f);
-                m_spriteRenderer->DrawSprite(icon, x + 13.5f, y + 13.5f, 30.0f, 30.0f, 0.0f, XMFLOAT4(0, 0, 0, 0.6f));   // ‰e
+                m_spriteRenderer->DrawSprite(icon, x + 13.5f, y + 13.5f, 30.0f, 30.0f, 0.0f, XMFLOAT4(0, 0, 0, 0.6f));   // å½±
                 m_spriteRenderer->DrawSprite(icon, x + 12.0f, y + 12.0f, 30.0f, 30.0f, 0.0f, iconCol);
             }
         }
-        // ’lDiˆÃ‚¢–Ø‚ÌF‚Ì¬‘‹{ƒRƒCƒ“j
+        // å€¤æœ­ï¼ˆæš—ã„æœ¨ã®è‰²ã®å°çª“ï¼‹ã‚³ã‚¤ãƒ³ï¼‰
         URect tag = PriceTagRect(cardX, drawY);
         UiWindow::Button(m_spriteRenderer, m_whiteTexture, tag.x, tag.y, tag.w, tag.h,
             m_items[i].bought ? XMFLOAT4(0.25f, 0.12f, 0.12f, 1.0f) : XMFLOAT4(0.16f, 0.12f, 0.08f, 1.0f));
         if (!m_items[i].bought)
             if (auto coin = TextureManager::Get("icon_gold"))
                 m_spriteRenderer->DrawSprite(coin, tag.x + 10.0f, tag.y + 6.0f, 18.0f, 18.0f, 0.0f, XMFLOAT4(1.0f, 0.85f, 0.3f, 1.0f));
-        // ƒZ[ƒ‹‚ÌDi‰e¨”Z‚¢‰¨Ô‚¢D‚ğA“¯‚¶Šp“x‚Åd‚Ë‚éj
+        // ã‚»ãƒ¼ãƒ«ã®æœ­ï¼ˆå½±â†’æ¿ƒã„ç¸â†’èµ¤ã„æœ­ã‚’ã€åŒã˜è§’åº¦ã§é‡ã­ã‚‹ï¼‰
         if (!m_items[i].bought && m_items[i].sale)
         {
             URect st = SaleTagRect(cardX, drawY);
@@ -224,14 +224,14 @@ void ShopScene::Draw()
     }
     Point mp = m_input.GetMousePos();
 
-    // ƒJ[ƒhíœ
+    // ã‚«ãƒ¼ãƒ‰å‰Šé™¤
     float rmX = 40.0f, rmY = m_screenHeight - 70.0f, rmW = 220.0f, rmH = 44.0f;
     bool rmHov = !m_removedThisShop && UiHover(rmX, rmY, rmW, rmH, mp, "rm", s_hoverKey);
     float rmYY = rmHov ? rmY - 6.0f : rmY;
     UiWindow::Button(m_spriteRenderer, m_whiteTexture, rmX, rmYY, rmW, rmH,
         m_removedThisShop ? XMFLOAT4(0.25f, 0.25f, 0.25f, 0.95f) : XMFLOAT4(0.5f, 0.25f, 0.25f, 0.95f));
 
-    // ”„‹p
+    // å£²å´
     float slX = 280.0f, slY = m_screenHeight - 70.0f, slW = 160.0f, slH = 44.0f;
     bool slHov = UiHover(slX, slY, slW, slH, mp, "sell", s_hoverKey);
     float slYY = slHov ? slY - 6.0f : slY;
@@ -280,14 +280,14 @@ void ShopScene::Draw()
                 if (r) { nm = ToWString(r->name); desc = ToWString(r->desc); }
                 tag = L"RELIC"; tagCol = Rgba(0.85f, 0.7f, 1.0f);
             }
-            m_textRenderer->DrawString(nm.c_str(), x + 46, y + 17, 15.0f, Rgba(Rgba::White));   // ƒAƒCƒRƒ“‚Ì‰E
+            m_textRenderer->DrawString(nm.c_str(), x + 46, y + 17, 15.0f, Rgba(Rgba::White));   // ã‚¢ã‚¤ã‚³ãƒ³ã®å³
             m_textRenderer->DrawString(tag, x + 12, y + 44, 12.0f, tagCol);
             m_textRenderer->DrawString(CardVisual::WrapText(desc, 9).c_str(), x + 12, y + 62, 12.0f, Rgba(Rgba::LightGray));
         }
 
-        // ’lD‚Ì•¶ši‹àŠz‚ÍƒRƒCƒ“‚Ì‰EBŠ‹à‚ª‘«‚è‚È‚¢‚ÍÔj
+        // å€¤æœ­ã®æ–‡å­—ï¼ˆé‡‘é¡ã¯ã‚³ã‚¤ãƒ³ã®å³ã€‚æ‰€æŒé‡‘ãŒè¶³ã‚Šãªã„æ™‚ã¯èµ¤ï¼‰
         URect tag = PriceTagRect(cardX, drawY);
-        if (!m_items[i].bought && m_items[i].sale)   // “Á‰¿F‰Eã‚ÌD‚ÉŠ„ˆø—¦iD‚Æ“¯‚¶Šp“x‚ÅŒX‚¯‚éj
+        if (!m_items[i].bought && m_items[i].sale)   // ç‰¹ä¾¡ï¼šå³ä¸Šã®æœ­ã«å‰²å¼•ç‡ï¼ˆæœ­ã¨åŒã˜è§’åº¦ã§å‚¾ã‘ã‚‹ï¼‰
         {
             URect st = SaleTagRect(cardX, drawY);
             const wchar_t* off = L"-60%";
@@ -301,34 +301,34 @@ void ShopScene::Draw()
                 Rgba(1.0f, 0.4f, 0.4f), tag.h);
         else
         {
-            wchar_t priceText[32]; swprintf_s(priceText, L"%d", PriceOf(m_items[i]));
+            wchar_t priceText[32]; std::swprintf(priceText, std::size(priceText), L"%d", PriceOf(m_items[i]));
             bool canBuy = PlayerDataManager::GetData().gold >= PriceOf(m_items[i]);
-            float left = tag.x + 30.0f;   // ƒRƒCƒ“‚Ì‰E‘¤
+            float left = tag.x + 30.0f;   // ã‚³ã‚¤ãƒ³ã®å³å´
             m_textRenderer->DrawTextCentered(priceText, left + (tag.x + tag.w - left) / 2.0f, tag.y,
                 tag.x + tag.w - left, 18.0f,
-                !canBuy ? Rgba(1.0f, 0.35f, 0.3f)                                  // ‘«‚è‚È‚¢FÔ
-                : m_items[i].sale || PriceOf(m_items[i]) < m_items[i].price ? Rgba(0.45f, 1.0f, 0.5f)                          // “Á‰¿F—Îi‚¨“¾j
+                !canBuy ? Rgba(1.0f, 0.35f, 0.3f)                                  // è¶³ã‚Šãªã„ï¼šèµ¤
+                : m_items[i].sale || PriceOf(m_items[i]) < m_items[i].price ? Rgba(0.45f, 1.0f, 0.5f)                          // ç‰¹ä¾¡ï¼šç·‘ï¼ˆãŠå¾—ï¼‰
                 : Rgba(1.0f, 0.9f, 0.3f), tag.h);
         }
     }
 
     if (m_removedThisShop)
-        m_textRenderer->DrawTextInRect(L"íœÏ‚İ", rmX, rmYY, rmW, rmH, 20.0f, Rgba(0.6f, 0.6f, 0.6f));
+        m_textRenderer->DrawTextInRect(L"å‰Šé™¤æ¸ˆã¿", rmX, rmYY, rmW, rmH, 20.0f, Rgba(0.6f, 0.6f, 0.6f));
     else
     {
-        wchar_t rmT[48]; swprintf_s(rmT, L"ƒJ[ƒhíœ %dG", RemovePrice());
+        wchar_t rmT[48]; std::swprintf(rmT, std::size(rmT), L"ã‚«ãƒ¼ãƒ‰å‰Šé™¤ %dG", RemovePrice());
         m_textRenderer->DrawTextInRect(rmT, rmX, rmYY, rmW, rmH, 20.0f, Rgba(1, 1, 1));
     }
-    m_textRenderer->DrawTextInRect(L"”„‹p", slX, slYY, slW, slH, 20.0f, Rgba(1, 1, 1));
-    m_textRenderer->DrawTextInRect(L"æ‚Éi‚Ş", leaveX, lvYY, leaveW, leaveH, 20.0f, Rgba(1, 1, 1));
+    m_textRenderer->DrawTextInRect(L"å£²å´", slX, slYY, slW, slH, 20.0f, Rgba(1, 1, 1));
+    m_textRenderer->DrawTextInRect(L"å…ˆã«é€²ã‚€", leaveX, lvYY, leaveW, leaveH, 20.0f, Rgba(1, 1, 1));
     m_textRenderer->End();
 
-    // ƒJ[ƒhíœ/”„‹pƒ{ƒ^ƒ“‚Ìà–¾
+    // ã‚«ãƒ¼ãƒ‰å‰Šé™¤/å£²å´ãƒœã‚¿ãƒ³ã®èª¬æ˜
     if (!m_removeMode && !m_sellMode)
     {
         const wchar_t* bt = nullptr; const wchar_t* bd = nullptr; float tbx = 0.0f, tby = 0.0f;
-        if (rmHov) { bt = L"ƒJ[ƒhíœ"; bd = L"ƒfƒbƒL‚©‚çƒJ[ƒh‚ğ1–‡œ‹‚·‚éig‚¤‚Ù‚Ç‚‚­‚È‚éj"; tbx = rmX; tby = rmY; }
-        else if (slHov) { bt = L"”„‹p";       bd = L"è‚¿‚ÌƒRƒA/‘fŞ‚ğ”„‚Á‚ÄƒS[ƒ‹ƒh‚É‚·‚é"; tbx = slX; tby = slY; }
+        if (rmHov) { bt = L"ã‚«ãƒ¼ãƒ‰å‰Šé™¤"; bd = L"ãƒ‡ãƒƒã‚­ã‹ã‚‰ã‚«ãƒ¼ãƒ‰ã‚’1æšé™¤å»ã™ã‚‹ï¼ˆä½¿ã†ã»ã©é«˜ããªã‚‹ï¼‰"; tbx = rmX; tby = rmY; }
+        else if (slHov) { bt = L"å£²å´";       bd = L"æ‰‹æŒã¡ã®ã‚³ã‚¢/ç´ æã‚’å£²ã£ã¦ã‚´ãƒ¼ãƒ«ãƒ‰ã«ã™ã‚‹"; tbx = slX; tby = slY; }
         if (bt)
         {
             float tw = 320.0f, th = 56.0f, tx = tbx, ty = tby - th - 8.0f;
@@ -353,7 +353,7 @@ void ShopScene::Draw()
             CardTooltip::Draw(m_spriteRenderer, m_textRenderer, m_whiteTexture, d,
                 rx + rw / 2.0f, ry, rw, rh, m_screenWidth, m_screenHeight);
         }
-        else   // ƒRƒA/‘fŞ/ƒŒƒŠƒbƒN
+        else   // ã‚³ã‚¢/ç´ æ/ãƒ¬ãƒªãƒƒã‚¯
         {
             ItemTooltip::Draw(m_spriteRenderer, m_textRenderer, m_whiteTexture,
                 m_items[m_hoveredIndex].id, rx + rw + 10.0f, ry, m_screenWidth, m_screenHeight);
@@ -370,21 +370,21 @@ void ShopScene::HandleInput()
 
     Point mousePos = m_input.GetMousePos();
 
-    // íœƒ‚[ƒh’†
+    // å‰Šé™¤ãƒ¢ãƒ¼ãƒ‰ä¸­
     if (m_removeMode)
     {
-        if (!m_removing && m_input.GetMouseButtonTrigger(0))   // ‰‰o’†‚ÍƒNƒŠƒbƒN–³Œø
+        if (!m_removing && m_input.GetMouseButtonTrigger(0))   // æ¼”å‡ºä¸­ã¯ã‚¯ãƒªãƒƒã‚¯ç„¡åŠ¹
         {
             int idx = DeckCardAt(mousePos);
             if (idx >= 0 && !CardDataBase::CanRemove(PlayerDataManager::GetData().deck[idx]))
             {
-                m_removeMsgTimer = REMOVE_MSG_DUR;     // íœ•s‰Â‚ÌƒJ[ƒhF•Â‚¶‚¸‚É——R‚ğo‚·
+                m_removeMsgTimer = REMOVE_MSG_DUR;     // å‰Šé™¤ä¸å¯ã®ã‚«ãƒ¼ãƒ‰ï¼šé–‰ã˜ãšã«ç†ç”±ã‚’å‡ºã™
             }
             else if (idx >= 0 && PlayerDataManager::GetData().gold >= RemovePrice())
             {
                 Audio::PlaySE("Assets/Sound/se/click.mp3");
                 CardConfirm::Open(ConfirmKind::Remove, PlayerDataManager::GetData().deck[idx], [this, idx]() {
-                    // x•¥‚¢‚Æíœ‚ÍA‚±‚±‚ÅÏ‚Ü‚¹‚éi‰‰o‚ÍŒ©‚¹‚é‚¾‚¯B‰‰o’†‚É•Â‚¶‚Ä‚à‚¸‚ê‚È‚¢j
+                    // æ”¯æ‰•ã„ã¨å‰Šé™¤ã¯ã€ã“ã“ã§æ¸ˆã¾ã›ã‚‹ï¼ˆæ¼”å‡ºã¯è¦‹ã›ã‚‹ã ã‘ã€‚æ¼”å‡ºä¸­ã«é–‰ã˜ã¦ã‚‚ãšã‚Œãªã„ï¼‰
                     const std::string id = PlayerDataManager::GetData().deck[idx];
                     float bx, by; GetDeckSlot(idx, bx, by);
                     if (!PlayerDataManager::SpendGold(RemovePrice())) return;
@@ -398,12 +398,12 @@ void ShopScene::HandleInput()
             }
             else
             {
-                m_removeMode = false;   // ƒJ[ƒhˆÈŠO/‹àŒ‡ƒNƒŠƒbƒN‚Å•Â‚¶‚é
+                m_removeMode = false;   // ã‚«ãƒ¼ãƒ‰ä»¥å¤–/é‡‘æ¬ ã‚¯ãƒªãƒƒã‚¯ã§é–‰ã˜ã‚‹
             }
         }
         return;
     }
-    // ƒJ[ƒhíœƒ{ƒ^ƒ“
+    // ã‚«ãƒ¼ãƒ‰å‰Šé™¤ãƒœã‚¿ãƒ³
     {
         float rmX = 40.0f, rmY = m_screenHeight - 70.0f, rmW = 220.0f, rmH = 44.0f;
         if (!m_removedThisShop && m_input.GetMouseButtonTrigger(0)
@@ -418,7 +418,7 @@ void ShopScene::HandleInput()
             }
         }
     }
-    // ”„‹pƒ‚[ƒh
+    // å£²å´ãƒ¢ãƒ¼ãƒ‰
     if (m_sellMode)
     {
         if (m_input.GetMouseButtonTrigger(0))
@@ -432,17 +432,17 @@ void ShopScene::HandleInput()
                 const int price = SellPriceOf(id);
                 float sx, sy; GetSellSlot(idx, sx, sy);
                 IconGainFx::Start("icon_gold", XMFLOAT4(1.0f, 0.9f, 0.3f, 1.0f), sx + 80.0f, sy + 20.0f, 22.0f, IconGainFx::To::Gold,
-                    price >= 40 ? 6 : price >= 15 ? 4 : 3, price);   // ƒRƒCƒ“‚ª‘Ñ‚ÌƒS[ƒ‹ƒh‚Ö”ò‚Ô
+                    price >= 40 ? 6 : price >= 15 ? 4 : 3, price);   // ã‚³ã‚¤ãƒ³ãŒå¸¯ã®ã‚´ãƒ¼ãƒ«ãƒ‰ã¸é£›ã¶
                 PlayerDataManager::AddGold(price);
                 if (RelicManager::HasKind("sellBonus")) RelicManager::NotifyKind("sellBonus");
                 PlayerDataManager::AddMaterial(id, -1);
                 PlayerDataManager::Save();
             }
-            else m_sellMode = false;   // —]”’‚Å–ß‚é
+            else m_sellMode = false;   // ä½™ç™½ã§æˆ»ã‚‹
         }
         return;
     }
-    // ”„‹pƒ{ƒ^ƒ“
+    // å£²å´ãƒœã‚¿ãƒ³
     {
         float slX = 280.0f, slY = m_screenHeight - 70.0f, slW = 160.0f, slH = 44.0f;
         if (m_input.GetMouseButtonTrigger(0)
@@ -488,9 +488,9 @@ void ShopScene::HandleInput()
             {
                 PlayerDataManager::AddCard(it.id);
                 float bx, by; GetSlotBase(m_hoveredIndex, bx, by);
-                CardGainFx::Start(it.id, bx + CardVisual::CARD_W / 2.0f, by - 20.0f + CardVisual::CARD_H / 2.0f, SHOP_SCALE);   // ’I‚©‚çƒfƒbƒL‚Ö”ò‚Ô
+                CardGainFx::Start(it.id, bx + CardVisual::CARD_W / 2.0f, by - 20.0f + CardVisual::CARD_H / 2.0f, SHOP_SCALE);   // æ£šã‹ã‚‰ãƒ‡ãƒƒã‚­ã¸é£›ã¶
             }
-            else   // ƒŒƒŠƒbƒN‚Í—ñ‚ÖAƒRƒAE‘fŞ‚Í‚¿•¨‚Ö”ò‚Ôi’I‚Ì¶ã‚ÌƒAƒCƒRƒ“‚©‚çj
+            else   // ãƒ¬ãƒªãƒƒã‚¯ã¯åˆ—ã¸ã€ã‚³ã‚¢ãƒ»ç´ æã¯æŒã¡ç‰©ã¸é£›ã¶ï¼ˆæ£šã®å·¦ä¸Šã®ã‚¢ã‚¤ã‚³ãƒ³ã‹ã‚‰ï¼‰
             {
                 float bx, by, x, y, w, h;
                 GetSlotBase(m_hoveredIndex, bx, by);
@@ -534,17 +534,17 @@ void ShopScene::GetDeckSlot(int i, float& x, float& y) const
     float totalW = perRow * cw + (perRow - 1) * gapX;
     float startX = (m_screenWidth - totalW) / 2.0f;
     x = startX + (i % perRow) * (cw + gapX);
-    y = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // ƒXƒNƒ[ƒ‹•ª‚¸‚ç‚·
+    y = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«åˆ†ãšã‚‰ã™
 }
 
 int ShopScene::DeckCardAt(Point p) const
 {
     auto& deck = PlayerDataManager::GetData().deck;
-    for (int i = 0; i < (int)deck.size(); i++)   // ‚Ç‚ÌƒJ[ƒh‚ğ‰Ÿ‚µ‚½‚©‚¾‚¯•Ô‚·iíœ‚Å‚«‚é‚©‚ÍŒÄ‚Ô‘¤‚Å”»’èj
+    for (int i = 0; i < (int)deck.size(); i++)   // ã©ã®ã‚«ãƒ¼ãƒ‰ã‚’æŠ¼ã—ãŸã‹ã ã‘è¿”ã™ï¼ˆå‰Šé™¤ã§ãã‚‹ã‹ã¯å‘¼ã¶å´ã§åˆ¤å®šï¼‰
     {
         float bx, by; GetDeckSlot(i, bx, by);
         float x, y, w, h; CardVisual::GetRect(bx, by, 0.9f, x, y, w, h);
-        if (m_removeScroll.AlphaOfRect(y, h) < 0.5f) continue;   // ’[‚Å”–‚­‚È‚Á‚Ä‚¢‚éƒJ[ƒh‚Í‰Ÿ‚¹‚È‚¢
+        if (m_removeScroll.AlphaOfRect(y, h) < 0.5f) continue;   // ç«¯ã§è–„ããªã£ã¦ã„ã‚‹ã‚«ãƒ¼ãƒ‰ã¯æŠ¼ã›ãªã„
         if (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h) return i;
     }
     return -1;
@@ -553,7 +553,7 @@ int ShopScene::DeckCardAt(Point p) const
 void ShopScene::DrawDeckRemoval()
 {
     auto& deck = PlayerDataManager::GetData().deck;
-    auto removeAlpha = [&](float bx, float by) {   // ƒXƒNƒ[ƒ‹‚Ì’[‚Å”–‚­‚·‚é”Z‚³
+    auto removeAlpha = [&](float bx, float by) {   // ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ã®ç«¯ã§è–„ãã™ã‚‹æ¿ƒã•
         float x, y, w, h; CardVisual::GetRect(bx, by, 0.9f, x, y, w, h);
         return m_removeScroll.AlphaOfRect(y, h); };
     int hov = m_removing ? -1 : DeckCardAt(m_input.GetMousePos());
@@ -566,16 +566,16 @@ void ShopScene::DrawDeckRemoval()
         const CardData* d = CardDataBase::Get(deck[i]);
         if (!d) continue;
         float bx, by; GetDeckSlot(i, bx, by);
-        float a = removeAlpha(bx, by); if (a <= 0.0f) continue;   // Œ©‚¹‚é”ÍˆÍ‚ÌŠO
-        by -= HoverLift::Get(bx, by, i == hov, 12.0f);   // èD‚Æ“¯‚¶•âŠÔ‚Å•‚‚­
+        float a = removeAlpha(bx, by); if (a <= 0.0f) continue;   // è¦‹ã›ã‚‹ç¯„å›²ã®å¤–
+        by -= HoverLift::Get(bx, by, i == hov, 12.0f);   // æ‰‹æœ­ã¨åŒã˜è£œé–“ã§æµ®ã
         XMFLOAT4 col = CardVisual::GetCardColor(d->type); col.w = a;
         CardVisual::DrawBase(m_spriteRenderer, m_whiteTexture, bx, by, 0.9f, 0.0f, col, d, m_time);
-        if (!CardDataBase::CanRemove(deck[i]))   // íœ•s‰Â‚ÍˆÃ‚­
+        if (!CardDataBase::CanRemove(deck[i]))   // å‰Šé™¤ä¸å¯ã¯æš—ã
         {
             float rx, ry, rw, rh; CardVisual::GetRect(bx, by, 0.9f, rx, ry, rw, rh);
             m_spriteRenderer->DrawSprite(m_whiteTexture, rx, ry, rw, rh, 0.0f, XMFLOAT4(0, 0, 0, 0.55f * a));
         }
-        if (i == hov && CardDataBase::CanRemove(deck[i]))   // íœ‚Å‚«‚éƒJ[ƒh‚¾‚¯Ô˜g
+        if (i == hov && CardDataBase::CanRemove(deck[i]))   // å‰Šé™¤ã§ãã‚‹ã‚«ãƒ¼ãƒ‰ã ã‘èµ¤æ 
         {
             float rx, ry, rw, rh; CardVisual::GetRect(bx, by, 0.9f, rx, ry, rw, rh);
             XMFLOAT4 rc(0.95f, 0.15f, 0.15f, 1.0f);
@@ -589,9 +589,9 @@ void ShopScene::DrawDeckRemoval()
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    if (!m_removing)   // ‰‰o’†‚Ío‚³‚È‚¢iíœ‚µ‚½Œã‚ÍŸ‚Ì’l’i‚É•Ï‚í‚é‚½‚ßj
+    if (!m_removing)   // æ¼”å‡ºä¸­ã¯å‡ºã•ãªã„ï¼ˆå‰Šé™¤ã—ãŸå¾Œã¯æ¬¡ã®å€¤æ®µã«å¤‰ã‚ã‚‹ãŸã‚ï¼‰
     {
-        wchar_t t[64]; swprintf_s(t, L"íœ‚·‚éƒJ[ƒh‚ğ‘I‘ğ (%dG)", RemovePrice());
+        wchar_t t[64]; std::swprintf(t, std::size(t), L"å‰Šé™¤ã™ã‚‹ã‚«ãƒ¼ãƒ‰ã‚’é¸æŠ (%dG)", RemovePrice());
         m_textRenderer->DrawString(t, m_screenWidth / 2.0f - 150.0f, 88.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.6f, 0.6f));
     }
     for (int i = 0; i < (int)deck.size(); i++)
@@ -600,14 +600,14 @@ void ShopScene::DrawDeckRemoval()
         if (!d) continue;
         float bx, by; GetDeckSlot(i, bx, by);
         float a = removeAlpha(bx, by); if (a <= 0.0f) continue;
-        by -= HoverLift::Get(bx, by, i == hov, 12.0f);   // èD‚Æ“¯‚¶•âŠÔ‚Å•‚‚­
+        by -= HoverLift::Get(bx, by, i == hov, 12.0f);   // æ‰‹æœ­ã¨åŒã˜è£œé–“ã§æµ®ã
         CardVisual::DrawTexts(m_textRenderer, d, nullptr, bx, by, 0.9f, 0.0f, a);
     }
-    m_textRenderer->DrawString(L"ƒJ[ƒh‚ğƒNƒŠƒbƒN‚Åíœ / —]”’‚Å–ß‚é", m_screenWidth / 2.0f - 170.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
-    if (m_removeMsgTimer > 0.0f)   // íœ•s‰Â‚ÌƒJ[ƒh‚ğ‰Ÿ‚µ‚½‚ÌˆÄ“àiÅŒã‚Ì0.3•b‚ÅƒtƒF[ƒhj
+    m_textRenderer->DrawString(L"ã‚«ãƒ¼ãƒ‰ã‚’ã‚¯ãƒªãƒƒã‚¯ã§å‰Šé™¤ / ä½™ç™½ã§æˆ»ã‚‹", m_screenWidth / 2.0f - 170.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
+    if (m_removeMsgTimer > 0.0f)   // å‰Šé™¤ä¸å¯ã®ã‚«ãƒ¼ãƒ‰ã‚’æŠ¼ã—ãŸæ™‚ã®æ¡ˆå†…ï¼ˆæœ€å¾Œã®0.3ç§’ã§ãƒ•ã‚§ãƒ¼ãƒ‰ï¼‰
     {
         float a = (m_removeMsgTimer < 0.3f) ? m_removeMsgTimer / 0.3f : 1.0f;
-        m_textRenderer->DrawTextCentered(L"‚±‚ÌƒJ[ƒh‚Ííœ‚Å‚«‚È‚¢", m_screenWidth / 2.0f, m_screenHeight - 95.0f, 500.0f,
+        m_textRenderer->DrawTextCentered(L"ã“ã®ã‚«ãƒ¼ãƒ‰ã¯å‰Šé™¤ã§ããªã„", m_screenWidth / 2.0f, m_screenHeight - 95.0f, 500.0f,
             24.0f, Rgba(1.0f, 0.4f, 0.35f, a));
     }
     m_textRenderer->End();
@@ -624,7 +624,7 @@ void ShopScene::DrawDeckRemoval()
 
 int ShopScene::RemovePrice() const
 {
-    return REMOVE_BASE + (RelicManager::HasKind("removeFlat") ? 0 : PlayerDataManager::GetData().removeCount * REMOVE_STEP);   // ’f‚¿Ø‚èçõF’l’i‚ªã‚ª‚ç‚È‚¢
+    return REMOVE_BASE + (RelicManager::HasKind("removeFlat") ? 0 : PlayerDataManager::GetData().removeCount * REMOVE_STEP);   // æ–­ã¡åˆ‡ã‚Šé‹ï¼šå€¤æ®µãŒä¸ŠãŒã‚‰ãªã„
 }
 
 std::vector<std::string> ShopScene::OwnedItemIds() const
@@ -671,7 +671,7 @@ void ShopScene::DrawSellMode()
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    m_textRenderer->DrawString(L"”„‹p‚·‚éƒAƒCƒeƒ€‚ğ‘I‘ğ", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.9f, 0.4f));
+    m_textRenderer->DrawString(L"å£²å´ã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã‚’é¸æŠ", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.9f, 0.4f));
     for (int i = 0; i < (int)ids.size(); i++)
     {
         float x, y; GetSellSlot(i, x, y);
@@ -679,9 +679,9 @@ void ShopScene::DrawSellMode()
         if (auto b = MaterialDataBase::GetBase(ids[i])) nm = ToWString(b->name);
         else if (auto m = MaterialDataBase::GetMaterial(ids[i])) nm = ToWString(m->name);
         wchar_t buf[96];
-        swprintf_s(buf, L"%ls x%d  (%dG)", nm.c_str(), mats[ids[i]], SellPriceOf(ids[i]));
+        std::swprintf(buf, std::size(buf), L"%ls x%d  (%dG)", nm.c_str(), mats[ids[i]], SellPriceOf(ids[i]));
         m_textRenderer->DrawString(buf, x + 6.0f, y + 10.0f, 14.0f, Rgba(1, 1, 1));
     }
-    m_textRenderer->DrawString(L"ƒNƒŠƒbƒN‚Å1ŒÂ”„‹p / —]”’‚Å–ß‚é", m_screenWidth / 2.0f - 150.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
+    m_textRenderer->DrawString(L"ã‚¯ãƒªãƒƒã‚¯ã§1å€‹å£²å´ / ä½™ç™½ã§æˆ»ã‚‹", m_screenWidth / 2.0f - 150.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
     m_textRenderer->End();
 }

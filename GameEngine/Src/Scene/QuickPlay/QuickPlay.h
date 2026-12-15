@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include "Scenetype.h"
@@ -7,35 +7,35 @@
 
 struct QuickDeck
 {
-    std::string  tag;                       // ²‚É‚·‚éƒJ[ƒh‚Ìƒ^ƒOiRunSetup‚É“n‚·j
-    std::wstring name, desc;                // ‘I‘ğ‰æ–Ê‚Ì•\¦
-    int archN = 5, suppN = 3, randN = 2;    // ²E•â•EŠ®‘Sƒ‰ƒ“ƒ_ƒ€‚Ì–‡”
-    std::vector<std::string> relics;        // ‚±‚ÌƒfƒbƒL‚ÉŒÅ’è‚Å‚½‚¹‚éƒŒƒŠƒbƒNID
-    std::vector<std::string> cards;         // ŒÅ’èƒfƒbƒLi‹ó‚È‚çtag‚©‚ç©“®‚Å‘g‚Şj
+    std::string  tag;                       // è»¸ã«ã™ã‚‹ã‚«ãƒ¼ãƒ‰ã®ã‚¿ã‚°ï¼ˆRunSetupã«æ¸¡ã™ï¼‰
+    std::wstring name, desc;                // é¸æŠç”»é¢ã®è¡¨ç¤º
+    int archN = 5, suppN = 3, randN = 2;    // è»¸ãƒ»è£œåŠ©ãƒ»å®Œå…¨ãƒ©ãƒ³ãƒ€ãƒ ã®æšæ•°
+    std::vector<std::string> relics;        // ã“ã®ãƒ‡ãƒƒã‚­ã«å›ºå®šã§æŒãŸã›ã‚‹ãƒ¬ãƒªãƒƒã‚¯ID
+    std::vector<std::string> cards;         // å›ºå®šãƒ‡ãƒƒã‚­ï¼ˆç©ºãªã‚‰tagã‹ã‚‰è‡ªå‹•ã§çµ„ã‚€ï¼‰
 };
 
-// ƒNƒCƒbƒNƒvƒŒƒCi5•ª‘ÌŒ±jFƒfƒbƒL‚ğ‘I‚ñ‚Å í“¬¨•ñV ‚ğŒJ‚è•Ô‚µA‹xŒe‚ğ‚Í‚³‚ñ‚ÅAÅŒã‚Éƒ{ƒX
-// ŠeƒV[ƒ“‚Í‚±‚Ìƒ‚[ƒh‚ğ’m‚ç‚È‚¢BSceneManager‚ªuƒtƒB[ƒ‹ƒh‚Ö–ß‚év‚ğŸ‚Ìí“¬/‹xŒe/Œ‹‰Ê‚É“Ç‚İ‘Ö‚¦‚é
+// ã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ï¼ˆ5åˆ†ä½“é¨“ï¼‰ï¼šãƒ‡ãƒƒã‚­ã‚’é¸ã‚“ã§ æˆ¦é—˜â†’å ±é…¬ ã‚’ç¹°ã‚Šè¿”ã—ã€ä¼‘æ†©ã‚’ã¯ã•ã‚“ã§ã€æœ€å¾Œã«ãƒœã‚¹
+// å„ã‚·ãƒ¼ãƒ³ã¯ã“ã®ãƒ¢ãƒ¼ãƒ‰ã‚’çŸ¥ã‚‰ãªã„ã€‚SceneManagerãŒã€Œãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã¸æˆ»ã‚‹ã€ã‚’æ¬¡ã®æˆ¦é—˜/ä¼‘æ†©/çµæœã«èª­ã¿æ›¿ãˆã‚‹
 class QuickPlay
 {
 public:
     static void Load(const std::string& path);
     static const std::vector<QuickDeck>& Decks() { return s_decks; }
 
-    static void Enter();            // ŠJn€”õF–{•Ò‚Ìó‘Ô‚ğ‘Ş”ğ‚µAƒZ[ƒu‚ğ~‚ß‚é
-    static void BuildDeck(int i);   // i”Ô‚ÌƒfƒbƒLEƒŒƒŠƒbƒN‚ğ‘g‚Şi‘I‚Ñ’¼‚µ‰Âj
-    static void Begin();            // ‘g‚ñ‚¾ó‘Ô‚Åí“¬‚ğŠJn
-    static void End();              // I—¹F–{•Ò‚Ìó‘Ô‚É–ß‚µAƒZ[ƒu‚ğÄŠJiƒ^ƒCƒgƒ‹‚Ö–ß‚é‚É•K‚¸ŒÄ‚Î‚ê‚éj
+    static void Enter();            // é–‹å§‹æº–å‚™ï¼šæœ¬ç·¨ã®çŠ¶æ…‹ã‚’é€€é¿ã—ã€ã‚»ãƒ¼ãƒ–ã‚’æ­¢ã‚ã‚‹
+    static void BuildDeck(int i);   // iç•ªã®ãƒ‡ãƒƒã‚­ãƒ»ãƒ¬ãƒªãƒƒã‚¯ã‚’çµ„ã‚€ï¼ˆé¸ã³ç›´ã—å¯ï¼‰
+    static void Begin();            // çµ„ã‚“ã çŠ¶æ…‹ã§æˆ¦é—˜ã‚’é–‹å§‹
+    static void End();              // çµ‚äº†ï¼šæœ¬ç·¨ã®çŠ¶æ…‹ã«æˆ»ã—ã€ã‚»ãƒ¼ãƒ–ã‚’å†é–‹ï¼ˆã‚¿ã‚¤ãƒˆãƒ«ã¸æˆ»ã‚‹æ™‚ã«å¿…ãšå‘¼ã°ã‚Œã‚‹ï¼‰
     static bool Active() { return s_active; }
 
-    static SceneType NextScene();   // Ÿ‚Íí“¬‚©A‹xŒeiFieldj‚©AŒ‹‰Ê‰æ–Ê‚©
-    static void TakeBattle(std::string& encounter, EncCategory& cat);   // Ÿ‚Ìí“¬‚ğæ‚èo‚µ‚Ä1‚Âi‚ß‚é
-    static void TakeRest();         // ‹xŒe‚ğæ‚èo‚µ‚Ä1‚Âi‚ß‚éi•”‰®‚É“ü‚é‚Æ‹xŒe‚ªŠJ‚­j
+    static SceneType NextScene();   // æ¬¡ã¯æˆ¦é—˜ã‹ã€ä¼‘æ†©ï¼ˆFieldï¼‰ã‹ã€çµæœç”»é¢ã‹
+    static void TakeBattle(std::string& encounter, EncCategory& cat);   // æ¬¡ã®æˆ¦é—˜ã‚’å–ã‚Šå‡ºã—ã¦1ã¤é€²ã‚ã‚‹
+    static void TakeRest();         // ä¼‘æ†©ã‚’å–ã‚Šå‡ºã—ã¦1ã¤é€²ã‚ã‚‹ï¼ˆéƒ¨å±‹ã«å…¥ã‚‹ã¨ä¼‘æ†©ãŒé–‹ãï¼‰
 
 private:
     static inline std::vector<QuickDeck>   s_decks;
-    static inline std::vector<std::string> s_battles;   // ƒGƒ“ƒJƒEƒ“ƒgIDi‚±‚Ì‡‚Éí‚¤jB"rest" ‚Í‹xŒe
+    static inline std::vector<std::string> s_battles;   // ã‚¨ãƒ³ã‚«ã‚¦ãƒ³ãƒˆIDï¼ˆã“ã®é †ã«æˆ¦ã†ï¼‰ã€‚"rest" ã¯ä¼‘æ†©
     static inline int  s_stage = 0;
     static inline bool s_entered = false, s_active = false;
-    static inline PlayerData s_before, s_base;          // –{•Ò‚Ì‘Ş”ğ^ƒfƒbƒL‚ğ‘g‚Ş‘O‚Ìó‘Ô
+    static inline PlayerData s_before, s_base;          // æœ¬ç·¨ã®é€€é¿ï¼ãƒ‡ãƒƒã‚­ã‚’çµ„ã‚€å‰ã®çŠ¶æ…‹
 };

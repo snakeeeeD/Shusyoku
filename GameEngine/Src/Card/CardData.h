@@ -1,53 +1,53 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 
 #include "CardType.h"
 
-// ƒJ[ƒhŒø‰Ê‚Ìí—Ş
+// ã‚«ãƒ¼ãƒ‰åŠ¹æœã®ç¨®é¡
 enum class CardEffectType
 {
     None,
-    Damage,      // ƒ_ƒ[ƒW
-    Block,       // ƒuƒƒbƒN
-    Draw,        // ƒhƒ[
-    AddEnergy,   // ƒGƒlƒ‹ƒM[’Ç‰Á
-    ApplyBuff,   // ƒoƒt•t—^iƒvƒŒƒCƒ„[j
-    ApplyDebuff, // ƒfƒoƒt•t—^i“Gj
-    Heal,        // HP‰ñ•œ
-    CreateCard,  // ƒJ[ƒh¶¬
-    Knockback,   // ƒmƒbƒNƒoƒbƒN
-    Pull,        // ˆø‚«Šñ‚¹
-    Search,      // RDŒŸõ
-    Salvage,     // Ì‚ÄD‰ñû
-    PlaceTrap,   // ã©ƒZƒbƒg
-    PlaceTrapArea,//ã©‚ğ•¡”ƒZƒbƒg
-    Detonate,    // ã©‚ğ‘¦‹N”š
-    RecallTraps, // ã©‚Ì‰ñû
-    DetonateAt,  // w’è‚µ‚½ã©‚ğ‘¦‹N”š
-    DetonateChain,//˜A½
-    PlaceDecoy,  // ƒfƒRƒC
-    UpgradeHand, // èD‚ğ‹­‰»i‚±‚Ìí“¬’†‚Ì‚İj
-    Discard,     // èD‚©‚çƒ‰ƒ“ƒ_ƒ€‚ÉÌ‚Ä‚é
-    Catalyst,    // “Å‚ğ”{‰»
-    DrainPoison, // “Å‚ğ‹zû
-    PoisonBurst, // “Å‚ğ‘¦”­“®
-    BlockDamage, // ƒuƒƒbƒN•ªƒ_ƒ[ƒW
-    Engrave,     // M‹Â‚ğ‚ŞiË’ö0=©•ª‚Ìƒ}ƒX^Ë’ö‚ ‚è=‘I‚ñ‚¾ƒ}ƒX^ƒTƒu=©•ª‚Ìƒ}ƒX^–½’†=“G‚Ìƒ}ƒXj
-    EngraveArea, // ©•ª‚Ìü‚è‚Ì”ÍˆÍ‚·‚×‚Ä‚ÉM‹Â‚ğ‚Ş
-    Judgement,   // ¹’n‚É—§‚Â“G‚·‚×‚Ä‚ÉA‚»‚Ìƒ}ƒX‚ÌM‹Â~value ‚Ìƒ_ƒ[ƒW
-    Miracle,     // ©•ª‚Ìƒ}ƒX‚ÌM‹Â‚ğ‘S‚Ä•¥‚¢A”ÍˆÍ‚Ì“G‚É •¥‚Á‚½M‹Â~value ‚Ìƒ_ƒ[ƒW
-    Purify,      // ©•ª‚Ìƒ}ƒX‚ÌM‹Â‚ğ value •¥‚¢AèD‚Ìô‚¢‚ğ‘S‚Ä”pŠü
-    ClearFloors, // “G‚Ì°‚ğÁ‚·i”ÍˆÍ‚È‚µ”Õ–Ê‚Ì‘S•”jBvalue>0 ‚È‚ç1‚Â‚É‚Â‚«ƒuƒƒbƒN+value
-    Incinerate,  // èD‚ğ”R‚â‚·ivalue –‡Brandom ‚È‚çŸè‚ÉA‚»‚¤‚Å‚È‚¯‚ê‚Î‘I‚ÔjB”R‚â‚·èD‚©‚çŒø‰Ê‚Å”pŠü
-    DamageByCost, // ”R‚â‚µ‚½ƒJ[ƒh‚ÌƒRƒXƒg~value ‚ğAƒJ[ƒh‚Å‘_‚Á‚½“G‚Öi¶æÑ‚ÌnBburnEffect —pj
-    ByCardType,   // ”R‚â‚µ‚½ƒJ[ƒh‚Ìí—Ş‚Å•ª‚©‚ê‚éiÄ‚«’¼‚µBburnEffect —pBvalueUŒ‚EƒXƒLƒ‹‚Ì”šj
-    Reclaim,      // ”pŠüD‚©‚ç1–‡‘I‚ñ‚ÅèD‚É–ß‚·B‚±‚Ìƒ^[ƒ“ƒRƒXƒg0iŠD‚©‚ç‚ÌÄ¶j
-    Transform,    // ƒ‰ƒ“ƒ_ƒ€‚ÈƒJ[ƒhií—Ş‚à–â‚í‚È‚¢j‚ğèD‚Éi•Ï—eBburnEffect —pBvalue>0 ‚È‚ç‹­‰»Ï‚İj
-    CreateRandom, // ƒ‰ƒ“ƒ_ƒ€‚ÈƒJ[ƒh‚ğ value –‡èD‚Éipoolí—ŞAcostThisTurn‚±‚Ìƒ^[ƒ“‚ÌƒRƒXƒgjB‘M‚«‚ÌnE‘M‚«‚Ìp
+    Damage,      // ãƒ€ãƒ¡ãƒ¼ã‚¸
+    Block,       // ãƒ–ãƒ­ãƒƒã‚¯
+    Draw,        // ãƒ‰ãƒ­ãƒ¼
+    AddEnergy,   // ã‚¨ãƒãƒ«ã‚®ãƒ¼è¿½åŠ 
+    ApplyBuff,   // ãƒãƒ•ä»˜ä¸ï¼ˆãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼‰
+    ApplyDebuff, // ãƒ‡ãƒãƒ•ä»˜ä¸ï¼ˆæ•µï¼‰
+    Heal,        // HPå›å¾©
+    CreateCard,  // ã‚«ãƒ¼ãƒ‰ç”Ÿæˆ
+    Knockback,   // ãƒãƒƒã‚¯ãƒãƒƒã‚¯
+    Pull,        // å¼•ãå¯„ã›
+    Search,      // å±±æœ­æ¤œç´¢
+    Salvage,     // æ¨ã¦æœ­å›å
+    PlaceTrap,   // ç½ ã‚»ãƒƒãƒˆ
+    PlaceTrapArea,//ç½ ã‚’è¤‡æ•°ã‚»ãƒƒãƒˆ
+    Detonate,    // ç½ ã‚’å³èµ·çˆ†
+    RecallTraps, // ç½ ã®å›å
+    DetonateAt,  // æŒ‡å®šã—ãŸç½ ã‚’å³èµ·çˆ†
+    DetonateChain,//é€£é–
+    PlaceDecoy,  // ãƒ‡ã‚³ã‚¤
+    UpgradeHand, // æ‰‹æœ­ã‚’å¼·åŒ–ï¼ˆã“ã®æˆ¦é—˜ä¸­ã®ã¿ï¼‰
+    Discard,     // æ‰‹æœ­ã‹ã‚‰ãƒ©ãƒ³ãƒ€ãƒ ã«æ¨ã¦ã‚‹
+    Catalyst,    // æ¯’ã‚’å€åŒ–
+    DrainPoison, // æ¯’ã‚’å¸å
+    PoisonBurst, // æ¯’ã‚’å³ç™ºå‹•
+    BlockDamage, // ãƒ–ãƒ­ãƒƒã‚¯åˆ†ãƒ€ãƒ¡ãƒ¼ã‚¸
+    Engrave,     // ä¿¡ä»°ã‚’åˆ»ã‚€ï¼ˆå°„ç¨‹0=è‡ªåˆ†ã®ãƒã‚¹ï¼å°„ç¨‹ã‚ã‚Š=é¸ã‚“ã ãƒã‚¹ï¼ã‚µãƒ–=è‡ªåˆ†ã®ãƒã‚¹ï¼å‘½ä¸­æ™‚=æ•µã®ãƒã‚¹ï¼‰
+    EngraveArea, // è‡ªåˆ†ã®å‘¨ã‚Šã®ç¯„å›²ã™ã¹ã¦ã«ä¿¡ä»°ã‚’åˆ»ã‚€
+    Judgement,   // è–åœ°ã«ç«‹ã¤æ•µã™ã¹ã¦ã«ã€ãã®ãƒã‚¹ã®ä¿¡ä»°Ã—value ã®ãƒ€ãƒ¡ãƒ¼ã‚¸
+    Miracle,     // è‡ªåˆ†ã®ãƒã‚¹ã®ä¿¡ä»°ã‚’å…¨ã¦æ‰•ã„ã€ç¯„å›²ã®æ•µã« æ‰•ã£ãŸä¿¡ä»°Ã—value ã®ãƒ€ãƒ¡ãƒ¼ã‚¸
+    Purify,      // è‡ªåˆ†ã®ãƒã‚¹ã®ä¿¡ä»°ã‚’ value æ‰•ã„ã€æ‰‹æœ­ã®å‘ªã„ã‚’å…¨ã¦å»ƒæ£„
+    ClearFloors, // æ•µã®åºŠã‚’æ¶ˆã™ï¼ˆç¯„å›²ãªã—ï¼ç›¤é¢ã®å…¨éƒ¨ï¼‰ã€‚value>0 ãªã‚‰1ã¤ã«ã¤ããƒ–ãƒ­ãƒƒã‚¯+value
+    Incinerate,  // æ‰‹æœ­ã‚’ç‡ƒã‚„ã™ï¼ˆvalue æšã€‚random ãªã‚‰å‹æ‰‹ã«ã€ãã†ã§ãªã‘ã‚Œã°é¸ã¶ï¼‰ã€‚ç‡ƒã‚„ã™ï¼æ‰‹æœ­ã‹ã‚‰åŠ¹æœã§å»ƒæ£„
+    DamageByCost, // ç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆÃ—value ã‚’ã€ã‚«ãƒ¼ãƒ‰ã§ç‹™ã£ãŸæ•µã¸ï¼ˆç”Ÿè´„ã®åˆƒã€‚burnEffect ç”¨ï¼‰
+    ByCardType,   // ç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ã®ç¨®é¡ã§åˆ†ã‹ã‚Œã‚‹ï¼ˆç„¼ãç›´ã—ã€‚burnEffect ç”¨ã€‚valueï¼æ”»æ’ƒãƒ»ã‚¹ã‚­ãƒ«ã®æ•°å­—ï¼‰
+    Reclaim,      // å»ƒæ£„æœ­ã‹ã‚‰1æšé¸ã‚“ã§æ‰‹æœ­ã«æˆ»ã™ã€‚ã“ã®ã‚¿ãƒ¼ãƒ³ã‚³ã‚¹ãƒˆ0ï¼ˆç°ã‹ã‚‰ã®å†ç”Ÿï¼‰
+    Transform,    // ãƒ©ãƒ³ãƒ€ãƒ ãªã‚«ãƒ¼ãƒ‰ï¼ˆç¨®é¡ã‚‚å•ã‚ãªã„ï¼‰ã‚’æ‰‹æœ­ã«ï¼ˆå¤‰å®¹ã€‚burnEffect ç”¨ã€‚value>0 ãªã‚‰å¼·åŒ–æ¸ˆã¿ï¼‰
+    CreateRandom, // ãƒ©ãƒ³ãƒ€ãƒ ãªã‚«ãƒ¼ãƒ‰ã‚’ value æšæ‰‹æœ­ã«ï¼ˆpoolï¼ç¨®é¡ã€costThisTurnï¼ã“ã®ã‚¿ãƒ¼ãƒ³ã®ã‚³ã‚¹ãƒˆï¼‰ã€‚é–ƒãã®åˆƒãƒ»é–ƒãã®è¡“
 };
 
-// ƒJ[ƒhƒŒƒAƒŠƒeƒB
+// ã‚«ãƒ¼ãƒ‰ãƒ¬ã‚¢ãƒªãƒ†ã‚£
 enum class CardRarity
 {
     Common,
@@ -55,75 +55,75 @@ enum class CardRarity
     Rare,
 };
 
-// ƒJ[ƒhŒø‰Ê
+// ã‚«ãƒ¼ãƒ‰åŠ¹æœ
 struct CardEffectData
 {
     CardEffectType type = CardEffectType::None;
     int            value = 0;
-    int            duration = 0;      // ƒoƒtEƒfƒoƒt—p
-    std::string    buffType = "";     // "Poison", "AttackUp"‚È‚Ç
-    std::string    cardId = "";       // CreateCard—p
+    int            duration = 0;      // ãƒãƒ•ãƒ»ãƒ‡ãƒãƒ•ç”¨
+    std::string    buffType = "";     // "Poison", "AttackUp"ãªã©
+    std::string    cardId = "";       // CreateCardç”¨
     std::string trapType = "";  // "Explosion", "Root", "Poison"
-    bool           random = false;    // IncinerateFtrue ‚È‚çƒ‰ƒ“ƒ_ƒ€‚É”R‚â‚·ifalse ‚È‚ç‘I‚Ôj
-    std::string    pool = "";         // CreateRandomFo‚·ƒJ[ƒh‚Ìí—Şi"Attack" ‚È‚ÇB‹ó‚È‚çí—Ş‚ğ–â‚í‚È‚¢j
-    int            costThisTurn = -1; // èD‚É‰Á‚¦‚½ƒJ[ƒh‚ÌA‚±‚Ìƒ^[ƒ“‚¾‚¯‚ÌƒRƒXƒgi-1‚¢‚Â‚à‚ÌƒRƒXƒgj
+    bool           random = false;    // Incinerateï¼štrue ãªã‚‰ãƒ©ãƒ³ãƒ€ãƒ ã«ç‡ƒã‚„ã™ï¼ˆfalse ãªã‚‰é¸ã¶ï¼‰
+    std::string    pool = "";         // CreateRandomï¼šå‡ºã™ã‚«ãƒ¼ãƒ‰ã®ç¨®é¡ï¼ˆ"Attack" ãªã©ã€‚ç©ºãªã‚‰ç¨®é¡ã‚’å•ã‚ãªã„ï¼‰
+    int            costThisTurn = -1; // æ‰‹æœ­ã«åŠ ãˆãŸã‚«ãƒ¼ãƒ‰ã®ã€ã“ã®ã‚¿ãƒ¼ãƒ³ã ã‘ã®ã‚³ã‚¹ãƒˆï¼ˆ-1ï¼ã„ã¤ã‚‚ã®ã‚³ã‚¹ãƒˆï¼‰
     bool           hasEffect = false;
 };
 
 struct CardData
 {
-    std::string  id;                                // ƒJ[ƒh‚ÌID
-    std::wstring name;                              // ƒJ[ƒh‚Ì–¼‘O
-    CardType     type;                              // ƒJ[ƒh‚Ìí—Ş
-    int          cost;                              // ƒJ[ƒh‚ÌƒRƒXƒg
-    int          range;                             // Ë’ö‹——£
-    RangeType    rangeType;                         // Œø‰Ê”ÍˆÍ‚Ìí—Ş
-    std::wstring description;                       // ƒJ[ƒh‚Ìà–¾•¶
-    std::vector<std::string> vfx;                   // g—p‚ÉÄ¶‚·‚éƒGƒtƒFƒNƒg–¼ieffects.jsonj
-    CardRarity rarity = CardRarity::Common;         // ƒŒƒAƒŠƒeƒB
-    std::vector<std::string> tags;                  // ƒJ[ƒh‚Ì²—p‚Ìƒ^ƒO
-    bool generated = false;                         // ¶¬ê—piƒiƒCƒt“™j•ñV/“X/•Ï‰»‚Éo‚³‚È‚¢
+    std::string  id;                                // ã‚«ãƒ¼ãƒ‰ã®ID
+    std::wstring name;                              // ã‚«ãƒ¼ãƒ‰ã®åå‰
+    CardType     type;                              // ã‚«ãƒ¼ãƒ‰ã®ç¨®é¡
+    int          cost;                              // ã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆ
+    int          range;                             // å°„ç¨‹è·é›¢
+    RangeType    rangeType;                         // åŠ¹æœç¯„å›²ã®ç¨®é¡
+    std::wstring description;                       // ã‚«ãƒ¼ãƒ‰ã®èª¬æ˜æ–‡
+    std::vector<std::string> vfx;                   // ä½¿ç”¨æ™‚ã«å†ç”Ÿã™ã‚‹ã‚¨ãƒ•ã‚§ã‚¯ãƒˆåï¼ˆeffects.jsonï¼‰
+    CardRarity rarity = CardRarity::Common;         // ãƒ¬ã‚¢ãƒªãƒ†ã‚£
+    std::vector<std::string> tags;                  // ã‚«ãƒ¼ãƒ‰ã®è»¸ç”¨ã®ã‚¿ã‚°
+    bool generated = false;                         // ç”Ÿæˆå°‚ç”¨ï¼ˆãƒŠã‚¤ãƒ•ç­‰ï¼‰ï¼å ±é…¬/åº—/å¤‰åŒ–ã«å‡ºã•ãªã„
 
-    CardEffectData   mainEffect;   // ƒƒCƒ“Œø‰Êiƒ_ƒ[ƒW—Ê‚âƒuƒƒbƒN—Ê‚È‚Çj
-    CardEffectData   onHitEffect;  // ƒqƒbƒgŒø‰ÊiUŒ‚ƒJ[ƒh‚Ì‚İj
-    CardEffectData onHitEffect2;   // 2‚Â–Ú‚ÌonHiti•¡”ƒfƒoƒtUŒ‚—pj
+    CardEffectData   mainEffect;   // ãƒ¡ã‚¤ãƒ³åŠ¹æœï¼ˆãƒ€ãƒ¡ãƒ¼ã‚¸é‡ã‚„ãƒ–ãƒ­ãƒƒã‚¯é‡ãªã©ï¼‰
+    CardEffectData   onHitEffect;  // ãƒ’ãƒƒãƒˆæ™‚åŠ¹æœï¼ˆæ”»æ’ƒã‚«ãƒ¼ãƒ‰ã®ã¿ï¼‰
+    CardEffectData onHitEffect2;   // 2ã¤ç›®ã®onHitï¼ˆè¤‡æ•°ãƒ‡ãƒãƒ•æ”»æ’ƒç”¨ï¼‰
     CardEffectData onDiscardEffect;
-    CardEffectData onBurnEffect;   // ”R‚â‚³‚ê‚½ièD‚©‚çŒø‰Ê‚Å”pŠü‚³‚ê‚½j‚É”­“®Bg‚Á‚Ä”pŠü‚Å‚Í”­“®‚µ‚È‚¢
-    CardEffectData burnEffect;     // ‚±‚ÌƒJ[ƒh‚Å”R‚â‚µ‚½1–‡‚²‚Æ‚Éo‚·Œø‰Êi”R‚â‚µ‚½ŒãjBˆø‚­EƒuƒƒbƒNEDamageByCostEByCardType ‚È‚Ç
-    CardEffectData   subEffect;    // ƒTƒuŒø‰Êiƒhƒ[/ƒGƒlƒ‹ƒM[/‰ñ•œ/©ŒÈƒoƒtj
-    CardEffectData  subEffect2;    // 2‚Â–Ú‚ÌƒTƒuŒø‰Êi‡¬‚Åí—Ş‚Ìˆá‚¤ƒTƒu‘fŞ‚ğ•t‚¯‚½j
-    CardEffectData allEnemyEffect; // g—p‚É‘S“G‚Ö•t—^iƒoƒt/ƒfƒoƒt‹¤—pj
+    CardEffectData onBurnEffect;   // ç‡ƒã‚„ã•ã‚ŒãŸæ™‚ï¼ˆæ‰‹æœ­ã‹ã‚‰åŠ¹æœã§å»ƒæ£„ã•ã‚ŒãŸæ™‚ï¼‰ã«ç™ºå‹•ã€‚ä½¿ã£ã¦å»ƒæ£„ã§ã¯ç™ºå‹•ã—ãªã„
+    CardEffectData burnEffect;     // ã“ã®ã‚«ãƒ¼ãƒ‰ã§ç‡ƒã‚„ã—ãŸ1æšã”ã¨ã«å‡ºã™åŠ¹æœï¼ˆç‡ƒã‚„ã—ãŸå¾Œï¼‰ã€‚å¼•ããƒ»ãƒ–ãƒ­ãƒƒã‚¯ãƒ»DamageByCostãƒ»ByCardType ãªã©
+    CardEffectData   subEffect;    // ã‚µãƒ–åŠ¹æœï¼ˆãƒ‰ãƒ­ãƒ¼/ã‚¨ãƒãƒ«ã‚®ãƒ¼/å›å¾©/è‡ªå·±ãƒãƒ•ï¼‰
+    CardEffectData  subEffect2;    // 2ã¤ç›®ã®ã‚µãƒ–åŠ¹æœï¼ˆåˆæˆã§ç¨®é¡ã®é•ã†ã‚µãƒ–ç´ æã‚’ä»˜ã‘ãŸæ™‚ï¼‰
+    CardEffectData allEnemyEffect; // ä½¿ç”¨æ™‚ã«å…¨æ•µã¸ä»˜ä¸ï¼ˆãƒãƒ•/ãƒ‡ãƒãƒ•å…±ç”¨ï¼‰
 
-    bool starter = false;   // ‰ŠúƒfƒbƒL—piˆÚ“®ˆÈŠO‚Í•ñV/“X/•Ï‰»‚Éo‚³‚È‚¢j
+    bool starter = false;   // åˆæœŸãƒ‡ãƒƒã‚­ç”¨ï¼ˆç§»å‹•ä»¥å¤–ã¯å ±é…¬/åº—/å¤‰åŒ–ã«å‡ºã•ãªã„ï¼‰
 
-    bool exhaust = false;   // ”pŠüƒJ[ƒhƒtƒ‰ƒO
-    bool pierce = false;    // ŠÑ’Êƒtƒ‰ƒO
-    bool dash = false;      // moveƒJ[ƒhˆÈŠO‚ÉˆÚ“®Œø‰Ê‚ª‚ ‚é‚©ƒtƒ‰ƒO
-    bool drawBeforeDiscard = false;   // Ì‚Ä‚é‘O‚É1ƒhƒ[‚·‚éiUŒ‚{Ì‚ÄŒn‚Ì‹~Ïj
-    int selfDamage = 0;     // ©ƒ_ƒ[ƒW
-    int preBlock = 0;       // Œø‰Ê‚Ì‘O‚É“¾‚éƒuƒƒbƒNi‚‘Å‚¿Fæ‚ÉƒuƒƒbƒN‚ğ“¾‚Ä‚©‚çAƒuƒƒbƒN•ª‚Å‰£‚éj
-    int missingHpPct = 0;   // ¸‚Á‚½HP‚Ì‰½%‚ğƒ_ƒ[ƒW‚É‘«‚·‚©iŒŒnj
-    int perExhaust = 0;     // ”pŠüD1–‡‚É‚Â‚«ƒ_ƒ[ƒW+iŠDàŒ‚j
-    std::string requireTag; // ‚±‚Ìƒ^ƒO‚ÌƒJ[ƒh‚ªƒfƒbƒL‚É requireCount –‡ˆÈã‚È‚¢‚Æ•ñVEƒVƒ‡ƒbƒv‚Éo‚È‚¢i‹zŒŒa©²‚¾‚¯j
+    bool exhaust = false;   // å»ƒæ£„ã‚«ãƒ¼ãƒ‰ãƒ•ãƒ©ã‚°
+    bool pierce = false;    // è²«é€šãƒ•ãƒ©ã‚°
+    bool dash = false;      // moveã‚«ãƒ¼ãƒ‰ä»¥å¤–ã«ç§»å‹•åŠ¹æœãŒã‚ã‚‹ã‹ãƒ•ãƒ©ã‚°
+    bool drawBeforeDiscard = false;   // æ¨ã¦ã‚‹å‰ã«1ãƒ‰ãƒ­ãƒ¼ã™ã‚‹ï¼ˆæ”»æ’ƒï¼‹æ¨ã¦ç³»ã®æ•‘æ¸ˆï¼‰
+    int selfDamage = 0;     // è‡ªå‚·ãƒ€ãƒ¡ãƒ¼ã‚¸
+    int preBlock = 0;       // åŠ¹æœã®å‰ã«å¾—ã‚‹ãƒ–ãƒ­ãƒƒã‚¯ï¼ˆç›¾æ‰“ã¡ï¼šå…ˆã«ãƒ–ãƒ­ãƒƒã‚¯ã‚’å¾—ã¦ã‹ã‚‰ã€ãƒ–ãƒ­ãƒƒã‚¯åˆ†ã§æ®´ã‚‹ï¼‰
+    int missingHpPct = 0;   // å¤±ã£ãŸHPã®ä½•%ã‚’ãƒ€ãƒ¡ãƒ¼ã‚¸ã«è¶³ã™ã‹ï¼ˆè¡€åˆƒï¼‰
+    int perExhaust = 0;     // å»ƒæ£„æœ­1æšã«ã¤ããƒ€ãƒ¡ãƒ¼ã‚¸+ï¼ˆç°ç‡¼æ’ƒï¼‰
+    std::string requireTag; // ã“ã®ã‚¿ã‚°ã®ã‚«ãƒ¼ãƒ‰ãŒãƒ‡ãƒƒã‚­ã« requireCount æšä»¥ä¸Šãªã„ã¨å ±é…¬ãƒ»ã‚·ãƒ§ãƒƒãƒ—ã«å‡ºãªã„ï¼ˆå¸è¡€æ–¬ï¼è‡ªå‚·è»¸ã ã‘ï¼‰
     int requireCount = 1;
-    int hits = 1;         // UŒ‚‰ñ”iƒ}ƒ‹ƒ`ƒqƒbƒgj
-    bool unplayable = false;   // g—p•s‰Âi–WŠQ/ô‚¢j
-    bool ethereal = false;     // ƒ^[ƒ“I—¹AèD‚É‚ ‚é‚Æ”pŠüiÁ–Åj
-    bool retain = false;       // ƒ^[ƒ“I—¹‚ÉÌ‚Ä‚¸èD‚É•Û
-    int  endTurnDamage = 0;    // ƒ^[ƒ“I—¹AèD‚É‚ ‚é‚Æó‚¯‚éƒ_ƒ[ƒW
-    std::string endTurnAddCard;   // ƒ^[ƒ“I—¹AèD‚É‚ ‚é‚ÆÌ‚ÄD‚É‰Á‚¦‚éƒJ[ƒhiô‚¢E‘Bj
-    bool hideIntent = false;      // èD‚É‚ ‚éŠÔA“G‚Ìs“®—\‚ğ‰B‚·iô‚¢E–Ú‰B‚µj
-    bool permanent = false;       // íœE•Ï‰»‚Å‚«‚È‚¢i‹­‚¢ô‚¢jB”»’è‚Í CardDataBase::CanRemove
+    int hits = 1;         // æ”»æ’ƒå›æ•°ï¼ˆãƒãƒ«ãƒãƒ’ãƒƒãƒˆï¼‰
+    bool unplayable = false;   // ä½¿ç”¨ä¸å¯ï¼ˆå¦¨å®³/å‘ªã„ï¼‰
+    bool ethereal = false;     // ã‚¿ãƒ¼ãƒ³çµ‚äº†æ™‚ã€æ‰‹æœ­ã«ã‚ã‚‹ã¨å»ƒæ£„ï¼ˆæ¶ˆæ»…ï¼‰
+    bool retain = false;       // ã‚¿ãƒ¼ãƒ³çµ‚äº†æ™‚ã«æ¨ã¦ãšæ‰‹æœ­ã«ä¿æŒ
+    int  endTurnDamage = 0;    // ã‚¿ãƒ¼ãƒ³çµ‚äº†æ™‚ã€æ‰‹æœ­ã«ã‚ã‚‹ã¨å—ã‘ã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸
+    std::string endTurnAddCard;   // ã‚¿ãƒ¼ãƒ³çµ‚äº†æ™‚ã€æ‰‹æœ­ã«ã‚ã‚‹ã¨æ¨ã¦æœ­ã«åŠ ãˆã‚‹ã‚«ãƒ¼ãƒ‰ï¼ˆå‘ªã„ãƒ»å¢—æ®–ï¼‰
+    bool hideIntent = false;      // æ‰‹æœ­ã«ã‚ã‚‹é–“ã€æ•µã®è¡Œå‹•äºˆå‘Šã‚’éš ã™ï¼ˆå‘ªã„ãƒ»ç›®éš ã—ï¼‰
+    bool permanent = false;       // å‰Šé™¤ãƒ»å¤‰åŒ–ã§ããªã„ï¼ˆå¼·ã„å‘ªã„ï¼‰ã€‚åˆ¤å®šã¯ CardDataBase::CanRemove
 
     bool scaleByTrapCount = false;
-    bool scaleByFaith = false;    // ‘«Œ³‚ÌM‹Â1‚É‚Â‚«ƒ_ƒ[ƒW+1
-    int  movedBonus = 0;          // ‚±‚Ìƒ^[ƒ“‚ÌˆÚ“®1ƒ}ƒX‚É‚Â‚«ƒ_ƒ[ƒW+N
-    int  sanctuaryHits = 0;       // ¹ˆæ‚É—§‚Á‚Ä‚¢‚é‚É‘‚¦‚éUŒ‚‰ñ”
+    bool scaleByFaith = false;    // è¶³å…ƒã®ä¿¡ä»°1ã«ã¤ããƒ€ãƒ¡ãƒ¼ã‚¸+1
+    int  movedBonus = 0;          // ã“ã®ã‚¿ãƒ¼ãƒ³ã®ç§»å‹•1ãƒã‚¹ã«ã¤ããƒ€ãƒ¡ãƒ¼ã‚¸+N
+    int  sanctuaryHits = 0;       // è–åŸŸã«ç«‹ã£ã¦ã„ã‚‹æ™‚ã«å¢—ãˆã‚‹æ”»æ’ƒå›æ•°
 
-    float vfxColor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };   // vfx‚ÌF(tint)BŠù’è‚Í”’=–³’…F
+    float vfxColor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };   // vfxã®è‰²(tint)ã€‚æ—¢å®šã¯ç™½=ç„¡ç€è‰²
 };
 
-// ƒ}ƒX‚ğ‘I‚ñ‚Åg‚¤ƒXƒLƒ‹‚©iã©E“”‰ÎE‹N”š‚È‚Çj
+// ãƒã‚¹ã‚’é¸ã‚“ã§ä½¿ã†ã‚¹ã‚­ãƒ«ã‹ï¼ˆç½ ãƒ»ç¯ç«ãƒ»èµ·çˆ†ãªã©ï¼‰
 inline bool PicksCell(const CardData& d)
 {
     auto t = d.mainEffect.type;
@@ -131,13 +131,13 @@ inline bool PicksCell(const CardData& d)
         || t == CardEffectType::DetonateChain || t == CardEffectType::PlaceDecoy
         || (t == CardEffectType::Engrave && d.range > 0);
 }
-// ‘I‚ñ‚¾‚ÉƒJƒƒ‰‚ğ^ã‚ÖŒX‚¯‚éƒJ[ƒhFƒ}ƒX‚ğ‘_‚¤‚à‚Ì{”Õ–Ê‚Ìã©‚ğ‘S•”Œ©‚½‚¢‚à‚ÌiˆêÄ‹N”šj
+// é¸ã‚“ã æ™‚ã«ã‚«ãƒ¡ãƒ©ã‚’çœŸä¸Šã¸å‚¾ã‘ã‚‹ã‚«ãƒ¼ãƒ‰ï¼šãƒã‚¹ã‚’ç‹™ã†ã‚‚ã®ï¼‹ç›¤é¢ã®ç½ ã‚’å…¨éƒ¨è¦‹ãŸã„ã‚‚ã®ï¼ˆä¸€æ–‰èµ·çˆ†ï¼‰
 inline bool WantsTopView(const CardData& d)
 {
     return d.type == CardType::Attack || d.type == CardType::Move || PicksCell(d)
         || d.mainEffect.type == CardEffectType::Detonate;
 }
-// ©•ª‚Ìƒ}ƒX‚à”ÍˆÍ‚ÉŠÜ‚ŞƒJ[ƒh‚©i‘«Œ³‚É’u‚­E‚ŞE‹N”š‚·‚éj
+// è‡ªåˆ†ã®ãƒã‚¹ã‚‚ç¯„å›²ã«å«ã‚€ã‚«ãƒ¼ãƒ‰ã‹ï¼ˆè¶³å…ƒã«ç½®ããƒ»åˆ»ã‚€ãƒ»èµ·çˆ†ã™ã‚‹ï¼‰
 inline bool CanPickOwnCell(const CardData& d)
 {
     auto t = d.mainEffect.type;

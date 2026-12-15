@@ -1,4 +1,4 @@
-#include "TextureManager.h"
+ï»¿#include "TextureManager.h"
 #include "TextureLoader.h"
 #include "ImageFile.h"
 #include <fstream>
@@ -10,24 +10,24 @@ std::unordered_map<std::string, Gfx::TexturePtr> TextureManager::m_textures;
 
 bool TextureManager::Init(const Gpu&)
 {
-    return true;   // ‰æ‘œ‚Í Gfx ‚ªì‚éi‚±‚±‚ÅŠo‚¦‚Ä‚¨‚­•¨‚Í–³‚¢j
+    return true;   // ç”»åƒã¯ Gfx ãŒä½œã‚‹ï¼ˆã“ã“ã§è¦šãˆã¦ãŠãç‰©ã¯ç„¡ã„ï¼‰
 }
 
 void TextureManager::Shutdown()
 {
-    m_textures.clear();   // ‚¿åiTexturePtrj‚ªÁ‚¦‚é‚ÆAGPU ‚©‚ç‚àÁ‚¦‚é
+    m_textures.clear();   // æŒã¡ä¸»ï¼ˆTexturePtrï¼‰ãŒæ¶ˆãˆã‚‹ã¨ã€GPU ã‹ã‚‰ã‚‚æ¶ˆãˆã‚‹
 }
 
 bool TextureManager::Load(const std::string& name, const wchar_t* filepath)
 {
-    // ‚·‚Å‚É“Ç‚İ‚İÏ‚İ‚È‚çƒXƒLƒbƒv
+    // ã™ã§ã«èª­ã¿è¾¼ã¿æ¸ˆã¿ãªã‚‰ã‚¹ã‚­ãƒƒãƒ—
     if (m_textures.count(name) > 0)
         return true;
 
     Gfx::TexturePtr texture = TextureLoader::LoadFromFile(filepath);
     if (!texture)
     {
-        DebugLog(("TextureManager: “Ç‚İ‚İ¸”s " + name + "\n").c_str());
+        DebugLog(("TextureManager: èª­ã¿è¾¼ã¿å¤±æ•— " + name + "\n").c_str());
         return false;
     }
 
@@ -40,7 +40,7 @@ TextureRef TextureManager::Get(const std::string& name)
     auto it = m_textures.find(name);
     if (it == m_textures.end())
     {
-        //DebugLog(("TextureManager: Œ©‚Â‚©‚è‚Ü‚¹‚ñ " + name + "\n").c_str());
+        //DebugLog(("TextureManager: è¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ " + name + "\n").c_str());
         return nullptr;
     }
     return it->second.get();
@@ -55,8 +55,8 @@ bool TextureManager::Size(TextureRef tex, float& w, float& h)
     w = (float)iw; h = (float)ih;
     return true;
 }
-// ‰æ‘œ‚Ìˆê——‚ğ‚Ü‚Æ‚ß‚Ä“Ç‚ŞB{ "groups": [ { "name": ..., "textures": [ { "key": ..., "path": ... } ] } ] }
-// iƒpƒX‚Í ASCII ‚¾‚¯B“Ç‚İ‚İÏ‚İ‚Ì key ‚Í Load ‚ª”ò‚Î‚·j
+// ç”»åƒã®ä¸€è¦§ã‚’ã¾ã¨ã‚ã¦èª­ã‚€ã€‚{ "groups": [ { "name": ..., "textures": [ { "key": ..., "path": ... } ] } ] }
+// ï¼ˆãƒ‘ã‚¹ã¯ ASCII ã ã‘ã€‚èª­ã¿è¾¼ã¿æ¸ˆã¿ã® key ã¯ Load ãŒé£›ã°ã™ï¼‰
 int TextureManager::LoadList(const std::string& jsonPath)
 {
     std::ifstream f(jsonPath);
@@ -75,16 +75,16 @@ int TextureManager::LoadList(const std::string& jsonPath)
     return LoadMany(files);
 }
 
-// ‰æ‘œ‚ğ“Ç‚Şiƒtƒ@ƒCƒ‹¨‰æ‘fj‚Ì‚Í•¡”‚ÌƒRƒA‚Å“¯‚ÉAGPU ‚É’u‚­‚Ì‚Í‚±‚±iŒÄ‚ñ‚¾ƒXƒŒƒbƒhj‚Å1–‡‚¸‚Â
-//   GPU ‚É’u‚­Š‚Í1‚Â‚ÌƒXƒŒƒbƒh‚ÉŒˆ‚ß‚Ä‚¨‚­iƒuƒ‰ƒEƒUEƒXƒ}ƒz‚Ì GL ‚ÍA•Ê‚ÌƒXƒŒƒbƒh‚©‚çG‚ê‚È‚¢j
+// ç”»åƒã‚’èª­ã‚€ï¼ˆãƒ•ã‚¡ã‚¤ãƒ«â†’ç”»ç´ ï¼‰ã®ã¯è¤‡æ•°ã®ã‚³ã‚¢ã§åŒæ™‚ã«ã€GPU ã«ç½®ãã®ã¯ã“ã“ï¼ˆå‘¼ã‚“ã ã‚¹ãƒ¬ãƒƒãƒ‰ï¼‰ã§1æšãšã¤
+//   GPU ã«ç½®ãæ‰€ã¯1ã¤ã®ã‚¹ãƒ¬ãƒƒãƒ‰ã«æ±ºã‚ã¦ãŠãï¼ˆãƒ–ãƒ©ã‚¦ã‚¶ãƒ»ã‚¹ãƒãƒ›ã® GL ã¯ã€åˆ¥ã®ã‚¹ãƒ¬ãƒƒãƒ‰ã‹ã‚‰è§¦ã‚Œãªã„ï¼‰
 int TextureManager::LoadMany(const std::vector<TextureFile>& files)
 {
     int n = 0;
-    std::vector<const TextureFile*> todo;   // ‚Ü‚¾“Ç‚ñ‚Å‚¢‚È‚¢ keyi“¯‚¶ key ‚ÍÅ‰‚Ì1‚Â‚¾‚¯j
+    std::vector<const TextureFile*> todo;   // ã¾ã èª­ã‚“ã§ã„ãªã„ keyï¼ˆåŒã˜ key ã¯æœ€åˆã®1ã¤ã ã‘ï¼‰
     std::unordered_set<std::string> seen;
     for (auto& f : files)
     {
-        if (m_textures.count(f.key) > 0) { n++; continue; }   // “Ç‚İ‚İÏ‚İiLoad ‚Æ“¯‚¶‚­A“Ç‚ß‚½”‚É“ü‚ê‚éj
+        if (m_textures.count(f.key) > 0) { n++; continue; }   // èª­ã¿è¾¼ã¿æ¸ˆã¿ï¼ˆLoad ã¨åŒã˜ãã€èª­ã‚ãŸæ•°ã«å…¥ã‚Œã‚‹ï¼‰
         if (seen.insert(f.key).second) todo.push_back(&f);
     }
     std::vector<std::filesystem::path> paths;
@@ -94,7 +94,7 @@ int TextureManager::LoadMany(const std::vector<TextureFile>& files)
         const std::string& key = todo[i]->key;
         Gfx::TexturePtr texture = ok ? TextureLoader::CreateFromImage(img) : nullptr;
         if (texture) { m_textures[key] = std::move(texture); n++; }
-        else DebugLog(("TextureManager: “Ç‚İ‚İ¸”s " + key + "\n").c_str());
+        else DebugLog(("TextureManager: èª­ã¿è¾¼ã¿å¤±æ•— " + key + "\n").c_str());
     });
     return n;
 }

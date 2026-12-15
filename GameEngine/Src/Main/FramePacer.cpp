@@ -9,6 +9,9 @@ namespace
 
 void FramePacer::Wait(int fps)
 {
+#ifdef __EMSCRIPTEN__
+    (void)fps; return;   // ブラウザでは待たない（コマの間隔は、ブラウザが画面を描きかえる時に合わせて呼んでくれる）
+#endif
     if (fps <= 0) { s_fps = 0; return; }
     const Uint64 now = SDL_GetTicksNS();
     if (fps != s_fps) { s_fps = fps; s_next = now; }              // 始めた時・切り替えた時は今から数える

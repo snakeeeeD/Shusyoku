@@ -1,15 +1,15 @@
-#include "GroundRing.h"
+ï»¿#include "GroundRing.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "ring"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "ring"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> GroundRingDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<GroundRingDef>();
     d->texture = j.value("texture", d->texture);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->sizeStart = j.value("sizeStart", d->sizeStart);
     d->sizeEnd = j.value("sizeEnd", d->sizeEnd);
     d->ease = j.value("ease", d->ease);
@@ -31,29 +31,29 @@ std::unique_ptr<EffectPart> GroundRingDef::Spawn(const SpawnAt& at) const
     return std::make_unique<GroundRing>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 GroundRing::GroundRing(const GroundRingDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
-    m_x = at.x; m_z = at.z;   // ‚‚³‚Íg‚í‚¸Ao‚µ‚½Š‚Ì^‰º‚Ì’n–Ê‚É’u‚­
+    m_x = at.x; m_z = at.z;   // é«˜ã•ã¯ä½¿ã‚ãšã€å‡ºã—ãŸæ‰€ã®çœŸä¸‹ã®åœ°é¢ã«ç½®ã
     m_color = XMFLOAT4(def.color.x * at.tint.x, def.color.y * at.tint.y, def.color.z * at.tint.z, def.color.w * at.tint.w);
     m_scale = at.scale;
     m_rot = at.rot;
     m_elapsed = -def.delay;
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void GroundRing::Draw(Renderer3D* r, EffectLayer layer)
 {
-    if (layer != EffectLayer::Ground) return;   // ’n–Ê‚ÉQ‚Ä‚¢‚é‚Ì‚ÅAƒLƒƒƒ‰‚æ‚èæ‚É•`‚­
-    if (m_elapsed < 0.0f) return;   // ’x‰„’†‚Í‚Ü‚¾o‚³‚È‚¢
-    float t = (std::min)(m_elapsed / m_def.life, 1.0f);   // õ–½‚Ìi‚İ‹ï‡i0¨1j
-    float grow = 1.0f - powf(1.0f - t, m_def.ease);       // Å‰‚Éˆê‹C‚ÉL‚ª‚Á‚ÄA‚¾‚ñ‚¾‚ñ‚ä‚Á‚­‚èiƒC[ƒYƒAƒEƒgj
+    if (layer != EffectLayer::Ground) return;   // åœ°é¢ã«å¯ã¦ã„ã‚‹ã®ã§ã€ã‚­ãƒ£ãƒ©ã‚ˆã‚Šå…ˆã«æã
+    if (m_elapsed < 0.0f) return;   // é…å»¶ä¸­ã¯ã¾ã å‡ºã•ãªã„
+    float t = (std::min)(m_elapsed / m_def.life, 1.0f);   // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
+    float grow = 1.0f - powf(1.0f - t, m_def.ease);       // æœ€åˆã«ä¸€æ°—ã«åºƒãŒã£ã¦ã€ã ã‚“ã ã‚“ã‚†ã£ãã‚Šï¼ˆã‚¤ãƒ¼ã‚ºã‚¢ã‚¦ãƒˆï¼‰
     float size = (m_def.sizeStart + (m_def.sizeEnd - m_def.sizeStart) * grow) * m_scale;
     XMFLOAT4 c = m_color;
-    if (t > m_def.fadeFrom)                                // fadeFrom ‚©‚ç”–‚­‚È‚Á‚ÄÁ‚¦‚éi0‚È‚çÅ‰‚©‚ç¡‚Ü‚Å’Ê‚èj
+    if (t > m_def.fadeFrom)                                // fadeFrom ã‹ã‚‰è–„ããªã£ã¦æ¶ˆãˆã‚‹ï¼ˆ0ãªã‚‰æœ€åˆã‹ã‚‰ï¼ä»Šã¾ã§é€šã‚Šï¼‰
         c.w *= 1.0f - (t - m_def.fadeFrom) / (std::max)(1.0f - m_def.fadeFrom, 0.01f);
-    float rot = m_rot + XMConvertToRadians(m_def.spin) * m_elapsed;   // ‰ñ‚é—Öi‚È‚¬•¥‚¢‚ÌŒÊj
+    float rot = m_rot + XMConvertToRadians(m_def.spin) * m_elapsed;   // å›ã‚‹è¼ªï¼ˆãªãæ‰•ã„ã®å¼§ï¼‰
     if (m_def.additive) r->SetAdditive(true);
     r->DrawTileEx(m_tex, m_x, m_z, size, size, rot, c, m_def.y);
     if (m_def.additive) r->SetAdditive(false);

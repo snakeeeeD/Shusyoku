@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "FieldNodeType.h"
 #include <vector>
 #include <string>
@@ -8,7 +8,7 @@ struct FieldNode
     FieldNodeType type;
     int col;
     int row;
-    bool visited; // ˆê“x‚Å‚à–K‚ê‚½‚©
+    bool visited; // ä¸€åº¦ã§ã‚‚è¨ªã‚ŒãŸã‹
     std::vector<int> nextNodeIndices;
-    std::string enemyId; // ƒoƒgƒ‹ƒ}ƒX—p
+    std::string enemyId; // ãƒãƒˆãƒ«ãƒã‚¹ç”¨
 };

@@ -105,7 +105,7 @@ void PerfStats::Draw(SpriteRenderer* sprite, TextRenderer* text)
     for (float v : r.phase) other -= v;
 
     wchar_t buf[512];
-    swprintf_s(buf,
+    std::swprintf(buf, std::size(buf),
         L"FPS %.1f\n"
         L"1コマ %.1fms（最大 %.1f）\n"
         L"  更新    %.2f\n"

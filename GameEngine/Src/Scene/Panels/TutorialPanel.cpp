@@ -82,7 +82,7 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 
 	ui.text->Begin();
 	ui.text->DrawTextBox(pg.text.c_str(), bx + 25.0f, by + 25.0f, tw, 22.0f, Rgba(1, 1, 1));
-	wchar_t pgn[32]; swprintf_s(pgn, L"%d / %d", m_page + 1, (int)m_pages.size());
+	wchar_t pgn[32]; std::swprintf(pgn, std::size(pgn), L"%d / %d", m_page + 1, (int)m_pages.size());
 	ui.text->DrawString(pgn, bx + bw - 80.0f, by + 10.0f, 16.0f, Rgba(0.7f, 0.7f, 0.7f));
 	bool last = (m_page == (int)m_pages.size() - 1);
 	ui.text->DrawString(last ? L"クリックで閉じる" : L"クリックで次へ",

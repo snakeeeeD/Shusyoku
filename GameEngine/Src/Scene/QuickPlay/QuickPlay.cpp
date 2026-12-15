@@ -1,4 +1,4 @@
-#include "QuickPlay.h"
+ï»¿#include "QuickPlay.h"
 #include "PlayerDataManager.h"
 #include "EncounterDataBase.h"
 #include "RunSetup.h"
@@ -33,11 +33,11 @@ void QuickPlay::Enter()
 {
     if (s_entered) return;
     s_entered = true;
-    s_before = PlayerDataManager::GetData();   // I‚í‚Á‚½‚çŒ³‚É–ß‚·i–{•Ò‚Ìó‘Ô‚ğ‰˜‚³‚È‚¢j
-    PlayerDataManager::SetSaveEnabled(false);  // –{•Ò‚ÌƒZ[ƒu‚ÉG‚ç‚È‚¢
+    s_before = PlayerDataManager::GetData();   // çµ‚ã‚ã£ãŸã‚‰å…ƒã«æˆ»ã™ï¼ˆæœ¬ç·¨ã®çŠ¶æ…‹ã‚’æ±šã•ãªã„ï¼‰
+    PlayerDataManager::SetSaveEnabled(false);  // æœ¬ç·¨ã®ã‚»ãƒ¼ãƒ–ã«è§¦ã‚‰ãªã„
     PlayerDataManager::StartNewGame();
-    PlayerDataManager::GetData().tutorialCraft = true;   // ƒNƒ‰ƒtƒg‚ª–³‚¢‚Ì‚ÅA‰Ÿ—˜‚ÌƒRƒAŠm’èƒhƒƒbƒv‚Æà–¾‚ğo‚³‚È‚¢
-    PlayerDataManager::GetData().startBlessing = false;  // ƒfƒbƒL‚ÆƒŒƒŠƒbƒN‚Í‘I‚ñ‚¾•¨‚ÅŒˆ‚Ü‚é‚Ì‚ÅA—·—§‚¿‚Ì4‘ğ‚Ío‚³‚È‚¢
+    PlayerDataManager::GetData().tutorialCraft = true;   // ã‚¯ãƒ©ãƒ•ãƒˆãŒç„¡ã„ã®ã§ã€åˆå‹åˆ©ã®ã‚³ã‚¢ç¢ºå®šãƒ‰ãƒ­ãƒƒãƒ—ã¨èª¬æ˜ã‚’å‡ºã•ãªã„
+    PlayerDataManager::GetData().startBlessing = false;  // ãƒ‡ãƒƒã‚­ã¨ãƒ¬ãƒªãƒƒã‚¯ã¯é¸ã‚“ã ç‰©ã§æ±ºã¾ã‚‹ã®ã§ã€æ—…ç«‹ã¡ã®4æŠã¯å‡ºã•ãªã„
     s_base = PlayerDataManager::GetData();
 }
 
@@ -45,16 +45,16 @@ void QuickPlay::BuildDeck(int i)
 {
     if (!s_entered || i < 0 || i >= (int)s_decks.size()) return;
     auto& pd = PlayerDataManager::GetData();
-    pd = s_base;                         // ‘I‚Ñ’¼‚µ‚Ä‚à‘O‚ÌƒfƒbƒLEƒŒƒŠƒbƒN‚ªc‚ç‚È‚¢
+    pd = s_base;                         // é¸ã³ç›´ã—ã¦ã‚‚å‰ã®ãƒ‡ãƒƒã‚­ãƒ»ãƒ¬ãƒªãƒƒã‚¯ãŒæ®‹ã‚‰ãªã„
     const QuickDeck& d = s_decks[i];
     if (!d.cards.empty())
-        pd.deck = d.cards;               // ŒÅ’èƒfƒbƒLiJSON‚Ì•À‚Ñj
+        pd.deck = d.cards;               // å›ºå®šãƒ‡ãƒƒã‚­ï¼ˆJSONã®ä¸¦ã³ï¼‰
     else
     {
-        RunSetup::BuildArchetypeDeck(d.tag, d.archN, d.suppN, d.randN);   // w’è‚ª–³‚¯‚ê‚Îƒ^ƒO‚©‚ç©“®‚Å‘g‚Ş
-        pd.deck.push_back("SKL_defend");   // ‰íƒ`ƒ…[ƒgƒŠƒAƒ‹‚ÌuˆÚ“®EƒAƒ^ƒbƒNEƒuƒƒbƒNv‚ğ‘µ‚¦‚é
+        RunSetup::BuildArchetypeDeck(d.tag, d.archN, d.suppN, d.randN);   // æŒ‡å®šãŒç„¡ã‘ã‚Œã°ã‚¿ã‚°ã‹ã‚‰è‡ªå‹•ã§çµ„ã‚€
+        pd.deck.push_back("SKL_defend");   // åˆæˆ¦ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ã®ã€Œç§»å‹•ãƒ»ã‚¢ã‚¿ãƒƒã‚¯ãƒ»ãƒ–ãƒ­ãƒƒã‚¯ã€ã‚’æƒãˆã‚‹
     }
-    for (auto& id : d.relics) PlayerDataManager::AddRelic(id);   // ƒfƒbƒL‚É‡‚Á‚½Œˆ‚Ü‚Á‚½ƒŒƒŠƒbƒN
+    for (auto& id : d.relics) PlayerDataManager::AddRelic(id);   // ãƒ‡ãƒƒã‚­ã«åˆã£ãŸæ±ºã¾ã£ãŸãƒ¬ãƒªãƒƒã‚¯
 }
 
 void QuickPlay::Begin()
@@ -83,7 +83,7 @@ void QuickPlay::TakeRest()
     s_stage++;
     auto& pd = PlayerDataManager::GetData();
     pd.openNode = "rest";
-    pd.rewards.clear();   // æ‚ç‚È‚©‚Á‚½•ñV‚Í’u‚¢‚Ä‚¢‚­iƒ}ƒbƒv‚Åi‚Ş‚Æ“¯‚¶j
+    pd.rewards.clear();   // å–ã‚‰ãªã‹ã£ãŸå ±é…¬ã¯ç½®ã„ã¦ã„ãï¼ˆãƒãƒƒãƒ—ã§é€²ã‚€æ™‚ã¨åŒã˜ï¼‰
 }
 
 void QuickPlay::TakeBattle(std::string& encounter, EncCategory& cat)
@@ -91,5 +91,5 @@ void QuickPlay::TakeBattle(std::string& encounter, EncCategory& cat)
     if (s_stage >= (int)s_battles.size()) return;
     encounter = s_battles[s_stage++];
     const EncounterData* e = EncounterDataBase::GetById(encounter);
-    cat = e ? e->category : EncCategory::Normal;   // ’Êí/ƒGƒŠ[ƒg/ƒ{ƒX‚ÍƒGƒ“ƒJƒEƒ“ƒg‘¤‚Ìƒf[ƒ^‚ğg‚¤
+    cat = e ? e->category : EncCategory::Normal;   // é€šå¸¸/ã‚¨ãƒªãƒ¼ãƒˆ/ãƒœã‚¹ã¯ã‚¨ãƒ³ã‚«ã‚¦ãƒ³ãƒˆå´ã®ãƒ‡ãƒ¼ã‚¿ã‚’ä½¿ã†
 }

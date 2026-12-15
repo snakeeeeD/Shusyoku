@@ -1,39 +1,39 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 struct FxMaterial;
 
-// ‰æ–Ê‚¢‚Á‚Ï‚¢‚Éo‚·‰‰o‚Ìí—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "parts" ‚Ì "type": "screen"jB
-// ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[iŒ`EƒmƒCƒYEF‚Ì‘Ñ‚Ì3–‡j‚ÅA‰æ–Ê‘S‘Ì‚É1–‡‚Ì”Â‚ğ•`‚­Bo‚·êŠiPlay ‚Ì x, y, zj‚Íg‚í‚È‚¢
+// ç”»é¢ã„ã£ã±ã„ã«å‡ºã™æ¼”å‡ºã®ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "parts" ã® "type": "screen"ï¼‰ã€‚
+// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ï¼ˆå½¢ãƒ»ãƒã‚¤ã‚ºãƒ»è‰²ã®å¸¯ã®3æšï¼‰ã§ã€ç”»é¢å…¨ä½“ã«1æšã®æ¿ã‚’æãã€‚å‡ºã™å ´æ‰€ï¼ˆPlay ã® x, y, zï¼‰ã¯ä½¿ã‚ãªã„
 struct ScreenOverlayDef : EffectPartDef
 {
-    std::string material;              // g‚¤Ş¿ieffects.json ‚Ì "materials" ‚ÌƒL[j
-    float life = 1.8f;                 // o‚Ä‚©‚çÁ‚¦‚é‚Ü‚Å‚Ì•b”
-    float fadeIn = 0.12f;              // o‚¾‚µ‚É‚Ó‚í‚Á‚Æ”Z‚­‚È‚é•b”
-    XMFLOAT4 color = { 1, 1, 1, 1 };   // ‘S‘Ì‚ÉŠ|‚¯‚éFiw‘S‘Ì‚Ì”Z‚³j
+    std::string material;              // ä½¿ã†æè³ªï¼ˆeffects.json ã® "materials" ã®ã‚­ãƒ¼ï¼‰
+    float life = 1.8f;                 // å‡ºã¦ã‹ã‚‰æ¶ˆãˆã‚‹ã¾ã§ã®ç§’æ•°
+    float fadeIn = 0.12f;              // å‡ºã ã—ã«ãµã‚ã£ã¨æ¿ƒããªã‚‹ç§’æ•°
+    XMFLOAT4 color = { 1, 1, 1, 1 };   // å…¨ä½“ã«æ›ã‘ã‚‹è‰²ï¼ˆwï¼å…¨ä½“ã®æ¿ƒã•ï¼‰
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚é‰æ–Ê‚Ì‰‰o1‚Â
+// å‡ºã¦ã„ã‚‹ç”»é¢ã®æ¼”å‡º1ã¤
 class ScreenOverlay : public EffectPart
 {
 public:
     ScreenOverlay(const ScreenOverlayDef& def, const SpawnAt& at);
     void Update(float dt) override { m_elapsed += dt; }
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ‰æ–Ê‚Ì‡”Ô‚Å‚¾‚¯•`‚­i3D‚ÌãEUI‚Ì‰ºj
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // ç”»é¢ã®é †ç•ªã§ã ã‘æãï¼ˆ3Dã®ä¸Šãƒ»UIã®ä¸‹ï¼‰
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    const ScreenOverlayDef& m_def;       // õ–½‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
-    const FxMaterial* m_mat = nullptr;   // Ş¿i–³‚¯‚ê‚Î‰½‚à•`‚©‚È‚¢j
+    const ScreenOverlayDef& m_def;       // å¯¿å‘½ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
+    const FxMaterial* m_mat = nullptr;   // æè³ªï¼ˆç„¡ã‘ã‚Œã°ä½•ã‚‚æã‹ãªã„ï¼‰
     TextureRef m_shape = nullptr;
     TextureRef m_noise = nullptr;
     TextureRef m_ramp = nullptr;
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
-    float m_seed = 0.0f;                 // o‚·‚½‚Ñ‚É–Í—l‚ğ•Ï‚¦‚é
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
+    float m_seed = 0.0f;                 // å‡ºã™ãŸã³ã«æ¨¡æ§˜ã‚’å¤‰ãˆã‚‹
     float m_elapsed = 0.0f;
 };

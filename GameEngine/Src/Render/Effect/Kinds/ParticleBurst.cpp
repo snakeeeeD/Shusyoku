@@ -1,6 +1,6 @@
-#include "ParticleBurst.h"
+ï»¿#include "ParticleBurst.h"
 #include "FramePacer.h"
-#include "EffectDataBase.h"   // FxMaterialEGetMaterial
+#include "EffectDataBase.h"   // FxMaterialãƒ»GetMaterial
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
@@ -9,10 +9,10 @@
 
 namespace
 {
-    const float SCALE = 2.0f;            // ‘S‘Ì‚ÌƒGƒtƒFƒNƒg”{—¦i—±‚Ì‘å‚«‚³‚ÉŠ|‚¯‚éj
-    const float STREAK_MIN_LEN = 2.0f;   // L‚Î‚·—±‚ÍA~‚Ü‚è‚©‚¯‚Ä‚à•‚Ì‚±‚Ì”{‚Ì’·‚³‚ğc‚·iŒ‡•Ğ‚ÉŒ©‚¦‚éj
-    const float SWAY_FREQ = 7.0f;        // ‚ä‚ê‚Ì‘¬‚³iƒ‰ƒWƒAƒ“/•bj
-    const float FLICKER_FREQ = 35.0f;    // ‚¿‚ç‚Â‚«‚Ì‘¬‚³iƒ‰ƒWƒAƒ“/•bj
+    const float SCALE = 2.0f;            // å…¨ä½“ã®ã‚¨ãƒ•ã‚§ã‚¯ãƒˆå€ç‡ï¼ˆç²’ã®å¤§ãã•ã«æ›ã‘ã‚‹ï¼‰
+    const float STREAK_MIN_LEN = 2.0f;   // ä¼¸ã°ã™ç²’ã¯ã€æ­¢ã¾ã‚Šã‹ã‘ã¦ã‚‚å¹…ã®ã“ã®å€ã®é•·ã•ã‚’æ®‹ã™ï¼ˆæ¬ ç‰‡ã«è¦‹ãˆã‚‹ï¼‰
+    const float SWAY_FREQ = 7.0f;        // ã‚†ã‚Œã®é€Ÿã•ï¼ˆãƒ©ã‚¸ã‚¢ãƒ³/ç§’ï¼‰
+    const float FLICKER_FREQ = 35.0f;    // ã¡ã‚‰ã¤ãã®é€Ÿã•ï¼ˆãƒ©ã‚¸ã‚¢ãƒ³/ç§’ï¼‰
     float Rand01() { return (float)rand() / RAND_MAX; }
     XMFLOAT4 Lerp(const XMFLOAT4& a, const XMFLOAT4& b, float t)
     {
@@ -20,7 +20,7 @@ namespace
     }
 }
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "bursts" ‚Ì1‚Â‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "bursts" ã®1ã¤ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> BurstDef::Load(const nlohmann::json& b)
 {
     auto d = std::make_unique<BurstDef>();
@@ -58,9 +58,9 @@ std::unique_ptr<EffectPart> BurstDef::Spawn(const SpawnAt& at) const
     return std::make_unique<ParticleBurst>(*this, at);
 }
 
-// ---------- o‚·F—±‚ğ‚Î‚ç‚Ü‚­ ----------
-//  SphereF‹…óiu‹`‚ÌCreateRing‚Ì•ª•z‚ğ—¬—pj{‚â‚âãŒü‚« / ScreenF‰æ–Ê‚É•½s‚È‰~ói2D‚Ì‚æ‚¤‚ÉA‚Ç‚ÌŒü‚«‚Ìü‚à“¯‚¶’·‚³‚ÉŒ©‚¦‚éj
-//  ForwardFo‚·Œü‚«iat.rotB…•½‚Éisin, 0, cos)j‚ğ’†S‚ÉA¶‰E‚Æã‚Ö cone “x‚Ü‚Å
+// ---------- å‡ºã™ï¼šç²’ã‚’ã°ã‚‰ã¾ã ----------
+//  Sphereï¼šçƒçŠ¶ï¼ˆè¬›ç¾©ã®CreateRingã®åˆ†å¸ƒã‚’æµç”¨ï¼‰ï¼‹ã‚„ã‚„ä¸Šå‘ã / Screenï¼šç”»é¢ã«å¹³è¡Œãªå††çŠ¶ï¼ˆ2Dã®ã‚ˆã†ã«ã€ã©ã®å‘ãã®ç·šã‚‚åŒã˜é•·ã•ã«è¦‹ãˆã‚‹ï¼‰
+//  Forwardï¼šå‡ºã™å‘ãï¼ˆat.rotã€‚æ°´å¹³ã«ï¼ˆsin, 0, cos)ï¼‰ã‚’ä¸­å¿ƒã«ã€å·¦å³ã¨ä¸Šã¸ cone åº¦ã¾ã§
 ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture.empty() ? "particle" : def.texture);
@@ -74,7 +74,7 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
     const XMFLOAT3& rt = at.camRight;
     const XMFLOAT3& up = at.camUp;
     const float golden = XM_PI * (3.0f - sqrtf(5.0f));
-    const float spin = Rand01() * XM_2PI;   // –ˆ‰ñ‘S‘Ì‚ğ‰ñ‚·i“¯‚¶Œü‚«‚É”ò‚Ô‚Ì‚ğ”ğ‚¯‚éj
+    const float spin = Rand01() * XM_2PI;   // æ¯å›å…¨ä½“ã‚’å›ã™ï¼ˆåŒã˜å‘ãã«é£›ã¶ã®ã‚’é¿ã‘ã‚‹ï¼‰
     m_particles.reserve(def.count);
     for (int i = 0; i < def.count; i++)
     {
@@ -83,14 +83,14 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
         p.pos = p.origin = XMFLOAT3(at.x, at.y, at.z);
         if (def.spread == Spread::Screen)
         {
-            float a = XM_2PI * (i + Rand01() * 0.8f) / def.count + spin;   // ‹Ï“™‚É”z‚Á‚ÄA­‚µ‚¸‚ç‚·
+            float a = XM_2PI * (i + Rand01() * 0.8f) / def.count + spin;   // å‡ç­‰ã«é…ã£ã¦ã€å°‘ã—ãšã‚‰ã™
             float ca = cosf(a) * s, sa = sinf(a) * s;
             p.vel = XMFLOAT3(rt.x * ca + up.x * sa, rt.y * ca + up.y * sa, rt.z * ca + up.z * sa);
         }
         else if (def.spread == Spread::Forward)
         {
-            float yaw = at.rot + XMConvertToRadians(def.cone) * (Rand01() * 2.0f - 1.0f);   // ¶‰E‚É‚¸‚ç‚·
-            float el = XMConvertToRadians(def.coneUp >= 0.0f ? def.coneUp : def.cone) * Rand01();   // ã‚Ö‚¿ã‚°‚éiconeUp ‚ª‚ ‚ê‚Î‚»‚ÌŠp“x‚Ü‚Åj
+            float yaw = at.rot + XMConvertToRadians(def.cone) * (Rand01() * 2.0f - 1.0f);   // å·¦å³ã«ãšã‚‰ã™
+            float el = XMConvertToRadians(def.coneUp >= 0.0f ? def.coneUp : def.cone) * Rand01();   // ä¸Šã¸æŒã¡ä¸Šã’ã‚‹ï¼ˆconeUp ãŒã‚ã‚Œã°ãã®è§’åº¦ã¾ã§ï¼‰
             p.vel = XMFLOAT3(sinf(yaw) * cosf(el) * s, sinf(el) * s, cosf(yaw) * cosf(el) * s);
         }
         else
@@ -100,30 +100,30 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
             float theta = golden * i + spin;
             float sp = sinf(phi);
             p.vel = XMFLOAT3(sp * cosf(theta) * s,
-                cosf(phi) * s * 0.6f + def.speed * 0.5f,   // ‚â‚âãŒü‚«
+                cosf(phi) * s * 0.6f + def.speed * 0.5f,   // ã‚„ã‚„ä¸Šå‘ã
                 sp * sinf(theta) * s);
         }
         p.lifeMax = def.life * (0.7f + Rand01() * 0.6f);
         p.life = p.lifeMax;
         p.seed = Rand01();
-        p.wait = def.emitTime * Rand01();   // ­‚µ‚¸‚Âo‚·F—±‚²‚Æ‚Éo‚é‚ğ‚¸‚ç‚·
+        p.wait = def.emitTime * Rand01();   // å°‘ã—ãšã¤å‡ºã™ï¼šç²’ã”ã¨ã«å‡ºã‚‹æ™‚åˆ»ã‚’ãšã‚‰ã™
         m_particles.push_back(p);
     }
 }
 
-// ---------- “®‚©‚· ----------
+// ---------- å‹•ã‹ã™ ----------
 void ParticleBurst::Update(float dt)
 {
     m_time += dt;
-    // ‹ó‹C‚Ì’ïRi‰¡EcjB’l‚Í1ƒRƒ}•ª‚È‚Ì‚ÅAƒRƒ}‚Ì‘¬‚³‚ª•Ï‚í‚Á‚Ä‚à“¯‚¶“®‚«‚É‚È‚é‚æ‚¤ŠÔ‚ÅŠ|‚¯‚é
+    // ç©ºæ°—ã®æŠµæŠ—ï¼ˆæ¨ªãƒ»ç¸¦ï¼‰ã€‚å€¤ã¯1ã‚³ãƒåˆ†ãªã®ã§ã€ã‚³ãƒã®é€Ÿã•ãŒå¤‰ã‚ã£ã¦ã‚‚åŒã˜å‹•ãã«ãªã‚‹ã‚ˆã†æ™‚é–“ã§æ›ã‘ã‚‹
     const float d = FramePacer::PerFrame(1.0f - m_def.drag, dt), dy = FramePacer::PerFrame(1.0f - m_def.dragY, dt);
     for (auto& p : m_particles)
     {
-        if (p.wait > 0.0f) { p.wait -= dt; continue; }   // ‚Ü‚¾o‚Ä‚¢‚È‚¢—±‚ÍA”N‚ğæ‚ç‚È‚¢
+        if (p.wait > 0.0f) { p.wait -= dt; continue; }   // ã¾ã å‡ºã¦ã„ãªã„ç²’ã¯ã€å¹´ã‚’å–ã‚‰ãªã„
         p.life -= dt;
         p.vel.y -= m_def.gravity * dt;
-        p.vel.x *= d; p.vel.z *= d;          // ‹ó‹C‚Ì’ïRi‰¡j
-        p.vel.y *= dy;                      // c‚Ì‹ó‹C’ïRiŠù’è0¡‚Ü‚Å’Ê‚èj
+        p.vel.x *= d; p.vel.z *= d;          // ç©ºæ°—ã®æŠµæŠ—ï¼ˆæ¨ªï¼‰
+        p.vel.y *= dy;                      // ç¸¦ã®ç©ºæ°—æŠµæŠ—ï¼ˆæ—¢å®š0ï¼ä»Šã¾ã§é€šã‚Šï¼‰
         p.pos.x += p.vel.x * dt;
         p.pos.y += p.vel.y * dt;
         p.pos.z += p.vel.z * dt;
@@ -132,28 +132,28 @@ void ParticleBurst::Update(float dt)
         [](const Particle& p) { return p.life <= 0.0f; }), m_particles.end());
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void ParticleBurst::Draw(Renderer3D* r, EffectLayer layer)
 {
-    if (layer != EffectLayer::Overlay) return;   // —±‚Íã‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒãj‚Å‚¾‚¯•`‚­
+    if (layer != EffectLayer::Overlay) return;   // ç²’ã¯ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œï¼‰ã§ã ã‘æã
     const float sc = m_def.scale * SCALE;
     const float pitch = XMConvertToRadians(Renderer3D::GetBillboardPitch());
     if (m_mat) r->SetAdditive(m_mat->additive);
     for (auto& p : m_particles)
     {
-        if (p.wait > 0.0f) continue;   // ‚Ü‚¾o‚Ä‚¢‚È‚¢
-        float t = 1.0f - p.life / p.lifeMax;   // õ–½‚Ìi‚İ‹ï‡i0¨1j
+        if (p.wait > 0.0f) continue;   // ã¾ã å‡ºã¦ã„ãªã„
+        float t = 1.0f - p.life / p.lifeMax;   // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
         XMFLOAT4 c = Lerp(m_def.colorStart, m_def.colorEnd, t);
         float px = p.pos.x, py = p.pos.y, pz = p.pos.z;
-        float phase = p.seed * 6.2832f;                                        // —±‚²‚Æ‚É‚¸‚ç‚·
-        if (m_def.sway > 0.0f) px += m_def.sway * sinf(phase + m_time * SWAY_FREQ);   // ¶‰E‚É‚ä‚ç‚ä‚ç
-        if (m_def.flicker > 0.0f) c.w *= 1.0f - m_def.flicker * (0.5f + 0.5f * sinf(phase * 3.0f + m_time * FLICKER_FREQ));   // ‚¿‚ç‚Â‚­
-        if (m_def.center)   // ”­¶“_‚ÉŠG‚Ì’†S‚ª—ˆ‚é‚æ‚¤Aã•ûŒü‚É”¼•ª‰º‚°‚é
+        float phase = p.seed * 6.2832f;                                        // ç²’ã”ã¨ã«ãšã‚‰ã™
+        if (m_def.sway > 0.0f) px += m_def.sway * sinf(phase + m_time * SWAY_FREQ);   // å·¦å³ã«ã‚†ã‚‰ã‚†ã‚‰
+        if (m_def.flicker > 0.0f) c.w *= 1.0f - m_def.flicker * (0.5f + 0.5f * sinf(phase * 3.0f + m_time * FLICKER_FREQ));   // ã¡ã‚‰ã¤ã
+        if (m_def.center)   // ç™ºç”Ÿç‚¹ã«çµµã®ä¸­å¿ƒãŒæ¥ã‚‹ã‚ˆã†ã€ä¸Šæ–¹å‘ã«åŠåˆ†ä¸‹ã’ã‚‹
         {
             py -= 0.5f * sc * cosf(pitch);
             pz -= 0.5f * sc * sinf(pitch);
         }
-        if (m_mat)   // Ş¿‚Ì‚ ‚é—±FƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚Å•`‚­iŒ`EƒmƒCƒYEF‚Ì‘Ñj
+        if (m_mat)   // æè³ªã®ã‚ã‚‹ç²’ï¼šã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§æãï¼ˆå½¢ãƒ»ãƒã‚¤ã‚ºãƒ»è‰²ã®å¸¯ï¼‰
         {
             FxParams fx;
             fx.life = t; fx.erodeStart = m_mat->erodeStart; fx.erodeEnd = m_mat->erodeEnd;
@@ -163,12 +163,12 @@ void ParticleBurst::Draw(Renderer3D* r, EffectLayer layer)
             r->DrawFxBillboard(m_shape, m_noise, m_ramp, fx, px, py, pz, sc, c);
             continue;
         }
-        if (m_def.stretch > 0.0f)   // ‘¬‚³‚ÌŒü‚«‚ÉL‚Î‚·—±F‘¬‚¢ŠÔ‚Í’·‚¢üA’x‚­‚È‚é‚Æ’Z‚¢Œ‡•Ğ
+        if (m_def.stretch > 0.0f)   // é€Ÿã•ã®å‘ãã«ä¼¸ã°ã™ç²’ï¼šé€Ÿã„é–“ã¯é•·ã„ç·šã€é…ããªã‚‹ã¨çŸ­ã„æ¬ ç‰‡
         {
             float spd = sqrtf(p.vel.x * p.vel.x + p.vel.y * p.vel.y + p.vel.z * p.vel.z);
             float ox = p.pos.x - p.origin.x, oy = p.pos.y - p.origin.y, oz = p.pos.z - p.origin.z;
-            float flown = sqrtf(ox * ox + oy * oy + oz * oz);                            // o‚Ä‚©‚çi‚ñ‚¾‹——£
-            float len = fmaxf(fminf(spd * m_def.stretch, flown), sc * STREAK_MIN_LEN);   // o‚½Š‚æ‚èŒã‚ë‚Ö‚ÍL‚Î‚³‚È‚¢
+            float flown = sqrtf(ox * ox + oy * oy + oz * oz);                            // å‡ºã¦ã‹ã‚‰é€²ã‚“ã è·é›¢
+            float len = fmaxf(fminf(spd * m_def.stretch, flown), sc * STREAK_MIN_LEN);   // å‡ºãŸæ‰€ã‚ˆã‚Šå¾Œã‚ã¸ã¯ä¼¸ã°ã•ãªã„
             r->DrawStreak(m_tex, p.pos, p.vel, len, sc, c);
             continue;
         }

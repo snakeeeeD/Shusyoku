@@ -1,15 +1,15 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 struct FxMaterial;
 
-enum class Spread { Sphere, Screen, Forward };   // —±‚ÌU‚ç‚µ•ûi‹…ó{‚â‚âãŒü‚« / ‰æ–Ê‚É•½s‚È‰~ó / o‚·Œü‚«‚ğ’†S‚Éj
+enum class Spread { Sphere, Screen, Forward };   // ç²’ã®æ•£ã‚‰ã—æ–¹ï¼ˆçƒçŠ¶ï¼‹ã‚„ã‚„ä¸Šå‘ã / ç”»é¢ã«å¹³è¡Œãªå††çŠ¶ / å‡ºã™å‘ãã‚’ä¸­å¿ƒã«ï¼‰
 
-// —±‚ğ‚Î‚ç‚Ü‚­í—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "bursts" ‚Ì1‚Âj
+// ç²’ã‚’ã°ã‚‰ã¾ãç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "bursts" ã®1ã¤ï¼‰
 struct BurstDef : EffectPartDef
 {
     int count = 10;
@@ -18,22 +18,22 @@ struct BurstDef : EffectPartDef
     XMFLOAT4 colorStart = { 1,1,1,1 };
     XMFLOAT4 colorEnd = { 1,1,1,0 };
     std::string texture;
-    bool center = false;   // true: ”­¶“_‚ğŠG‚Ì’†S‚É‚·‚éiŠù’è‚Í‰º’[‚±‚ê‚Ü‚Å’Ê‚èj
-    std::string material;  // ƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚ÌŞ¿i"materials" ‚Ì–¼‘OB‹ó‚È‚ç texture ‚ÌŠG‚Ì‚Ü‚Üj
-    float stretch = 0.0f;  // 0‚æ‚è‘å‚«‚¢‚Æ‘¬‚³‚ÌŒü‚«‚ÉL‚Î‚µ‚Ä•`‚­istretch •b‚Åi‚Ş‹——£‚Ô‚ñ‚Ì’·‚³jB‘¬‚¢’·‚¢üA’x‚¢’Z‚¢Œ‡•Ğ
-    float dragY = 0.0f;    // c‚Ì‹ó‹C’ïRidrag ‚Í‰¡‚¾‚¯‚É‚©‚©‚éBŠù’è0¡‚Ü‚Å’Ê‚èj
-    Spread spread = Spread::Sphere;   // "spread": "screen" ‚Å‰æ–Ê‚É•½s‚È‰~ói‚Ç‚ÌŒü‚«‚Ìü‚à“¯‚¶’·‚³‚ÉŒ©‚¦‚éj
-    float cone = 30.0f;    // "spread": "forward" ‚ÌL‚ª‚èi“xjBo‚·Œü‚«iPlay ‚Ì rotj‚©‚ç¶‰E‚ÖAã‚ÖA‚±‚ÌŠp“x‚Ü‚Å
-    float sway = 0.0f;     // ¶‰E‚É‚ä‚ç‚ä‚ç‚·‚é•iƒ[ƒ‹ƒhB‰Î‚Ì•²‚È‚ÇB0‚ä‚ê‚È‚¢j
-    float flicker = 0.0f;  // –¾‚é‚³‚Ì‚¿‚ç‚Â‚«i0`1B0‚¿‚ç‚Â‚©‚È‚¢j
-    float emitTime = 0.0f; // 0‚æ‚è‘å‚«‚¢‚ÆA—±‚ğˆê“x‚Éo‚³‚¸A‚±‚Ì•b”‚Ì‚ ‚¢‚¾‚É­‚µ‚¸‚Âo‚·iƒuƒŒƒXE•¬Ë‚È‚Çj
-    float coneUp = -1.0f;  // "forward" ‚Ìã‚Ö‚¿ã‚°‚éŠp“xi“xjBƒ}ƒCƒiƒXcone ‚Æ“¯‚¶i¡‚Ü‚Å’Ê‚èj
+    bool center = false;   // true: ç™ºç”Ÿç‚¹ã‚’çµµã®ä¸­å¿ƒã«ã™ã‚‹ï¼ˆæ—¢å®šã¯ä¸‹ç«¯ï¼ã“ã‚Œã¾ã§é€šã‚Šï¼‰
+    std::string material;  // ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®æè³ªï¼ˆ"materials" ã®åå‰ã€‚ç©ºãªã‚‰ texture ã®çµµã®ã¾ã¾ï¼‰
+    float stretch = 0.0f;  // 0ã‚ˆã‚Šå¤§ãã„ã¨é€Ÿã•ã®å‘ãã«ä¼¸ã°ã—ã¦æãï¼ˆstretch ç§’ã§é€²ã‚€è·é›¢ã¶ã‚“ã®é•·ã•ï¼‰ã€‚é€Ÿã„ï¼é•·ã„ç·šã€é…ã„ï¼çŸ­ã„æ¬ ç‰‡
+    float dragY = 0.0f;    // ç¸¦ã®ç©ºæ°—æŠµæŠ—ï¼ˆdrag ã¯æ¨ªã ã‘ã«ã‹ã‹ã‚‹ã€‚æ—¢å®š0ï¼ä»Šã¾ã§é€šã‚Šï¼‰
+    Spread spread = Spread::Sphere;   // "spread": "screen" ã§ç”»é¢ã«å¹³è¡Œãªå††çŠ¶ï¼ˆã©ã®å‘ãã®ç·šã‚‚åŒã˜é•·ã•ã«è¦‹ãˆã‚‹ï¼‰
+    float cone = 30.0f;    // "spread": "forward" ã®åºƒãŒã‚Šï¼ˆåº¦ï¼‰ã€‚å‡ºã™å‘ãï¼ˆPlay ã® rotï¼‰ã‹ã‚‰å·¦å³ã¸ã€ä¸Šã¸ã€ã“ã®è§’åº¦ã¾ã§
+    float sway = 0.0f;     // å·¦å³ã«ã‚†ã‚‰ã‚†ã‚‰ã™ã‚‹å¹…ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ã€‚ç«ã®ç²‰ãªã©ã€‚0ï¼ã‚†ã‚Œãªã„ï¼‰
+    float flicker = 0.0f;  // æ˜ã‚‹ã•ã®ã¡ã‚‰ã¤ãï¼ˆ0ï½1ã€‚0ï¼ã¡ã‚‰ã¤ã‹ãªã„ï¼‰
+    float emitTime = 0.0f; // 0ã‚ˆã‚Šå¤§ãã„ã¨ã€ç²’ã‚’ä¸€åº¦ã«å‡ºã•ãšã€ã“ã®ç§’æ•°ã®ã‚ã„ã ã«å°‘ã—ãšã¤å‡ºã™ï¼ˆãƒ–ãƒ¬ã‚¹ãƒ»å™´å°„ãªã©ï¼‰
+    float coneUp = -1.0f;  // "forward" ã®ä¸Šã¸æŒã¡ä¸Šã’ã‚‹è§’åº¦ï¼ˆåº¦ï¼‰ã€‚ãƒã‚¤ãƒŠã‚¹ï¼cone ã¨åŒã˜ï¼ˆä»Šã¾ã§é€šã‚Šï¼‰
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚é—±‚ÌŒQ‚ê1‚ÂB—±‚Ì1‚Â1‚Â‚ªA‘¬‚³Ed—ÍE‹ó‹C‚Ì’ïR‚Å“®‚«Aõ–½‚ÅÁ‚¦‚é
+// å‡ºã¦ã„ã‚‹ç²’ã®ç¾¤ã‚Œ1ã¤ã€‚ç²’ã®1ã¤1ã¤ãŒã€é€Ÿã•ãƒ»é‡åŠ›ãƒ»ç©ºæ°—ã®æŠµæŠ—ã§å‹•ãã€å¯¿å‘½ã§æ¶ˆãˆã‚‹
 class ParticleBurst : public EffectPart
 {
 public:
@@ -44,15 +44,15 @@ public:
 private:
     struct Particle
     {
-        XMFLOAT3 pos, vel, origin;   // origino‚½ˆÊ’uiL‚Î‚·—±‚Ì”ö‚ğA‚±‚±‚æ‚èŒã‚ë‚ÖL‚Î‚³‚È‚¢j
+        XMFLOAT3 pos, vel, origin;   // originï¼å‡ºãŸä½ç½®ï¼ˆä¼¸ã°ã™ç²’ã®å°¾ã‚’ã€ã“ã“ã‚ˆã‚Šå¾Œã‚ã¸ä¼¸ã°ã•ãªã„ï¼‰
         float life, lifeMax;
-        float seed;                  // —±‚²‚Æ‚Ì—”iƒmƒCƒY‚Ì–Í—l‚ğ‚¸‚ç‚·j
-        float wait = 0.0f;           // o‚é‚Ü‚Å‚Ì‘Ò‚¿iemitTimejB‘Ò‚Á‚Ä‚¢‚éŠÔ‚Í“®‚©‚³‚¸•`‚©‚È‚¢
+        float seed;                  // ç²’ã”ã¨ã®ä¹±æ•°ï¼ˆãƒã‚¤ã‚ºã®æ¨¡æ§˜ã‚’ãšã‚‰ã™ï¼‰
+        float wait = 0.0f;           // å‡ºã‚‹ã¾ã§ã®å¾…ã¡ï¼ˆemitTimeï¼‰ã€‚å¾…ã£ã¦ã„ã‚‹é–“ã¯å‹•ã‹ã•ãšæã‹ãªã„
     };
-    const BurstDef& m_def;           // FEd—Í‚È‚Ç‚Í‘S•”‚Ì—±‚Å“¯‚¶‚È‚Ì‚ÅAƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    const BurstDef& m_def;           // è‰²ãƒ»é‡åŠ›ãªã©ã¯å…¨éƒ¨ã®ç²’ã§åŒã˜ãªã®ã§ã€ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     const FxMaterial* m_mat = nullptr;
-    TextureRef m_shape = nullptr, m_noise = nullptr, m_ramp = nullptr;   // Ş¿‚Ì‰æ‘œi–ˆƒtƒŒ[ƒ€’T‚³‚È‚¢j
+    TextureRef m_shape = nullptr, m_noise = nullptr, m_ramp = nullptr;   // æè³ªã®ç”»åƒï¼ˆæ¯ãƒ•ãƒ¬ãƒ¼ãƒ æ¢ã•ãªã„ï¼‰
     std::vector<Particle> m_particles;
-    float m_time = 0.0f;             // o‚Ä‚©‚ç‚ÌŠÔiƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚ÌƒmƒCƒY‚ğ—¬‚·j
+    float m_time = 0.0f;             // å‡ºã¦ã‹ã‚‰ã®æ™‚é–“ï¼ˆã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®ãƒã‚¤ã‚ºã‚’æµã™ï¼‰
 };

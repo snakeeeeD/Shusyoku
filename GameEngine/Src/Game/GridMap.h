@@ -1,5 +1,5 @@
-#pragma once
-#include "Point.h"   // ‰æ–Ê‚Ìã‚Ì“_
+ï»¿#pragma once
+#include "Point.h"   // ç”»é¢ã®ä¸Šã®ç‚¹
 #include <DirectXMath.h>
 #include <vector>
 #include <string>
@@ -8,7 +8,7 @@
 
 using namespace DirectX;
 
-// ƒ}ƒX‚Ìí—Ş
+// ãƒã‚¹ã®ç¨®é¡
 enum class CellType
 {
 	Empty,
@@ -26,8 +26,8 @@ struct TileEffect {
 	bool active = false;
 	int hazardTurns = 0;
 	bool enemyOwned = false;
-	int grown = 0;   // ©•ª‚Ìã©Fˆç‚Á‚½‰ñ”iãŒÀ3j
-	int fuse = 0;    // ©•ª‚Ìã©F“±‰Îüi“G‚ª—×‚É‚¢‚éŠÔi‚ŞB3‚Å©•ª‚Å‹N”šj
+	int grown = 0;   // è‡ªåˆ†ã®ç½ ï¼šè‚²ã£ãŸå›æ•°ï¼ˆä¸Šé™3ï¼‰
+	int fuse = 0;    // è‡ªåˆ†ã®ç½ ï¼šå°ç«ç·šï¼ˆæ•µãŒéš£ã«ã„ã‚‹é–“é€²ã‚€ã€‚3ã§è‡ªåˆ†ã§èµ·çˆ†ï¼‰
 };
 
 struct Cell
@@ -35,7 +35,7 @@ struct Cell
 	CellType type;
 	GameObject gameObject;
 	TileEffect tileEffect;
-	int faith = 0;   // M‹Âi¹’nŒ^jB0`10A10‚Å¹ˆæBƒ‹[ƒ‹‚Í Faith.h
+	int faith = 0;   // ä¿¡ä»°ï¼ˆè–åœ°å‹ï¼‰ã€‚0ï½10ã€10ã§è–åŸŸã€‚ãƒ«ãƒ¼ãƒ«ã¯ Faith.h
 };
 
 class GridMap

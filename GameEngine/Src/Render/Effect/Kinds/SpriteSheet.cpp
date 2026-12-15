@@ -1,11 +1,11 @@
-#include "SpriteSheet.h"
+ï»¿#include "SpriteSheet.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <cmath>
 #include <cstdlib>
 #include <utility>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "sheets" ‚Ì1‚Â‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "sheets" ã®1ã¤ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> SheetDef::Load(const nlohmann::json& s)
 {
     auto d = std::make_unique<SheetDef>();
@@ -48,26 +48,26 @@ std::unique_ptr<EffectPart> SheetDef::Spawn(const SpawnAt& at) const
     return std::make_unique<SpriteSheet>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 SpriteSheet::SpriteSheet(const SheetDef& s, const SpawnAt& at) : m_def(s)
 {
-    bool mir = (s.autoFlipX && (at.x > 0.0f)) != at.mirror;   // ”Õ–Ê‰E”¼•ª‚È‚ç”½“]B¶‰E‚ğ‹t‚É‚·‚é‰‰o‚È‚çA‚³‚ç‚É‹t
+    bool mir = (s.autoFlipX && (at.x > 0.0f)) != at.mirror;   // ç›¤é¢å³åŠåˆ†ãªã‚‰åè»¢ã€‚å·¦å³ã‚’é€†ã«ã™ã‚‹æ¼”å‡ºãªã‚‰ã€ã•ã‚‰ã«é€†
     float ox = mir ? -s.offset.x : s.offset.x;
-    m_pos = XMFLOAT3(at.x + ox, at.y + s.yOffset + s.offset.y, at.z + s.offset.z);   // Šù’è(ƒ[ƒ‹ƒhw’è)
+    m_pos = XMFLOAT3(at.x + ox, at.y + s.yOffset + s.offset.y, at.z + s.offset.z);   // æ—¢å®š(ãƒ¯ãƒ¼ãƒ«ãƒ‰æŒ‡å®š)
     m_vel = s.vel; if (mir) m_vel.x = -m_vel.x;
 
-    if (s.useCamera && at.hasCam && s.travel > 0.0f)  // ƒJƒƒ‰Šî€‚Å”­¶
+    if (s.useCamera && at.hasCam && s.travel > 0.0f)  // ã‚«ãƒ¡ãƒ©åŸºæº–ã§ç™ºç”Ÿ
     {
-        const XMFLOAT3& rt = at.camRight;   // ƒJƒƒ‰‰E
-        const XMFLOAT3& up = at.camUp;      // ƒJƒƒ‰ã
-        const XMFLOAT3& fw = at.camFwd;     // ƒJƒƒ‰‘O
-        const XMFLOAT3& eye = at.camPos;    // ƒJƒƒ‰ˆÊ’u
+        const XMFLOAT3& rt = at.camRight;   // ã‚«ãƒ¡ãƒ©å³
+        const XMFLOAT3& up = at.camUp;      // ã‚«ãƒ¡ãƒ©ä¸Š
+        const XMFLOAT3& fw = at.camFwd;     // ã‚«ãƒ¡ãƒ©å‰
+        const XMFLOAT3& eye = at.camPos;    // ã‚«ãƒ¡ãƒ©ä½ç½®
         float fcx = mir ? -s.fromCamera.x : s.fromCamera.x;
         m_pos = XMFLOAT3(
             eye.x + rt.x * fcx + up.x * s.fromCamera.y + fw.x * s.fromCamera.z,
             eye.y + rt.y * fcx + up.y * s.fromCamera.y + fw.y * s.fromCamera.z,
             eye.z + rt.z * fcx + up.z * s.fromCamera.y + fw.z * s.fromCamera.z);
-        m_vel = XMFLOAT3((at.x - m_pos.x) / s.travel,                 // ’…’e“_‚ÖŒü‚©‚¤‘¬“x‚ğ©“®ŒvZ
+        m_vel = XMFLOAT3((at.x - m_pos.x) / s.travel,                 // ç€å¼¾ç‚¹ã¸å‘ã‹ã†é€Ÿåº¦ã‚’è‡ªå‹•è¨ˆç®—
             (at.y + s.yOffset - m_pos.y) / s.travel,
             (at.z - m_pos.z) / s.travel);
     }
@@ -78,7 +78,7 @@ SpriteSheet::SpriteSheet(const SheetDef& s, const SpawnAt& at) : m_def(s)
     m_elapsed = -s.delay;
     m_rot = at.rot + XMConvertToRadians(s.rotDeg);
     m_flipX = (s.flipX != mir);
-    if (s.rollJitter > 0.0f && at.hasCam)   // ‰æ–Ê‚Ì’†‚Åƒ‰ƒ“ƒ_ƒ€‚ÉŒX‚¯‚éiflash ‚Æ“¯‚¶‚­AƒJƒƒ‰‚Ì‰E‚Æã‚ğ‰ñ‚µ‚Ä•`‚­j
+    if (s.rollJitter > 0.0f && at.hasCam)   // ç”»é¢ã®ä¸­ã§ãƒ©ãƒ³ãƒ€ãƒ ã«å‚¾ã‘ã‚‹ï¼ˆflash ã¨åŒã˜ãã€ã‚«ãƒ¡ãƒ©ã®å³ã¨ä¸Šã‚’å›ã—ã¦æãï¼‰
     {
         float a = XMConvertToRadians(s.rollJitter) * ((float)rand() / RAND_MAX * 2.0f - 1.0f);
         float c = cosf(a), sn = sinf(a);
@@ -89,11 +89,11 @@ SpriteSheet::SpriteSheet(const SheetDef& s, const SpawnAt& at) : m_def(s)
     }
 }
 
-// ---------- “®‚©‚· ----------
+// ---------- å‹•ã‹ã™ ----------
 void SpriteSheet::Update(float dt)
 {
     m_elapsed += dt;
-    if (m_elapsed > 0.0f)                 // ’x‰„’†‚Í“®‚©‚³‚È‚¢
+    if (m_elapsed > 0.0f)                 // é…å»¶ä¸­ã¯å‹•ã‹ã•ãªã„
     {
         m_pos.x += m_vel.x * dt;
         m_pos.y += m_vel.y * dt;
@@ -117,11 +117,11 @@ void SpriteSheet::Stop(float fadeSec)
     m_fadeDur = (fadeSec > 0.0f) ? fadeSec : 1.0f;
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void SpriteSheet::Draw(Renderer3D* r, EffectLayer layer)
 {
-    if (layer != EffectLayer::Overlay) return;   // ƒRƒ}‘—‚è‚Íã‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒãj‚Å‚¾‚¯•`‚­
-    if (m_elapsed < 0.0f) return;   // ’x‰„’†‚Í‚Ü‚¾o‚³‚È‚¢
+    if (layer != EffectLayer::Overlay) return;   // ã‚³ãƒé€ã‚Šã¯ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œï¼‰ã§ã ã‘æã
+    if (m_elapsed < 0.0f) return;   // é…å»¶ä¸­ã¯ã¾ã å‡ºã•ãªã„
     int f = (int)(m_elapsed * m_def.fps);
     if (m_def.loop && m_frames > 0) f %= m_frames;
     if (f >= m_frames) f = m_frames - 1;
@@ -135,7 +135,7 @@ void SpriteSheet::Draw(Renderer3D* r, EffectLayer layer)
     if (a < 0.0f) a = 0.0f;
     XMFLOAT4 c = m_color; c.w *= a;
 
-    if (m_rolled)   // ŒX‚¯‚Ä•`‚­FŠG‚Ì’†S‚ğ m_pos ‚ÉA‰E‚Æã‚Ío‚µ‚½‚ÉŒˆ‚ß‚½Œü‚«
+    if (m_rolled)   // å‚¾ã‘ã¦æãï¼šçµµã®ä¸­å¿ƒã‚’ m_pos ã«ã€å³ã¨ä¸Šã¯å‡ºã—ãŸæ™‚ã«æ±ºã‚ãŸå‘ã
     {
         float w = m_def.scale * 0.5f, hh = m_def.scale * m_def.aspect * 0.5f;
         auto at = [&](float sx, float sy) {
@@ -143,15 +143,15 @@ void SpriteSheet::Draw(Renderer3D* r, EffectLayer layer)
                             m_pos.y + m_right.y * sx * w + m_up.y * sy * hh,
                             m_pos.z + m_right.z * sx * w + m_up.z * sy * hh);
         };
-        float u0 = (float)col / cols, u1 = (float)(col + 1) / cols;   // ‰æ–Ê‚Ì‰EŠG‚Ì‰Ei¶‰E”½“]‚È‚ç‹tj
+        float u0 = (float)col / cols, u1 = (float)(col + 1) / cols;   // ç”»é¢ã®å³ï¼çµµã®å³ï¼ˆå·¦å³åè»¢ãªã‚‰é€†ï¼‰
         if (m_flipX) std::swap(u0, u1);
         XMFLOAT4 quv(u0, (float)row / rows, u1, (float)(row + 1) / rows);
         r->DrawQuad(m_tex, at(-1, 1), at(1, 1), at(-1, -1), at(1, -1), quv, c);
         return;
     }
-    // ’†SƒAƒ“ƒJ[FŠî€“_‚ÉƒXƒvƒ‰ƒCƒg’†S‚ª—ˆ‚é‚æ‚¤Aã•ûŒüƒxƒNƒgƒ‹‚Ì”¼•ª‚¾‚¯–ß‚·
+    // ä¸­å¿ƒã‚¢ãƒ³ã‚«ãƒ¼ï¼šåŸºæº–ç‚¹ã«ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆä¸­å¿ƒãŒæ¥ã‚‹ã‚ˆã†ã€ä¸Šæ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã®åŠåˆ†ã ã‘æˆ»ã™
     float size = m_def.scale;
-    float h = size * m_def.aspect;           // ‚‚³iaspect ‚Åc‰¡‚Ì”ä‚ğ•Ï‚¦‚éj
+    float h = size * m_def.aspect;           // é«˜ã•ï¼ˆaspect ã§ç¸¦æ¨ªã®æ¯”ã‚’å¤‰ãˆã‚‹ï¼‰
     float pitch = XMConvertToRadians(Renderer3D::GetBillboardPitch());
     float sp = sinf(pitch), cp = cosf(pitch);
     float upx = h * sp * sinf(m_rot);

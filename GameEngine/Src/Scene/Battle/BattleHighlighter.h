@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "CardData.h"
 #include "Enemy.h"
 #include "GridMap.h"
@@ -12,7 +12,7 @@ class Renderer3D;
 class BattleHighlighter
 {
 public:
-    // ”ÍˆÍ“à‚Ìƒ}ƒX‚ğæ“¾iÃ“IE”Ä—pj
+    // ç¯„å›²å†…ã®ãƒã‚¹ã‚’å–å¾—ï¼ˆé™çš„ãƒ»æ±ç”¨ï¼‰
     static std::vector<std::pair<int, int>> GetCandidates(
         int centerCol, int centerRow, RangeType rangeType, int range,
         int aimDx = 0, int aimDy = 0);
@@ -45,16 +45,16 @@ public:
 
     void SetSelectedEnemy(int i) { m_selectedEnemy = i; }
 
-    struct ThreatMark { int col, row; DirectX::XMFLOAT4 color; int patterns = 1; };   // patterns‚µ‚Ü‚µ‚Ü‚Ì–Í—l‚Ìƒrƒbƒgi1‘Ì–Ú1A2‘Ì–Ú2A3‘Ì–Ú4cBd‚È‚éƒ}ƒX‚Í‘Sˆõ•ªj
+    struct ThreatMark { int col, row; DirectX::XMFLOAT4 color; int patterns = 1; };   // patternsï¼ã—ã¾ã—ã¾ã®æ¨¡æ§˜ã®ãƒ“ãƒƒãƒˆï¼ˆ1ä½“ç›®ï¼1ã€2ä½“ç›®ï¼2ã€3ä½“ç›®ï¼4â€¦ã€‚é‡ãªã‚‹ãƒã‚¹ã¯å…¨å“¡åˆ†ï¼‰
     std::vector<ThreatMark> m_enemyThreatMarks;
     const std::vector<ThreatMark>& GetThreatMarks() const { return m_enemyThreatMarks; }
 
-    // “G‚²‚Æ‚Ì”ÍˆÍ‚ÌŠOüüidir:0=ã/1=‰º/2=¶/3=‰Ej
+    // æ•µã”ã¨ã®ç¯„å›²ã®å¤–å‘¨ç·šï¼ˆdir:0=ä¸Š/1=ä¸‹/2=å·¦/3=å³ï¼‰
     struct ThreatEdge { int col, row, dir; DirectX::XMFLOAT4 color; };
     std::vector<ThreatEdge> m_enemyThreatEdges;
     const std::vector<ThreatEdge>& GetThreatEdges() const { return m_enemyThreatEdges; }
 
-    std::vector<std::pair<int, int>> m_playerReachCells;   // UŒ‚ƒJ[ƒh‚ÌË’öiƒI[ƒo[ƒŒƒC—pj
+    std::vector<std::pair<int, int>> m_playerReachCells;   // æ”»æ’ƒã‚«ãƒ¼ãƒ‰ã®å°„ç¨‹ï¼ˆã‚ªãƒ¼ãƒãƒ¼ãƒ¬ã‚¤ç”¨ï¼‰
     const std::vector<std::pair<int, int>>& GetReachCells() const { return m_playerReachCells; }
 
 private:

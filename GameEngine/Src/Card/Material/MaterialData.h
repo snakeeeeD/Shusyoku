@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <map>
 #include <vector>
@@ -8,8 +8,8 @@ struct BaseDef {
     int range = 0, cost = 0, mainValue = 0;
     int modSlots = 2;
     int buyPrice = 0, sellPrice = 0;
-    int layer = 0;   // 0=‘S‘w / 1,2,3=‚»‚Ì‘w‚¾‚¯
-    std::string vfx;   // Šî–{ƒGƒtƒFƒNƒg–¼ieffects.jsonj
+    int layer = 0;   // 0=å…¨å±¤ / 1,2,3=ãã®å±¤ã ã‘
+    std::string vfx;   // åŸºæœ¬ã‚¨ãƒ•ã‚§ã‚¯ãƒˆåï¼ˆeffects.jsonï¼‰
 };
 
 struct MatEntry {
@@ -25,7 +25,7 @@ struct MaterialDef {
     int cost = 0;
     std::map<std::string, MatEntry> entries;   // "Attack"/"Skill"/"Move"/"Power"/"all"
     int buyPrice = 0, sellPrice = 0;
-    int layer = 0;   // 0=‘S‘w / 1,2,3=‚»‚Ì‘w‚¾‚¯
+    int layer = 0;   // 0=å…¨å±¤ / 1,2,3=ãã®å±¤ã ã‘
     std::string vfx;
 
     const MatEntry* entryFor(const std::string& baseType) const {

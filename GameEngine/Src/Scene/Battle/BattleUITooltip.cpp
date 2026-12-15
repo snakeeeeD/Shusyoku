@@ -173,9 +173,9 @@ void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
         {
             bool sanct = Faith::IsSanctuary(f);
             wchar_t l1[48], l2[48], l3[64];
-            swprintf_s(l1, sanct ? L"聖域　信仰 %d/%d" : L"聖地　信仰 %d/%d", f, Faith::MAX);
-            swprintf_s(l2, sanct ? L"立つと 攻撃+%d・被ダメ半分" : L"立つと 攻撃+%d", Faith::AttackBonus(f));
-            swprintf_s(l3, L"ターン終了時 ここの敵に%dダメージ（信仰は半分に）", f);
+            std::swprintf(l1, std::size(l1), sanct ? L"聖域　信仰 %d/%d" : L"聖地　信仰 %d/%d", f, Faith::MAX);
+            std::swprintf(l2, std::size(l2), sanct ? L"立つと 攻撃+%d・被ダメ半分" : L"立つと 攻撃+%d", Faith::AttackBonus(f));
+            std::swprintf(l3, std::size(l3), L"ターン終了時 ここの敵に%dダメージ（信仰は半分に）", f);
 
             float tipX = (float)ctx.mousePos.x + 15.0f;
             float tipY = (float)ctx.mousePos.y - 50.0f + trapTipH;

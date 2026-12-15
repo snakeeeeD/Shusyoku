@@ -1,4 +1,4 @@
-#include "TurnManager.h"
+ï»¿#include "TurnManager.h"
 #include "DebugLog.h"
 
 TurnManager::TurnManager()
@@ -11,14 +11,14 @@ void TurnManager::StartPlayerTurn()
 {
 	m_state = TurnState::PlayerTurn;
     if (onPlayerTurnStart) onPlayerTurnStart();
-	DebugLog(L"ƒvƒŒƒCƒ„[ƒ^[ƒ“ŠJn\n");
+	DebugLog(L"ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¿ãƒ¼ãƒ³é–‹å§‹\n");
 }
 
 void TurnManager::StartEnemyTurn()
 {
 	m_state = TurnState::EnemyTurn;
     if (onEnemyTurnStart) onEnemyTurnStart();
-	DebugLog(L"“Gƒ^[ƒ“ŠJn\n");
+	DebugLog(L"æ•µã‚¿ãƒ¼ãƒ³é–‹å§‹\n");
 }
 
 void TurnManager::EndTurn()

@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,29 +15,29 @@
 #include <queue>
 #include <map>
 
-// ã©iã©‚ÌƒXƒLƒ‹E“¥‚ñ‚¾E‹N”šE’nŒ`j
+// ç½ ï¼ˆç½ ã®ã‚¹ã‚­ãƒ«ãƒ»è¸ã‚“ã æ™‚ãƒ»èµ·çˆ†ãƒ»åœ°å½¢ï¼‰
 
-// ã©‚ğ1ƒ}ƒX‚É’u‚­i’u‚«’¼‚µ‚Íˆç‚¿E“±‰Îü‚à0‚©‚çjBã©‚Ìèˆø‚«‘‚È‚çˆø‚­
+// ç½ ã‚’1ãƒã‚¹ã«ç½®ãï¼ˆç½®ãç›´ã—ã¯è‚²ã¡ãƒ»å°ç«ç·šã‚‚0ã‹ã‚‰ï¼‰ã€‚ç½ ã®æ‰‹å¼•ãæ›¸ãªã‚‰å¼•ã
 void CardExecutor::Play::SkillPlaceTrap()
 {
     auto& cell = gridMap->GetCell(targetCol, targetRow);
-    cell.tileEffect = TileEffect();   // ’u‚«’¼‚µ‚Íˆç‚¿E“±‰Îü‚à0‚©‚ç
+    cell.tileEffect = TileEffect();   // ç½®ãç›´ã—ã¯è‚²ã¡ãƒ»å°ç«ç·šã‚‚0ã‹ã‚‰
     cell.tileEffect.active = true;
     cell.tileEffect.id = data.mainEffect.trapType;
     cell.tileEffect.value = data.mainEffect.value;
     cell.tileEffect.duration = data.mainEffect.duration;
     const TerrainDef* tDef = TerrainDataBase::Get(data.mainEffect.trapType);
     if (tDef) cell.tileEffect.persistent = tDef->persistent;
-    // ã©‚ğ’u‚¢‚½‰¹‚ÍA’…’n‚Ì‚É–Â‚ç‚·iTileDropFx ¨ effects.json ‚Ì tile_landj
+    // ç½ ã‚’ç½®ã„ãŸéŸ³ã¯ã€ç€åœ°ã®æ™‚ã«é³´ã‚‰ã™ï¼ˆTileDropFx â†’ effects.json ã® tile_landï¼‰
     if (RelicManager::HasKind("trapDraw")) RelicManager::NotifyKind("trapDraw");
-    for (int i = 0; i < RelicManager::SumValue("trapDraw"); i++)   // İ’u¬Œ÷‚Ì‚İ
+    for (int i = 0; i < RelicManager::SumValue("trapDraw"); i++)   // è¨­ç½®æˆåŠŸæ™‚ã®ã¿
     {
         std::string did = deck.DrawCard();
         if (!did.empty()) { hand.AddCard(did); result.drawnCards.push_back(did); }
     }
 }
 
-// ”ÍˆÍ‚Ì‹ó‚¢‚½ƒ}ƒX‚Éã©‚ğ’u‚­B1ƒ}ƒX‚Å‚à’u‚¯‚½‚çã©‚Ìèˆø‚«‘‚Ì•ª‚¾‚¯ˆø‚­
+// ç¯„å›²ã®ç©ºã„ãŸãƒã‚¹ã«ç½ ã‚’ç½®ãã€‚1ãƒã‚¹ã§ã‚‚ç½®ã‘ãŸã‚‰ç½ ã®æ‰‹å¼•ãæ›¸ã®åˆ†ã ã‘å¼•ã
 void CardExecutor::Play::SkillPlaceTrapArea()
 {
     int placed = 0;
@@ -56,8 +56,8 @@ void CardExecutor::Play::SkillPlaceTrapArea()
             if (tDef) cell.tileEffect.persistent = tDef->persistent;
             placed++;
         }
-    // ã©‚ğ’u‚¢‚½‰¹‚ÍA1ƒ}ƒX‚¸‚Â‚Ì’…’n‚Ì‚É–Â‚ç‚·iTileDropFx ¨ effects.json ‚Ì tile_landj
-    if (placed > 0)   // 1ƒ}ƒX‚Å‚àV‹Kİ’u‚Å‚«‚½‚¾‚¯1‰ñ‚Ô‚ñ
+    // ç½ ã‚’ç½®ã„ãŸéŸ³ã¯ã€1ãƒã‚¹ãšã¤ã®ç€åœ°ã®æ™‚ã«é³´ã‚‰ã™ï¼ˆTileDropFx â†’ effects.json ã® tile_landï¼‰
+    if (placed > 0)   // 1ãƒã‚¹ã§ã‚‚æ–°è¦è¨­ç½®ã§ããŸæ™‚ã ã‘1å›ã¶ã‚“
     {
         if (RelicManager::HasKind("trapDraw")) RelicManager::NotifyKind("trapDraw");
         for (int i = 0; i < RelicManager::SumValue("trapDraw"); i++)
@@ -68,23 +68,23 @@ void CardExecutor::Play::SkillPlaceTrapArea()
     }
 }
 
-// ˆêÄ‹N”šF”ÍˆÍi”ÍˆÍ‚È‚µ”Õ–Ê‚Ì‘S•”j‚Ì©•ª‚Ìã©‚ğW‚ß‚éi‹N”š‚Í BattleScene ‚ª‡”Ô‚Éj
+// ä¸€æ–‰èµ·çˆ†ï¼šç¯„å›²ï¼ˆç¯„å›²ãªã—ï¼ç›¤é¢ã®å…¨éƒ¨ï¼‰ã®è‡ªåˆ†ã®ç½ ã‚’é›†ã‚ã‚‹ï¼ˆèµ·çˆ†ã¯ BattleScene ãŒé †ç•ªã«ï¼‰
 void CardExecutor::Play::SkillDetonate()
 {
-    result.seqFull = (data.mainEffect.value > 0);     // value>0‘SŠJ
-    bool all = (data.rangeType == RangeType::None);   // ”ÍˆÍ‚È‚µ”Õ–Ê‚Ì‘S•”
+    result.seqFull = (data.mainEffect.value > 0);     // value>0ï¼å…¨é–‹
+    bool all = (data.rangeType == RangeType::None);   // ç¯„å›²ãªã—ï¼ç›¤é¢ã®å…¨éƒ¨
     for (int r = 0; r < gridMap->GetRows(); r++)
         for (int c = 0; c < gridMap->GetCols(); c++)
         {
             Cell& cell = gridMap->GetCell(c, r);
-            if (!cell.tileEffect.active || cell.tileEffect.enemyOwned) continue;   // “G°‚ÍW‚ß‚È‚¢
+            if (!cell.tileEffect.active || cell.tileEffect.enemyOwned) continue;   // æ•µåºŠã¯é›†ã‚ãªã„
             if (all || InRange(c, r))
                 result.seqDetonateCells.push_back({ c, r });
         }
     if (!result.seqDetonateCells.empty()) result.startSeqDetonate = true;
 }
 
-// ã©‚Ì‰ñûF©•ª‚Ìã©‚ğ‘S•”Á‚µA1‚Â‚É‚Â‚«ƒGƒiƒW[‚Æƒhƒ[
+// ç½ ã®å›åï¼šè‡ªåˆ†ã®ç½ ã‚’å…¨éƒ¨æ¶ˆã—ã€1ã¤ã«ã¤ãã‚¨ãƒŠã‚¸ãƒ¼ã¨ãƒ‰ãƒ­ãƒ¼
 void CardExecutor::Play::SkillRecallTraps()
 {
     int recalled = 0;
@@ -92,9 +92,9 @@ void CardExecutor::Play::SkillRecallTraps()
         for (int c = 0; c < gridMap->GetCols(); c++)
         {
             Cell& cell = gridMap->GetCell(c, r);
-            if (cell.tileEffect.active && !cell.tileEffect.enemyOwned)   // ©•ª‚Ìã©‚¾‚¯i“G‚Ì°‚Íu’n‚È‚ç‚µv‚ÅÁ‚·j
+            if (cell.tileEffect.active && !cell.tileEffect.enemyOwned)   // è‡ªåˆ†ã®ç½ ã ã‘ï¼ˆæ•µã®åºŠã¯ã€Œåœ°ãªã‚‰ã—ã€ã§æ¶ˆã™ï¼‰
             {
-                cell.tileEffect = TileEffect();   // íœi‹N”š‚¹‚¸Á‚·j
+                cell.tileEffect = TileEffect();   // å‰Šé™¤ï¼ˆèµ·çˆ†ã›ãšæ¶ˆã™ï¼‰
                 recalled++;
             }
         }
@@ -106,7 +106,7 @@ void CardExecutor::Play::SkillRecallTraps()
     }
 }
 
-// ’n‚È‚ç‚µF“G‚Ì°‚ğÁ‚·i”ÍˆÍ‚È‚µ”Õ–Ê‚Ì‘S•”jB1‚Â‚É‚Â‚«ƒuƒƒbƒN
+// åœ°ãªã‚‰ã—ï¼šæ•µã®åºŠã‚’æ¶ˆã™ï¼ˆç¯„å›²ãªã—ï¼ç›¤é¢ã®å…¨éƒ¨ï¼‰ã€‚1ã¤ã«ã¤ããƒ–ãƒ­ãƒƒã‚¯
 void CardExecutor::Play::SkillClearFloors()
 {
     bool all = (data.rangeType == RangeType::None);
@@ -119,11 +119,11 @@ void CardExecutor::Play::SkillClearFloors()
             cell.tileEffect = TileEffect();
             cleared++;
         }
-    if (cleared > 0 && data.mainEffect.value > 0)   // 1‚Â‚É‚Â‚«ƒuƒƒbƒN
+    if (cleared > 0 && data.mainEffect.value > 0)   // 1ã¤ã«ã¤ããƒ–ãƒ­ãƒƒã‚¯
         player->AddBlock(player->GetBuffManager().GetFinalBlock(cleared * data.mainEffect.value));
 }
 
-// w’è‚µ‚½1ƒ}ƒX‚Ìã©‚ğ‹N”š
+// æŒ‡å®šã—ãŸ1ãƒã‚¹ã®ç½ ã‚’èµ·çˆ†
 void CardExecutor::Play::SkillDetonateAt()
 {
     bool full = (data.mainEffect.value > 0);
@@ -131,7 +131,7 @@ void CardExecutor::Play::SkillDetonateAt()
     CardExecutor::DetonateTrap(cell, targetCol, targetRow, gridMap, enemies, full);
 }
 
-// ˜A½‹N”š‚ğn‚ß‚éiÀÛ‚Ì‹N”š‚Í BattleScene ‚ªŠÔ·‚Åj
+// é€£é–èµ·çˆ†ã‚’å§‹ã‚ã‚‹ï¼ˆå®Ÿéš›ã®èµ·çˆ†ã¯ BattleScene ãŒæ™‚é–“å·®ã§ï¼‰
 void CardExecutor::Play::SkillDetonateChain()
 {
     result.startChainDetonate = true;
@@ -165,13 +165,13 @@ void CardExecutor::TriggerTrap(Cell& cell, Enemy* enemy, int col, int row,
 
     if (def->effect == "Damage")
     {
-        enemy->ClearHitMark();   // ã©‚Í•”ˆÊ‚ÉŠÖŒW‚È‚µE’E”ç‚É‚à”‚¦‚È‚¢
+        enemy->ClearHitMark();   // ç½ ã¯éƒ¨ä½ã«é–¢ä¿‚ãªã—ãƒ»è„±çš®ã«ã‚‚æ•°ãˆãªã„
         enemy->TakeDamage(cell.tileEffect.value + TrapDamageBonus());
 
         if (def->aoe)
         {
             int halfDmg = cell.tileEffect.value / 2;
-            std::vector<Enemy*> hit{ enemy };   // ‘å‚«‚¢“G‚Íü‚è‚Ì•¡”ƒ}ƒX‚É‚©‚©‚Á‚Ä‚à1‰ñ‚¾‚¯
+            std::vector<Enemy*> hit{ enemy };   // å¤§ãã„æ•µã¯å‘¨ã‚Šã®è¤‡æ•°ãƒã‚¹ã«ã‹ã‹ã£ã¦ã‚‚1å›ã ã‘
             for (int dr = -1; dr <= 1; dr++)
             {
                 for (int dc = -1; dc <= 1; dc++)
@@ -182,7 +182,7 @@ void CardExecutor::TriggerTrap(Cell& cell, Enemy* enemy, int col, int row,
                     if (nc < 0 || nc >= gridMap->GetCols() || nr < 0 || nr >= gridMap->GetRows())
                         continue;
                     Enemy* nearby = GetEnemyAt(nc, nr, enemies);
-                    if (nearby) nearby->ClearHitMark();   // ’T‚µ‚½‚É•t‚¢‚½•”ˆÊ‚Ìˆó‚Íg‚í‚È‚¢
+                    if (nearby) nearby->ClearHitMark();   // æ¢ã—ãŸæ™‚ã«ä»˜ã„ãŸéƒ¨ä½ã®å°ã¯ä½¿ã‚ãªã„
                     if (nearby && std::find(hit.begin(), hit.end(), nearby) == hit.end())
                     {
                         nearby->TakeDamage(halfDmg);
@@ -197,8 +197,8 @@ void CardExecutor::TriggerTrap(Cell& cell, Enemy* enemy, int col, int row,
         Buff debuff;
         debuff.type = StringToBuffType(def->buffType);
         int extra = RelicManager::SumValue("trapDebuff");
-        debuff.value = cell.tileEffect.value + extra;   // ©“Å“™‚Ì’l
-        debuff.duration = (BuffInfo::IsDurationBased(debuff.type) ? cell.tileEffect.value : def->buffDuration) + extra;   // ‘±‚ÅŒø‚­ƒfƒoƒt‚Íã©‚Ì”š‚ª‘±
+        debuff.value = cell.tileEffect.value + extra;   // â†æ¯’ç­‰ã®å€¤
+        debuff.duration = (BuffInfo::IsDurationBased(debuff.type) ? cell.tileEffect.value : def->buffDuration) + extra;   // æŒç¶šã§åŠ¹ããƒ‡ãƒãƒ•ã¯ç½ ã®æ•°å­—ãŒæŒç¶š
         debuff.name = def->name;
         debuff.description = L"";
         enemy->GetBuffManager().AddBuff(debuff);
@@ -211,8 +211,8 @@ void CardExecutor::TriggerTrap(Cell& cell, Enemy* enemy, int col, int row,
 void CardExecutor::TriggerTerrain(Cell& cell, Player* player)
 {
     if (!cell.tileEffect.active) return;
-    if (!cell.tileEffect.persistent) return;  // ã©‚Í‚±‚±‚Å‚Í”­“®‚µ‚È‚¢
-    if (RelicManager::HasKind("floorImmune")) { RelicManager::NotifyKind("floorImmune"); return; }   // °‚ÌŒø‰Ê‚ğó‚¯‚È‚¢ƒŒƒŠƒbƒN
+    if (!cell.tileEffect.persistent) return;  // ç½ ã¯ã“ã“ã§ã¯ç™ºå‹•ã—ãªã„
+    if (RelicManager::HasKind("floorImmune")) { RelicManager::NotifyKind("floorImmune"); return; }   // åºŠã®åŠ¹æœã‚’å—ã‘ãªã„ãƒ¬ãƒªãƒƒã‚¯
 
     const TerrainDef* def = TerrainDataBase::Get(cell.tileEffect.id);
     if (!def) return;
@@ -238,18 +238,18 @@ bool CardExecutor::DetonateTrap(Cell& cell, int col, int row,
     GridMap* gridMap, std::vector<Enemy*>& enemies, bool fullPower, bool chain)
 {
     if (!cell.tileEffect.active) return false;
-    if (cell.tileEffect.enemyOwned) return false;   // “Gİ’u‚Ì°‚Í‹N”š‚µ‚È‚¢
+    if (cell.tileEffect.enemyOwned) return false;   // æ•µè¨­ç½®ã®åºŠã¯èµ·çˆ†ã—ãªã„
     const TerrainDef* def = TerrainDataBase::Get(cell.tileEffect.id);
     if (!def) return false;
 
-    // ‰‰oF”š”­ƒGƒtƒFƒNƒg{—h‚ê
+    // æ¼”å‡ºï¼šçˆ†ç™ºã‚¨ãƒ•ã‚§ã‚¯ãƒˆï¼‹æºã‚Œ
     float wx = (col - gridMap->GetCols() / 2.0f) * 1.1f;
     float wz = (row - gridMap->GetRows() / 2.0f) * 1.1f;
     std::string fx = def->vfx.empty() ? "explosion" : def->vfx;
     EffectManager::Play(fx, wx, 0.5f, wz);
     ScreenShake::Add(0.3f);
 
-    std::vector<std::pair<Enemy*, bool>> hits;   // ”ÍˆÍ‚É‚©‚©‚Á‚½“Gi‘å‚«‚¢“G‚à1‰ñ‚¾‚¯B^‚ñ’†‚É‚©‚©‚ê‚Î‘SŠJj
+    std::vector<std::pair<Enemy*, bool>> hits;   // ç¯„å›²ã«ã‹ã‹ã£ãŸæ•µï¼ˆå¤§ãã„æ•µã‚‚1å›ã ã‘ã€‚çœŸã‚“ä¸­ã«ã‹ã‹ã‚Œã°å…¨é–‹ï¼‰
     for (int dr = -1; dr <= 1; dr++)
         for (int dc = -1; dc <= 1; dc++)
         {
@@ -265,9 +265,9 @@ bool CardExecutor::DetonateTrap(Cell& cell, int col, int row,
     for (auto& [e, center] : hits)
         {
             int val = cell.tileEffect.value;
-            if (!center && !fullPower) val /= 2;          // üˆÍ‚Í”¼•ªi‹­‰»‚Å‘SŠJj
+            if (!center && !fullPower) val /= 2;          // å‘¨å›²ã¯åŠåˆ†ï¼ˆå¼·åŒ–ã§å…¨é–‹ï¼‰
 
-            e->ClearHitMark();   // ‹N”š‚Í•”ˆÊ‚ÉŠÖŒW‚È‚µE’E”ç‚É‚à”‚¦‚È‚¢i’T‚µ‚½‚Ìˆó‚ğÁ‚·j
+            e->ClearHitMark();   // èµ·çˆ†ã¯éƒ¨ä½ã«é–¢ä¿‚ãªã—ãƒ»è„±çš®ã«ã‚‚æ•°ãˆãªã„ï¼ˆæ¢ã—ãŸæ™‚ã®å°ã‚’æ¶ˆã™ï¼‰
             if (def->effect == "Damage")
                 e->TakeDamage(val + TrapDamageBonus());
             else if (def->effect == "ApplyDebuff")
@@ -275,7 +275,7 @@ bool CardExecutor::DetonateTrap(Cell& cell, int col, int row,
                 Buff b; b.type = StringToBuffType(def->buffType);
                 b.value = val + RelicManager::SumValue("trapDebuff");
                 b.duration = (BuffInfo::IsDurationBased(b.type) ? cell.tileEffect.value : def->buffDuration)
-                    + RelicManager::SumValue("trapDebuff");   // ‘±‚ÅŒø‚­ƒfƒoƒt‚Íã©‚Ì”š‚ª‘±
+                    + RelicManager::SumValue("trapDebuff");   // æŒç¶šã§åŠ¹ããƒ‡ãƒãƒ•ã¯ç½ ã®æ•°å­—ãŒæŒç¶š
                 b.name = def->name; b.description = L"";
                 e->GetBuffManager().AddBuff(b);
             }
@@ -292,7 +292,7 @@ bool CardExecutor::DetonateTrap(Cell& cell, int col, int row,
                 if (nc < 0 || nc >= gridMap->GetCols() || nr < 0 || nr >= gridMap->GetRows()) continue;
                 Cell& nx = gridMap->GetCell(nc, nr);
                 if (nx.tileEffect.active)
-                    DetonateTrap(nx, nc, nr, gridMap, enemies, fullPower, true);  // Ä‹A
+                    DetonateTrap(nx, nc, nr, gridMap, enemies, fullPower, true);  // å†å¸°
             }
     }
     return true;

@@ -1,25 +1,25 @@
-#include "MoveFeel.h"
+﻿#include "MoveFeel.h"
 #include "EffectManager.h"
 #include <algorithm>
 #include <cmath>
 
 namespace
 {
-    const float CELL = 1.1f;              // 1�}�X�̃��[���h�̒���
-    const float CHAIN_GAP = 0.08f;        // ������Z���ԂŎ��̈ړ����n�܂�����u�����ē������v�Ƃ݂Ȃ�
-    const float GHOST_MIN_CELLS = 1.95f;  // �����Ă��̃}�X���ȏ㓮������c���i��2�}�X�ȏ�j
-    const float GHOST_STEP = 0.025f;      // �c����u���Ԋu�i�b�j
-    const float GHOST_LIFE = 0.18f;       // �c����������܂ł̕b��
-    const float GHOST_ALPHA = 0.5f;       // �c���̍ŏ��̔Z��
-    const float TRAIL_STEP = 0.03f;       // ����Ղ�u���Ԋu�i�b�j
-    const float HOP_RATIO = 0.25f;        // ���˂鍂���i�L�����̍����ɑ΂��銄���j
-    const float STRETCH = 0.08f;          // �󒆂ŏc�ɐL�т��
-    const float SQUASH_TIME = 0.12f;      // ���n�łԂ�Ė߂�܂ł̕b��
-    const float SQUASH_Y = 0.18f;         // ���n�ŏc�ɂԂ���
-    const float SQUASH_X = 0.15f;         // ���n�ŉ��ɍL�����
-    const float DASH_DUST_STEP = 0.035f;  // �ːi���ɓy�����o���Ԋu�i�b�j
-    const float BLUR_TIME = 0.10f;        // �u���[�̒����������~���̕b���i���̊Ԃɓ��������������֐L�т�j
-    const float BLUR_FOLLOW = 12.0f;      // �u���[���ڕW�̒����ɋ߂Â������i�~�܂�����́A���̑����ŏk��ŏ�����j
+    const float CELL = 1.1f;              // 1マスのワールドの長さ
+    const float CHAIN_GAP = 0.08f;        // これより短い間で次の移動が始まったら「続けて動いた」とみなす
+    const float GHOST_MIN_CELLS = 1.95f;  // 続けてこのマス数以上動いたら残像（＝2マス以上）
+    const float GHOST_STEP = 0.025f;      // 残像を置く間隔（秒）
+    const float GHOST_LIFE = 0.18f;       // 残像が消えるまでの秒数
+    const float GHOST_ALPHA = 0.5f;       // 残像の最初の濃さ
+    const float TRAIL_STEP = 0.03f;       // 光る跡を置く間隔（秒）
+    const float HOP_RATIO = 0.25f;        // 跳ねる高さ（キャラの高さに対する割合）
+    const float STRETCH = 0.08f;          // 空中で縦に伸びる量
+    const float SQUASH_TIME = 0.12f;      // 着地でつぶれて戻るまでの秒数
+    const float SQUASH_Y = 0.18f;         // 着地で縦につぶれる量
+    const float SQUASH_X = 0.15f;         // 着地で横に広がる量
+    const float DASH_DUST_STEP = 0.035f;  // 突進中に土煙を出す間隔（秒）
+    const float BLUR_TIME = 0.10f;        // ブラーの長さ＝速さ×この秒数（この間に動いた分だけ後ろへ伸びる）
+    const float BLUR_FOLLOW = 12.0f;      // ブラーが目標の長さに近づく速さ（止まった後は、この速さで縮んで消える）
 }
 
 MoveStyle MoveFeel::StyleFromName(const std::string& name)
@@ -34,38 +34,38 @@ void MoveFeel::OnMoveStart(float fromX, float fromZ, float toX, float toZ, float
 {
     float dx = toX - fromX, dz = toZ - fromZ;
     float len = sqrtf(dx * dx + dz * dz);
-    if (len < 0.01f) return;                      // �����Ȃ��ړ��ɂ͉������Ȃ�
+    if (len < 0.01f) return;                      // 動かない移動には何もしない
     m_dirX = dx / len; m_dirZ = dz / len;
     float cells = len / CELL;
     m_hops = (std::max)(1, (int)(cells + 0.5f));
     m_landed = 0;
 
-    if (m_idle > CHAIN_GAP) m_runCells = 0.0f;    // �O�̈ړ�����Ԃ����������V�����ړ�
+    if (m_idle > CHAIN_GAP) m_runCells = 0.0f;    // 前の移動から間があいた＝新しい移動
     m_runCells += cells;
-    m_ghostOn = !m_dash && (m_style != MoveStyle::Glide)   // �ːi���͎c���̑���Ƀu���[
+    m_ghostOn = !m_dash && (m_style != MoveStyle::Glide)   // 突進中は残像の代わりにブラー
         && (std::max)(m_runCells, (std::max)(plannedCells, cells)) >= GHOST_MIN_CELLS;
 
-    if (m_style == MoveStyle::Walk)               // �i�ތ����Ɣ��΂֓y�ڂ�����R��o���i���� "forward" �� (sin rot, 0, cos rot) �֔�ԁj
+    if (m_style == MoveStyle::Walk)               // 進む向きと反対へ土ぼこりを蹴り出す（粒の "forward" は (sin rot, 0, cos rot) へ飛ぶ）
         EffectManager::Play("move_dust", fromX, 0.05f, fromZ, atan2f(-m_dirX, -m_dirZ));
 }
 
 void MoveFeel::Update(float dt, bool moving, float progress, float x, float z)
 {
     m_idle = moving ? 0.0f : m_idle + dt;
-    if (m_dash && m_dashUntilStop && !moving && m_idle > CHAIN_GAP) SetDash(false);   // ��΂���I������F�~�܂������ɓy��
+    if (m_dash && m_dashUntilStop && !moving && m_idle > CHAIN_GAP) SetDash(false);   // 飛ばされ終わった：止まった所に土煙
 
-    // �����i�O�̃t���[������̓����j
+    // 速さ（前のフレームからの動き）
     float vx = 0.0f, vz = 0.0f;
     if (m_hasPrev && dt > 0.0f) { vx = (x - m_prevX) / dt; vz = (z - m_prevZ) / dt; }
     m_prevX = x; m_prevZ = z; m_hasPrev = true;
 
-    // �u���[�F�ːi���́u�����~BLUR_TIME�v�������i�����������j�ցB�ːi���I�������A�Ȃ߂炩�ɏk��ŏ�����
+    // ブラー：突進中は「速さ×BLUR_TIME」だけ後ろ（元いた方向）へ。突進が終わったら、なめらかに縮んで消える
     float tx = m_dash ? -vx * BLUR_TIME : 0.0f, tz = m_dash ? -vz * BLUR_TIME : 0.0f;
     float k = (std::min)(1.0f, BLUR_FOLLOW * dt);
     m_blurX += (tx - m_blurX) * k;
     m_blurZ += (tz - m_blurZ) * k;
 
-    // �ːi�̓y���F�����Ă���ԁA�����Ƃ�����֏R��o��������i���̂���L�����E���˂�L���������j
+    // 突進の土煙：動いている間、足もとから後ろへ蹴り出し続ける（足のあるキャラ・跳ねるキャラだけ）
     bool grounded = (m_style == MoveStyle::Walk || m_style == MoveStyle::Hop);
     if (m_dash && moving && grounded)
     {
@@ -73,11 +73,11 @@ void MoveFeel::Update(float dt, bool moving, float progress, float x, float z)
         if (m_dustTimer >= DASH_DUST_STEP)
         {
             m_dustTimer = 0.0f;
-            EffectManager::Play("dash_dust", x, 0.05f, z, atan2f(-m_dirX, -m_dirZ));   // �i�ތ����Ɣ��΂�
+            EffectManager::Play("dash_dust", x, 0.05f, z, atan2f(-m_dirX, -m_dirZ));   // 進む向きと反対へ
         }
     }
 
-    // ���˂�iHop�j�F1�}�X���ƂɎR�Ȃ�Bk �}�X�ڂ��z�����璅�n
+    // 跳ねる（Hop）：1マスごとに山なり。k マス目を越えたら着地
     m_hop = 0.0f;
     if (m_style == MoveStyle::Hop && moving)
     {
@@ -91,7 +91,7 @@ void MoveFeel::Update(float dt, bool moving, float progress, float x, float z)
     }
     if (m_squash > 0.0f) m_squash = (std::max)(0.0f, m_squash - dt / SQUASH_TIME);
 
-    // ����ՁiGlide�j�F�����Ă���ԁA�����ɏ������u���Ă���
+    // 光る跡（Glide）：動いている間、足元に少しずつ置いていく
     if (m_style == MoveStyle::Glide && moving)
     {
         m_trailTimer += dt;
@@ -102,7 +102,7 @@ void MoveFeel::Update(float dt, bool moving, float progress, float x, float z)
         }
     }
 
-    // �c���F�����Ă���ԁA�����O�̈ʒu��u���Ă����A���ꂼ�ꔖ���Ȃ��ď�����
+    // 残像：動いている間、少し前の位置を置いていき、それぞれ薄くなって消える
     for (auto& g : m_ghosts) g.alpha -= GHOST_ALPHA * dt / GHOST_LIFE;
     m_ghosts.erase(std::remove_if(m_ghosts.begin(), m_ghosts.end(),
         [](const Ghost& g) { return g.alpha <= 0.0f; }), m_ghosts.end());
@@ -122,17 +122,17 @@ void MoveFeel::SetDash(bool on, bool untilStop)
 {
     m_dashUntilStop = on && untilStop;
     bool grounded = (m_style == MoveStyle::Walk || m_style == MoveStyle::Hop);
-    if (m_dash && !on && grounded && m_hasPrev)   // �~�܂������ŁA�O�ւԂ���Ɠy��
+    if (m_dash && !on && grounded && m_hasPrev)   // 止まった所で、前へぶわっと土煙
         EffectManager::Play("dash_stop", m_prevX, 0.05f, m_prevZ, atan2f(m_dirX, m_dirZ));
     m_dash = on;
-    m_dustTimer = DASH_DUST_STEP;   // �n�܂��Ă���1�ڂ��o��
+    m_dustTimer = DASH_DUST_STEP;   // 始まってすぐ1つ目を出す
     if (on) m_ghostOn = false;
 }
 
 void MoveFeel::Land(float x, float z)
 {
     m_squash = 1.0f;
-    float side = atan2f(m_dirZ, -m_dirX);         // �i�ތ����ɒ��p�i���E�j�B���� "forward" �̌��� (sin, cos) �� (dirZ, -dirX) �ɂȂ�p�x
+    float side = atan2f(m_dirZ, -m_dirX);         // 進む向きに直角（左右）。粒の "forward" の向き (sin, cos) が (dirZ, -dirX) になる角度
     EffectManager::Play("move_land", x, 0.05f, z, side);
     EffectManager::Play("move_land", x, 0.05f, z, side + 3.14159265f);
 }

@@ -1,25 +1,25 @@
-#pragma once
+ï»¿#pragma once
 #include "SpriteRenderer.h"
 #include <DirectXMath.h>
 #include <cmath>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚ÌŽ‚¿Žèj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 struct HPBarInfo
 {
     int   currentHP = 0;
     int   maxHP = 1;
-    float displayHP = 0.0f;       // Œ¸­ƒAƒjƒ’†‚Ì•\Ž¦HPiŽÀHP‚æ‚è‘å‚«‚¢ŠÔAƒIƒŒƒ“ƒW‚ÅŽc‚éj
+    float displayHP = 0.0f;       // æ¸›å°‘ã‚¢ãƒ‹ãƒ¡ä¸­ã®è¡¨ç¤ºHPï¼ˆå®ŸHPã‚ˆã‚Šå¤§ãã„é–“ã€ã‚ªãƒ¬ãƒ³ã‚¸ã§æ®‹ã‚‹ï¼‰
     int   block = 0;
     int   poisonDmg = 0;
-    bool  poisonBoosted = false;  // ToxicRhythm‚Å“Å‚ª‘½’i‰»‚µ‚Ä‚¢‚é‚©
+    bool  poisonBoosted = false;  // ToxicRhythmã§æ¯’ãŒå¤šæ®µåŒ–ã—ã¦ã„ã‚‹ã‹
     bool  hasBurn = false;
 };
 
-// HPƒo[iŽ©•ªE“Gƒpƒlƒ‹E‘«Œ³EƒCƒxƒ“ƒg‚ÌŒ‹‰Ê‚Å‹¤’Êj
+// HPãƒãƒ¼ï¼ˆè‡ªåˆ†ãƒ»æ•µãƒ‘ãƒãƒ«ãƒ»è¶³å…ƒãƒ»ã‚¤ãƒ™ãƒ³ãƒˆã®çµæžœã§å…±é€šï¼‰
 class HpBar
 {
 public:
-    // •\Ž¦HP‚ðŽÀHP‚ÖŒ¸‚ç‚µ‚Ä‚¢‚­i·‚ª‘å‚«‚¢‚Ù‚Ç‘¬‚­AÅ’á‚Å‚à–ˆ•bminSpeedj
+    // è¡¨ç¤ºHPã‚’å®ŸHPã¸æ¸›ã‚‰ã—ã¦ã„ãï¼ˆå·®ãŒå¤§ãã„ã»ã©é€Ÿãã€æœ€ä½Žã§ã‚‚æ¯Žç§’minSpeedï¼‰
     static float StepDisplay(float display, int hp, float dt)
     {
         const float speed = 0.5f, minSpeed = 15.0f;
@@ -41,7 +41,7 @@ public:
         float displayRatio = info.displayHP / (float)info.maxHP;
         float poisonRatio = (float)info.poisonDmg / (float)info.maxHP;
 
-        // ƒuƒƒbƒN’†FŠO‘¤‚ðÂ”’‚­–¬“®
+        // ãƒ–ãƒ­ãƒƒã‚¯ä¸­ï¼šå¤–å´ã‚’é’ç™½ãè„ˆå‹•
         if (info.block > 0)
         {
             float glow = 0.7f + 0.3f * sinf(time * 3.0f);
@@ -49,15 +49,15 @@ public:
                 0.0f, XMFLOAT4(0.55f * glow, 0.75f * glow, 1.0f * glow, 0.9f));
         }
 
-        // ˜giˆÃ‚¢‰j‚Æai‚­‚·‚ñ‚¾Ôj
+        // æž ï¼ˆæš—ã„ç¸ï¼‰ã¨æºï¼ˆãã™ã‚“ã èµ¤ï¼‰
         sr->DrawSprite(white, x - 2.0f, y - 2.0f, w + 4.0f, h + 4.0f, 0.0f, XMFLOAT4(0.06f, 0.05f, 0.08f, 1.0f));
         sr->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(0.22f, 0.05f, 0.06f, 1.0f));
 
-        // Œ¸­ƒAƒjƒ[ƒVƒ‡ƒ“iƒIƒŒƒ“ƒWj
+        // æ¸›å°‘ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ï¼ˆã‚ªãƒ¬ãƒ³ã‚¸ï¼‰
         if (displayRatio > hpRatio)
             sr->DrawSprite(white, x, y, w * displayRatio, h, 0.0f, XMFLOAT4(0.9f, 0.6f, 0.1f, 1.0f));
 
-        // –{‘ÌFƒuƒƒbƒN’†=Â / ‰Î=–¾–Å / ’Êí=—Î
+        // æœ¬ä½“ï¼šãƒ–ãƒ­ãƒƒã‚¯ä¸­=é’ / ç«å‚·=æ˜Žæ»… / é€šå¸¸=ç·‘
         XMFLOAT4 barColor(0.20f, 0.78f, 0.30f, 1.0f);
         if (info.block > 0) barColor = XMFLOAT4(0.3f, 0.5f, 1.0f, 1.0f);
         else if (info.hasBurn)
@@ -67,11 +67,11 @@ public:
         }
         float fw = w * hpRatio;
         sr->DrawSprite(white, x, y, fw, h, 0.0f, barColor);
-        // —§‘ÌŠ´Fã‚ÉŒõ‘òA‰º‚É‰e
+        // ç«‹ä½“æ„Ÿï¼šä¸Šã«å…‰æ²¢ã€ä¸‹ã«å½±
         sr->DrawSprite(white, x, y, fw, h * 0.35f, 0.0f, XMFLOAT4(1, 1, 1, 0.22f));
         sr->DrawSprite(white, x, y + h * 0.7f, fw, h * 0.3f, 0.0f, XMFLOAT4(0, 0, 0, 0.22f));
 
-        // “Åƒ_ƒ[ƒW—\‘ªiŽ‡B’·‚³ToxicRhythmž‚Ý‚Ì‡Œvj
+        // æ¯’ãƒ€ãƒ¡ãƒ¼ã‚¸äºˆæ¸¬ï¼ˆç´«ã€‚é•·ã•ï¼ToxicRhythmè¾¼ã¿ã®åˆè¨ˆï¼‰
         if (info.poisonDmg > 0 && hpRatio > 0.0f)
         {
             float poisonW = w * (poisonRatio < hpRatio ? poisonRatio : hpRatio);

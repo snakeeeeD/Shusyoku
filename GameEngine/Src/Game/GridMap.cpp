@@ -1,4 +1,4 @@
-#include "GridMap.h"
+ï»¿#include "GridMap.h"
 #include "SpriteRenderer.h"
 
 GridMap::GridMap()
@@ -15,12 +15,12 @@ void GridMap::Init(int cols, int rows, float cellSize)
     m_rows = rows;
     m_cellSize = static_cast<int>(cellSize);
 
-    m_offsetX = static_cast<int>((1280.0f - cols * cellSize) / 2.0f);   // “ü‚ê•¨‚ª int ‚È‚Ì‚ÅØ‚èÌ‚Ä‚ğ–¾¦i“®‚«‚Í¡‚Æ“¯‚¶j
+    m_offsetX = static_cast<int>((1280.0f - cols * cellSize) / 2.0f);   // å…¥ã‚Œç‰©ãŒ int ãªã®ã§åˆ‡ã‚Šæ¨ã¦ã‚’æ˜ç¤ºï¼ˆå‹•ãã¯ä»Šã¨åŒã˜ï¼‰
     m_offsetY = static_cast<int>((720.0f - rows * cellSize) / 2.0f);
 
     m_cells.resize(rows, std::vector<Cell>(cols));
 
-    // Šeƒ}ƒX‚ÌGameObject‚ğ‰Šú‰»
+    // å„ãƒã‚¹ã®GameObjectã‚’åˆæœŸåŒ–
     for (int row = 0; row < rows; row++)
     {
         for (int col = 0; col < cols; col++)
@@ -85,11 +85,11 @@ GridMap::ClickResult GridMap::GetClickedCell3D(Point mousePos,
     {
         for (int col = 0; col < m_cols; col++)
         {
-            // 3Dƒ[ƒ‹ƒhÀ•W
+            // 3Dãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
             float worldX = (col - m_cols / 2.0f) * 1.1f;
             float worldZ = (row - m_rows / 2.0f) * 1.1f;
 
-            // ƒ^ƒCƒ‹‚Ì4‹÷‚ÌÀ•Wiƒ[ƒ‹ƒh‹óŠÔj
+            // ã‚¿ã‚¤ãƒ«ã®4éš…ã®åº§æ¨™ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ç©ºé–“ï¼‰
              XMFLOAT3 corners[4] = {
                 XMFLOAT3(worldX - 0.55f, 0.0f, worldZ - 0.55f),
                 XMFLOAT3(worldX + 0.55f, 0.0f, worldZ - 0.55f),
@@ -97,7 +97,7 @@ GridMap::ClickResult GridMap::GetClickedCell3D(Point mousePos,
                 XMFLOAT3(worldX - 0.55f, 0.0f, worldZ + 0.55f)
             };
 
-            // 4‹÷‚ğƒXƒNƒŠ[ƒ“À•W‚É•ÏŠ·i‡˜‚ğ•Ûj
+            // 4éš…ã‚’ã‚¹ã‚¯ãƒªãƒ¼ãƒ³åº§æ¨™ã«å¤‰æ›ï¼ˆé †åºã‚’ä¿æŒï¼‰
             XMFLOAT2 sc[4];
             bool allFront = true;
             for (int i = 0; i < 4; i++)
@@ -116,7 +116,7 @@ GridMap::ClickResult GridMap::GetClickedCell3D(Point mousePos,
             }
             if (!allFront) continue;
 
-            // “ÊlŠpŒ`‚Ì“à‘¤”»’èiŠe•Ó‚ÌŠOÏ‚Ì•„†‚ª‚·‚×‚Äˆê’v‚·‚ê‚Î“à‘¤j
+            // å‡¸å››è§’å½¢ã®å†…å´åˆ¤å®šï¼ˆå„è¾ºã®å¤–ç©ã®ç¬¦å·ãŒã™ã¹ã¦ä¸€è‡´ã™ã‚Œã°å†…å´ï¼‰
             float mx = (float)mousePos.x, my = (float)mousePos.y;
             int posCnt = 0, negCnt = 0;
             for (int i = 0; i < 4; i++)

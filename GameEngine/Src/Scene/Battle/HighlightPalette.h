@@ -1,39 +1,39 @@
-#pragma once
+ï»¿#pragma once
 #include "CardType.h"
 #include <DirectXMath.h>
 using namespace DirectX;
 
-// ƒOƒŠƒbƒh‚ÌƒnƒCƒ‰ƒCƒgF‚ğ1‰ÓŠ‚ÉW–ñ
-// —p“r(ˆÓ–¡)¨F ‚Ì‘Î‰•\B–¾‚é‚³‚ÍŒÄ‚Ño‚µ‘¤‚ª Scale ‚ÅŠ|‚¯‚é
+// ã‚°ãƒªãƒƒãƒ‰ã®ãƒã‚¤ãƒ©ã‚¤ãƒˆè‰²ã‚’1ç®‡æ‰€ã«é›†ç´„
+// ç”¨é€”(æ„å‘³)â†’è‰² ã®å¯¾å¿œè¡¨ã€‚æ˜ã‚‹ã•ã¯å‘¼ã³å‡ºã—å´ãŒ Scale ã§æ›ã‘ã‚‹
 namespace HighlightPalette
 {
-    // --- ˆÚ“®ƒJ[ƒh ---
-    inline constexpr XMFLOAT4 MoveRange{ 0.2f, 1.0f, 0.4f, 1.0f };   // “’B‰Â”\
-    inline constexpr XMFLOAT4 MovePath{ 0.3f, 0.85f, 0.5f, 1.0f };  // Œo˜H
-    inline constexpr XMFLOAT4 Unreachable{ 0.25f, 0.25f, 0.25f, 1.0f };// “’B•s‰Â
-    inline constexpr XMFLOAT4 OutOfRange{ 0.3f, 0.3f, 0.3f, 1.0f };   // Ë’öŠO
+    // --- ç§»å‹•ã‚«ãƒ¼ãƒ‰ ---
+    inline constexpr XMFLOAT4 MoveRange{ 0.2f, 1.0f, 0.4f, 1.0f };   // åˆ°é”å¯èƒ½
+    inline constexpr XMFLOAT4 MovePath{ 0.3f, 0.85f, 0.5f, 1.0f };  // çµŒè·¯
+    inline constexpr XMFLOAT4 Unreachable{ 0.25f, 0.25f, 0.25f, 1.0f };// åˆ°é”ä¸å¯
+    inline constexpr XMFLOAT4 OutOfRange{ 0.3f, 0.3f, 0.3f, 1.0f };   // å°„ç¨‹å¤–
 
-    // --- ƒJ[ƒhí•Ê‚Ì”ÍˆÍ ---
+    // --- ã‚«ãƒ¼ãƒ‰ç¨®åˆ¥ã®ç¯„å›² ---
     inline constexpr XMFLOAT4 AttackRange{ 1.0f, 0.2f, 0.2f, 1.0f };
     inline constexpr XMFLOAT4 AttackLine{ 0.35f, 0.15f, 0.15f, 1.0f };
     inline constexpr XMFLOAT4 SkillRange{ 0.2f, 0.2f, 1.0f, 1.0f };
     inline constexpr XMFLOAT4 PowerRange{ 1.0f, 0.2f, 1.0f, 1.0f };
 
-    // --- ŠëŒ¯i“G‚ÌUŒ‚j ---
-    inline constexpr XMFLOAT4 Danger{ 1.0f, 1.0f, 0.1f, 1.0f };   // ˆÚ“®ƒvƒŒƒrƒ…[‚ÌŠëŒ¯
-    inline constexpr XMFLOAT4 Threat{ 1.0f, 0.75f, 0.0f, 1.0f };  // “G‚ÌŠëŒ¯i”g–äj
-    inline constexpr XMFLOAT4 ThreatFocus{ 1.0f, 1.0f, 0.35f, 1.0f };  // ‘I‘ğ’†‚Ì“G
+    // --- å±é™ºï¼ˆæ•µã®æ”»æ’ƒï¼‰ ---
+    inline constexpr XMFLOAT4 Danger{ 1.0f, 1.0f, 0.1f, 1.0f };   // ç§»å‹•ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã®å±é™º
+    inline constexpr XMFLOAT4 Threat{ 1.0f, 0.75f, 0.0f, 1.0f };  // æ•µã®å±é™ºï¼ˆæ³¢ç´‹ï¼‰
+    inline constexpr XMFLOAT4 ThreatFocus{ 1.0f, 1.0f, 0.35f, 1.0f };  // é¸æŠä¸­ã®æ•µ
 
-    // --- ‚»‚Ì‘¼ ---
-    inline constexpr XMFLOAT4 EnemyNormal{ 1.0f, 1.0f, 1.0f, 1.0f };   // “G–{‘ÌƒŠƒZƒbƒg
+    // --- ãã®ä»– ---
+    inline constexpr XMFLOAT4 EnemyNormal{ 1.0f, 1.0f, 1.0f, 1.0f };   // æ•µæœ¬ä½“ãƒªã‚»ãƒƒãƒˆ
 
-    // –¾‚é‚³‚ğŠ|‚¯‚éiƒAƒ‹ƒtƒ@‚Í•Ûj
+    // æ˜ã‚‹ã•ã‚’æ›ã‘ã‚‹ï¼ˆã‚¢ãƒ«ãƒ•ã‚¡ã¯ä¿æŒï¼‰
     inline XMFLOAT4 Scale(const XMFLOAT4& c, float k)
     {
         return XMFLOAT4(c.x * k, c.y * k, c.z * k, c.w);
     }
 
-    // ƒJ[ƒhí•Ê ¨ ”ÍˆÍ‚ÌŠî€F
+    // ã‚«ãƒ¼ãƒ‰ç¨®åˆ¥ â†’ ç¯„å›²ã®åŸºæº–è‰²
     inline XMFLOAT4 ForCard(CardType type)
     {
         switch (type)
@@ -46,7 +46,7 @@ namespace HighlightPalette
         }
     }
 
-    // ¯•ÊF‚ğ”’‚ÉŠñ‚¹‚½Fi‘‹‚Ì˜g‚ÌF•t‚¯—pBk=¯•ÊF‚Ì‹­‚³ 0..1j
+    // è­˜åˆ¥è‰²ã‚’ç™½ã«å¯„ã›ãŸè‰²ï¼ˆçª“ã®æ ã®è‰²ä»˜ã‘ç”¨ã€‚k=è­˜åˆ¥è‰²ã®å¼·ã• 0..1ï¼‰
     inline XMFLOAT4 Tint(const XMFLOAT4& c, float k)
     {
         return XMFLOAT4(1.0f - k + k * c.x, 1.0f - k + k * c.y, 1.0f - k + k * c.z, 1.0f);
@@ -55,12 +55,12 @@ namespace HighlightPalette
     inline const DirectX::XMFLOAT4& EnemyHue(int i)
     {
         static const DirectX::XMFLOAT4 hues[] = {
-            {0.95f, 0.35f, 0.30f, 1.0f},   // Ô
-            {0.30f, 0.75f, 0.95f, 1.0f},   // …F
-            {0.95f, 0.92f, 0.30f, 1.0f},   // ‰©iƒ‰©Š€‚Æ–¾Šm‚É•ª—£j
-            {0.95f, 0.35f, 0.70f, 1.0f},   // ƒsƒ“ƒN
-            {0.70f, 0.45f, 1.00f, 1.0f},   // ‡
-            {1.00f, 0.50f, 0.10f, 1.0f},   // òiÔŠñ‚è‚É”Z‚­j
+            {0.95f, 0.35f, 0.30f, 1.0f},   // èµ¤
+            {0.30f, 0.75f, 0.95f, 1.0f},   // æ°´è‰²
+            {0.95f, 0.92f, 0.30f, 1.0f},   // é»„ï¼ˆç´”é»„ï¼æ©¿ã¨æ˜ç¢ºã«åˆ†é›¢ï¼‰
+            {0.95f, 0.35f, 0.70f, 1.0f},   // ãƒ”ãƒ³ã‚¯
+            {0.70f, 0.45f, 1.00f, 1.0f},   // ç´«
+            {1.00f, 0.50f, 0.10f, 1.0f},   // æ©™ï¼ˆèµ¤å¯„ã‚Šã«æ¿ƒãï¼‰
         };
         return hues[((i % 6) + 6) % 6];
     }

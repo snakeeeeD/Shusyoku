@@ -1,19 +1,19 @@
-#pragma once
+ï»¿#pragma once
 
-// ƒJ[ƒhg—p‰‰o‚Ìƒ‰ƒCƒu’²®’liDebug‚Å‚¢‚¶‚é^Release‚ÍŠù’è’l‚Ì‚Ü‚Ü‹““®•s•Ïj
+// ã‚«ãƒ¼ãƒ‰ä½¿ç”¨æ¼”å‡ºã®ãƒ©ã‚¤ãƒ–èª¿æ•´å€¤ï¼ˆDebugã§ã„ã˜ã‚‹ï¼Releaseã¯æ—¢å®šå€¤ã®ã¾ã¾ï¼æŒ™å‹•ä¸å¤‰ï¼‰
 
-// èD‚Ì“®‚«Bon‚Î‚Ë‚Å“®‚©‚·‚©ifalse–Ú•W‚Ö‚Ü‚Á‚·‚®‹ß‚Ã‚­j
-// ‚Î‚Ë‚Ì‹­‚³i1‚Å—h‚ê‚È‚¢A¬‚³‚¢‚Ù‚Ç—h‚ê‚éjBkickƒzƒo[‚µ‚½uŠÔ‚ÉŒX‚«‚ğ—h‚ç‚·‹­‚³
+// æ‰‹æœ­ã®å‹•ãã€‚onï¼ã°ã­ã§å‹•ã‹ã™ã‹ï¼ˆfalseï¼ç›®æ¨™ã¸ã¾ã£ã™ãè¿‘ã¥ãï¼‰
+// ã°ã­ã®å¼·ã•ï¼ˆ1ã§æºã‚Œãªã„ã€å°ã•ã„ã»ã©æºã‚Œã‚‹ï¼‰ã€‚kickï¼ãƒ›ãƒãƒ¼ã—ãŸç¬é–“ã«å‚¾ãã‚’æºã‚‰ã™å¼·ã•
 struct HandSpring { bool on; float pos, scale, rot, kick; };
 
 struct AnimTuneData
 {
-    float playCenterY = 100.0f;  // ’†‰›“’BˆÊ’u‚Ì‰ºƒIƒtƒZƒbƒg
-    float playApproach = 0.22f;   // Ú‹ßƒtƒF[ƒYŠ„‡
-    float playHold = 0.72f;   // ƒ^ƒI‚í‚èŠ„‡
-    float playScale = 1.45f;   // ’†‰›‚Å‚ÌŠg‘å
-    float playArc = 70.0f;   // ‘Şê‚ÌŒÊ‚Ì‚‚³
-    HandSpring battleSpring = { false, 0.85f, 0.75f, 0.70f, 0.35f };   // í“¬F‚Î‚Ë‚È‚µiDebug ‚Å on ‚É‚·‚é‚ÆA‚²‚­ã‚­j
-    HandSpring titleSpring = { true, 0.68f, 0.60f, 0.48f, 1.2f };      // ƒ^ƒCƒgƒ‹F‚Í‚Á‚«‚è’e‚Ş
+    float playCenterY = 100.0f;  // ä¸­å¤®åˆ°é”ä½ç½®ã®ä¸‹ã‚ªãƒ•ã‚»ãƒƒãƒˆ
+    float playApproach = 0.22f;   // æ¥è¿‘ãƒ•ã‚§ãƒ¼ã‚ºå‰²åˆ
+    float playHold = 0.72f;   // ã‚¿ãƒ¡çµ‚ã‚ã‚Šå‰²åˆ
+    float playScale = 1.45f;   // ä¸­å¤®ã§ã®æ‹¡å¤§
+    float playArc = 70.0f;   // é€€å ´ã®å¼§ã®é«˜ã•
+    HandSpring battleSpring = { false, 0.85f, 0.75f, 0.70f, 0.35f };   // æˆ¦é—˜ï¼šã°ã­ãªã—ï¼ˆDebug ã§ on ã«ã™ã‚‹ã¨ã€ã”ãå¼±ãï¼‰
+    HandSpring titleSpring = { true, 0.68f, 0.60f, 0.48f, 1.2f };      // ã‚¿ã‚¤ãƒˆãƒ«ï¼šã¯ã£ãã‚Šå¼¾ã‚€
 };
 extern AnimTuneData g_animTune;

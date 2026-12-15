@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Scene.h"
 #include "BattleUI.h"
 #include "GridMap.h"
@@ -33,7 +33,7 @@
 #include <unordered_map>
 #include <map>
 #include <set>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 struct UiContext;
 
@@ -48,7 +48,7 @@ enum class EnemyTurnPhase
     EndTurn 
 };
 
-// 3‘wƒ{ƒX‚Ì½F’Œi¶j‚²‚Æ‚Ì½‚ÌŠG‚ÆAŠO‚ê‚½‚Ì”j•ĞiAddEnemy ‚Æ UpdateBossGimmick ‚Åg‚¤j
+// 3å±¤ãƒœã‚¹ã®é–ï¼šæŸ±ï¼ˆæ¥”ï¼‰ã”ã¨ã®é–ã®çµµã¨ã€å¤–ã‚ŒãŸæ™‚ã®ç ´ç‰‡ï¼ˆAddEnemy ã¨ UpdateBossGimmick ã§ä½¿ã†ï¼‰
 struct BossChainDef { const char* wedge; const char* chain; const char* fx; };
 inline constexpr BossChainDef BOSS_CHAINS[] = {
     { "wedge_sword",  "boss_chain_sword",  "chain_break_sword"  },
@@ -81,7 +81,7 @@ public:
         return m_battleUI ? m_battleUI->GetCardRect(i, x, y, w, h) : false;
     }
 
-    void DrawTopEffects();   // UIE‘Ñ‚æ‚èã‚Ì‰‰oi‚Ü‚é‚Ì‚İ‚ÌŠ{j‚ÆA‚»‚Ìã‚Ì GAME OVERBSceneManager ‚ª‘Ñ‚ÌŒã‚ÉŒÄ‚Ô
+    void DrawTopEffects();   // UIãƒ»å¸¯ã‚ˆã‚Šä¸Šã®æ¼”å‡ºï¼ˆã¾ã‚‹ã®ã¿ã®é¡ï¼‰ã¨ã€ãã®ä¸Šã® GAME OVERã€‚SceneManager ãŒå¸¯ã®å¾Œã«å‘¼ã¶
 
     void GridToWorld(int col, int row, float& outX, float& outZ)
     {
@@ -93,9 +93,9 @@ public:
     std::string GetEnemyId() const { return m_battleEnemyId; }
 
     std::function<void(SceneType)> onChangeScene;
-    std::function<void()> onRewards;   // Ÿ‚Á‚½F•ñV‚Ìˆê——iRewardListPanelj‚ğŠJ‚­
-    void LeaveAfterWin();              // •ñV‚Ìˆê——‚ğI‚¦‚½FƒtƒB[ƒ‹ƒhiÅŒã‚Ìƒ{ƒX‚È‚çŒ‹‰Ê‰æ–Êj‚Ö
-    bool WonNotLast() const { return m_battleResult == BattleResult::Win && !m_lastBoss; }   // Ÿ‚Á‚½iÅŒã‚Ìƒ{ƒX‚Íœ‚­jFƒ}ƒbƒv‚©‚çæ‚Öi‚ß‚é
+    std::function<void()> onRewards;   // å‹ã£ãŸï¼šå ±é…¬ã®ä¸€è¦§ï¼ˆRewardListPanelï¼‰ã‚’é–‹ã
+    void LeaveAfterWin();              // å ±é…¬ã®ä¸€è¦§ã‚’çµ‚ãˆãŸï¼šãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ï¼ˆæœ€å¾Œã®ãƒœã‚¹ãªã‚‰çµæœç”»é¢ï¼‰ã¸
+    bool WonNotLast() const { return m_battleResult == BattleResult::Win && !m_lastBoss; }   // å‹ã£ãŸï¼ˆæœ€å¾Œã®ãƒœã‚¹ã¯é™¤ãï¼‰ï¼šãƒãƒƒãƒ—ã‹ã‚‰å…ˆã¸é€²ã‚ã‚‹
 
     int m_battleSeed = 0;
     int m_overflow = 0;
@@ -105,96 +105,96 @@ public:
     void SetCategory(EncCategory c) { m_category = c; }
 
     int m_battleTier = 1;
-    int m_themeLayer = 1;   // í“¬‚ğn‚ß‚½‚Ì‘wi”wŒi—pBƒ{ƒX‚ÉŸ‚Â‚Æ pd.layer ‚Íæ‚ÉŸ‚Ì‘w‚É‚È‚é‚½‚ßj
+    int m_themeLayer = 1;   // æˆ¦é—˜ã‚’å§‹ã‚ãŸæ™‚ã®å±¤ï¼ˆèƒŒæ™¯ç”¨ã€‚ãƒœã‚¹ã«å‹ã¤ã¨ pd.layer ã¯å…ˆã«æ¬¡ã®å±¤ã«ãªã‚‹ãŸã‚ï¼‰
     void SetTier(int t) { m_battleTier = t; }
 
     void SetHoveredCard(int i) { m_hoveredCardIndex = i; }
 
-    void OnPlayerMoved(int fromCol, int fromRow, int moveDist);   // ˆÚ“®‚ÌƒŒƒŠƒbƒNifrom=ˆÚ“®‘O‚Ìƒ}ƒXj
-    void OpenDiscardSelect(int n);                  // u‘I‚ñ‚ÅÌ‚Ä‚év‚ğŠJ‚­i“G‚ª‘Sˆõ“|‚ê‚Ä‚¢‚½‚çŠJ‚©‚È‚¢j
-    void CancelDiscardSelect();                     // ŠJ‚¢‚Ä‚¢‚ê‚Î•Â‚¶‚éiŸ”s‚ªŒˆ‚Ü‚Á‚½j
-    std::vector<const CardData*> BurnHandCards(std::vector<int> idx);       // èD‚ğ”R‚â‚·i”R‚â‚µ‚½ƒJ[ƒh‚ğ•Ô‚·B”R‚¦‚é‰‰o‚ÅÁ‚µ‚Ä”pŠüjB”R‚â‚·Œo˜H‚Í‘S•”‚±‚±
-    void OnCardBurned(const CardData* dd, int slot = 0);          // 1–‡”R‚â‚µ‚½F”R‚â‚³‚ê‚½‚ÌŒø‰ÊE”R‚â‚µ‚½”i”R‚â‚·‚Æ“¾‚ğ‚·‚é•¨‚Í‚±‚±‚É‘«‚·j
-    std::vector<const CardData*> BurnRandomCards(int n);   // èD‚ğƒ‰ƒ“ƒ_ƒ€‚É n –‡”R‚â‚·i”R‚â‚µ‚½ƒJ[ƒh‚ğ•Ô‚·j
-    void ApplyBurnEffect(const CardData* src, const std::vector<const CardData*>& burned, Enemy* target);   // ‚±‚ÌƒJ[ƒh‚Å”R‚â‚µ‚½1–‡‚²‚Æ‚ÌŒø‰Êi”R‚â‚µ‚½Œãj
-    void OpenBurnSelect(int n);                     // ”R‚â‚·ƒJ[ƒh‚ğ‘I‚Ô‰æ–ÊiÌ‚Ä‚é‰æ–Ê‚ğg‚¢‰ñ‚·j
-    void FireBolt(Enemy* target, int dmg, float extraDelay);   // ”R‚¦‚½ƒJ[ƒh‚Ì‰Î‚Ì‹Ê‚ğ“G‚Ö”ò‚Î‚µA’…‚¢‚½‚ç dmg ‚Ì’ÇŒ‚i¶æÑ‚ÌnE˜FSj
-    Enemy* RandomAliveEnemy();                      // ¶‚«‚Ä‚¢‚é“G‚©‚çƒ‰ƒ“ƒ_ƒ€‚É1‘Ìi‚¢‚È‚¯‚ê‚Î nullptrj
-    void TickCountRelics(const char* kind);         // ƒJƒEƒ“ƒgŒnƒŒƒŠƒbƒN‚ğ1‚Âi‚ß‚éiattack/skill/move/card/burnj
+    void OnPlayerMoved(int fromCol, int fromRow, int moveDist);   // ç§»å‹•æ™‚ã®ãƒ¬ãƒªãƒƒã‚¯ï¼ˆfrom=ç§»å‹•å‰ã®ãƒã‚¹ï¼‰
+    void OpenDiscardSelect(int n);                  // ã€Œé¸ã‚“ã§æ¨ã¦ã‚‹ã€ã‚’é–‹ãï¼ˆæ•µãŒå…¨å“¡å€’ã‚Œã¦ã„ãŸã‚‰é–‹ã‹ãªã„ï¼‰
+    void CancelDiscardSelect();                     // é–‹ã„ã¦ã„ã‚Œã°é–‰ã˜ã‚‹ï¼ˆå‹æ•—ãŒæ±ºã¾ã£ãŸæ™‚ï¼‰
+    std::vector<const CardData*> BurnHandCards(std::vector<int> idx);       // æ‰‹æœ­ã‚’ç‡ƒã‚„ã™ï¼ˆç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ã‚’è¿”ã™ã€‚ç‡ƒãˆã‚‹æ¼”å‡ºã§æ¶ˆã—ã¦å»ƒæ£„ï¼‰ã€‚ç‡ƒã‚„ã™çµŒè·¯ã¯å…¨éƒ¨ã“ã“
+    void OnCardBurned(const CardData* dd, int slot = 0);          // 1æšç‡ƒã‚„ã—ãŸæ™‚ï¼šç‡ƒã‚„ã•ã‚ŒãŸæ™‚ã®åŠ¹æœãƒ»ç‡ƒã‚„ã—ãŸæ•°ï¼ˆç‡ƒã‚„ã™ã¨å¾—ã‚’ã™ã‚‹ç‰©ã¯ã“ã“ã«è¶³ã™ï¼‰
+    std::vector<const CardData*> BurnRandomCards(int n);   // æ‰‹æœ­ã‚’ãƒ©ãƒ³ãƒ€ãƒ ã« n æšç‡ƒã‚„ã™ï¼ˆç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ã‚’è¿”ã™ï¼‰
+    void ApplyBurnEffect(const CardData* src, const std::vector<const CardData*>& burned, Enemy* target);   // ã“ã®ã‚«ãƒ¼ãƒ‰ã§ç‡ƒã‚„ã—ãŸ1æšã”ã¨ã®åŠ¹æœï¼ˆç‡ƒã‚„ã—ãŸå¾Œï¼‰
+    void OpenBurnSelect(int n);                     // ç‡ƒã‚„ã™ã‚«ãƒ¼ãƒ‰ã‚’é¸ã¶ç”»é¢ï¼ˆæ¨ã¦ã‚‹ç”»é¢ã‚’ä½¿ã„å›ã™ï¼‰
+    void FireBolt(Enemy* target, int dmg, float extraDelay);   // ç‡ƒãˆãŸã‚«ãƒ¼ãƒ‰ã®ç«ã®ç‰ã‚’æ•µã¸é£›ã°ã—ã€ç€ã„ãŸã‚‰ dmg ã®è¿½æ’ƒï¼ˆç”Ÿè´„ã®åˆƒãƒ»ç‚‰å¿ƒï¼‰
+    Enemy* RandomAliveEnemy();                      // ç”Ÿãã¦ã„ã‚‹æ•µã‹ã‚‰ãƒ©ãƒ³ãƒ€ãƒ ã«1ä½“ï¼ˆã„ãªã‘ã‚Œã° nullptrï¼‰
+    void TickCountRelics(const char* kind);         // ã‚«ã‚¦ãƒ³ãƒˆç³»ãƒ¬ãƒªãƒƒã‚¯ã‚’1ã¤é€²ã‚ã‚‹ï¼ˆattack/skill/move/card/burnï¼‰
 
-    // ---- “ü—Í‚Ì•”•ii// ‚ÌŒã‚ë’u‚¢‚Ä‚ ‚éƒtƒ@ƒCƒ‹j ----
-    void HandleDiscardViewMode(Point mp, bool click);       // InputSelectFu”Õ–Ê‚ğŒ©‚év‚ÌŠÔ
-    void ConfirmDiscardSelect();                            // InputSelectF‘I‚ñ‚¾ƒJ[ƒh‚ğŠm’è
-    void ToggleDiscardSelect(int idx);                      // InputSelectF‘I‚Ô^ŠO‚·
-    void HandlePilePick(Point mousePos);                    // InputSelectFˆê——‚©‚ç‘I‚Ô
-    int  SelectedMoveRange();                               // InputMoveFˆÚ“®ƒJ[ƒh‚ÌˆÚ“®”ÍˆÍiˆá‚¦‚Î -1j
-    void EditMovePath(int moveRangeSel);                    // InputMoveFŒo˜H‚ğL‚Î‚·E–ß‚·
+    // ---- å…¥åŠ›ã®éƒ¨å“ï¼ˆ// ã®å¾Œã‚ï¼ç½®ã„ã¦ã‚ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰ ----
+    void HandleDiscardViewMode(Point mp, bool click);       // InputSelectï¼šã€Œç›¤é¢ã‚’è¦‹ã‚‹ã€ã®é–“
+    void ConfirmDiscardSelect();                            // InputSelectï¼šé¸ã‚“ã ã‚«ãƒ¼ãƒ‰ã‚’ç¢ºå®š
+    void ToggleDiscardSelect(int idx);                      // InputSelectï¼šé¸ã¶ï¼å¤–ã™
+    void HandlePilePick(Point mousePos);                    // InputSelectï¼šä¸€è¦§ã‹ã‚‰é¸ã¶
+    int  SelectedMoveRange();                               // InputMoveï¼šç§»å‹•ã‚«ãƒ¼ãƒ‰ã®ç§»å‹•ç¯„å›²ï¼ˆé•ãˆã° -1ï¼‰
+    void EditMovePath(int moveRangeSel);                    // InputMoveï¼šçµŒè·¯ã‚’ä¼¸ã°ã™ãƒ»æˆ»ã™
     bool IceSlideDirection(const Cell& movedCell, int oldCol, int oldRow, const std::vector<std::pair<int, int>>* usePath, int& slideDx, int& slideDy);   // InputMove
     void SlideOnIce(int slideDx, int slideDy, float px, float pz, const std::vector<std::pair<int, int>>* usePath);   // InputMove
-    bool ReleaseMovePath(const std::vector<std::pair<int, int>>*& usePath);   // InputPlayFˆÚ“®‚ÌŒo˜H‚ğg‚í‚È‚¢‚È‚ç true
+    bool ReleaseMovePath(const std::vector<std::pair<int, int>>*& usePath);   // InputPlayï¼šç§»å‹•ã®çµŒè·¯ã‚’ä½¿ã‚ãªã„ãªã‚‰ true
     bool FindReleaseTarget(const CardData& dataCopy, Point releasePos, bool hasPath, int& targetCol, int& targetRow);   // InputPlay
-    int  ApplyFirstAttackBonus(const CardData* dataPtr);    // InputPlayFÅ‰‚ÌUŒ‚‚Ìãæ‚¹
+    int  ApplyFirstAttackBonus(const CardData* dataPtr);    // InputPlayï¼šæœ€åˆã®æ”»æ’ƒã®ä¸Šä¹—ã›
     void RemoveFirstAttackBonus(int faBonus, bool used);    // InputPlay
     void AfterCardUsed(const CardExecutor::ExecuteResult& execResult, const CardData* dataPtr, const CardData& dataCopy,
-        int newPlayerCol, int newPlayerRow, const std::vector<std::pair<int, int>>* usePath);   // InputPlayFg‚¦‚½Œã
-    void OpenPendingSelection(CardEffectType type);         // InputPlayFˆê——‚©‚ç‘I‚Ô‰æ–Ê‚ğŠJ‚­
-    void OpenHandChoices(const CardExecutor::ExecuteResult& execResult, const CardData* dataPtr);   // InputPlayFÌ‚Ä‚é^”pŠü‚·‚é
-    // ---- •`‰æ‚Ì•”•ii// ‚ÌŒã‚ë’u‚¢‚Ä‚ ‚éƒtƒ@ƒCƒ‹j ----
-    std::set<std::pair<int, int>> CollectRaisedCells();     // DrawBoardF‘_‚Á‚Ä‚¢‚éƒ}ƒX
-    void SyncUnitHeights();                                 // DrawBoardFƒLƒƒƒ‰‚Ì‚‚³‚ğ°‚É‡‚í‚¹‚é
-    void DrawFaithBase();                                   // DrawMarksFM‹Â‚Ì‰º’n
-    void DrawThreatStripes();                               // DrawMarksF“G‚Ì”ÍˆÍ‚Ì‚µ‚Ü‚µ‚Ü
-    void DrawThreatOutlines();                              // DrawMarksF“G‚Ì”ÍˆÍ‚ÌŠOüü
-    void DrawFaithSigils();                                 // DrawMarksFM‹Â‚Ì–äÍ
-    void DrawReachMarkers();                                // DrawMarksF©•ª‚ÌUŒ‚”ÍˆÍ
+        int newPlayerCol, int newPlayerRow, const std::vector<std::pair<int, int>>* usePath);   // InputPlayï¼šä½¿ãˆãŸå¾Œ
+    void OpenPendingSelection(CardEffectType type);         // InputPlayï¼šä¸€è¦§ã‹ã‚‰é¸ã¶ç”»é¢ã‚’é–‹ã
+    void OpenHandChoices(const CardExecutor::ExecuteResult& execResult, const CardData* dataPtr);   // InputPlayï¼šæ¨ã¦ã‚‹ï¼å»ƒæ£„ã™ã‚‹
+    // ---- æç”»ã®éƒ¨å“ï¼ˆ// ã®å¾Œã‚ï¼ç½®ã„ã¦ã‚ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰ ----
+    std::set<std::pair<int, int>> CollectRaisedCells();     // DrawBoardï¼šç‹™ã£ã¦ã„ã‚‹ãƒã‚¹
+    void SyncUnitHeights();                                 // DrawBoardï¼šã‚­ãƒ£ãƒ©ã®é«˜ã•ã‚’åºŠã«åˆã‚ã›ã‚‹
+    void DrawFaithBase();                                   // DrawMarksï¼šä¿¡ä»°ã®ä¸‹åœ°
+    void DrawThreatStripes();                               // DrawMarksï¼šæ•µã®ç¯„å›²ã®ã—ã¾ã—ã¾
+    void DrawThreatOutlines();                              // DrawMarksï¼šæ•µã®ç¯„å›²ã®å¤–å‘¨ç·š
+    void DrawFaithSigils();                                 // DrawMarksï¼šä¿¡ä»°ã®ç´‹ç« 
+    void DrawReachMarkers();                                // DrawMarksï¼šè‡ªåˆ†ã®æ”»æ’ƒç¯„å›²
     void DrawDecoy();                                       // DrawUnits
-    void DrawBlockedCells();                                // DrawUnitsFˆÚ“®‚Å‚«‚È‚¢ƒ}ƒX‚Ì~
-    void DrawFocusCorners();                                // DrawUnitsF’–Ú’†‚Ì“G‚Ì˜g
-    void DrawLowHpAura();                                   // DrawUnitsF”w…
-    void DrawThreatGlow();                                  // DrawUnitsF‘_‚í‚ê‚Ä‚¢‚é“G‚ÌŒõ
-    void DrawCharacters(const std::vector<Enemy*>& drawOrder);   // DrawUnitsF–{‘Ìi‰œ‚©‚çj
-    void DrawHolyGlow(const std::vector<Enemy*>& drawOrder);     // DrawUnitsF¹’n‚É—§‚Â“G‚ÌŒõ
-    void DrawUnavoidableCrosshair();                        // DrawOverlayF•K’†‚ÌƒNƒƒXƒwƒA
-    void DrawPathGhost();                                   // DrawOverlayFˆÚ“®æ‚ÌƒS[ƒXƒg
-    void DrawRaisedCellCorners();                           // DrawOverlayF‘_‚Á‚½ƒ}ƒX‚Ìl‹÷‚Ì˜g
-    // ---- –ˆƒtƒŒ[ƒ€‚ÌXViUpdate ‚©‚ç‡‚ÉŒÄ‚ÔB// ‚ÌŒã‚ë’u‚¢‚Ä‚ ‚éƒtƒ@ƒCƒ‹j ----
-    void UpdateIntentVisibility();                  // FxF–Ú‰B‚µ‚ªèD‚É‚ ‚éŠÔ‚Í“G‚Ì—\‚ğ‰B‚·
-    void SpawnAmbientParticles(float deltaTime);    // FxFM‹Â‚ÌŒõ‚Ì—±E”wŒi‚Ì‰Î‚Ì•²
-    bool UpdateAwakenCinematic(float deltaTime);    // BossFŠoÁ‰‰oi‰‰o’†‚È‚ç truej
-    void UpdateSequences(float deltaTime);          // SequenceF‡”Ô‘Ò‚¿
-    void UpdatePresentation(float deltaTime);       // FxF‚¨’m‚ç‚¹E—h‚êEƒoƒi[EƒGƒtƒFƒNƒg‚È‚Ç
-    void UpdateFuseBeep();                          // TrapF“±‰Îü‚Ìƒsƒb
-    void UpdateSnakeMolt();                         // BossFƒIƒƒ`‚Ì’E”ç
-    void UpdateDyingEnemies(float deltaTime);       // EnemiesFHP0‚Ì“G‚Ìo‰»‚Æ•Ğ•t‚¯
-    void UpdateUnits(float deltaTime);              // BattleSceneFƒvƒŒƒCƒ„[‚Æ“G‚Ì“®‚«EHP•\¦
-    void HandleRightClickCancel();                  // InputF‰EƒNƒŠƒbƒN‚Åæ‚èÁ‚·
-    void HandleCameraInput();                       // CameraLinkFƒJƒƒ‰‚Ìè‚Å‚Ì‘€ì
-    void UpdateAimCamera(float deltaTime);          // CameraLinkF‘_‚¢ƒJƒƒ‰Eƒfƒ‚EƒJƒƒ‰XV
-    void UpdateCardHighlight();  // AimF‘I‚ñ‚Å‚¢‚éƒJ[ƒh‚Ì”ÍˆÍ
-    void UpdateEnemyHighlight();                    // AimF“G‚ÌUŒ‚”ÍˆÍ
-    void UpdateReadyPose();                         // AimFUŒ‚‚Ì\‚¦
-    void UpdateHints();                             // HintF‚»‚Ìêƒqƒ“ƒg
-    void UpdateTutorial(float dt);                  // ‰í‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹Fn‚ß‚éEI‚í‚Á‚½‚ç•Û‘¶
-    void TutorialSpots(std::vector<URect>& spots, DirectX::XMFLOAT2& from, DirectX::XMFLOAT2& to, bool& demo) const;   // Æ‚ç‚·êŠ‚Æè–{‚Ì“®‚«
-    void TutorialNotice(const wchar_t* text);       // Œ¾‚í‚ê‚½‘€ì‚Å‚Í‚È‚¢‚Ì’Z‚¢’m‚ç‚¹
-    void UpdateDrawSequence(float deltaTime);       // HandFRD‚ğ–ß‚·‰‰oEŠÔ·‚Ìƒhƒ[
-    void UpdateOverloadHits(float deltaTime);       // HandF‰ß•‰‰×‚Ìƒ_ƒ[ƒW
-    void UpdateHandAnimations(float deltaTime);     // HandFèD‚ÌƒAƒjƒ
-    void UpdateAfterBattleEnd(float deltaTime);     // ResultFŸ”s‚ªŒˆ‚Ü‚Á‚½Œã
-    bool CheckBattleEnd();                          // ResultFŸ‚¿•‰‚¯‚Ì”»’è
-    void OnVictory();                               // ResultFŸ‚Á‚½
-    void OnDefeat();                                // ResultF•‰‚¯‚½
-    void LogBattleEnd(const char* result, int hpLeft);   // ResultFƒeƒŒƒƒgƒŠ
-    void HealOnVictory();                           // ResultFŸ‚Á‚½‚Ì‰ñ•œ
-    void OfferBossRelics();                         // ResultFƒ{ƒX‚ÌƒŒƒŠƒbƒN‚ÌŒó•â
-    int  DropMaterials();                           // ResultF‘fŞ‚Ìƒhƒƒbƒvi—‚Æ‚µ‚½”j
-    void RollRewardRare();                          // ResultFƒJ[ƒh•ñV‚ÌƒŒƒA
-    void GiveEliteRewards(int matDrops);            // ResultFƒGƒŠ[ƒg‚Ì•ñV
-    // ---- “G‚Ìƒ^[ƒ“iEnemyTurnj ----
+    void DrawBlockedCells();                                // DrawUnitsï¼šç§»å‹•ã§ããªã„ãƒã‚¹ã®Ã—
+    void DrawFocusCorners();                                // DrawUnitsï¼šæ³¨ç›®ä¸­ã®æ•µã®æ 
+    void DrawLowHpAura();                                   // DrawUnitsï¼šèƒŒæ°´
+    void DrawThreatGlow();                                  // DrawUnitsï¼šç‹™ã‚ã‚Œã¦ã„ã‚‹æ•µã®å…‰
+    void DrawCharacters(const std::vector<Enemy*>& drawOrder);   // DrawUnitsï¼šæœ¬ä½“ï¼ˆå¥¥ã‹ã‚‰ï¼‰
+    void DrawHolyGlow(const std::vector<Enemy*>& drawOrder);     // DrawUnitsï¼šè–åœ°ã«ç«‹ã¤æ•µã®å…‰
+    void DrawUnavoidableCrosshair();                        // DrawOverlayï¼šå¿…ä¸­ã®ã‚¯ãƒ­ã‚¹ãƒ˜ã‚¢
+    void DrawPathGhost();                                   // DrawOverlayï¼šç§»å‹•å…ˆã®ã‚´ãƒ¼ã‚¹ãƒˆ
+    void DrawRaisedCellCorners();                           // DrawOverlayï¼šç‹™ã£ãŸãƒã‚¹ã®å››éš…ã®æ 
+    // ---- æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ã®æ›´æ–°ï¼ˆUpdate ã‹ã‚‰é †ã«å‘¼ã¶ã€‚// ã®å¾Œã‚ï¼ç½®ã„ã¦ã‚ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰ ----
+    void UpdateIntentVisibility();                  // Fxï¼šç›®éš ã—ãŒæ‰‹æœ­ã«ã‚ã‚‹é–“ã¯æ•µã®äºˆå‘Šã‚’éš ã™
+    void SpawnAmbientParticles(float deltaTime);    // Fxï¼šä¿¡ä»°ã®å…‰ã®ç²’ãƒ»èƒŒæ™¯ã®ç«ã®ç²‰
+    bool UpdateAwakenCinematic(float deltaTime);    // Bossï¼šè¦šé†’æ¼”å‡ºï¼ˆæ¼”å‡ºä¸­ãªã‚‰ trueï¼‰
+    void UpdateSequences(float deltaTime);          // Sequenceï¼šé †ç•ªå¾…ã¡
+    void UpdatePresentation(float deltaTime);       // Fxï¼šãŠçŸ¥ã‚‰ã›ãƒ»æºã‚Œãƒ»ãƒãƒŠãƒ¼ãƒ»ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãªã©
+    void UpdateFuseBeep();                          // Trapï¼šå°ç«ç·šã®ãƒ”ãƒƒ
+    void UpdateSnakeMolt();                         // Bossï¼šã‚ªãƒ­ãƒã®è„±çš®
+    void UpdateDyingEnemies(float deltaTime);       // Enemiesï¼šHP0ã®æ•µã®å¡µåŒ–ã¨ç‰‡ä»˜ã‘
+    void UpdateUnits(float deltaTime);              // BattleSceneï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨æ•µã®å‹•ããƒ»HPè¡¨ç¤º
+    void HandleRightClickCancel();                  // Inputï¼šå³ã‚¯ãƒªãƒƒã‚¯ã§å–ã‚Šæ¶ˆã™
+    void HandleCameraInput();                       // CameraLinkï¼šã‚«ãƒ¡ãƒ©ã®æ‰‹ã§ã®æ“ä½œ
+    void UpdateAimCamera(float deltaTime);          // CameraLinkï¼šç‹™ã„ã‚«ãƒ¡ãƒ©ãƒ»ãƒ‡ãƒ¢ãƒ»ã‚«ãƒ¡ãƒ©æ›´æ–°
+    void UpdateCardHighlight();  // Aimï¼šé¸ã‚“ã§ã„ã‚‹ã‚«ãƒ¼ãƒ‰ã®ç¯„å›²
+    void UpdateEnemyHighlight();                    // Aimï¼šæ•µã®æ”»æ’ƒç¯„å›²
+    void UpdateReadyPose();                         // Aimï¼šæ”»æ’ƒã®æ§‹ãˆ
+    void UpdateHints();                             // Hintï¼šãã®å ´ãƒ’ãƒ³ãƒˆ
+    void UpdateTutorial(float dt);                  // åˆæˆ¦ã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼šå§‹ã‚ã‚‹ãƒ»çµ‚ã‚ã£ãŸã‚‰ä¿å­˜
+    void TutorialSpots(std::vector<URect>& spots, DirectX::XMFLOAT2& from, DirectX::XMFLOAT2& to, bool& demo) const;   // ç…§ã‚‰ã™å ´æ‰€ã¨æ‰‹æœ¬ã®å‹•ã
+    void TutorialNotice(const wchar_t* text);       // è¨€ã‚ã‚ŒãŸæ“ä½œã§ã¯ãªã„æ™‚ã®çŸ­ã„çŸ¥ã‚‰ã›
+    void UpdateDrawSequence(float deltaTime);       // Handï¼šå±±æœ­ã‚’æˆ»ã™æ¼”å‡ºãƒ»æ™‚é–“å·®ã®ãƒ‰ãƒ­ãƒ¼
+    void UpdateOverloadHits(float deltaTime);       // Handï¼šéè² è·ã®ãƒ€ãƒ¡ãƒ¼ã‚¸
+    void UpdateHandAnimations(float deltaTime);     // Handï¼šæ‰‹æœ­ã®ã‚¢ãƒ‹ãƒ¡
+    void UpdateAfterBattleEnd(float deltaTime);     // Resultï¼šå‹æ•—ãŒæ±ºã¾ã£ãŸå¾Œ
+    bool CheckBattleEnd();                          // Resultï¼šå‹ã¡è² ã‘ã®åˆ¤å®š
+    void OnVictory();                               // Resultï¼šå‹ã£ãŸ
+    void OnDefeat();                                // Resultï¼šè² ã‘ãŸ
+    void LogBattleEnd(const char* result, int hpLeft);   // Resultï¼šãƒ†ãƒ¬ãƒ¡ãƒˆãƒª
+    void HealOnVictory();                           // Resultï¼šå‹ã£ãŸæ™‚ã®å›å¾©
+    void OfferBossRelics();                         // Resultï¼šãƒœã‚¹ã®ãƒ¬ãƒªãƒƒã‚¯ã®å€™è£œ
+    int  DropMaterials();                           // Resultï¼šç´ æã®ãƒ‰ãƒ­ãƒƒãƒ—ï¼ˆè½ã¨ã—ãŸæ•°ï¼‰
+    void RollRewardRare();                          // Resultï¼šã‚«ãƒ¼ãƒ‰å ±é…¬ã®ãƒ¬ã‚¢
+    void GiveEliteRewards(int matDrops);            // Resultï¼šã‚¨ãƒªãƒ¼ãƒˆã®å ±é…¬
+    // ---- æ•µã®ã‚¿ãƒ¼ãƒ³ï¼ˆEnemyTurnï¼‰ ----
     void UpdateEnemyTurn(float deltaTime);
     void EnemyPhaseWaitStart(float deltaTime);
     void EnemyPhasePoison(float deltaTime);
-    void EnemyPhaseAct(float deltaTime);            // “G1‘Ì‚Ìs“®
+    void EnemyPhaseAct(float deltaTime);            // æ•µ1ä½“ã®è¡Œå‹•
     void EnemyPhaseWaitAction(float deltaTime);
     void EnemyPhaseNext(float deltaTime);
     void EnemyPhaseEnd();
@@ -202,7 +202,7 @@ public:
     Enemy* NextActingEnemy();
     void ChooseEnemyTarget(Enemy* enemy, int ai, int& tC, int& tR) const;
     bool StartEnemyWindup(Enemy* enemy, const EnemyAction* wa, int tC, int tR);
-    bool PlayEnemyStart(Enemy* enemy, const EnemyAction* wa);   // s“®‚Ìn‚ß‚Ì‰‰oistartVfxjB‘Ò‚ÂŠÔ‚Í true
+    bool PlayEnemyStart(Enemy* enemy, const EnemyAction* wa);   // è¡Œå‹•ã®å§‹ã‚ã®æ¼”å‡ºï¼ˆstartVfxï¼‰ã€‚å¾…ã¤é–“ã¯ true
     std::vector<std::pair<int, int>> ThreatCellsBeforeAct(Enemy* enemy, const EnemyAction* wa);
     bool ApplyEnemyDamage(Enemy* enemy, const EnemyAction* wa, int damage, int tC, int tR, int preCol, int preRow, bool& fullyBlocked);
     void BreakDecoy();
@@ -211,39 +211,39 @@ public:
     void BeginBossAwaken(Enemy* enemy);                // Boss
     void PlayEnemyActionFx(Enemy* enemy, const EnemyAction* wa, int tC, int tR, int preCol, int preRow,
         const std::vector<std::pair<int, int>>& preCells, int damage);   // EnemyFx
-    void InsertEnemyCards(Enemy* enemy);               // HandF“G‚ª“ü‚ê‚éƒJ[ƒh
-    void ApplyCounterDamage(Enemy* enemy, int blocked);   // PowersFƒgƒQEó‚¯•Ô‚µ
-    void TriggerTrapsUnder(Enemy* e, int col, int row);   // TrapF‘Ì‚Ì‰º‚Ìã©‚ğ‘S•”“¥‚Ş
-    void TriggerTrapsOnPath(Enemy* enemy);             // TrapF’Ê‰ß‚µ‚½ƒ}ƒX‚Ìã©
-    // ---- ‰Šú‰»iInit ‚©‚ç‡‚ÉŒÄ‚ÔB// ‚ÌŒã‚ë’u‚¢‚Ä‚ ‚éƒtƒ@ƒCƒ‹j ----
+    void InsertEnemyCards(Enemy* enemy);               // Handï¼šæ•µãŒå…¥ã‚Œã‚‹ã‚«ãƒ¼ãƒ‰
+    void ApplyCounterDamage(Enemy* enemy, int blocked);   // Powersï¼šãƒˆã‚²ãƒ»å—ã‘è¿”ã—
+    void TriggerTrapsUnder(Enemy* e, int col, int row);   // Trapï¼šä½“ã®ä¸‹ã®ç½ ã‚’å…¨éƒ¨è¸ã‚€
+    void TriggerTrapsOnPath(Enemy* enemy);             // Trapï¼šé€šéã—ãŸãƒã‚¹ã®ç½ 
+    // ---- åˆæœŸåŒ–ï¼ˆInit ã‹ã‚‰é †ã«å‘¼ã¶ã€‚// ã®å¾Œã‚ï¼ç½®ã„ã¦ã‚ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰ ----
     bool InitRenderers(const Gpu& gpu, int screenWidth, int screenHeight);   // BattleScene
-    void InitBoardAndPlayer();          // BattleSceneF”Õ–ÊEƒvƒŒƒCƒ„[‚ÌˆÊ’u‚ÆHPEƒJƒƒ‰
-    void InitDeckAndHand();             // HandFƒfƒbƒLEÅ‰‚ÌèD
-    void ApplyStartRelics();            // RelicFí“¬ŠJn‚ÌƒŒƒŠƒbƒN
-    void ResetPerTurnRelicCounters();   // RelicF1ƒ^[ƒ“—p‚ÌƒJƒEƒ“ƒgŒnƒŒƒŠƒbƒN‚ğ0‚É
-    void SpawnEncounter();              // EnemiesFƒGƒ“ƒJƒEƒ“ƒg‚Ì“G‚ğ•À‚×A‹­‚³‚ğã‚°‚é
-    void DecideEnemyActions();          // EnemiesF‘S•”‚Ì“G‚ÌŸ‚Ìs“®‚ğŒˆ‚ß‚é
-    void ClearBattleEffects();          // FxF‘O‚Ìí“¬‚Ì•¶šE—h‚êE‰‰o‚ğÁ‚·
-    void LogBattleStart();              // ResultFƒeƒŒƒƒgƒŠií“¬ŠJnj
-    // ---- ƒ^[ƒ“‚Ìß–Ú ----
-    void OnPlayerTurnStart();           // TurnFƒvƒŒƒCƒ„[‚Ìƒ^[ƒ“ŠJn
-    void OnEnemyTurnStart();            // TurnF“G‚Ìƒ^[ƒ“ŠJnƒvƒŒƒCƒ„[‚Ìƒ^[ƒ“‚ÌI‚í‚è
-    void ResetTurnState();              // TurnF‚±‚Ìƒ^[ƒ“‚Ì”‚ğ–ß‚·
-    void CarryOverBlock();              // TurnFƒuƒƒbƒN‚Ì‚¿‰z‚µ
-    void TickPlayerPoison();            // TurnFƒvƒŒƒCƒ„[‚Ì“Å
-    void TickTurnEndDurations();        // TurnFc‚èƒ^[ƒ“‚ğŒ¸‚ç‚·iƒfƒoƒtE“G‚ÌƒoƒtEŒÀ°j
-    void ApplyTurnStartPowers();        // PowersFƒ^[ƒ“ŠJn‚É”­“®‚·‚éƒoƒt
-    void ApplyTurnEndPowers();          // PowersFƒ^[ƒ“‚ÌI‚í‚è‚É”­“®‚·‚éƒoƒt
-    void MarkBossAwakenIntent();        // BossFŠoÁƒ^[ƒ“‚Ì—\
-    void DrawTurnHand();                // HandF‚±‚Ìƒ^[ƒ“‚ÌèD‚ğˆø‚­
-    float DiscardHandAtTurnEnd();       // HandFƒ^[ƒ“‚ÌI‚í‚è‚ÉèD‚ğ•Ğ•t‚¯‚éi‰ß•‰‰×‚Ì‰‰o‚ªI‚í‚é•b”‚ğ•Ô‚·j
-    Card* AddToHand(const std::string& id, int costThisTurn = -1, float delay = 0.0f);   // èD‚É‰Á‚¦‚éi^‚ñ’†‚ÅŒ©‚¹‚Ä‚©‚ç‰E’[‚ÖjBcostThisTurn>=0 ‚È‚ç‚±‚Ìƒ^[ƒ“‚¾‚¯‚»‚ÌƒRƒXƒg
-    void GiveStumbleIfStuck();          // HandFˆÚ“®ƒJ[ƒh‚ª1–‡‚àc‚Á‚Ä‚¢‚È‚¯‚ê‚Îu‚æ‚ë‚ß‚«v‚ğ‰Á‚¦‚éi‹l‚İ–h~j
-    void UpdateTurnBurn(float deltaTime);   // TurnFƒ^[ƒ“ŠJn‚Ì‚±‚Æ‚ª‘S•”I‚í‚Á‚½‚çAŠD‚Ì‰¤Š¥‚Ì”pŠüE‚æ‚ë‚ß‚«
-    bool  m_turnBurnPending = false;        // ‚Ü‚¾Ï‚ñ‚Å‚¢‚È‚¢
-    float m_turnBurnWait = 0.0f;            // I‚í‚Á‚Ä‚©‚ç”pŠü‚Ü‚Å‚ÌŠÔi•bj
-    int  m_lastStumble = -99;           // ÅŒã‚Éu‚æ‚ë‚ß‚«v‚ğ‰Á‚¦‚½ƒ^[ƒ“
-    bool TryPhoenixRevive();                        // •s€’¹‚Ì”ö‰HFHP‚ª0‚È‚ç1“x‚¾‚¯•œŠˆi‚µ‚½‚ç truej
+    void InitBoardAndPlayer();          // BattleSceneï¼šç›¤é¢ãƒ»ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½ç½®ã¨HPãƒ»ã‚«ãƒ¡ãƒ©
+    void InitDeckAndHand();             // Handï¼šãƒ‡ãƒƒã‚­ãƒ»æœ€åˆã®æ‰‹æœ­
+    void ApplyStartRelics();            // Relicï¼šæˆ¦é—˜é–‹å§‹æ™‚ã®ãƒ¬ãƒªãƒƒã‚¯
+    void ResetPerTurnRelicCounters();   // Relicï¼š1ã‚¿ãƒ¼ãƒ³ç”¨ã®ã‚«ã‚¦ãƒ³ãƒˆç³»ãƒ¬ãƒªãƒƒã‚¯ã‚’0ã«
+    void SpawnEncounter();              // Enemiesï¼šã‚¨ãƒ³ã‚«ã‚¦ãƒ³ãƒˆã®æ•µã‚’ä¸¦ã¹ã€å¼·ã•ã‚’ä¸Šã’ã‚‹
+    void DecideEnemyActions();          // Enemiesï¼šå…¨éƒ¨ã®æ•µã®æ¬¡ã®è¡Œå‹•ã‚’æ±ºã‚ã‚‹
+    void ClearBattleEffects();          // Fxï¼šå‰ã®æˆ¦é—˜ã®æ–‡å­—ãƒ»æºã‚Œãƒ»æ¼”å‡ºã‚’æ¶ˆã™
+    void LogBattleStart();              // Resultï¼šãƒ†ãƒ¬ãƒ¡ãƒˆãƒªï¼ˆæˆ¦é—˜é–‹å§‹ï¼‰
+    // ---- ã‚¿ãƒ¼ãƒ³ã®ç¯€ç›® ----
+    void OnPlayerTurnStart();           // Turnï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã‚¿ãƒ¼ãƒ³é–‹å§‹
+    void OnEnemyTurnStart();            // Turnï¼šæ•µã®ã‚¿ãƒ¼ãƒ³é–‹å§‹ï¼ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã‚¿ãƒ¼ãƒ³ã®çµ‚ã‚ã‚Š
+    void ResetTurnState();              // Turnï¼šã“ã®ã‚¿ãƒ¼ãƒ³ã®æ•°ã‚’æˆ»ã™
+    void CarryOverBlock();              // Turnï¼šãƒ–ãƒ­ãƒƒã‚¯ã®æŒã¡è¶Šã—
+    void TickPlayerPoison();            // Turnï¼šãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ¯’
+    void TickTurnEndDurations();        // Turnï¼šæ®‹ã‚Šã‚¿ãƒ¼ãƒ³ã‚’æ¸›ã‚‰ã™ï¼ˆãƒ‡ãƒãƒ•ãƒ»æ•µã®ãƒãƒ•ãƒ»æ™‚é™åºŠï¼‰
+    void ApplyTurnStartPowers();        // Powersï¼šã‚¿ãƒ¼ãƒ³é–‹å§‹ã«ç™ºå‹•ã™ã‚‹ãƒãƒ•
+    void ApplyTurnEndPowers();          // Powersï¼šã‚¿ãƒ¼ãƒ³ã®çµ‚ã‚ã‚Šã«ç™ºå‹•ã™ã‚‹ãƒãƒ•
+    void MarkBossAwakenIntent();        // Bossï¼šè¦šé†’ã‚¿ãƒ¼ãƒ³ã®äºˆå‘Š
+    void DrawTurnHand();                // Handï¼šã“ã®ã‚¿ãƒ¼ãƒ³ã®æ‰‹æœ­ã‚’å¼•ã
+    float DiscardHandAtTurnEnd();       // Handï¼šã‚¿ãƒ¼ãƒ³ã®çµ‚ã‚ã‚Šã«æ‰‹æœ­ã‚’ç‰‡ä»˜ã‘ã‚‹ï¼ˆéè² è·ã®æ¼”å‡ºãŒçµ‚ã‚ã‚‹ç§’æ•°ã‚’è¿”ã™ï¼‰
+    Card* AddToHand(const std::string& id, int costThisTurn = -1, float delay = 0.0f);   // æ‰‹æœ­ã«åŠ ãˆã‚‹ï¼ˆçœŸã‚“ä¸­ã§è¦‹ã›ã¦ã‹ã‚‰å³ç«¯ã¸ï¼‰ã€‚costThisTurn>=0 ãªã‚‰ã“ã®ã‚¿ãƒ¼ãƒ³ã ã‘ãã®ã‚³ã‚¹ãƒˆ
+    void GiveStumbleIfStuck();          // Handï¼šç§»å‹•ã‚«ãƒ¼ãƒ‰ãŒ1æšã‚‚æ®‹ã£ã¦ã„ãªã‘ã‚Œã°ã€Œã‚ˆã‚ã‚ãã€ã‚’åŠ ãˆã‚‹ï¼ˆè©°ã¿é˜²æ­¢ï¼‰
+    void UpdateTurnBurn(float deltaTime);   // Turnï¼šã‚¿ãƒ¼ãƒ³é–‹å§‹ã®ã“ã¨ãŒå…¨éƒ¨çµ‚ã‚ã£ãŸã‚‰ã€ç°ã®ç‹å† ã®å»ƒæ£„ãƒ»ã‚ˆã‚ã‚ã
+    bool  m_turnBurnPending = false;        // ã¾ã æ¸ˆã‚“ã§ã„ãªã„
+    float m_turnBurnWait = 0.0f;            // çµ‚ã‚ã£ã¦ã‹ã‚‰å»ƒæ£„ã¾ã§ã®é–“ï¼ˆç§’ï¼‰
+    int  m_lastStumble = -99;           // æœ€å¾Œã«ã€Œã‚ˆã‚ã‚ãã€ã‚’åŠ ãˆãŸã‚¿ãƒ¼ãƒ³
+    bool TryPhoenixRevive();                        // ä¸æ­»é³¥ã®å°¾ç¾½ï¼šHPãŒ0ãªã‚‰1åº¦ã ã‘å¾©æ´»ï¼ˆã—ãŸã‚‰ trueï¼‰
 
     int m_prevHoveredCard = -1;
 
@@ -251,19 +251,19 @@ public:
     void AutoDiscardAll();
 
     void SetFreeLook(bool b) { m_freeLook = b; }
-    void FreeLookStep(Input& in, float deltaTime);   // ƒ`ƒ…[ƒgƒŠƒAƒ‹’†‚ÌuŒ©‚éŒnv‹ì“®
+    void FreeLookStep(Input& in, float deltaTime);   // ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ä¸­ã®ã€Œè¦‹ã‚‹ç³»ã€é§†å‹•
 
     void SetForceHitmark(bool b) { m_forceHitmark = b; }
-    void SetUiBlocked(bool b) { m_uiBlocked = b; }   // ã‚É‘‹iƒfƒbƒLEƒ}ƒbƒvEİ’è‚È‚Çj‚ªŠJ‚¢‚Ä‚¢‚éŠÔ‚ÍAí“¬UI‚Ìƒzƒo[‚ğ~‚ß‚é
+    void SetUiBlocked(bool b) { m_uiBlocked = b; }   // ä¸Šã«çª“ï¼ˆãƒ‡ãƒƒã‚­ãƒ»ãƒãƒƒãƒ—ãƒ»è¨­å®šãªã©ï¼‰ãŒé–‹ã„ã¦ã„ã‚‹é–“ã¯ã€æˆ¦é—˜UIã®ãƒ›ãƒãƒ¼ã‚’æ­¢ã‚ã‚‹
     bool GetHitmarkRect(float& x, float& y, float& w, float& h) const;
     bool GetEnemyPanelRect(float& x, float& y, float& w, float& h) const;
 
     void OnCardPlayed(const CardData* d);
 
-    bool IsRelicSpent(const std::string& id) const;   // ˆê“x‚«‚èƒŒƒŠƒbƒN‚ªg—pÏ‚İ‚©
-    bool TutorialActive() const { return m_tutorial.Active() || m_camTut.Active(); }   // ‰íEƒJƒƒ‰‘€ì‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹’†‚©i‚»‚Ìêƒqƒ“ƒg‚ğ~‚ß‚éj
-    void DrawTutorial(UiContext& ui) const;                        // ‰í‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹iSceneManager ‚ª UI ‚Ìã‚É•`‚­j
-    void OnTutorialClosed();   // ‰íƒ`ƒ…[ƒgƒŠƒAƒ‹‚ğ•Â‚¶‚½i•Û—¯‚µ‚Ä‚¢‚½ƒŒƒŠƒbƒN‚ğ”­“®j
+    bool IsRelicSpent(const std::string& id) const;   // ä¸€åº¦ãã‚Šãƒ¬ãƒªãƒƒã‚¯ãŒä½¿ç”¨æ¸ˆã¿ã‹
+    bool TutorialActive() const { return m_tutorial.Active() || m_camTut.Active(); }   // åˆæˆ¦ãƒ»ã‚«ãƒ¡ãƒ©æ“ä½œã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ä¸­ã‹ï¼ˆãã®å ´ãƒ’ãƒ³ãƒˆã‚’æ­¢ã‚ã‚‹ï¼‰
+    void DrawTutorial(UiContext& ui) const;                        // åˆæˆ¦ã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼ˆSceneManager ãŒ UI ã®ä¸Šã«æãï¼‰
+    void OnTutorialClosed();   // åˆæˆ¦ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ã‚’é–‰ã˜ãŸæ™‚ï¼ˆä¿ç•™ã—ã¦ã„ãŸãƒ¬ãƒªãƒƒã‚¯ã‚’ç™ºå‹•ï¼‰
 
 private:
     BattleUI* m_battleUI;
@@ -278,29 +278,29 @@ private:
     int m_playerCol;
     int m_playerRow;
 
-    int m_hpStart = 0;   // í“¬ŠJnHPi”íƒ_ƒZo—pj
+    int m_hpStart = 0;   // æˆ¦é—˜é–‹å§‹æ™‚HPï¼ˆè¢«ãƒ€ãƒ¡ç®—å‡ºç”¨ï¼‰
 
     int m_turnCount = 0;
 
-    bool m_bossAwakened = false;   // 3‘wƒ{ƒXF¶‘S–Å‚ÅŠoÁÏ‚İ‚©
-    bool m_bossAwakenPending = false;   // Ÿ‚Ìƒ{ƒXè”Ô‚ğuŠoÁƒ^[ƒ“i‰½‚à‚µ‚È‚¢{‰‰ojv‚É‚·‚é
-    int m_bossAwakenAtTurn = -1;   // ‚±‚Ì“Gƒ^[ƒ“ˆÈ~‚ÉŠoÁi-1=–¢—\–ñj
+    bool m_bossAwakened = false;   // 3å±¤ãƒœã‚¹ï¼šæ¥”å…¨æ»…ã§è¦šé†’æ¸ˆã¿ã‹
+    bool m_bossAwakenPending = false;   // æ¬¡ã®ãƒœã‚¹æ‰‹ç•ªã‚’ã€Œè¦šé†’ã‚¿ãƒ¼ãƒ³ï¼ˆä½•ã‚‚ã—ãªã„ï¼‹æ¼”å‡ºï¼‰ã€ã«ã™ã‚‹
+    int m_bossAwakenAtTurn = -1;   // ã“ã®æ•µã‚¿ãƒ¼ãƒ³ä»¥é™ã«è¦šé†’ï¼ˆ-1=æœªäºˆç´„ï¼‰
     bool m_bossHadWedges = false;
-    std::vector<std::pair<int, int>> m_wedgeCorners;   // ¶‚Ìl‹÷ƒXƒƒbƒgi‰ŠúˆÊ’uj
-    void SwapWedges();                                 // ¶‚ÌˆÊ’uŒğŠ·i4ƒ^[ƒ“–ˆj
-    float m_awakenCinematic = 0.0f;   // ŠoÁ‰‰o‚Ìc‚èŠÔi>0‚Å‘€ì/ƒ^[ƒ“’â~j
-    float m_frameDt = 1.0f / 60.0f;   // ‚±‚ÌƒRƒ}‚ÌŒo‰ßŠÔi•`‚­‘¤‚Å‚È‚ß‚ç‚©‚É“®‚©‚·•¨‚Ég‚¤j
-    float m_awakenRingTimer = 0.0f;   // ‰~‚ğ’Ç‰Á‚·‚éŠÔŠu
-    std::vector<float> m_awakenRings; // Šg‘å’†‚Ì‰~‚ÌŒo‰ßŠÔƒŠƒXƒg
-    void UpdateBossGimmick();      // ¶‚Ì¶‘¶‚Åƒ{ƒX–³“G/ŠoÁ‚ğ§Œä
-    void SyncFaithBuffs();         // —§‚Á‚Ä‚¢‚éƒ}ƒX‚ÌM‹Â‚ğA¹’n/¹ˆæ‚Ì‰ÁŒìƒoƒt‚Æ‚µ‚Ä•t‚¯ŠO‚µ
-    void PurgeHandCurses();        // ò‰»FèD‚Ìô‚¢‚ğ‘S‚Ä”pŠü
-    void BossInvulnAction(Enemy* boss);   // –³“G’†‚Ì–WŠQE—­‚ßiƒ_ƒ[ƒW‚È‚µj
+    std::vector<std::pair<int, int>> m_wedgeCorners;   // æ¥”ã®å››éš…ã‚¹ãƒ­ãƒƒãƒˆï¼ˆåˆæœŸä½ç½®ï¼‰
+    void SwapWedges();                                 // æ¥”ã®ä½ç½®äº¤æ›ï¼ˆ4ã‚¿ãƒ¼ãƒ³æ¯ï¼‰
+    float m_awakenCinematic = 0.0f;   // è¦šé†’æ¼”å‡ºã®æ®‹ã‚Šæ™‚é–“ï¼ˆ>0ã§æ“ä½œ/ã‚¿ãƒ¼ãƒ³åœæ­¢ï¼‰
+    float m_frameDt = 1.0f / 60.0f;   // ã“ã®ã‚³ãƒã®çµŒéæ™‚é–“ï¼ˆæãå´ã§ãªã‚ã‚‰ã‹ã«å‹•ã‹ã™ç‰©ã«ä½¿ã†ï¼‰
+    float m_awakenRingTimer = 0.0f;   // å††ã‚’è¿½åŠ ã™ã‚‹é–“éš”
+    std::vector<float> m_awakenRings; // æ‹¡å¤§ä¸­ã®å††ã®çµŒéæ™‚é–“ãƒªã‚¹ãƒˆ
+    void UpdateBossGimmick();      // æ¥”ã®ç”Ÿå­˜ã§ãƒœã‚¹ç„¡æ•µ/è¦šé†’ã‚’åˆ¶å¾¡
+    void SyncFaithBuffs();         // ç«‹ã£ã¦ã„ã‚‹ãƒã‚¹ã®ä¿¡ä»°ã‚’ã€è–åœ°/è–åŸŸã®åŠ è­·ãƒãƒ•ã¨ã—ã¦ä»˜ã‘å¤–ã—
+    void PurgeHandCurses();        // æµ„åŒ–ï¼šæ‰‹æœ­ã®å‘ªã„ã‚’å…¨ã¦å»ƒæ£„
+    void BossInvulnAction(Enemy* boss);   // ç„¡æ•µä¸­ã®å¦¨å®³ãƒ»æºœã‚ï¼ˆãƒ€ãƒ¡ãƒ¼ã‚¸ãªã—ï¼‰
 
     TurnManager m_turnManager;
 
     BattleResult m_battleResult;
-    bool m_lastBoss = false;   // ÅŒã‚Ì‘w‚Ìƒ{ƒX‚ÉŸ‚Á‚½iŒ‹‰Ê‰æ–Ê‚Öj
+    bool m_lastBoss = false;   // æœ€å¾Œã®å±¤ã®ãƒœã‚¹ã«å‹ã£ãŸï¼ˆçµæœç”»é¢ã¸ï¼‰
 
     int m_screenWidth;
     int m_screenHeight;
@@ -312,26 +312,26 @@ private:
     std::vector<std::string> m_defeatedEnemyIds;
 
     void AddEnemy(int col, int row, const std::string& id);
-    void SummonNear(Enemy* src, const std::string& id, int count, const std::string& vfx = "");   // vfxFo‚½Š‚Ì‰‰oi‹ó‚È‚ç summonj
-    void HatchInPlace(Enemy* egg, const std::string& id, const std::string& vfx);   // —‘‚ª‚©‚¦‚éF“¯‚¶ƒ}ƒXE“¯‚¶•À‚Ñ‚Å•Ê‚Ì“G‚Æ“ü‚ê‘Ö‚¦‚é
+    void SummonNear(Enemy* src, const std::string& id, int count, const std::string& vfx = "");   // vfxï¼šå‡ºãŸæ‰€ã®æ¼”å‡ºï¼ˆç©ºãªã‚‰ summonï¼‰
+    void HatchInPlace(Enemy* egg, const std::string& id, const std::string& vfx);   // åµãŒã‹ãˆã‚‹ï¼šåŒã˜ãƒã‚¹ãƒ»åŒã˜ä¸¦ã³ã§åˆ¥ã®æ•µã¨å…¥ã‚Œæ›¿ãˆã‚‹
 
     Hand m_hand;
     int m_selectedCardIndex;
     int m_hoveredCardIndex;
 
-    // ŠÔ‚ğ’u‚¢‚Ä1‚Â‚¸‚Âi‚ß‚éˆ—iTimedQueuejB1Œ‚²‚Æ‚Ìƒf[ƒ^‚Í‚»‚ÌŒ‚Ì’†‚É‚Â
-    struct PlayerHit { std::vector<Enemy*> targets; int damage = 0; CardEffectData onHit, onHit2; };   // ©•ª‚Ì˜AŒ‚‚Ì’ÇŒ‚1”­
-    struct EnemyHit  { Enemy* enemy = nullptr; int damage = 0; bool last = false; std::string vfx; };   // “G‚Ì‘½’i‚Ì1”­ilastÅŒã‚Ì1”­‚ÌŒã‚Éó‘ÔˆÙíj
-    struct CoilTrap  { int c = 0, r = 0; Enemy* enemy = nullptr; };                      // ‘åÖ‚Ì‚Æ‚®‚ë‚ª’Ê‚Á‚½ƒ}ƒX‚Ìã©
-    struct TrapFire  { int c = 0, r = 0; bool full = false; };                           // ‹N”š‚·‚éã©ifullü‚è‚É‚à‚»‚Ì‚Ü‚Üj
-    struct ChainWave { std::vector<std::pair<int, int>> cells; bool full = false; };     // ˜A½‹N”š‚Ì1‚Â‚Ì”g
+    // æ™‚é–“ã‚’ç½®ã„ã¦1ã¤ãšã¤é€²ã‚ã‚‹å‡¦ç†ï¼ˆTimedQueueï¼‰ã€‚1ä»¶ã”ã¨ã®ãƒ‡ãƒ¼ã‚¿ã¯ãã®ä»¶ã®ä¸­ã«æŒã¤
+    struct PlayerHit { std::vector<Enemy*> targets; int damage = 0; CardEffectData onHit, onHit2; };   // è‡ªåˆ†ã®é€£æ’ƒã®è¿½æ’ƒ1ç™º
+    struct EnemyHit  { Enemy* enemy = nullptr; int damage = 0; bool last = false; std::string vfx; };   // æ•µã®å¤šæ®µã®1ç™ºï¼ˆlastï¼æœ€å¾Œã®1ç™ºã®å¾Œã«çŠ¶æ…‹ç•°å¸¸ï¼‰
+    struct CoilTrap  { int c = 0, r = 0; Enemy* enemy = nullptr; };                      // å¤§è›‡ã®ã¨ãã‚ãŒé€šã£ãŸãƒã‚¹ã®ç½ 
+    struct TrapFire  { int c = 0, r = 0; bool full = false; };                           // èµ·çˆ†ã™ã‚‹ç½ ï¼ˆfullï¼å‘¨ã‚Šã«ã‚‚ãã®ã¾ã¾ï¼‰
+    struct ChainWave { std::vector<std::pair<int, int>> cells; bool full = false; };     // é€£é–èµ·çˆ†ã®1ã¤ã®æ³¢
     TimedQueue<PlayerHit> m_playerHits;
     TimedQueue<EnemyHit>  m_enemyHits;
     TimedQueue<CoilTrap>  m_coilTraps;
-    TimedQueue<int>       m_startPoison;   // ƒŒƒŠƒbƒN‚ÌŠJn‚Ì“Åi—Êj
+    TimedQueue<int>       m_startPoison;   // ãƒ¬ãƒªãƒƒã‚¯ã®é–‹å§‹æ™‚ã®æ¯’ï¼ˆé‡ï¼‰
     TimedQueue<ChainWave> m_chain;
     TimedQueue<TrapFire>  m_detonate;
-    void  StartCardSequences(const CardExecutor::ExecuteResult& r);   // ƒJ[ƒh‚ğg‚Á‚½Œã‚Ì‡”Ô‘Ò‚¿‚ğn‚ß‚é
+    void  StartCardSequences(const CardExecutor::ExecuteResult& r);   // ã‚«ãƒ¼ãƒ‰ã‚’ä½¿ã£ãŸå¾Œã®é †ç•ªå¾…ã¡ã‚’å§‹ã‚ã‚‹
     float StepPlayerHit(PlayerHit& h);
     float StepEnemyHit(EnemyHit& h);
     float StepCoilTrap(CoilTrap& t);
@@ -342,7 +342,7 @@ private:
 
     Deck m_deck;
     static constexpr int HAND_SIZE = 7;
-    int m_enemyAddedToHand = 0;   // “G‚Ìƒ^[ƒ“’†‚ÉèD‚Ö“ü‚ê‚ç‚ê‚½‚¨×–‚ƒJ[ƒh‚Ì–‡”iˆø‚­–‡”‚©‚çœ‚­j
+    int m_enemyAddedToHand = 0;   // æ•µã®ã‚¿ãƒ¼ãƒ³ä¸­ã«æ‰‹æœ­ã¸å…¥ã‚Œã‚‰ã‚ŒãŸãŠé‚ªé­”ã‚«ãƒ¼ãƒ‰ã®æšæ•°ï¼ˆå¼•ãæšæ•°ã‹ã‚‰é™¤ãï¼‰
 
     bool m_showDrawPile;
     bool m_showDiscardPile;
@@ -351,20 +351,20 @@ private:
     bool m_firstAttackDone = false;
 
     int m_discardSelectCount = 0;
-    std::vector<int> m_discardSelected;   // ‘I‘ğ’†‚ÌƒJ[ƒhindex
+    std::vector<int> m_discardSelected;   // é¸æŠä¸­ã®ã‚«ãƒ¼ãƒ‰index
     bool m_discardViewMode = false;
-    bool m_selectBurn = false;            // ‘I‚Ô‰æ–Ê‚ªu”R‚â‚·v—p‚©ifalse ‚È‚çÌ‚Ä‚éj
-    int  m_burnedThisCombat = 0;          // ‚±‚Ìí“¬‚Å”R‚â‚µ‚½–‡”
-    int  m_burnedThisTurn = 0;            // ‚±‚Ìƒ^[ƒ“‚É”R‚â‚µ‚½–‡”i”‚¯‚½‰Î‘ÅÎj
-    bool m_burnStatusEnergyUsed = false;  // ”‚¯‚½è‘Ü‚ğ‚±‚Ìƒ^[ƒ“g‚Á‚½‚©i1ƒ^[ƒ“‚É1‰ñj
-    int m_reclaimHideIdx = -1;            // ŠD‚©‚ç‚ÌÄ¶‚Å‘I‚ñ‚Å‚¢‚éAˆê——‚©‚çŠO‚·”pŠüD‚Ì”Ô†ig‚Á‚½‚Î‚©‚è‚Ì1–‡j
-    const CardData* m_burnSource = nullptr;   // ”R‚â‚·Œ³‚ÌƒJ[ƒhi”R‚â‚µ‚½Œã‚ÌŒø‰Ê‚ğ‚Âj
-    Enemy* m_burnTarget = nullptr;            // ‚»‚ÌƒJ[ƒh‚Å‘_‚Á‚½“Gi¶æÑ‚Ìn‚Ì’ÇŒ‚j
+    bool m_selectBurn = false;            // é¸ã¶ç”»é¢ãŒã€Œç‡ƒã‚„ã™ã€ç”¨ã‹ï¼ˆfalse ãªã‚‰æ¨ã¦ã‚‹ï¼‰
+    int  m_burnedThisCombat = 0;          // ã“ã®æˆ¦é—˜ã§ç‡ƒã‚„ã—ãŸæšæ•°
+    int  m_burnedThisTurn = 0;            // ã“ã®ã‚¿ãƒ¼ãƒ³ã«ç‡ƒã‚„ã—ãŸæšæ•°ï¼ˆç…¤ã‘ãŸç«æ‰“çŸ³ï¼‰
+    bool m_burnStatusEnergyUsed = false;  // ç…¤ã‘ãŸæ‰‹è¢‹ã‚’ã“ã®ã‚¿ãƒ¼ãƒ³ä½¿ã£ãŸã‹ï¼ˆ1ã‚¿ãƒ¼ãƒ³ã«1å›ï¼‰
+    int m_reclaimHideIdx = -1;            // ç°ã‹ã‚‰ã®å†ç”Ÿã§é¸ã‚“ã§ã„ã‚‹æ™‚ã€ä¸€è¦§ã‹ã‚‰å¤–ã™å»ƒæ£„æœ­ã®ç•ªå·ï¼ˆä½¿ã£ãŸã°ã‹ã‚Šã®1æšï¼‰
+    const CardData* m_burnSource = nullptr;   // ç‡ƒã‚„ã™å…ƒã®ã‚«ãƒ¼ãƒ‰ï¼ˆç‡ƒã‚„ã—ãŸå¾Œã®åŠ¹æœã‚’æŒã¤ï¼‰
+    Enemy* m_burnTarget = nullptr;            // ãã®ã‚«ãƒ¼ãƒ‰ã§ç‹™ã£ãŸæ•µï¼ˆç”Ÿè´„ã®åˆƒã®è¿½æ’ƒï¼‰
 
-    std::vector<std::pair<int, int>> m_dashStops;   // ~‚Ü‚éƒ}ƒXiã©ƒ}ƒX{ÅIƒ}ƒXj
+    std::vector<std::pair<int, int>> m_dashStops;   // æ­¢ã¾ã‚‹ãƒã‚¹ï¼ˆç½ ãƒã‚¹ï¼‹æœ€çµ‚ãƒã‚¹ï¼‰
     int    m_dashStopIdx = 0;
     Enemy* m_dashEnemy = nullptr;
-    void   DashGlideTo(int c, int r);   // ‹——£‚É‰‚¶‚½ŠÔ‚ÅŠÉ‹}‚Â‚«ˆÚ“®
+    void   DashGlideTo(int c, int r);   // è·é›¢ã«å¿œã˜ãŸæ™‚é–“ã§ç·©æ€¥ã¤ãç§»å‹•
 
     EnemyTurnPhase m_enemyPhase = EnemyTurnPhase::WaitStart;
     int m_currentEnemyIdx = 0;
@@ -379,7 +379,7 @@ private:
     std::pair<int, int> m_hoveredCell;
 
     float m_highlightTimer;
-    float m_arrowRevealTimer = 0.0f;   // ƒvƒŒƒCƒ„[ƒ^[ƒ“ŠJnŒãAŸ–îˆó‚ğo‚·‚Ü‚Å‚Ì—P—\
+    float m_arrowRevealTimer = 0.0f;   // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¿ãƒ¼ãƒ³é–‹å§‹å¾Œã€æ¬¡çŸ¢å°ã‚’å‡ºã™ã¾ã§ã®çŒ¶äºˆ
 
     void ProcessDeadEnemies();
 
@@ -391,51 +391,51 @@ private:
     BattleHighlighter m_highlighter;
     CardExecutor      m_cardExecutor;
 
-    TileDropFx m_tileDrop;   // °Eã©‚ª’u‚©‚ê‚½‚ÉAã‚©‚ç—‚Æ‚·Œ©‚¹•û
+    TileDropFx m_tileDrop;   // åºŠãƒ»ç½ ãŒç½®ã‹ã‚ŒãŸæ™‚ã«ã€ä¸Šã‹ã‚‰è½ã¨ã™è¦‹ã›æ–¹
     struct FuseBeep { int left = 0; float period = 1.0f; float next = 0.0f; };
-    FuseBeep m_fuseBeep;   // “±‰Îü‚ªi‚ñ‚¾‚Ìuƒsƒbvi“_–Å‚É‡‚í‚¹‚Ä”‰ñ‚¾‚¯j
-    ScreenStatusFx m_screenFx;   // ó‘Ô‚É‡‚í‚¹‚Äo‚µ‘±‚¯‚é‰æ–Ê‚Ì‰‰oiHP‚ª’á‚¢‚Æ‚«‚ÌÔ‚İ ‚È‚Çj
-    AmbienceFx m_ambience;       // ‹ó‹C‚Ì‰‰oi•Y‚¤Œõ‚Ì—±EŒõ‚Ì‹ØE‰_‚Ì‰eB”’l‚Í post_look.jsonj
-    BattleCamera m_camera;   // ˆÊ’uEƒY[ƒ€Eè‚Å‚Ì‘€ìE‘_‚¢ƒJƒƒ‰E‘€ìƒfƒ‚
-    BattleTutorial m_tutorial;           // ‰í‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹iŒ¾‚í‚ê‚½‘€ì‚ğ‚·‚é‚Æi‚Şj
-    bool m_tutorialStarted = false;      // ‚±‚Ìí“¬‚Ån‚ß‚½‚©
-    CameraTutorial m_camTut;             // ƒJƒƒ‰‘€ì‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹i‰‰ñ‚Ì2ƒ^[ƒ“–ÚBŒ¾‚í‚ê‚½‘€ì‚ğ‚·‚é‚Æi‚Şj
+    FuseBeep m_fuseBeep;   // å°ç«ç·šãŒé€²ã‚“ã æ™‚ã®ã€Œãƒ”ãƒƒã€ï¼ˆç‚¹æ»…ã«åˆã‚ã›ã¦æ•°å›ã ã‘ï¼‰
+    ScreenStatusFx m_screenFx;   // çŠ¶æ…‹ã«åˆã‚ã›ã¦å‡ºã—ç¶šã‘ã‚‹ç”»é¢ã®æ¼”å‡ºï¼ˆHPãŒä½ã„ã¨ãã®èµ¤ã¿ ãªã©ï¼‰
+    AmbienceFx m_ambience;       // ç©ºæ°—ã®æ¼”å‡ºï¼ˆæ¼‚ã†å…‰ã®ç²’ãƒ»å…‰ã®ç­‹ãƒ»é›²ã®å½±ã€‚æ•°å€¤ã¯ post_look.jsonï¼‰
+    BattleCamera m_camera;   // ä½ç½®ãƒ»ã‚ºãƒ¼ãƒ ãƒ»æ‰‹ã§ã®æ“ä½œãƒ»ç‹™ã„ã‚«ãƒ¡ãƒ©ãƒ»æ“ä½œãƒ‡ãƒ¢
+    BattleTutorial m_tutorial;           // åˆæˆ¦ã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼ˆè¨€ã‚ã‚ŒãŸæ“ä½œã‚’ã™ã‚‹ã¨é€²ã‚€ï¼‰
+    bool m_tutorialStarted = false;      // ã“ã®æˆ¦é—˜ã§å§‹ã‚ãŸã‹
+    CameraTutorial m_camTut;             // ã‚«ãƒ¡ãƒ©æ“ä½œã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼ˆåˆå›ã®2ã‚¿ãƒ¼ãƒ³ç›®ã€‚è¨€ã‚ã‚ŒãŸæ“ä½œã‚’ã™ã‚‹ã¨é€²ã‚€ï¼‰
 
-    // ƒoƒt‚ª•t‚¢‚½^‘‚¦‚½‚ÌƒGƒtƒFƒNƒgi–ˆƒtƒŒ[ƒ€‘O‚Ì’l‚Æ”ä‚×‚é‚Ç‚±‚Å•t‚¢‚Ä‚àE‚¦‚éj
-    struct BuffSnap { int value = 0; int turns = 0; };   // í—Ş‚²‚Æ‚Ì’l‚Ì‡Œv‚ÆAc‚èƒ^[ƒ“‚Ì‡Œvid‚Ë‚ª‚¯‚Åƒ^[ƒ“‚¾‚¯‰„‚Ñ‚½‚Ì‚àE‚¤j
-    std::unordered_map<const void*, std::map<int, BuffSnap>> m_buffSnap;   // ‚¿å ¨ ƒoƒtí—Ş‚²‚Æií—Ş‚ª‘‚¦‚Ä‚à’¼‚³‚È‚­‚Ä‚¢‚¢‚æ‚¤ mapj
+    // ãƒãƒ•ãŒä»˜ã„ãŸï¼å¢—ãˆãŸæ™‚ã®ã‚¨ãƒ•ã‚§ã‚¯ãƒˆï¼ˆæ¯ãƒ•ãƒ¬ãƒ¼ãƒ å‰ã®å€¤ã¨æ¯”ã¹ã‚‹ï¼ã©ã“ã§ä»˜ã„ã¦ã‚‚æ‹¾ãˆã‚‹ï¼‰
+    struct BuffSnap { int value = 0; int turns = 0; };   // ç¨®é¡ã”ã¨ã®å€¤ã®åˆè¨ˆã¨ã€æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ã®åˆè¨ˆï¼ˆé‡ã­ãŒã‘ã§ã‚¿ãƒ¼ãƒ³ã ã‘å»¶ã³ãŸã®ã‚‚æ‹¾ã†ï¼‰
+    std::unordered_map<const void*, std::map<int, BuffSnap>> m_buffSnap;   // æŒã¡ä¸» â†’ ãƒãƒ•ç¨®é¡ã”ã¨ï¼ˆç¨®é¡ãŒå¢—ãˆã¦ã‚‚ç›´ã•ãªãã¦ã„ã„ã‚ˆã† mapï¼‰
     void UpdateBuffGainFx();
 
     void PlayEnemyAreaFx(Enemy* enemy, const EnemyAction& a, int tC, int tR, int preCol, int preRow,
-        const std::vector<std::pair<int, int>>& preCells);   // “G‚ÌUŒ‚‚ª“–‚½‚Á‚½”ÍˆÍ‚Ì‰‰o
-    void PlayEnemyHitFx(const std::string& id);           // “G‚ÌUŒ‚‚ª1”­“–‚½‚é‚½‚Ñ‚Ì‰‰oihitVfxjBˆÊ’u‚ÆŒX‚«‚ğ­‚µ‚¸‚Â•Ï‚¦‚é
-    void PlayEnemyOriginFx(Enemy* enemy, const EnemyAction& a, int tC, int tR);   // “G‚ÌŒû‚©‚çUŒ‚‚ÌŒü‚«‚Öo‚·‰‰oioriginVfxj
-    bool EnemyMouth(Enemy* enemy, const EnemyAction& a, int tC, int tR, XMFLOAT3& pos, float& rot);   // “G‚ÌŒû‚ÌˆÊ’u‚ÆŒü‚«iƒuƒŒƒXEƒ^ƒj
+        const std::vector<std::pair<int, int>>& preCells);   // æ•µã®æ”»æ’ƒãŒå½“ãŸã£ãŸç¯„å›²ã®æ¼”å‡º
+    void PlayEnemyHitFx(const std::string& id);           // æ•µã®æ”»æ’ƒãŒ1ç™ºå½“ãŸã‚‹ãŸã³ã®æ¼”å‡ºï¼ˆhitVfxï¼‰ã€‚ä½ç½®ã¨å‚¾ãã‚’å°‘ã—ãšã¤å¤‰ãˆã‚‹
+    void PlayEnemyOriginFx(Enemy* enemy, const EnemyAction& a, int tC, int tR);   // æ•µã®å£ã‹ã‚‰æ”»æ’ƒã®å‘ãã¸å‡ºã™æ¼”å‡ºï¼ˆoriginVfxï¼‰
+    bool EnemyMouth(Enemy* enemy, const EnemyAction& a, int tC, int tR, XMFLOAT3& pos, float& rot);   // æ•µã®å£ã®ä½ç½®ã¨å‘ãï¼ˆãƒ–ãƒ¬ã‚¹ãƒ»ã‚¿ãƒ¡ï¼‰
     void AroundCenter(Enemy* enemy, const EnemyAction& a, int tC, int tR, int preCol, int preRow,
-        float& cx, float& cz, float& body);   // ü‚è‘S‘Ì‚ÌUŒ‚‚Ì’†S‚ÆA‘Ì‚Ì‘å‚«‚³iƒ}ƒX”‚Ì”¼•ªBÕŒ‚”gE‚È‚¬•¥‚¢E”g‚Ì“Í‚­ŠÔ‚Å‹¤’Êj
-    bool LineEnds(Enemy* enemy, const TargetSpec& tg, int tC, int tR, int preCol, int preRow, XMFLOAT3& nearEnd, XMFLOAT3& farEnd);   // cE‰¡1—ñ‚ÌUŒ‚‚ÌA“G‚É‹ß‚¢’[‚Æ‰“‚¢’[
-    float WaveArrival(Enemy* enemy, const EnemyAction& a, int tC, int tR, int preCol, int preRow, float x, float z);   // L‚ª‚é”g‚ªƒvƒŒƒCƒ„[‚É“Í‚­‚Ü‚Å‚Ì•b”
-    void UpdateTrapsAtTurnStart();   // ©•ª‚Ìã©‚ªˆç‚Â^“G‚ª—×‚É‚¢‚éŠÔ‚¾‚¯“±‰Îü‚ªi‚İA‚½‚Ü‚Á‚½‚ç©•ª‚Å‹N”š
-    void  MaybeStartCameraTutorial();   // ƒJƒƒ‰‘€ì‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹i‰‰ñ‚Ì2ƒ^[ƒ“–Új‚ğn‚ß‚é‚©
+        float& cx, float& cz, float& body);   // å‘¨ã‚Šå…¨ä½“ã®æ”»æ’ƒã®ä¸­å¿ƒã¨ã€ä½“ã®å¤§ãã•ï¼ˆãƒã‚¹æ•°ã®åŠåˆ†ã€‚è¡æ’ƒæ³¢ãƒ»ãªãæ‰•ã„ãƒ»æ³¢ã®å±Šãæ™‚é–“ã§å…±é€šï¼‰
+    bool LineEnds(Enemy* enemy, const TargetSpec& tg, int tC, int tR, int preCol, int preRow, XMFLOAT3& nearEnd, XMFLOAT3& farEnd);   // ç¸¦ãƒ»æ¨ª1åˆ—ã®æ”»æ’ƒã®ã€æ•µã«è¿‘ã„ç«¯ã¨é ã„ç«¯
+    float WaveArrival(Enemy* enemy, const EnemyAction& a, int tC, int tR, int preCol, int preRow, float x, float z);   // åºƒãŒã‚‹æ³¢ãŒãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«å±Šãã¾ã§ã®ç§’æ•°
+    void UpdateTrapsAtTurnStart();   // è‡ªåˆ†ã®ç½ ãŒè‚²ã¤ï¼æ•µãŒéš£ã«ã„ã‚‹é–“ã ã‘å°ç«ç·šãŒé€²ã¿ã€ãŸã¾ã£ãŸã‚‰è‡ªåˆ†ã§èµ·çˆ†
+    void  MaybeStartCameraTutorial();   // ã‚«ãƒ¡ãƒ©æ“ä½œã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼ˆåˆå›ã®2ã‚¿ãƒ¼ãƒ³ç›®ï¼‰ã‚’å§‹ã‚ã‚‹ã‹
 
-    bool SelectedNeedsTarget() const;                  // ‘I‘ğ’†‚ÌƒJ[ƒh‚ªƒ}ƒX‚ğ‘I‚Ôí—Ş‚©iUŒ‚EˆÚ“®Eã©‚È‚Çj
+    bool SelectedNeedsTarget() const;                  // é¸æŠä¸­ã®ã‚«ãƒ¼ãƒ‰ãŒãƒã‚¹ã‚’é¸ã¶ç¨®é¡ã‹ï¼ˆæ”»æ’ƒãƒ»ç§»å‹•ãƒ»ç½ ãªã©ï¼‰
 
-    bool CellToScreen(int col, int row, float& sx, float& sy) const;   // ƒ}ƒX‚Ì’†S‚ª¡‚ÌƒJƒƒ‰‚Å‰æ–Ê‚Ì‚Ç‚±‚É‰f‚é‚©
-    bool CellInCardRange(const CardData& d, int c, int r) const;   // ƒJ[ƒh‚ÌË’ö‚Éƒ}ƒX‚ª“ü‚é‚©ig—pE—\‘ª‚Å‹¤’Êj
-    int  AttackTargetEnemy() const;   // UŒ‚ƒJ[ƒh‚ğ¡—£‚µ‚½‚ç“–‚½‚é“Gi–³‚¯‚ê‚Î-1j
-    int  SoleTargetInRange(const CardData& d) const;   // Ë’ö‚Ì’†‚Ì“G‚ª1‘Ì‚¾‚¯‚È‚ç‚»‚Ì”Ô†i©“®‚Å‘_‚¤”»’èEƒqƒ“ƒg‚Å‹¤’Êj
-    int  EnemyIndexAt(int c, int r) const;   // ‚»‚Ìƒ}ƒX‚É‚¢‚é“G‚Ì”Ô†i‚¢‚È‚¯‚ê‚Î-1B‘½ƒ}ƒX“GEÖ‚Ì‘Ì‚àŠÜ‚Şj
-    bool AimsFreely(const CardData& d) const { return d.dash || d.rangeType == RangeType::Cone; }   // ‹ó‚«ƒ}ƒX‚ğw‚·ˆÓ–¡‚ª‚ ‚éƒJ[ƒhi“ËiæEî‚ÌŒü‚«j
-    int  FocusEnemy() const;          // ¡’–Ú‚µ‚Ä‚¢‚é“Gi”ÍˆÍ‚Ì“_–ÅE‘I‘ğ˜gEƒpƒlƒ‹‹­’²‚Å‹¤’Êj
+    bool CellToScreen(int col, int row, float& sx, float& sy) const;   // ãƒã‚¹ã®ä¸­å¿ƒãŒä»Šã®ã‚«ãƒ¡ãƒ©ã§ç”»é¢ã®ã©ã“ã«æ˜ ã‚‹ã‹
+    bool CellInCardRange(const CardData& d, int c, int r) const;   // ã‚«ãƒ¼ãƒ‰ã®å°„ç¨‹ã«ãƒã‚¹ãŒå…¥ã‚‹ã‹ï¼ˆä½¿ç”¨æ™‚ãƒ»äºˆæ¸¬ã§å…±é€šï¼‰
+    int  AttackTargetEnemy() const;   // æ”»æ’ƒã‚«ãƒ¼ãƒ‰ã‚’ä»Šé›¢ã—ãŸã‚‰å½“ãŸã‚‹æ•µï¼ˆç„¡ã‘ã‚Œã°-1ï¼‰
+    int  SoleTargetInRange(const CardData& d) const;   // å°„ç¨‹ã®ä¸­ã®æ•µãŒ1ä½“ã ã‘ãªã‚‰ãã®ç•ªå·ï¼ˆè‡ªå‹•ã§ç‹™ã†åˆ¤å®šãƒ»ãƒ’ãƒ³ãƒˆã§å…±é€šï¼‰
+    int  EnemyIndexAt(int c, int r) const;   // ãã®ãƒã‚¹ã«ã„ã‚‹æ•µã®ç•ªå·ï¼ˆã„ãªã‘ã‚Œã°-1ã€‚å¤šãƒã‚¹æ•µãƒ»è›‡ã®ä½“ã‚‚å«ã‚€ï¼‰
+    bool AimsFreely(const CardData& d) const { return d.dash || d.rangeType == RangeType::Cone; }   // ç©ºããƒã‚¹ã‚’æŒ‡ã™æ„å‘³ãŒã‚ã‚‹ã‚«ãƒ¼ãƒ‰ï¼ˆçªé€²å…ˆãƒ»æ‰‡ã®å‘ãï¼‰
+    int  FocusEnemy() const;          // ä»Šæ³¨ç›®ã—ã¦ã„ã‚‹æ•µï¼ˆç¯„å›²ã®ç‚¹æ»…ãƒ»é¸æŠæ ãƒ»ãƒ‘ãƒãƒ«å¼·èª¿ã§å…±é€šï¼‰
     const Enemy* AttackTarget() const { int i = AttackTargetEnemy(); return i >= 0 ? m_enemies[i] : nullptr; }
-    Point m_prevPathMouse = { -1, -1 };   // ‘OƒtƒŒ[ƒ€‚Ìƒ}ƒEƒXˆÊ’uiŒo˜H‚ğ•Ï‚¦‚é‚Ì‚Íƒ}ƒEƒX‚ª“®‚¢‚½‚¾‚¯‚É‚·‚éj
+    Point m_prevPathMouse = { -1, -1 };   // å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒã‚¦ã‚¹ä½ç½®ï¼ˆçµŒè·¯ã‚’å¤‰ãˆã‚‹ã®ã¯ãƒã‚¦ã‚¹ãŒå‹•ã„ãŸæ™‚ã ã‘ã«ã™ã‚‹ï¼‰
 
 
-    // •`‰æiBattleSceneDraw.cppjBDraw ‚Í•`‚­‡”Ô‚ğ•À‚×‚é‚¾‚¯
-    BattleTheme CurrentTheme() const;   // ‘w{ƒ{ƒX‚ÅŒˆ‚Ü‚é”wŒiƒe[ƒ}
+    // æç”»ï¼ˆBattleSceneDraw.cppï¼‰ã€‚Draw ã¯æãé †ç•ªã‚’ä¸¦ã¹ã‚‹ã ã‘
+    BattleTheme CurrentTheme() const;   // å±¤ï¼‹ãƒœã‚¹ã§æ±ºã¾ã‚‹èƒŒæ™¯ãƒ†ãƒ¼ãƒ
     void RequestCellCursor();
-    void UpdateCellHeights();           // ‘_‚¤ƒ}ƒX‚ğ•‚‚©‚¹‚é{ƒLƒƒƒ‰‚Ì‚‚³i•`‚­‘O‚Éj
-    void DrawShadowPass(const BattleTheme& th);   // —‚¿‰eFŒõ‚©‚çŒ©‚½[‚³‚ÌŠGiDrawShadow.cppj
+    void UpdateCellHeights();           // ç‹™ã†ãƒã‚¹ã‚’æµ®ã‹ã›ã‚‹ï¼‹ã‚­ãƒ£ãƒ©ã®é«˜ã•ï¼ˆæãå‰ã«ï¼‰
+    void DrawShadowPass(const BattleTheme& th);   // è½ã¡å½±ï¼šå…‰ã‹ã‚‰è¦‹ãŸæ·±ã•ã®çµµï¼ˆDrawShadow.cppï¼‰
     void DrawGround(const BattleTheme& th, const char* glowDeco, float decoGlow);
     void DrawCells(const BattleTheme& th);
     void DrawFloorMarks();
@@ -446,32 +446,32 @@ private:
     void DrawOverlays();
     void DrawAwakenCinematic();
     BattleUIContext MakeUIContext();
-    float CellWX(int col) const { return (col - m_gridMap->GetCols() / 2.0f) * 1.1f; }   // ƒ}ƒX¨ƒ[ƒ‹ƒhÀ•WiXj
-    float CellWZ(int row) const { return (row - m_gridMap->GetRows() / 2.0f) * 1.1f; }   // ƒ}ƒX¨ƒ[ƒ‹ƒhÀ•WiZj
+    float CellWX(int col) const { return (col - m_gridMap->GetCols() / 2.0f) * 1.1f; }   // ãƒã‚¹â†’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ï¼ˆXï¼‰
+    float CellWZ(int row) const { return (row - m_gridMap->GetRows() / 2.0f) * 1.1f; }   // ãƒã‚¹â†’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ï¼ˆZï¼‰
 
-    // “ü—ÍiBattleSceneInput.cppjBHandleInput ‚ÍU‚è•ª‚¯‚¾‚¯
-    bool HandleBattleEndInput();      // Ÿ”sŒã‚ÌƒNƒŠƒbƒNBŸ”s‚ª•t‚¢‚Ä‚¢‚½‚ç true
-    void HandleDiscardSelectInput();  // Ì‚Ä‚éƒJ[ƒh‚Ì‘I‘ğ’†
-    void PickEnemyOnGrid();           // ”Õ–Ê‚Ì“GƒNƒŠƒbƒN‚Å”ÍˆÍ‚ğŒ©‚é
-    void UpdateHoveredCell();         // w‚µ‚Ä‚¢‚éƒ}ƒXE‘_‚¢Šm’è‚Ìƒ^ƒCƒ}[
-    void UpdateMovePath();            // ˆÚ“®ƒJ[ƒh‚ÌŒo˜H‚Ã‚­‚è
-    void HandleReleaseToPlay();       // ¶ƒ{ƒ^ƒ“‚ğ—£‚µ‚½‚çg‚¤
-    void HandleClickInput();          // RDEÌ‚ÄDƒ{ƒ^ƒ“Aˆê——‚©‚ç‘I‚ÔAƒNƒŠƒbƒN‚Åg‚¤
-    void HandleHandInput();           // èD‚ğ‘I‚ÔEƒzƒo[
-    void HandleTurnEndAndPanel();     // ƒ^[ƒ“I—¹ƒ{ƒ^ƒ“A“Gƒpƒlƒ‹
-    bool PlayCard(int targetCol, int targetRow, const std::vector<std::pair<int, int>>* usePath);   // ƒJ[ƒh‚ğg‚¤i2‚Â‚Ìg‚¢•û‚Ì‹¤’Êj
-    void MovePlayerAfterCard(int newCol, int newRow, int moveDist, const std::vector<std::pair<int, int>>* usePath);   // •à‚«E•XE’nŒ`
+    // å…¥åŠ›ï¼ˆBattleSceneInput.cppï¼‰ã€‚HandleInput ã¯æŒ¯ã‚Šåˆ†ã‘ã ã‘
+    bool HandleBattleEndInput();      // å‹æ•—å¾Œã®ã‚¯ãƒªãƒƒã‚¯ã€‚å‹æ•—ãŒä»˜ã„ã¦ã„ãŸã‚‰ true
+    void HandleDiscardSelectInput();  // æ¨ã¦ã‚‹ã‚«ãƒ¼ãƒ‰ã®é¸æŠä¸­
+    void PickEnemyOnGrid();           // ç›¤é¢ã®æ•µã‚¯ãƒªãƒƒã‚¯ã§ç¯„å›²ã‚’è¦‹ã‚‹
+    void UpdateHoveredCell();         // æŒ‡ã—ã¦ã„ã‚‹ãƒã‚¹ãƒ»ç‹™ã„ç¢ºå®šã®ã‚¿ã‚¤ãƒãƒ¼
+    void UpdateMovePath();            // ç§»å‹•ã‚«ãƒ¼ãƒ‰ã®çµŒè·¯ã¥ãã‚Š
+    void HandleReleaseToPlay();       // å·¦ãƒœã‚¿ãƒ³ã‚’é›¢ã—ãŸã‚‰ä½¿ã†
+    void HandleClickInput();          // å±±æœ­ãƒ»æ¨ã¦æœ­ãƒœã‚¿ãƒ³ã€ä¸€è¦§ã‹ã‚‰é¸ã¶ã€ã‚¯ãƒªãƒƒã‚¯ã§ä½¿ã†
+    void HandleHandInput();           // æ‰‹æœ­ã‚’é¸ã¶ãƒ»ãƒ›ãƒãƒ¼
+    void HandleTurnEndAndPanel();     // ã‚¿ãƒ¼ãƒ³çµ‚äº†ãƒœã‚¿ãƒ³ã€æ•µãƒ‘ãƒãƒ«
+    bool PlayCard(int targetCol, int targetRow, const std::vector<std::pair<int, int>>* usePath);   // ã‚«ãƒ¼ãƒ‰ã‚’ä½¿ã†ï¼ˆ2ã¤ã®ä½¿ã„æ–¹ã®å…±é€šï¼‰
+    void MovePlayerAfterCard(int newCol, int newRow, int moveDist, const std::vector<std::pair<int, int>>* usePath);   // æ­©ããƒ»æ°·ãƒ»åœ°å½¢
     std::vector<std::pair<int, int>> ShortestPath(std::pair<int, int> from, std::pair<int, int> to, int budget,
-        const std::set<std::pair<int, int>>& blocked = {}) const;   // ‹ó‚«ƒ}ƒX‚¾‚¯‚ÌÅ’ZŒo˜HiŒ©‚Â‚©‚ç‚È‚¯‚ê‚Î‹ój
-    static void ApplyKnifeThrow(CardData& d, const Player* p);       // ƒiƒCƒt{“Š±p‚È‚ç‰“‹——£‰»
+        const std::set<std::pair<int, int>>& blocked = {}) const;   // ç©ºããƒã‚¹ã ã‘ã®æœ€çŸ­çµŒè·¯ï¼ˆè¦‹ã¤ã‹ã‚‰ãªã‘ã‚Œã°ç©ºï¼‰
+    static void ApplyKnifeThrow(CardData& d, const Player* p);       // ãƒŠã‚¤ãƒ•ï¼‹æŠ•æ“²è¡“ãªã‚‰é è·é›¢åŒ–
 
-    float HiddenTargetsPanZ(const CardData& d) const;   // èD‚É‰B‚ê‚éƒ}ƒX‚ğèD‚Ìã‚Éo‚·‚Ì‚É•K—v‚ÈƒJƒƒ‰‚Ì‚¸‚ç‚µ—Ê
+    float HiddenTargetsPanZ(const CardData& d) const;   // æ‰‹æœ­ã«éš ã‚Œã‚‹ãƒã‚¹ã‚’æ‰‹æœ­ã®ä¸Šã«å‡ºã™ã®ã«å¿…è¦ãªã‚«ãƒ¡ãƒ©ã®ãšã‚‰ã—é‡
 
 #ifdef _DEBUG
     int m_debugRank;
     int m_debugEncounterIndex;
 #endif
-    std::string m_currentEncounterId;  // ¡‚Ìƒeƒ“ƒvƒŒ[ƒgî•ñ‚ğŠo‚¦‚Ä‚¨‚­
+    std::string m_currentEncounterId;  // ä»Šã®ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆæƒ…å ±ã‚’è¦šãˆã¦ãŠã
 
     bool m_pathBuilding = false;
     bool m_moveReleaseSuppress = false;
@@ -484,13 +484,13 @@ private:
 
     std::string m_rewardRelic;
 
-    void RunTurnCycle();   // ‰ñ“]‚Ì—ÖFƒŒƒŠƒbƒN’l‚Ô‚ñÌ‚Ä‚Äˆø‚­
+    void RunTurnCycle();   // å›è»¢ã®è¼ªï¼šãƒ¬ãƒªãƒƒã‚¯å€¤ã¶ã‚“æ¨ã¦ã¦å¼•ã
 
-    // ŠÔ·ƒhƒ[iRD‚ªs‚«‚½‚çƒŠƒVƒƒƒbƒtƒ‹‰‰o‚ğ‹²‚Şj
-    int   m_drawSeqRemaining = 0;    // c‚è‰½–‡ˆø‚­‚©
-    float m_drawSeqTimer = 0.0f; // Ÿ‚Ì1–‡‚Ü‚Å‚ÌŠÔŠu
-    float m_reshuffleFxTimer = 0.0f; // >0‚ÌŠÔ‚ÍƒŠƒVƒƒƒbƒtƒ‹‰‰o’†‚Åƒhƒ[’â~
-    static constexpr float DRAW_SEQ_INTERVAL = 0.10f; // 1–‡‚²‚Æ‚ÌŠÔŠui•bj
+    // æ™‚é–“å·®ãƒ‰ãƒ­ãƒ¼ï¼ˆå±±æœ­ãŒå°½ããŸã‚‰ãƒªã‚·ãƒ£ãƒƒãƒ•ãƒ«æ¼”å‡ºã‚’æŒŸã‚€ï¼‰
+    int   m_drawSeqRemaining = 0;    // æ®‹ã‚Šä½•æšå¼•ãã‹
+    float m_drawSeqTimer = 0.0f; // æ¬¡ã®1æšã¾ã§ã®é–“éš”
+    float m_reshuffleFxTimer = 0.0f; // >0ã®é–“ã¯ãƒªã‚·ãƒ£ãƒƒãƒ•ãƒ«æ¼”å‡ºä¸­ã§ãƒ‰ãƒ­ãƒ¼åœæ­¢
+    static constexpr float DRAW_SEQ_INTERVAL = 0.10f; // 1æšã”ã¨ã®é–“éš”ï¼ˆç§’ï¼‰
     void StartDrawSequence(int count);
     void OnDrawSequenceComplete();
 
@@ -499,28 +499,28 @@ private:
     bool m_forceHitmark = false;
     bool m_uiBlocked = false;      // SetUiBlocked
 
-    BattleStage m_stage;   // ’n–ÊEü‚èEƒ}ƒX‚ÌŠGiƒ^ƒCƒgƒ‹‚Æ‹¤’Êj
-    bool m_useShadowMap = true;   // —‚¿‰eiƒVƒƒƒhƒEƒ}ƒbƒvjBØ‚é‚Æ‘O‚Ì‚É‚¹‰e‚É–ß‚éiŒ©”ä‚×—pj
+    BattleStage m_stage;   // åœ°é¢ãƒ»é£¾ã‚Šãƒ»ãƒã‚¹ã®çµµï¼ˆã‚¿ã‚¤ãƒˆãƒ«ã¨å…±é€šï¼‰
+    bool m_useShadowMap = true;   // è½ã¡å½±ï¼ˆã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ï¼‰ã€‚åˆ‡ã‚‹ã¨å‰ã®ã«ã›å½±ã«æˆ»ã‚‹ï¼ˆè¦‹æ¯”ã¹ç”¨ï¼‰
 
     struct BurnHit { float atTime; int dmg; bool curse = false; };
     std::vector<BurnHit> m_burnHits;
     float m_burnClock = 0.0f;
 
-    float m_windupTimer = 0.0f;     // ƒƒeƒI—‰º‘Ò‚¿
-    bool  m_windupPlayed = false;   // ‚±‚Ìs“®‚Ì—‰º‰‰o‚ğo‚µ‚½‚©
-    bool  m_startPlayed = false;    // ‚±‚Ìs“®‚Ì startVfx ‚ğo‚µ‚½‚©
-    int    m_windupHandle = 0;        // —\”õ“®ì‚Ì‰‰o‚Ì”Ô†iˆø‚«Šñ‚¹‚Ìu‚Â‚È‚®•¨v‚ğAÀsŒã‚à“®‚©‚·‚½‚ßj
-    int    m_tetherHandle = 0;        // ˆø‚Á‚Ï‚Á‚Ä‚¢‚éŠÔ‚Ìu‚Â‚È‚®•¨v‚Ì”Ô†i0–³‚µj
-    Enemy* m_tetherEnemy = nullptr;   // ‚»‚ÌªŒ³‚Ì“G
-    void UpdatePullTether();          // ˆø‚Á‚Ï‚Á‚Ä‚¢‚éŠÔ‚Í—¼’[‚ğ“G‚ÆƒvƒŒƒCƒ„[‚É‡‚í‚¹A~‚Ü‚Á‚½‚ç–ß‚·
-    void UpdateFloorStepFx();         // “G‚Ì°‚ğ“¥‚ñ‚¾‚çA‘«‚ªƒ}ƒX‚É’…‚¢‚½uŠÔ‚É°‚Ì‰‰o
-    int m_floorFxCol = -1, m_floorFxRow = -1;   // °‚Ì‰‰o‚ğÅŒã‚ÉŠm‚©‚ß‚½ƒ}ƒXi“¯‚¶ƒ}ƒX‚Å2‰ño‚³‚È‚¢j
+    float m_windupTimer = 0.0f;     // ãƒ¡ãƒ†ã‚ªè½ä¸‹å¾…ã¡
+    bool  m_windupPlayed = false;   // ã“ã®è¡Œå‹•ã®è½ä¸‹æ¼”å‡ºã‚’å‡ºã—ãŸã‹
+    bool  m_startPlayed = false;    // ã“ã®è¡Œå‹•ã® startVfx ã‚’å‡ºã—ãŸã‹
+    int    m_windupHandle = 0;        // äºˆå‚™å‹•ä½œã®æ¼”å‡ºã®ç•ªå·ï¼ˆå¼•ãå¯„ã›ã®ã€Œã¤ãªãç‰©ã€ã‚’ã€å®Ÿè¡Œå¾Œã‚‚å‹•ã‹ã™ãŸã‚ï¼‰
+    int    m_tetherHandle = 0;        // å¼•ã£ã±ã£ã¦ã„ã‚‹é–“ã®ã€Œã¤ãªãç‰©ã€ã®ç•ªå·ï¼ˆ0ï¼ç„¡ã—ï¼‰
+    Enemy* m_tetherEnemy = nullptr;   // ãã®æ ¹å…ƒã®æ•µ
+    void UpdatePullTether();          // å¼•ã£ã±ã£ã¦ã„ã‚‹é–“ã¯ä¸¡ç«¯ã‚’æ•µã¨ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«åˆã‚ã›ã€æ­¢ã¾ã£ãŸã‚‰æˆ»ã™
+    void UpdateFloorStepFx();         // æ•µã®åºŠã‚’è¸ã‚“ã ã‚‰ã€è¶³ãŒãƒã‚¹ã«ç€ã„ãŸç¬é–“ã«åºŠã®æ¼”å‡º
+    int m_floorFxCol = -1, m_floorFxRow = -1;   // åºŠã®æ¼”å‡ºã‚’æœ€å¾Œã«ç¢ºã‹ã‚ãŸãƒã‚¹ï¼ˆåŒã˜ãƒã‚¹ã§2å›å‡ºã•ãªã„ï¼‰
 
-    // ‘_‚¢‚ÌŠm’èF—£‚µ‚½ƒ}ƒX‚É­‚µ~‚Ü‚Á‚Ä‚¢‚½‚¾‚¯g‚¤iƒhƒ‰ƒbƒO“r’†‚Å’Ê‚è‰ß‚¬‚½ƒ}ƒX‚Å‚ÌŒëg—p‚ğ–h‚®j
+    // ç‹™ã„ã®ç¢ºå®šï¼šé›¢ã—ãŸãƒã‚¹ã«å°‘ã—æ­¢ã¾ã£ã¦ã„ãŸæ™‚ã ã‘ä½¿ã†ï¼ˆãƒ‰ãƒ©ãƒƒã‚°é€”ä¸­ã§é€šã‚ŠéããŸãƒã‚¹ã§ã®èª¤ä½¿ç”¨ã‚’é˜²ãï¼‰
     static constexpr unsigned long long AIM_SETTLE_MS = 200;
     std::pair<int, int> m_aimCell = { -1, -1 };
     unsigned long long m_aimSince = 0;
 
-    bool m_holdForTutorial = false;    // ‰íƒ`ƒ…[ƒgƒŠƒAƒ‹‚ª•Â‚¶‚é‚Ü‚ÅA‘€ì‚ğ‹‚ß‚éƒŒƒŠƒbƒN‚ğ•Û—¯
-    bool m_turnCyclePending = false;   // •Û—¯’†‚ÌturnCyclei•Â‚¶‚½‚ç”­“®j
+    bool m_holdForTutorial = false;    // åˆæˆ¦ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ãŒé–‰ã˜ã‚‹ã¾ã§ã€æ“ä½œã‚’æ±‚ã‚ã‚‹ãƒ¬ãƒªãƒƒã‚¯ã‚’ä¿ç•™
+    bool m_turnCyclePending = false;   // ä¿ç•™ä¸­ã®turnCycleï¼ˆé–‰ã˜ãŸã‚‰ç™ºå‹•ï¼‰
 };

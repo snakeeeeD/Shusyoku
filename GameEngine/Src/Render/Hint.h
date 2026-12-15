@@ -1,8 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 
-// ƒqƒ“ƒg1ŒiŒõ‚ç‚¹‚éêŠ‚Í˜_—1280x720Bhw=0‚È‚ç˜g‚È‚µj
+// ãƒ’ãƒ³ãƒˆ1ä»¶ï¼ˆå…‰ã‚‰ã›ã‚‹å ´æ‰€ã¯è«–ç†1280x720ã€‚hw=0ãªã‚‰æ ãªã—ï¼‰
 struct HintDef
 {
     const char* id;
@@ -10,23 +10,23 @@ struct HintDef
     float hx = 0, hy = 0, hw = 0, hh = 0;
 };
 
-// ‚»‚Ìêƒqƒ“ƒgFó‹µ‚ª‰‚ß‚Ä‹N‚«‚½‚É1‰ñ‚¾‚¯A‘€ì‚ğ~‚ß‚¸‚Éo‚·
+// ãã®å ´ãƒ’ãƒ³ãƒˆï¼šçŠ¶æ³ãŒåˆã‚ã¦èµ·ããŸæ™‚ã«1å›ã ã‘ã€æ“ä½œã‚’æ­¢ã‚ãšã«å‡ºã™
 class Hint
 {
 public:
-    static void Request(const char* id);   // ó‹µ‚ª‹N‚«‚½‚çŒÄ‚ÔiŠù“ÇE•\¦‘Ò‚¿‚È‚ç–³‹j
-    static void Resolve(const char* id);   // ó‹µ‚ª‰ğÁ‚µ‚½‚çŒÄ‚Ôi•\¦’†‚È‚çƒtƒF[ƒh‚µ‚Ä•Â‚¶‚éj
+    static void Request(const char* id);   // çŠ¶æ³ãŒèµ·ããŸã‚‰å‘¼ã¶ï¼ˆæ—¢èª­ãƒ»è¡¨ç¤ºå¾…ã¡ãªã‚‰ç„¡è¦–ï¼‰
+    static void Resolve(const char* id);   // çŠ¶æ³ãŒè§£æ¶ˆã—ãŸã‚‰å‘¼ã¶ï¼ˆè¡¨ç¤ºä¸­ãªã‚‰ãƒ•ã‚§ãƒ¼ãƒ‰ã—ã¦é–‰ã˜ã‚‹ï¼‰
     static void Update(float dt);
-    static void Clear();                   // ƒV[ƒ“Ø‘ÖEí“¬I—¹
+    static void Clear();                   // ã‚·ãƒ¼ãƒ³åˆ‡æ›¿ãƒ»æˆ¦é—˜çµ‚äº†æ™‚
     static const HintDef* Current() { return s_cur; }
     static float Alpha();
-    static void Hold(bool on);   // on ‚ÌŠÔ‚ÍV‚µ‚¢ƒqƒ“ƒg‚ğo‚³‚¸‚É‘Ò‚½‚¹‚éiƒJƒƒ‰‚Ìƒfƒ‚‚ğæ‚ÉŒ©‚¹‚é‚½‚ßjBoff ‚Å‘Ò‚Á‚Ä‚¢‚½•ª‚ğo‚·
-    static void MarkAllSeen();   // ‘Sƒqƒ“ƒg‚ğŠù“Ç‚É‚·‚éiƒfƒoƒbƒOE˜^‰æ—pj
+    static void Hold(bool on);   // on ã®é–“ã¯æ–°ã—ã„ãƒ’ãƒ³ãƒˆã‚’å‡ºã•ãšã«å¾…ãŸã›ã‚‹ï¼ˆã‚«ãƒ¡ãƒ©ã®ãƒ‡ãƒ¢ã‚’å…ˆã«è¦‹ã›ã‚‹ãŸã‚ï¼‰ã€‚off ã§å¾…ã£ã¦ã„ãŸåˆ†ã‚’å‡ºã™
+    static void MarkAllSeen();   // å…¨ãƒ’ãƒ³ãƒˆã‚’æ—¢èª­ã«ã™ã‚‹ï¼ˆãƒ‡ãƒãƒƒã‚°ãƒ»éŒ²ç”»ç”¨ï¼‰
 private:
     static const HintDef* Find(const char* id);
     static void Next();
     static inline const HintDef* s_cur = nullptr;
     static inline float s_time = 0.0f;
     static inline std::vector<const HintDef*> s_queue;
-    static inline bool s_hold = false;   // ‘Ò‚½‚¹‚Ä‚¢‚éŠÔiHoldj
+    static inline bool s_hold = false;   // å¾…ãŸã›ã¦ã„ã‚‹é–“ï¼ˆHoldï¼‰
 };

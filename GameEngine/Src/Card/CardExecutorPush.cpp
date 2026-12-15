@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,9 +15,9 @@
 #include <queue>
 #include <map>
 
-// ƒmƒbƒNƒoƒbƒNEˆø‚«Šñ‚¹iÀÛ‚Ì“®‚«‚Æ—\j
+// ãƒãƒƒã‚¯ãƒãƒƒã‚¯ãƒ»å¼•ãå¯„ã›ï¼ˆå®Ÿéš›ã®å‹•ãã¨äºˆå‘Šï¼‰
 
-// target ‚ğ (nc, nr) ‚Ö“®‚©‚¹‚é‚©iŒ`‘S‘Ì‚ÅŒ©‚éj
+// target ã‚’ (nc, nr) ã¸å‹•ã‹ã›ã‚‹ã‹ï¼ˆå½¢å…¨ä½“ã§è¦‹ã‚‹ï¼‰
 static bool CanPush(Enemy* target, int nc, int nr, int playerCol, int playerRow,
     GridMap* gridMap, std::vector<Enemy*>& enemies, Enemy*& blocker)
 {
@@ -40,11 +40,11 @@ void CardExecutor::ApplyKnockback(Enemy* target, int playerCol, int playerRow,
     if (target->IsImmovable())
         return;
 
-    // ƒvƒŒƒCƒ„[¨“G‚Ì•ûŒü‚ğŒvZ
+    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼â†’æ•µã®æ–¹å‘ã‚’è¨ˆç®—
     int dc = target->gridCol - playerCol;
     int dr = target->gridRow - playerRow;
 
-    // •ûŒü‚ğ³‹K‰»ic‰¡‚Ç‚¿‚ç‚©‘å‚«‚¢•û‚ğ—Dæj
+    // æ–¹å‘ã‚’æ­£è¦åŒ–ï¼ˆç¸¦æ¨ªã©ã¡ã‚‰ã‹å¤§ãã„æ–¹ã‚’å„ªå…ˆï¼‰
     int dirC = 0, dirR = 0;
     if (abs(dc) >= abs(dr))
         dirC = (dc > 0) ? 1 : -1;
@@ -52,13 +52,13 @@ void CardExecutor::ApplyKnockback(Enemy* target, int playerCol, int playerRow,
         dirR = (dr > 0) ? 1 : -1;
 
     int moved = 0;
-    std::vector<std::pair<float, float>> path;   // ’Ê‰ß‚·‚éƒ[ƒ‹ƒhÀ•WiƒAƒjƒ—pj
+    std::vector<std::pair<float, float>> path;   // é€šéã™ã‚‹ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ï¼ˆã‚¢ãƒ‹ãƒ¡ç”¨ï¼‰
     for (int i = 0; i < distance; i++)
     {
         int nextCol = target->gridCol + dirC;
         int nextRow = target->gridRow + dirR;
 
-        // •ÇE“G‚Æ‚ÌÕ“Ë”»’èiŒ`‘S‘Ìj
+        // å£ãƒ»æ•µã¨ã®è¡çªåˆ¤å®šï¼ˆå½¢å…¨ä½“ï¼‰
         Enemy* blocker = nullptr;
         bool canMove = CanPush(target, nextCol, nextRow, playerCol, playerRow, gridMap, enemies, blocker);
         if (!canMove && !blocker)
@@ -72,33 +72,33 @@ void CardExecutor::ApplyKnockback(Enemy* target, int playerCol, int playerRow,
             int remaining = distance - moved;
             target->TakeDamage(remaining * 3);
             blocker->TakeDamage(remaining * 3);
-            // •¨—ƒhƒ~ƒmF¨‚¢‚ğ1Œ¸‚ç‚µ‚Ä‘Šè‚à‚«”ò‚Î‚·i˜A½j
+            // ç‰©ç†ãƒ‰ãƒŸãƒï¼šå‹¢ã„ã‚’1æ¸›ã‚‰ã—ã¦ç›¸æ‰‹ã‚‚å¹ãé£›ã°ã™ï¼ˆé€£é–ï¼‰
             if (remaining - 1 > 0)
                 ApplyKnockback(blocker, playerCol, playerRow, remaining - 1, gridMap, enemies);
             break;
         }
 
-        // ˆÚ“®Às
+        // ç§»å‹•å®Ÿè¡Œ
         target->ClearFootprint(gridMap);
         target->gridCol = nextCol;
         target->gridRow = nextRow;
         target->MarkFootprint(gridMap);
         float wx, wz; target->CenterWorld(nextCol, nextRow, gridMap, wx, wz);
         path.push_back({ wx, wz });
-        for (auto& [dc, dr] : target->GetGridShape())       // Œ`‘S‘Ì‚Åã©‚ğ“¥‚Ş
+        for (auto& [dc, dr] : target->GetGridShape())       // å½¢å…¨ä½“ã§ç½ ã‚’è¸ã‚€
             TriggerTrap(gridMap->GetCell(nextCol + dc, nextRow + dr), target,
                 nextCol + dc, nextRow + dr, gridMap, enemies);
         moved++;
     }
-    if (!path.empty())   // ’Ê‚Á‚½ƒ}ƒX‚ğˆê‹C‚ÉŠŠ‚Á‚ÄAÅŒã‚¾‚¯s‚«‰ß‚¬‚Ä–ß‚éi“r’†‚Ìƒ}ƒX‚Å’µ‚Ë‚È‚¢j
+    if (!path.empty())   // é€šã£ãŸãƒã‚¹ã‚’ä¸€æ°—ã«æ»‘ã£ã¦ã€æœ€å¾Œã ã‘è¡Œãéãã¦æˆ»ã‚‹ï¼ˆé€”ä¸­ã®ãƒã‚¹ã§è·³ã­ãªã„ï¼‰
     {
-        float os = 0.35f;                 // s‚«‰ß‚¬—Êiƒ}ƒX”äj
+        float os = 0.35f;                 // è¡Œãéãé‡ï¼ˆãƒã‚¹æ¯”ï¼‰
         auto fin = path.back();
-        path.push_back({ fin.first + dirC * os * 1.1f, fin.second + dirR * os * 1.1f }); // s‚«‰ß‚¬
-        path.push_back(fin);                                                             // –ß‚Á‚Ä’…’n
-        target->StartWalk(path, 0.05f);   // ‘¬‚­i‚Á”ò‚Ñj
-        target->m_feel.SetDash(true, true);   // ”ò‚Î‚³‚ê‚éŠÔ‚Í“y‰Œ‚Æƒuƒ‰[i~‚Ü‚Á‚½‚ç©“®‚ÅI‚í‚éj
-        ScreenShake::Add(0.4f);           // è‰‚¦
+        path.push_back({ fin.first + dirC * os * 1.1f, fin.second + dirR * os * 1.1f }); // è¡Œãéã
+        path.push_back(fin);                                                             // æˆ»ã£ã¦ç€åœ°
+        target->StartWalk(path, 0.05f);   // é€Ÿãï¼ˆå¹ã£é£›ã³ï¼‰
+        target->m_feel.SetDash(true, true);   // é£›ã°ã•ã‚Œã‚‹é–“ã¯åœŸç…™ã¨ãƒ–ãƒ©ãƒ¼ï¼ˆæ­¢ã¾ã£ãŸã‚‰è‡ªå‹•ã§çµ‚ã‚ã‚‹ï¼‰
+        ScreenShake::Add(0.4f);           // æ‰‹å¿œãˆ
     }
 }
 
@@ -108,7 +108,7 @@ void CardExecutor::ApplyPull(Enemy* target, int playerCol, int playerRow,
 {
     if (target->IsImmovable())
     {
-        // ƒvƒŒƒCƒ„[‚ªA“–‚½‚Á‚½ƒ}ƒX‚Ì•û‚Öˆø‚Á’£‚ç‚ê‚éiÖ‚Ì‘Ì‚È‚Çj
+        // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒã€å½“ãŸã£ãŸãƒã‚¹ã®æ–¹ã¸å¼•ã£å¼µã‚‰ã‚Œã‚‹ï¼ˆè›‡ã®ä½“ãªã©ï¼‰
         int dc = target->HitCell().first - playerCol;
         int dr = target->HitCell().second - playerRow;
         int dirC = 0, dirR = 0;
@@ -121,12 +121,12 @@ void CardExecutor::ApplyPull(Enemy* target, int playerCol, int playerRow,
         {
             int nextCol = outNewPlayerCol + dirC;
             int nextRow = outNewPlayerRow + dirR;
-            // •Çƒ`ƒFƒbƒN
+            // å£ãƒã‚§ãƒƒã‚¯
             if (nextCol < 0 || nextCol >= gridMap->GetCols()
                 || nextRow < 0 || nextRow >= gridMap->GetRows()
                 || gridMap->GetCell(nextCol, nextRow).type == CellType::Wall)
                 break;
-            // ‹ó‚«ƒ}ƒX‚É‚µ‚©“ü‚ç‚È‚¢i“G‚àƒ{ƒX‚à~‚Ü‚éj
+            // ç©ºããƒã‚¹ã«ã—ã‹å…¥ã‚‰ãªã„ï¼ˆæ•µã‚‚ãƒœã‚¹ã‚‚æ­¢ã¾ã‚‹ï¼‰
             if (gridMap->GetCell(nextCol, nextRow).type != CellType::Empty)
                 break;
 
@@ -137,7 +137,7 @@ void CardExecutor::ApplyPull(Enemy* target, int playerCol, int playerRow,
         }
         return;
     }
-    // “G¨ƒvƒŒƒCƒ„[‚Ì•ûŒü
+    // æ•µâ†’ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®æ–¹å‘
     int dc = playerCol - target->gridCol;
     int dr = playerRow - target->gridRow;
 
@@ -148,13 +148,13 @@ void CardExecutor::ApplyPull(Enemy* target, int playerCol, int playerRow,
         dirR = (dr > 0) ? 1 : -1;
 
     int moved = 0;
-    std::vector<std::pair<float, float>> path;   // ’Ê‰ß‚·‚éƒ[ƒ‹ƒhÀ•WiƒAƒjƒ—pj
+    std::vector<std::pair<float, float>> path;   // é€šéã™ã‚‹ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ï¼ˆã‚¢ãƒ‹ãƒ¡ç”¨ï¼‰
     for (int i = 0; i < distance; i++)
     {
         int nextCol = target->gridCol + dirC;
         int nextRow = target->gridRow + dirR;
 
-        Enemy* blocker = nullptr;                           // Œ`‘S‘Ì‚Å”»’èiƒvƒŒƒCƒ„[ƒ}ƒX‚É‚à“ü‚ê‚È‚¢j
+        Enemy* blocker = nullptr;                           // å½¢å…¨ä½“ã§åˆ¤å®šï¼ˆãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒã‚¹ã«ã‚‚å…¥ã‚Œãªã„ï¼‰
         if (!CanPush(target, nextCol, nextRow, playerCol, playerRow, gridMap, enemies, blocker))
             break;
 
@@ -165,7 +165,7 @@ void CardExecutor::ApplyPull(Enemy* target, int playerCol, int playerRow,
         float wx, wz; target->CenterWorld(nextCol, nextRow, gridMap, wx, wz);
         path.push_back({ wx, wz });
 
-        for (auto& [dc, dr] : target->GetGridShape())       // Œ`‘S‘Ì‚Åã©‚ğ“¥‚Ş
+        for (auto& [dc, dr] : target->GetGridShape())       // å½¢å…¨ä½“ã§ç½ ã‚’è¸ã‚€
             TriggerTrap(gridMap->GetCell(nextCol + dc, nextRow + dr), target,
                 nextCol + dc, nextRow + dr, gridMap, enemies);
         moved++;
@@ -180,7 +180,7 @@ void CardExecutor::ApplyPull(Enemy* target, int playerCol, int playerRow,
         yank.push_back({ fin.first + dirC * os * 1.1f, fin.second + dirR * os * 1.1f });
         yank.push_back(fin);
         target->StartWalk(yank, 0.06f);
-        target->m_feel.SetDash(true, true);   // ˆø‚«Šñ‚¹‚ç‚ê‚éŠÔ‚à“y‰Œ‚Æƒuƒ‰[
+        target->m_feel.SetDash(true, true);   // å¼•ãå¯„ã›ã‚‰ã‚Œã‚‹é–“ã‚‚åœŸç…™ã¨ãƒ–ãƒ©ãƒ¼
         ScreenShake::Add(0.4f);
     }
 }

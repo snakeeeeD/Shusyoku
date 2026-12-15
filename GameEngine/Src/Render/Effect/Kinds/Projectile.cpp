@@ -1,10 +1,10 @@
-#include "Projectile.h"
+ï»¿#include "Projectile.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "projectile"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "projectile"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> ProjectileDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<ProjectileDef>();
@@ -14,7 +14,7 @@ std::unique_ptr<EffectPartDef> ProjectileDef::Load(const nlohmann::json& j)
         out = XMFLOAT4(c[0], c[1], c[2], c[3]);
     };
     d->texture = j.value("texture", d->texture);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->size = j.value("size", d->size);
     d->aspect = j.value("aspect", d->aspect);
     d->faceTravel = j.value("faceTravel", d->faceTravel);
@@ -33,13 +33,13 @@ std::unique_ptr<EffectPart> ProjectileDef::Spawn(const SpawnAt& at) const
     return std::make_unique<Projectile>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 Projectile::Projectile(const ProjectileDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
     m_trailTex = TextureManager::Get(def.trailTexture);
     m_to = XMFLOAT3(at.x, at.y, at.z);
-    m_from = at.hasFrom ? at.from : m_to;   // ”ò‚Ñn‚ß‚ª–³‚¯‚ê‚ÎA‚»‚Ìêi”ò‚Î‚È‚¢j
+    m_from = at.hasFrom ? at.from : m_to;   // é£›ã³å§‹ã‚ãŒç„¡ã‘ã‚Œã°ã€ãã®å ´ï¼ˆé£›ã°ãªã„ï¼‰
     float dx = m_to.x - m_from.x, dy = m_to.y - m_from.y, dz = m_to.z - m_from.z;
     m_arcH = sqrtf(dx * dx + dy * dy + dz * dz) * def.arc;
     if (at.hasCam) { m_right = at.camRight; m_up = at.camUp; m_fwd = at.camFwd; }
@@ -48,7 +48,7 @@ Projectile::Projectile(const ProjectileDef& def, const SpawnAt& at) : m_def(def)
     m_scale = at.scale;
 }
 
-// ”ò‚ñ‚¾Š„‡ u ‚ÌˆÊ’uF‚Ü‚Á‚·‚®i‚Ş{ã‚ÖR‚È‚èi^‚ñ’†‚Å m_arcHj
+// é£›ã‚“ã å‰²åˆ u ã®ä½ç½®ï¼šã¾ã£ã™ãé€²ã‚€ï¼‹ä¸Šã¸å±±ãªã‚Šï¼ˆçœŸã‚“ä¸­ã§ m_arcHï¼‰
 XMFLOAT3 Projectile::PosAt(float u) const
 {
     float lift = m_arcH * 4.0f * u * (1.0f - u);
@@ -57,7 +57,7 @@ XMFLOAT3 Projectile::PosAt(float u) const
                     m_from.z + (m_to.z - m_from.z) * u);
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void Projectile::Draw(Renderer3D* r, EffectLayer layer)
 {
     if (layer != EffectLayer::Overlay) return;
@@ -67,40 +67,40 @@ void Projectile::Draw(Renderer3D* r, EffectLayer layer)
     DrawHead(r, u);
 }
 
-// ‹OÕF“ª‚©‚çŒã‚ë‚Öu‹——£~trailLenv‚Ô‚ñB’Z‚¢‘Ñ‚ğ‚Â‚È‚¢‚Å•`‚«AŒã‚ë‚Ù‚Ç×‚­”–‚­
+// è»Œè·¡ï¼šé ­ã‹ã‚‰å¾Œã‚ã¸ã€Œè·é›¢Ã—trailLenã€ã¶ã‚“ã€‚çŸ­ã„å¸¯ã‚’ã¤ãªã„ã§æãã€å¾Œã‚ã»ã©ç´°ãè–„ã
 void Projectile::DrawTrail(Renderer3D* r, float u)
 {
     if (m_def.trailWidth <= 0.0f || !m_trailTex) return;
-    const int SEG = 16;                                      // ‘Ñ‚Ì•ª‚¯”i‘½‚¢‚Ù‚ÇŒÊ‚ª‚È‚ß‚ç‚©j
+    const int SEG = 16;                                      // å¸¯ã®åˆ†ã‘æ•°ï¼ˆå¤šã„ã»ã©å¼§ãŒãªã‚ã‚‰ã‹ï¼‰
     float u0 = (std::max)(0.0f, u - m_def.trailLen);
     if (u - u0 < 0.001f) return;
-    auto widthAt = [&](float f) { return m_def.trailWidth * m_scale * (0.25f + 0.75f * f); };   // fF0=”ö 1=“ª
+    auto widthAt = [&](float f) { return m_def.trailWidth * m_scale * (0.25f + 0.75f * f); };   // fï¼š0=å°¾ 1=é ­
     XMFLOAT3 a = PosAt(u0);
     for (int i = 1; i <= SEG; i++)
     {
         float fa = (float)(i - 1) / SEG, fb = (float)i / SEG;
         XMFLOAT3 b = PosAt(u0 + (u - u0) * fb);
-        // ‘Ñ‚Ì‰¡Œü‚«i‚ŞŒü‚«‚ÆƒJƒƒ‰‚Ì‘O‚Ì—¼•û‚É’¼Špi‰æ–Ê‚Ì’†‚ÅAü‚É’¼Špj
+        // å¸¯ã®æ¨ªå‘ãï¼é€²ã‚€å‘ãã¨ã‚«ãƒ¡ãƒ©ã®å‰ã®ä¸¡æ–¹ã«ç›´è§’ï¼ˆç”»é¢ã®ä¸­ã§ã€ç·šã«ç›´è§’ï¼‰
         XMVECTOR dir = XMVectorSubtract(XMLoadFloat3(&b), XMLoadFloat3(&a));
         XMVECTOR side = XMVector3Normalize(XMVector3Cross(dir, XMLoadFloat3(&m_fwd)));
         XMFLOAT3 s; XMStoreFloat3(&s, side);
         float wa = widthAt(fa) * 0.5f, wb = widthAt(fb) * 0.5f;
         XMFLOAT3 tl(b.x - s.x * wb, b.y - s.y * wb, b.z - s.z * wb), tr(b.x + s.x * wb, b.y + s.y * wb, b.z + s.z * wb);
         XMFLOAT3 bl(a.x - s.x * wa, a.y - s.y * wa, a.z - s.z * wa), br(a.x + s.x * wa, a.y + s.y * wa, a.z + s.z * wa);
-        XMFLOAT4 c = m_trailColor; c.w *= fb;               // “ª‚Ù‚Ç”Z‚¢
+        XMFLOAT4 c = m_trailColor; c.w *= fb;               // é ­ã»ã©æ¿ƒã„
         r->DrawQuad(m_trailTex, tl, tr, bl, br, XMFLOAT4(0, 0, 1, 1), c);
         a = b;
     }
 }
 
-// “ª‚ÌŠGFfaceTravel ‚È‚çŠG‚Ìã‚ği‚ŞŒü‚«i‰æ–Ê‚Ì’†j‚ÖA‚»‚¤‚Å‚È‚¯‚ê‚Î spin ‚Å‰ñ‚·
+// é ­ã®çµµï¼šfaceTravel ãªã‚‰çµµã®ä¸Šã‚’é€²ã‚€å‘ãï¼ˆç”»é¢ã®ä¸­ï¼‰ã¸ã€ãã†ã§ãªã‘ã‚Œã° spin ã§å›ã™
 void Projectile::DrawHead(Renderer3D* r, float u)
 {
     if (!m_tex) return;
-    float vx, vy;   // ŠG‚Ìã‚ªŒü‚­‰æ–Ê‚Ì’†‚ÌŒü‚«i‰E, ãj
+    float vx, vy;   // çµµã®ä¸ŠãŒå‘ãç”»é¢ã®ä¸­ã®å‘ãï¼ˆå³, ä¸Šï¼‰
     if (m_def.faceTravel)
     {
-        // i‚ŞŒü‚«ˆÊ’u‚ğ u ‚Å”÷•ª‚µ‚½‚à‚Ìi‚Ü‚Á‚·‚®{ŒÊ‚ÌŒX‚«j
+        // é€²ã‚€å‘ãï¼ä½ç½®ã‚’ u ã§å¾®åˆ†ã—ãŸã‚‚ã®ï¼ˆã¾ã£ã™ãï¼‹å¼§ã®å‚¾ãï¼‰
         float k = m_arcH * 4.0f * (1.0f - 2.0f * u);
         XMFLOAT3 d(m_to.x - m_from.x, m_to.y - m_from.y + k, m_to.z - m_from.z);
         vx = d.x * m_right.x + d.y * m_right.y + d.z * m_right.z;
@@ -113,7 +113,7 @@ void Projectile::DrawHead(Renderer3D* r, float u)
         float a = XMConvertToRadians(m_def.spin * m_elapsed);
         vx = -sinf(a); vy = cosf(a);
     }
-    // ŠG‚ÌãiUj‚Æ‰EiRj‚ğƒ[ƒ‹ƒh‚Å
+    // çµµã®ä¸Šï¼ˆUï¼‰ã¨å³ï¼ˆRï¼‰ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰ã§
     XMFLOAT3 U(m_right.x * vx + m_up.x * vy, m_right.y * vx + m_up.y * vy, m_right.z * vx + m_up.z * vy);
     XMFLOAT3 R(m_right.x * vy - m_up.x * vx, m_right.y * vy - m_up.y * vx, m_right.z * vy - m_up.z * vx);
     XMFLOAT3 p = PosAt(u);

@@ -323,7 +323,7 @@ void BattleUI::DrawHandArea(const BattleUIContext& ctx)
             int sel = ctx.discardSelected ? (int)ctx.discardSelected->size() : 0;
             bool ready = (sel == ctx.discardSelectCount);
             wchar_t msg[64];
-            swprintf_s(msg, ctx.burnSelect ? L"廃棄するカードを選ぶ（%d/%d）" : L"捨てるカードを選ぶ（%d/%d）", sel, ctx.discardSelectCount);
+            std::swprintf(msg, std::size(msg), ctx.burnSelect ? L"廃棄するカードを選ぶ（%d/%d）" : L"捨てるカードを選ぶ（%d/%d）", sel, ctx.discardSelectCount);
             m_textRenderer->DrawOutlinedTextCentered(msg, m_screenWidth / 2.0f, m_screenHeight - 410.0f, 440.0f, 76.0f,
                 22.0f, Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 

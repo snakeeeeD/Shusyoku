@@ -1,13 +1,13 @@
-#include "Settings.h"
+ï»¿#include "Settings.h"
 #include <fstream>
 #include <nlohmann/json.hpp>
 using json = nlohmann::json;
 
-// ƒJƒƒ‰‚ÌŒX‚«‚Ì•Û‘¶–¼iCameraTilt ‚Ì•À‚Ñj
+// ã‚«ãƒ¡ãƒ©ã®å‚¾ãã®ä¿å­˜åï¼ˆCameraTilt ã®ä¸¦ã³ï¼‰
 static const char* TILT_NAMES[] = { "instant", "short", "long", "tilted", "off" };
-// ƒtƒŒ[ƒ€ƒŒ[ƒg‚ÌãŒÀ‚Ì•Û‘¶–¼iFrameLimit ‚Ì•À‚Ñj
+// ãƒ•ãƒ¬ãƒ¼ãƒ ãƒ¬ãƒ¼ãƒˆã®ä¸Šé™ã®ä¿å­˜åï¼ˆFrameLimit ã®ä¸¦ã³ï¼‰
 static const char* FPS_NAMES[] = { "60", "120", "unlimited" };
-// Œõ‚Ì‰‰o‚Ì•Û‘¶–¼iLightFx ‚Ì•À‚Ñj
+// å…‰ã®æ¼”å‡ºã®ä¿å­˜åï¼ˆLightFx ã®ä¸¦ã³ï¼‰
 static const char* LIGHT_NAMES[] = { "strong", "weak", "off" };
 
 SettingsData Settings::s_data;
@@ -16,7 +16,7 @@ const char* Settings::PATH = "Assets/Data/settings.json";
 void Settings::Load()
 {
     std::ifstream file(PATH);
-    if (!file) { Save(); return; }        // –³‚¯‚ê‚ÎŠù’è‚Åì¬
+    if (!file) { Save(); return; }        // ç„¡ã‘ã‚Œã°æ—¢å®šã§ä½œæˆ
     try {
         json j; file >> j;
         std::string m = j.value("displayMode", "borderless");
@@ -32,7 +32,7 @@ void Settings::Load()
         std::string light = j.value("lightFx", "strong");
         for (int i = 0; i < 3; i++) if (light == LIGHT_NAMES[i]) s_data.lightFx = (LightFx)i;
     }
-    catch (...) { /* ‰ó‚ê‚Ä‚½‚çŠù’è‚Ì‚Ü‚Ü */ }
+    catch (...) { /* å£Šã‚Œã¦ãŸã‚‰æ—¢å®šã®ã¾ã¾ */ }
 }
 
 void Settings::Save()

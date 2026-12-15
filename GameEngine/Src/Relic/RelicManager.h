@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "RelicData.h"
 #include <string>
 #include <vector>
@@ -8,31 +8,31 @@
 class RelicManager {
 public:
     static void Load(const std::string& path);
-    static void Reload(const std::string& path);   // ‘S•”Á‚µ‚Ä‚©‚ç“Ç‚İ’¼‚·iƒGƒfƒBƒ^‚Ì•Û‘¶Œãj
+    static void Reload(const std::string& path);   // å…¨éƒ¨æ¶ˆã—ã¦ã‹ã‚‰èª­ã¿ç›´ã™ï¼ˆã‚¨ãƒ‡ã‚£ã‚¿ã®ä¿å­˜å¾Œï¼‰
     static const RelicDef* Get(const std::string& id);
     static bool Owns(const std::string& id);
-    static int  SumValue(const std::string& kind);   // Š’†‚Åkindˆê’v‚Ìvalue‡Œv
+    static int  SumValue(const std::string& kind);   // æ‰€æŒä¸­ã§kindä¸€è‡´ã®valueåˆè¨ˆ
     static bool HasKind(const std::string& kind);
     static std::string RandomUnowned(const std::string& tier = "");
     static std::string RandomDrop();
     static std::vector<std::string> ShopPool();
     static std::vector<std::string> AllIds();
     static std::vector<const RelicDef*> OwnedByKind(const std::string& kind);
-    static std::vector<std::string> OwnedTags();   // ‚Á‚Ä‚¢‚éƒŒƒŠƒbƒN‚Ìƒ^ƒOid•¡‚ ‚èj
+    static std::vector<std::string> OwnedTags();   // æŒã£ã¦ã„ã‚‹ãƒ¬ãƒªãƒƒã‚¯ã®ã‚¿ã‚°ï¼ˆé‡è¤‡ã‚ã‚Šï¼‰
 
     struct Fired { std::string id; float delay; bool label; };
-    static void NotifyFired(const std::string& id, float delay = 0.0f, bool label = true);    // ”­“®‚µ‚½idelayŒ©‚¹‚é‚Ü‚Å‘Ò‚Â•bAlabel–¼‘O‚ÌD‚ğo‚·‚©j
-    static void NotifyKind(const std::string& kind, float delay = 0.0f, bool label = true);   // ‚»‚ÌŒø‰Ê‚ğ‚ÂƒŒƒŠƒbƒN‚ğ‘S•”
-    static std::vector<Fired> TakeFired();                                                     // ‘O‚Éó‚¯æ‚Á‚Ä‚©‚ç”­“®‚µ‚½•¨iD‚ğo‚·Š‚ªó‚¯æ‚éj
-    static float FiredAge(const std::string& id);                                              // ”­“®‚µ‚Ä‚©‚ç‚Ì•bi”­“®‚µ‚Ä‚¢‚È‚¯‚ê‚Îƒ}ƒCƒiƒXj
+    static void NotifyFired(const std::string& id, float delay = 0.0f, bool label = true);    // ç™ºå‹•ã—ãŸï¼ˆdelayï¼è¦‹ã›ã‚‹ã¾ã§å¾…ã¤ç§’ã€labelï¼åå‰ã®æœ­ã‚’å‡ºã™ã‹ï¼‰
+    static void NotifyKind(const std::string& kind, float delay = 0.0f, bool label = true);   // ãã®åŠ¹æœã‚’æŒã¤ãƒ¬ãƒªãƒƒã‚¯ã‚’å…¨éƒ¨
+    static std::vector<Fired> TakeFired();                                                     // å‰ã«å—ã‘å–ã£ã¦ã‹ã‚‰ç™ºå‹•ã—ãŸç‰©ï¼ˆæœ­ã‚’å‡ºã™æ‰€ãŒå—ã‘å–ã‚‹ï¼‰
+    static float FiredAge(const std::string& id);                                              // ç™ºå‹•ã—ã¦ã‹ã‚‰ã®ç§’ï¼ˆç™ºå‹•ã—ã¦ã„ãªã‘ã‚Œã°ãƒã‚¤ãƒŠã‚¹ï¼‰
 
-    static int   BarPerRow(int screenW);       // 1s‚É•À‚ÔƒŒƒŠƒbƒN”
-    static float BarExtraHeight(int screenW);  // 2s–ÚˆÈ~‚Ô‚ñ‚Ì‚‚³(0=‚Í‚İo‚³‚È‚¢)
-    static float BarTotalHeight(int screenW);  // ƒŒƒŠƒbƒN‘Ñ‚Ì‘S‚(Å’á1s•ªB“Gƒpƒlƒ‹“™‚ğí‚É‚¸‚ç‚·—p)
+    static int   BarPerRow(int screenW);       // 1è¡Œã«ä¸¦ã¶ãƒ¬ãƒªãƒƒã‚¯æ•°
+    static float BarExtraHeight(int screenW);  // 2è¡Œç›®ä»¥é™ã¶ã‚“ã®é«˜ã•(0=ã¯ã¿å‡ºã•ãªã„)
+    static float BarTotalHeight(int screenW);  // ãƒ¬ãƒªãƒƒã‚¯å¸¯ã®å…¨é«˜(æœ€ä½1è¡Œåˆ†ã€‚æ•µãƒ‘ãƒãƒ«ç­‰ã‚’å¸¸ã«ãšã‚‰ã™ç”¨)
 
-    static std::vector<std::string> RandomUnownedMany(const std::string& tier, int n);   // d•¡‚È‚µ‚ÅnŒÂi‘«‚è‚È‚¯‚ê‚Î‚ ‚é•ª‚¾‚¯j
-    static void LoadIcons();   // ‘SƒŒƒŠƒbƒN‚ÌƒAƒCƒRƒ“‚ğ“Ç‚İ‚Şi‹N“®‚ÆƒGƒfƒBƒ^•Û‘¶B“Ç‚İ‚İÏ‚İ‚Í”ò‚Î‚·j
-    static DirectX::XMFLOAT4 RarityColor(const std::string& rarity);   // ƒŒƒA“x‚ÌFi‘Ñ‚Ì˜gEƒAƒCƒRƒ“‚Ìõ‚ßFj
+    static std::vector<std::string> RandomUnownedMany(const std::string& tier, int n);   // é‡è¤‡ãªã—ã§nå€‹ï¼ˆè¶³ã‚Šãªã‘ã‚Œã°ã‚ã‚‹åˆ†ã ã‘ï¼‰
+    static void LoadIcons();   // å…¨ãƒ¬ãƒªãƒƒã‚¯ã®ã‚¢ã‚¤ã‚³ãƒ³ã‚’èª­ã¿è¾¼ã‚€ï¼ˆèµ·å‹•æ™‚ã¨ã‚¨ãƒ‡ã‚£ã‚¿ä¿å­˜æ™‚ã€‚èª­ã¿è¾¼ã¿æ¸ˆã¿ã¯é£›ã°ã™ï¼‰
+    static DirectX::XMFLOAT4 RarityColor(const std::string& rarity);   // ãƒ¬ã‚¢åº¦ã®è‰²ï¼ˆå¸¯ã®æ ãƒ»ã‚¢ã‚¤ã‚³ãƒ³ã®æŸ“ã‚è‰²ï¼‰
 
 private:
     static std::unordered_map<std::string, RelicDef> s_defs;

@@ -144,7 +144,7 @@ void BattleScene::DrawFaithSigils()
             float breath = 0.5f + 0.5f * sinf(m_highlightTimer * 1.6f - (col + row) * 0.6f);
             m_renderer3D->DrawTile(TextureManager::Get("faith_aura"), x, z, 1.18f + 0.12f * breath,
                 XMFLOAT4(1.0f, 0.78f, 0.35f, (0.18f + 0.05f * f) * (0.6f + 0.4f * breath) + 0.15f * pulse), wy + 0.024f);
-            char tex[16]; sprintf_s(tex, "faith_%d", f);
+            char tex[16]; std::snprintf(tex, std::size(tex), "faith_%d", f);
             m_renderer3D->DrawTile(TextureManager::Get(tex), x, z, 0.92f,
                 XMFLOAT4(1.0f, 0.8f, 0.35f, 0.9f + 0.1f * pulse), wy + 0.025f);
         }

@@ -1,25 +1,26 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include <cmath>
+#include <cstdlib>   // rand
 #include <DirectXMath.h>
 
 struct FloatingText
 {
     std::wstring text;
     float worldX, worldY, worldZ;
-    float offsetX;                    // “¯”­¶‚Éd‚È‚ç‚È‚¢‚æ‚¤¶‰E‚É‚Î‚ç‚·
+    float offsetX;                    // åŒæ™‚ç™ºç”Ÿæ™‚ã«é‡ãªã‚‰ãªã„ã‚ˆã†å·¦å³ã«ã°ã‚‰ã™
     DirectX::XMFLOAT4 color;
     float size;
     float timer = 0.0f;
 };
 
-// ”šƒ|ƒbƒvƒAƒbƒvBƒ[ƒ‹ƒhÀ•W‚Å•Û‚µA•`‰æ‚ÉË‰e‚·‚é
+// æ•°å­—ãƒãƒƒãƒ—ã‚¢ãƒƒãƒ—ã€‚ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã§ä¿æŒã—ã€æç”»æ™‚ã«å°„å½±ã™ã‚‹
 class FloatingTextManager
 {
 public:
     static constexpr float DURATION = 1.2f;
-    static constexpr float RISE = 1.0f;          // ã¸—Êiƒ[ƒ‹ƒh’PˆÊj
+    static constexpr float RISE = 1.0f;          // ä¸Šæ˜‡é‡ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰å˜ä½ï¼‰
 
     static void Spawn(float wx, float wy, float wz, const std::wstring& text,
         const DirectX::XMFLOAT4& color, float size = 28.0f)
@@ -31,7 +32,7 @@ public:
         t.color = color;
         t.size = size;
 
-        // “¯‚¶êŠ‚ÉŠù‚É‚ ‚é”š‚Ô‚ñã‚Ö“¦‚ª‚·ipush_back‚æ‚è‘O‚Éj
+        // åŒã˜å ´æ‰€ã«æ—¢ã«ã‚ã‚‹æ•°å­—ã¶ã‚“ä¸Šã¸é€ƒãŒã™ï¼ˆpush_backã‚ˆã‚Šå‰ã«ï¼‰
         float stack = 0.0f;
         for (auto& o : m_texts)
             if (fabsf(o.worldX - wx) < 0.3f && fabsf(o.worldZ - wz) < 0.3f)
@@ -41,7 +42,7 @@ public:
         m_texts.push_back(t);
     }
 
-    // ƒ_ƒ[ƒW—piHP‚ªŒ¸‚Á‚½•ª‚ÍÔA‘S•”ƒuƒƒbƒN‚³‚ê‚½‚çÂj
+    // ãƒ€ãƒ¡ãƒ¼ã‚¸ç”¨ï¼ˆHPãŒæ¸›ã£ãŸåˆ†ã¯èµ¤ã€å…¨éƒ¨ãƒ–ãƒ­ãƒƒã‚¯ã•ã‚ŒãŸã‚‰é’ï¼‰
     static void SpawnDamage(float wx, float wy, float wz, int dmg, int blocked)
     {
         if (dmg > 0)
@@ -65,14 +66,14 @@ public:
     static void Clear() { m_texts.clear(); }
     static const std::vector<FloatingText>& GetAll() { return m_texts; }
 
-    // Œ©‚½–Ú‚ÌŒvZ‚Í‚±‚±‚ÉW–ñi•`‰æ‘¤‚Í]‚¤‚¾‚¯j
+    // è¦‹ãŸç›®ã®è¨ˆç®—ã¯ã“ã“ã«é›†ç´„ï¼ˆæç”»å´ã¯å¾“ã†ã ã‘ï¼‰
     static void GetVisual(const FloatingText& t, float& outRise, float& outAlpha, float& outSize)
     {
         float r = t.timer / DURATION;
-        float e = 1.0f - (1.0f - r) * (1.0f - r);              // ã¸‚Íease out
+        float e = 1.0f - (1.0f - r) * (1.0f - r);              // ä¸Šæ˜‡ã¯ease out
         outRise = RISE * e;
-        outAlpha = (r < 0.7f) ? 1.0f : (1.0f - r) / 0.3f;      // I”Õ‚¾‚¯ƒtƒF[ƒh
-        float pop = (r < 0.15f) ? (1.6f - 4.0f * r) : 1.0f;    // o‚½uŠÔ‚¾‚¯‘å‚«‚­
+        outAlpha = (r < 0.7f) ? 1.0f : (1.0f - r) / 0.3f;      // çµ‚ç›¤ã ã‘ãƒ•ã‚§ãƒ¼ãƒ‰
+        float pop = (r < 0.15f) ? (1.6f - 4.0f * r) : 1.0f;    // å‡ºãŸç¬é–“ã ã‘å¤§ãã
         outSize = t.size * pop;
     }
 

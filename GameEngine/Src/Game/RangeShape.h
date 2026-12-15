@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "CardType.h"
 #include <vector>
 #include <utility>
@@ -6,7 +6,7 @@
 
 namespace RangeShape
 {
-    // ’†S(cc,cr) ‚©‚çŒ©‚Ä (col,row) ‚ª”ÍˆÍ“à‚©
+    // ä¸­å¿ƒ(cc,cr) ã‹ã‚‰è¦‹ã¦ (col,row) ãŒç¯„å›²å†…ã‹
     inline bool Contains(int cc, int cr, int col, int row,
         RangeType type, int range, int minRange = 0, int aimDx = 0, int aimDy = 0)
     {
@@ -47,20 +47,20 @@ namespace RangeShape
         case RangeType::Square:
         {
             int cheb = (dc > dr ? dc : dr);
-            return cheb >= minRange && cheb <= range;   // ’†SŠÜ‚Þ(minRange=0)“h‚è³•ûŒ`
+            return cheb >= minRange && cheb <= range;   // ä¸­å¿ƒå«ã‚€(minRange=0)å¡—ã‚Šæ­£æ–¹å½¢
         }
         case RangeType::Grid:
         {
             int cheb = (dc > dr ? dc : dr);
-            return cheb >= minRange && cheb <= range && (((col + row) & 1) == 0);   // Žs¼i”Õ–ÊÀ•W‚ÅŒÅ’èj
+            return cheb >= minRange && cheb <= range && (((col + row) & 1) == 0);   // å¸‚æ¾ï¼ˆç›¤é¢åº§æ¨™ã§å›ºå®šï¼‰
         }
-        case RangeType::Row:    return dr == 0;   // ’†S‚Æ“¯‚¶si‰¡—ñj‘S‘Ì
-        case RangeType::Column: return dc == 0;   // ’†S‚Æ“¯‚¶—ñic—ñj‘S‘Ì
+        case RangeType::Row:    return dr == 0;   // ä¸­å¿ƒã¨åŒã˜è¡Œï¼ˆæ¨ªåˆ—ï¼‰å…¨ä½“
+        case RangeType::Column: return dc == 0;   // ä¸­å¿ƒã¨åŒã˜åˆ—ï¼ˆç¸¦åˆ—ï¼‰å…¨ä½“
         default: return false;
         }
     }
 
-    // from¨to ‚ÌŽå•ûŒüiã‰º¶‰E‚Ì’PˆÊƒxƒNƒgƒ‹j
+    // fromâ†’to ã®ä¸»æ–¹å‘ï¼ˆä¸Šä¸‹å·¦å³ã®å˜ä½ãƒ™ã‚¯ãƒˆãƒ«ï¼‰
     inline void CardinalAim(int fc, int fr, int tc, int tr, int& ax, int& ay)
     {
         int dc = tc - fc, dr = tr - fr;

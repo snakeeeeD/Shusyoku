@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
 #include "UiWindow.h"
@@ -12,48 +12,48 @@
 #include <vector>
 #include <string>
 #include <set>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 class CardTooltip
 {
 public:
-    // Œø‰Êƒ^ƒCƒviƒoƒtˆÈŠO‚Ìd‘g‚İj‚Ìà–¾
+    // åŠ¹æœã‚¿ã‚¤ãƒ—ï¼ˆãƒãƒ•ä»¥å¤–ã®ä»•çµ„ã¿ï¼‰ã®èª¬æ˜
     static bool TypeInfo(CardEffectType t, std::wstring& name, std::wstring& desc)
     {
         switch (t)
         {
-        case CardEffectType::Damage:        name = L"ƒ_ƒ[ƒW";   desc = L"‘ÎÛ‚Éƒ_ƒ[ƒW‚ğ—^‚¦‚é"; return true;
-        case CardEffectType::Block:         name = L"ƒuƒƒbƒN";   desc = L"‚»‚Ìƒ^[ƒ“ó‚¯‚éƒ_ƒ[ƒW‚ğ–h‚®"; return true;
-        case CardEffectType::Draw:          name = L"ƒhƒ[";     desc = L"RD‚©‚çƒJ[ƒh‚ğˆø‚­"; return true;
-        case CardEffectType::AddEnergy:     name = L"ƒGƒiƒW[";   desc = L"ƒGƒiƒW[‚ğ“¾‚éiƒJ[ƒh‚ÌƒRƒXƒgj"; return true;
-        case CardEffectType::Heal:          name = L"‰ñ•œ";       desc = L"HP‚ğ‰ñ•œ‚·‚é"; return true;
-        case CardEffectType::Knockback:     name = L"ƒmƒbƒNƒoƒbƒN"; desc = L"“G‚ğ“Ë‚«”ò‚Î‚·"; return true;
-        case CardEffectType::Pull:          name = L"ˆø‚«Šñ‚¹";   desc = L"“G‚ğˆø‚«Šñ‚¹‚é"; return true;
+        case CardEffectType::Damage:        name = L"ãƒ€ãƒ¡ãƒ¼ã‚¸";   desc = L"å¯¾è±¡ã«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ä¸ãˆã‚‹"; return true;
+        case CardEffectType::Block:         name = L"ãƒ–ãƒ­ãƒƒã‚¯";   desc = L"ãã®ã‚¿ãƒ¼ãƒ³å—ã‘ã‚‹ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’é˜²ã"; return true;
+        case CardEffectType::Draw:          name = L"ãƒ‰ãƒ­ãƒ¼";     desc = L"å±±æœ­ã‹ã‚‰ã‚«ãƒ¼ãƒ‰ã‚’å¼•ã"; return true;
+        case CardEffectType::AddEnergy:     name = L"ã‚¨ãƒŠã‚¸ãƒ¼";   desc = L"ã‚¨ãƒŠã‚¸ãƒ¼ã‚’å¾—ã‚‹ï¼ˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆï¼‰"; return true;
+        case CardEffectType::Heal:          name = L"å›å¾©";       desc = L"HPã‚’å›å¾©ã™ã‚‹"; return true;
+        case CardEffectType::Knockback:     name = L"ãƒãƒƒã‚¯ãƒãƒƒã‚¯"; desc = L"æ•µã‚’çªãé£›ã°ã™"; return true;
+        case CardEffectType::Pull:          name = L"å¼•ãå¯„ã›";   desc = L"æ•µã‚’å¼•ãå¯„ã›ã‚‹"; return true;
         case CardEffectType::PlaceTrap:
-        case CardEffectType::PlaceTrapArea: name = L"ã©İ’u";     desc = L"ƒ}ƒX‚Éã©‚ğ’u‚­B“G‚ªæ‚é‚Æ”­“®"; return true;
+        case CardEffectType::PlaceTrapArea: name = L"ç½ è¨­ç½®";     desc = L"ãƒã‚¹ã«ç½ ã‚’ç½®ãã€‚æ•µãŒä¹—ã‚‹ã¨ç™ºå‹•"; return true;
         case CardEffectType::Detonate:
         case CardEffectType::DetonateAt:
-        case CardEffectType::DetonateChain: name = L"‹N”š";       desc = L"İ’u‚µ‚½ã©‚ğ‹N”š‚·‚é"; return true;
-        case CardEffectType::RecallTraps:   name = L"ã©‰ñû";     desc = L"İ’u‚µ‚½ã©‚ğ‰ñû‚·‚é"; return true;
-        case CardEffectType::CreateCard:    name = L"¶¬";       desc = L"ƒJ[ƒh‚ğèD/RD‚É‰Á‚¦‚é"; return true;
-        case CardEffectType::Search:        name = L"’Tõ";     desc = L"RD‚©‚çƒJ[ƒh‚ğ’T‚·"; return true;
-        case CardEffectType::Salvage:       name = L"‰ñû"; desc = L"ÌD‚©‚çƒJ[ƒh‚ğ‰ñû‚·‚é"; return true;
-        case CardEffectType::Discard:       name = L"Ì‚Ä‚é";     desc = L"èD‚ğÌ‚Ä‚é"; return true;
-        case CardEffectType::PlaceDecoy:    name = L"ƒfƒRƒC";     desc = L"š™‚ğ’u‚«A“G‚ÌUŒ‚‚ğˆø‚«‚Â‚¯‚é"; return true;
-        case CardEffectType::UpgradeHand:   name = L"èD‹­‰»";   desc = L"èD‚ğˆê“I‚É‹­‰»‚·‚é"; return true;
-        case CardEffectType::Catalyst:      name = L"G”}";       desc = L"•t—^‚³‚ê‚½“Å‚ğ”{‰»‚·‚é"; return true;
-        case CardEffectType::DrainPoison:   name = L"“Å‹zû";     desc = L"“G‚Ì“Å‚ğ’D‚¤"; return true;
-        case CardEffectType::PoisonBurst:   name = L"“Å”š”­";     desc = L"“Å‚ğ‘¦ƒ_ƒ[ƒW‚É•Ï‚¦‚é"; return true;
+        case CardEffectType::DetonateChain: name = L"èµ·çˆ†";       desc = L"è¨­ç½®ã—ãŸç½ ã‚’èµ·çˆ†ã™ã‚‹"; return true;
+        case CardEffectType::RecallTraps:   name = L"ç½ å›å";     desc = L"è¨­ç½®ã—ãŸç½ ã‚’å›åã™ã‚‹"; return true;
+        case CardEffectType::CreateCard:    name = L"ç”Ÿæˆ";       desc = L"ã‚«ãƒ¼ãƒ‰ã‚’æ‰‹æœ­/å±±æœ­ã«åŠ ãˆã‚‹"; return true;
+        case CardEffectType::Search:        name = L"æ¢ç´¢";     desc = L"å±±æœ­ã‹ã‚‰ã‚«ãƒ¼ãƒ‰ã‚’æ¢ã™"; return true;
+        case CardEffectType::Salvage:       name = L"å›å"; desc = L"æ¨æœ­ã‹ã‚‰ã‚«ãƒ¼ãƒ‰ã‚’å›åã™ã‚‹"; return true;
+        case CardEffectType::Discard:       name = L"æ¨ã¦ã‚‹";     desc = L"æ‰‹æœ­ã‚’æ¨ã¦ã‚‹"; return true;
+        case CardEffectType::PlaceDecoy:    name = L"ãƒ‡ã‚³ã‚¤";     desc = L"å›®ã‚’ç½®ãã€æ•µã®æ”»æ’ƒã‚’å¼•ãã¤ã‘ã‚‹"; return true;
+        case CardEffectType::UpgradeHand:   name = L"æ‰‹æœ­å¼·åŒ–";   desc = L"æ‰‹æœ­ã‚’ä¸€æ™‚çš„ã«å¼·åŒ–ã™ã‚‹"; return true;
+        case CardEffectType::Catalyst:      name = L"è§¦åª’";       desc = L"ä»˜ä¸ã•ã‚ŒãŸæ¯’ã‚’å€åŒ–ã™ã‚‹"; return true;
+        case CardEffectType::DrainPoison:   name = L"æ¯’å¸å";     desc = L"æ•µã®æ¯’ã‚’å¥ªã†"; return true;
+        case CardEffectType::PoisonBurst:   name = L"æ¯’çˆ†ç™º";     desc = L"æ¯’ã‚’å³æ™‚ãƒ€ãƒ¡ãƒ¼ã‚¸ã«å¤‰ãˆã‚‹"; return true;
         case CardEffectType::Engrave:
-        case CardEffectType::EngraveArea:   name = L"‚Ş";       desc = L"ƒ}ƒX‚ÉM‹Â‚ğ‚ŞBM‹Â‚Ì‚ ‚éƒ}ƒX‚Í¹’nA10‚Å¹ˆæ‚É‚È‚é"; return true;
-        case CardEffectType::Judgement:     name = L"R”»";       desc = L"¹’n‚É—§‚Â“G‚ÉA‚»‚Ìƒ}ƒX‚ÌM‹Â‚É‰‚¶‚½ƒ_ƒ[ƒW"; return true;
-        case CardEffectType::Miracle:       name = L"ŠïÕ";       desc = L"‘«Œ³‚ÌM‹Â‚ğ‘S‚Ä•¥‚¢A•¥‚Á‚½•ª‚É‰‚¶‚½ƒ_ƒ[ƒW"; return true;
-        case CardEffectType::Purify:        name = L"ò‰»";       desc = L"èD‚Ìô‚¢‚ğ”pŠü‚·‚é"; return true;
+        case CardEffectType::EngraveArea:   name = L"åˆ»ã‚€";       desc = L"ãƒã‚¹ã«ä¿¡ä»°ã‚’åˆ»ã‚€ã€‚ä¿¡ä»°ã®ã‚ã‚‹ãƒã‚¹ã¯è–åœ°ã€10ã§è–åŸŸã«ãªã‚‹"; return true;
+        case CardEffectType::Judgement:     name = L"å¯©åˆ¤";       desc = L"è–åœ°ã«ç«‹ã¤æ•µã«ã€ãã®ãƒã‚¹ã®ä¿¡ä»°ã«å¿œã˜ãŸãƒ€ãƒ¡ãƒ¼ã‚¸"; return true;
+        case CardEffectType::Miracle:       name = L"å¥‡è·¡";       desc = L"è¶³å…ƒã®ä¿¡ä»°ã‚’å…¨ã¦æ‰•ã„ã€æ‰•ã£ãŸåˆ†ã«å¿œã˜ãŸãƒ€ãƒ¡ãƒ¼ã‚¸"; return true;
+        case CardEffectType::Purify:        name = L"æµ„åŒ–";       desc = L"æ‰‹æœ­ã®å‘ªã„ã‚’å»ƒæ£„ã™ã‚‹"; return true;
         default: return false;
         }
     }
 
-    // ƒJ[ƒh‚ª‚ÂƒL[ƒ[ƒhi–¼‘O, à–¾j‚ğd•¡‚È‚µ‚ÅW‚ß‚é
+    // ã‚«ãƒ¼ãƒ‰ãŒæŒã¤ã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰ï¼ˆåå‰, èª¬æ˜ï¼‰ã‚’é‡è¤‡ãªã—ã§é›†ã‚ã‚‹
     static std::vector<std::pair<std::wstring, std::wstring>> Entries(const CardData* d)
     {
         std::vector<std::pair<std::wstring, std::wstring>> out;
@@ -66,9 +66,9 @@ public:
             if (!e.buffType.empty()) { BuffType bt = StringToBuffType(e.buffType); push(BuffInfo::Get(bt).name, BuffInfo::GetDescription(bt, e.value)); }
             if (!e.trapType.empty())
             {
-                push(L"ã©", L"°‚Éã©‚ğ’u‚­B“¥‚Ş‚Æ”­“®‚·‚é");
+                push(L"ç½ ", L"åºŠã«ç½ ã‚’ç½®ãã€‚è¸ã‚€ã¨ç™ºå‹•ã™ã‚‹");
                 const TerrainDef* t = TerrainDataBase::Get(e.trapType);
-                if (t && !t->buffType.empty())   // ã©‚ª•t—^‚·‚éƒfƒoƒti“Å/Burn“™j
+                if (t && !t->buffType.empty())   // ç½ ãŒä»˜ä¸ã™ã‚‹ãƒ‡ãƒãƒ•ï¼ˆæ¯’/Burnç­‰ï¼‰
                 {
                     BuffType bt = StringToBuffType(t->buffType);
                     push(BuffInfo::Get(bt).name, BuffInfo::GetDescription(bt, t->value));
@@ -78,37 +78,37 @@ public:
             };
         fromEffect(d->mainEffect); fromEffect(d->onHitEffect); fromEffect(d->onHitEffect2);
         fromEffect(d->onDiscardEffect); fromEffect(d->subEffect); fromEffect(d->subEffect2); fromEffect(d->allEnemyEffect);
-        if (d->exhaust)       push(L"”pŠü", L"g‚¤‚ÆœŠO‚³‚êA‚±‚Ìí“¬’†‚Í–ß‚ç‚È‚¢");
-        if (d->dash)          push(L"ˆÚ“®", L"g—p‚ÉˆÚ“®‚à‚Å‚«‚é");
-        if (d->pierce)        push(L"ŠÑ’Ê", L"“G‚ğŠÑ’Ê‚µ‚ÄUŒ‚‚Å‚«‚é");
-        if (d->hits > 1)      push(L"˜AŒ‚", L"•¡”‰ñƒqƒbƒg‚·‚é");
-        if (d->selfDamage > 0)push(L"©", L"©•ª‚àƒ_ƒ[ƒW‚ğó‚¯‚é");
-        if (!d->endTurnAddCard.empty()) push(L"‘B", L"ƒ^[ƒ“I—¹‚ÉèD‚É‚ ‚é‚ÆA‰¡‚ÌƒJ[ƒh‚ğÌ‚ÄD‚É‰Á‚¦‚é");
-        if (d->hideIntent)    push(L"–Ú‚­‚ç‚Ü‚µ", L"èD‚É‚ ‚éŠÔA“G‚Ìs“®—\‚ªŒ©‚¦‚È‚­‚È‚é");
-        if (d->permanent)     push(L"íœ•s‰Â", L"ƒVƒ‡ƒbƒv‚âƒCƒxƒ“ƒg‚ÅíœE•Ï‰»‚Å‚«‚È‚¢");
+        if (d->exhaust)       push(L"å»ƒæ£„", L"ä½¿ã†ã¨é™¤å¤–ã•ã‚Œã€ã“ã®æˆ¦é—˜ä¸­ã¯æˆ»ã‚‰ãªã„");
+        if (d->dash)          push(L"ç§»å‹•", L"ä½¿ç”¨æ™‚ã«ç§»å‹•ã‚‚ã§ãã‚‹");
+        if (d->pierce)        push(L"è²«é€š", L"æ•µã‚’è²«é€šã—ã¦æ”»æ’ƒã§ãã‚‹");
+        if (d->hits > 1)      push(L"é€£æ’ƒ", L"è¤‡æ•°å›ãƒ’ãƒƒãƒˆã™ã‚‹");
+        if (d->selfDamage > 0)push(L"è‡ªå‚·", L"è‡ªåˆ†ã‚‚ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ã‚‹");
+        if (!d->endTurnAddCard.empty()) push(L"å¢—æ®–", L"ã‚¿ãƒ¼ãƒ³çµ‚äº†æ™‚ã«æ‰‹æœ­ã«ã‚ã‚‹ã¨ã€æ¨ªã®ã‚«ãƒ¼ãƒ‰ã‚’æ¨ã¦æœ­ã«åŠ ãˆã‚‹");
+        if (d->hideIntent)    push(L"ç›®ãã‚‰ã¾ã—", L"æ‰‹æœ­ã«ã‚ã‚‹é–“ã€æ•µã®è¡Œå‹•äºˆå‘ŠãŒè¦‹ãˆãªããªã‚‹");
+        if (d->permanent)     push(L"å‰Šé™¤ä¸å¯", L"ã‚·ãƒ§ãƒƒãƒ—ã‚„ã‚¤ãƒ™ãƒ³ãƒˆã§å‰Šé™¤ãƒ»å¤‰åŒ–ã§ããªã„");
         return out;
     }
 
-    // ã©‚ÌŒø‰Ê‚Ìà–¾iƒJ[ƒh‚Ì‰¡‚Ì•\¦‚Æƒ}ƒX‚Ìƒzƒo[‚Å‹¤’Êj
+    // ç½ ã®åŠ¹æœã®èª¬æ˜ï¼ˆã‚«ãƒ¼ãƒ‰ã®æ¨ªã®è¡¨ç¤ºã¨ãƒã‚¹ã®ãƒ›ãƒãƒ¼ã§å…±é€šï¼‰
     static std::vector<std::wstring> TrapLines(const TerrainDef* t, int value)
     {
         std::vector<std::wstring> out;
         wchar_t buf[64];
         if (t->effect == "Damage")
         {
-            swprintf_s(buf, L"ƒ_ƒ[ƒW: %d", value + (t->persistent ? 0 : RelicManager::SumValue("trapDamage")));
+            std::swprintf(buf, std::size(buf), L"ãƒ€ãƒ¡ãƒ¼ã‚¸: %d", value + (t->persistent ? 0 : RelicManager::SumValue("trapDamage")));
             out.push_back(buf);
             if (t->aoe)
             {
-                swprintf_s(buf, L"üˆÍ‚Ìƒ}ƒX: %d", value / 2);
+                std::swprintf(buf, std::size(buf), L"å‘¨å›²ã®ãƒã‚¹: %d", value / 2);
                 out.push_back(buf);
             }
         }
         else if (t->effect == "Slide")
-            out.push_back(L"ˆÚ“®•ûŒü‚ÉŠŠ‚é");
+            out.push_back(L"ç§»å‹•æ–¹å‘ã«æ»‘ã‚‹");
         else if (t->effect == "WhileOn")
         {
-            swprintf_s(buf, L"—§‚Á‚Ä‚¢‚éŠÔ ˆÚ“®ƒJ[ƒh‚ÌƒRƒXƒg+%d", value);
+            std::swprintf(buf, std::size(buf), L"ç«‹ã£ã¦ã„ã‚‹é–“ ç§»å‹•ã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆ+%d", value);
             out.push_back(buf);
         }
         else
@@ -117,29 +117,29 @@ public:
             BuffType bt = StringToBuffType(t->buffType);
             const auto& info = BuffInfo::Get(bt);
             if (BuffInfo::IsDurationBased(bt))
-                swprintf_s(buf, L"%ls: %dT", info.name.c_str(), value + extra);
+                std::swprintf(buf, std::size(buf), L"%ls: %dT", info.name.c_str(), value + extra);
             else
-                swprintf_s(buf, L"%ls: %d (%dT)", info.name.c_str(), value + extra, t->buffDuration + extra);
+                std::swprintf(buf, std::size(buf), L"%ls: %d (%dT)", info.name.c_str(), value + extra, t->buffDuration + extra);
             out.push_back(buf);
         }
-        out.push_back(t->persistent ? L"“¥‚ñ‚Å‚àÁ‚¦‚È‚¢" : L"“¥‚Ş‚ÆÁ‚¦‚é");
+        out.push_back(t->persistent ? L"è¸ã‚“ã§ã‚‚æ¶ˆãˆãªã„" : L"è¸ã‚€ã¨æ¶ˆãˆã‚‹");
         return out;
     }
 
-    static inline bool s_debugHide = false;   // ˜^‰æ—pFƒJ[ƒhE“GEƒ}ƒX‚Ìà–¾‚ğo‚³‚È‚¢iDebug ‘‹‚ÅØ‚è‘Ö‚¦j
+    static inline bool s_debugHide = false;   // éŒ²ç”»ç”¨ï¼šã‚«ãƒ¼ãƒ‰ãƒ»æ•µãƒ»ãƒã‚¹ã®èª¬æ˜ã‚’å‡ºã•ãªã„ï¼ˆDebug çª“ã§åˆ‡ã‚Šæ›¿ãˆï¼‰
 
-    // ---- à–¾‚ğc‚·i“G‚ÌÚ×ƒEƒBƒ“ƒhƒE‚Æ“¯‚¶F‘O‚ÌƒtƒŒ[ƒ€‚Åo‚Ä‚¢‚½à–¾‚Ìã‚Éƒ}ƒEƒX‚ª‚ ‚éŠÔ‚Ío‚µ‘±‚¯‚éj----
+    // ---- èª¬æ˜ã‚’æ®‹ã™ï¼ˆæ•µã®è©³ç´°ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã¨åŒã˜ï¼šå‰ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã§å‡ºã¦ã„ãŸèª¬æ˜ã®ä¸Šã«ãƒã‚¦ã‚¹ãŒã‚ã‚‹é–“ã¯å‡ºã—ç¶šã‘ã‚‹ï¼‰----
     static void SetMouse(float x, float y, bool click) { s_mx = x; s_my = y; s_click = click; }
-    static bool MouseInHold()    // à–¾E‚·‚«ŠÔEƒJ[ƒh‚Ì‚Ç‚±‚©i‚±‚±‚É‚ ‚éŠÔ‚Íà–¾‚ğc‚·j
+    static bool MouseInHold()    // èª¬æ˜ãƒ»ã™ãé–“ãƒ»ã‚«ãƒ¼ãƒ‰ã®ã©ã“ã‹ï¼ˆã“ã“ã«ã‚ã‚‹é–“ã¯èª¬æ˜ã‚’æ®‹ã™ï¼‰
     {
         return s_hasHeld && s_mx >= s_hold[0] && s_mx <= s_hold[2] && s_my >= s_hold[1] && s_my <= s_hold[3];
     }
-    static bool MouseInPanel()   // à–¾‚ÌƒEƒBƒ“ƒhƒE‚Ìãi‚±‚±‚ÌƒNƒŠƒbƒN‚Íà–¾‚ªg‚¤j
+    static bool MouseInPanel()   // èª¬æ˜ã®ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ä¸Šï¼ˆã“ã“ã®ã‚¯ãƒªãƒƒã‚¯ã¯èª¬æ˜ãŒä½¿ã†ï¼‰
     {
         return s_hasHeld && s_mx >= s_panel[0] && s_mx <= s_panel[2] && s_my >= s_panel[1] && s_my <= s_panel[3];
     }
     static void ClearHeld() { s_hasHeld = false; s_drawn = false; s_heldSrc = nullptr; }
-    // ƒtƒŒ[ƒ€‚ÌÅŒã‚ÉŒÄ‚ÔF‚±‚ÌƒtƒŒ[ƒ€‚Åo‚Ä‚¢‚È‚­‚Ä‚àAƒ}ƒEƒX‚ªà–¾‚Ìã‚È‚ço‚µ‘±‚¯‚é
+    // ãƒ•ãƒ¬ãƒ¼ãƒ ã®æœ€å¾Œã«å‘¼ã¶ï¼šã“ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã§å‡ºã¦ã„ãªãã¦ã‚‚ã€ãƒã‚¦ã‚¹ãŒèª¬æ˜ã®ä¸Šãªã‚‰å‡ºã—ç¶šã‘ã‚‹
     static void EndFrame(SpriteRenderer* sr, TextRenderer* tr, TextureRef white)
     {
         if (!s_drawn && MouseInHold())
@@ -150,16 +150,16 @@ public:
         s_click = false;
     }
 
-    // ƒJ[ƒhã’[’†‰›‚ ‚½‚è‚É‰ğàƒpƒlƒ‹‚ğo‚·BƒV[ƒ“Draw‚ÌÅŒãiƒpƒXŠOj‚ÅŒÄ‚Ô
+    // ã‚«ãƒ¼ãƒ‰ä¸Šç«¯ä¸­å¤®ã‚ãŸã‚Šã«è§£èª¬ãƒ‘ãƒãƒ«ã‚’å‡ºã™ã€‚ã‚·ãƒ¼ãƒ³Drawã®æœ€å¾Œï¼ˆãƒ‘ã‚¹å¤–ï¼‰ã§å‘¼ã¶
     static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white,
         const CardData* d, float ccx, float cty, float cardW, float cardH, int sw, int sh,
         float topLimit = 46.0f)
     {
-        if (s_debugHide) return;                  // ˜^‰æ—p‚É‰B‚·
+        if (s_debugHide) return;                  // éŒ²ç”»ç”¨ã«éš ã™
         auto es = Entries(d);
-        if (es.empty()) { s_hasHeld = false; return; }   // à–¾‚Ì‚È‚¢ƒJ[ƒhF‘O‚ÌƒJ[ƒh‚Ìà–¾‚ğc‚³‚È‚¢
+        if (es.empty()) { s_hasHeld = false; return; }   // èª¬æ˜ã®ãªã„ã‚«ãƒ¼ãƒ‰ï¼šå‰ã®ã‚«ãƒ¼ãƒ‰ã®èª¬æ˜ã‚’æ®‹ã•ãªã„
         const float pw = 320.0f, textW = pw - 24.0f;
-        std::vector<float> rowH;                                  // s‚²‚Æ‚Ì‚‚³ià–¾‚ÌÜ‚è•Ô‚µ‚É‡‚í‚¹‚éj
+        std::vector<float> rowH;                                  // è¡Œã”ã¨ã®é«˜ã•ï¼ˆèª¬æ˜ã®æŠ˜ã‚Šè¿”ã—ã«åˆã‚ã›ã‚‹ï¼‰
         float ph = 12.0f;
         for (auto& [n, ds] : es)
         {
@@ -170,30 +170,30 @@ public:
         float py = cty - ph - 12.0f;
         if (px < 6.0f) px = 6.0f;
         if (px + pw > sw - 6.0f) px = sw - 6.0f - pw;
-        if (py < topLimit) py = cty + cardH + 12.0f;           // ã‚É“ü‚ç‚È‚¯‚ê‚ÎƒJ[ƒh‚Ì‰º‚Ö
-        if (py + ph > sh - 6.0f) py = sh - 6.0f - ph;          // ‰º‚©‚ç‚à‚Í‚İo‚·‚È‚ç‰æ–Ê“à‚Ö
+        if (py < topLimit) py = cty + cardH + 12.0f;           // ä¸Šã«å…¥ã‚‰ãªã‘ã‚Œã°ã‚«ãƒ¼ãƒ‰ã®ä¸‹ã¸
+        if (py + ph > sh - 6.0f) py = sh - 6.0f - ph;          // ä¸‹ã‹ã‚‰ã‚‚ã¯ã¿å‡ºã™ãªã‚‰ç”»é¢å†…ã¸
 
-        // à–¾‚ğc‚·‚½‚ß‚Ì‹L˜^iƒJ[ƒh‚Æ‚ÌŠÔ‚Ì‚·‚«ŠÔ‚àuã‚É‚ ‚év‚Æ‚İ‚È‚·j
-        if (d != &s_held && (d != s_heldSrc || d->id != s_held.id)) { s_held = *d; s_heldSrc = d; }   // •Ê‚ÌƒJ[ƒh‚É‚È‚Á‚½‚¾‚¯ƒRƒs[
+        // èª¬æ˜ã‚’æ®‹ã™ãŸã‚ã®è¨˜éŒ²ï¼ˆã‚«ãƒ¼ãƒ‰ã¨ã®é–“ã®ã™ãé–“ã‚‚ã€Œä¸Šã«ã‚ã‚‹ã€ã¨ã¿ãªã™ï¼‰
+        if (d != &s_held && (d != s_heldSrc || d->id != s_held.id)) { s_held = *d; s_heldSrc = d; }   // åˆ¥ã®ã‚«ãƒ¼ãƒ‰ã«ãªã£ãŸæ™‚ã ã‘ã‚³ãƒ”ãƒ¼
         s_hasHeld = true; s_drawn = true;
         float args[7] = { ccx, cty, cardW, cardH, (float)sw, (float)sh, topLimit };
         for (int i = 0; i < 7; i++) s_args[i] = args[i];
-        float cl = ccx - cardW / 2.0f, cr = ccx + cardW / 2.0f;     // ƒJ[ƒh©‘Ì‚àŠÜ‚ß‚éi•‚‚¢‚½ƒJ[ƒh‚Ìã‚Å‚àÁ‚¦‚È‚¢j
+        float cl = ccx - cardW / 2.0f, cr = ccx + cardW / 2.0f;     // ã‚«ãƒ¼ãƒ‰è‡ªä½“ã‚‚å«ã‚ã‚‹ï¼ˆæµ®ã„ãŸã‚«ãƒ¼ãƒ‰ã®ä¸Šã§ã‚‚æ¶ˆãˆãªã„ï¼‰
         float top = (py < cty) ? py : cty, bottom = (py + ph > cty + cardH) ? py + ph : cty + cardH;
         s_hold[0] = ((px < cl) ? px : cl) - 8.0f; s_hold[1] = top - 8.0f;
         s_hold[2] = ((px + pw > cr) ? px + pw : cr) + 8.0f; s_hold[3] = bottom + 8.0f;
         s_panel[0] = px; s_panel[1] = py; s_panel[2] = px + pw; s_panel[3] = py + ph;
         bool inPanel = s_mx >= px && s_mx <= px + pw && s_my >= py && s_my <= py + ph;
 
-        // ¶¬æƒJ[ƒhiƒzƒo[’†ƒJ[ƒh‚Ì‰¡‚ÉA­‚µ‘å‚«‚ßj
+        // ç”Ÿæˆå…ˆã‚«ãƒ¼ãƒ‰ï¼ˆãƒ›ãƒãƒ¼ä¸­ã‚«ãƒ¼ãƒ‰ã®æ¨ªã«ã€å°‘ã—å¤§ãã‚ï¼‰
         const CardData* gen = GeneratedCard(d);
         const float gs = 0.85f;
         float gw = CardVisual::CARD_W * gs;
-        float gx = ccx + cardW / 2.0f + 14.0f;   // ƒJ[ƒh‚Ì‰E
+        float gx = ccx + cardW / 2.0f + 14.0f;   // ã‚«ãƒ¼ãƒ‰ã®å³
         float gy = cty;
-        if (gen && gx + gw > sw - 6.0f) gx = ccx - cardW / 2.0f - gw - 14.0f;   // ‰E‚É“ü‚ç‚È‚¯‚ê‚Î¶
+        if (gen && gx + gw > sw - 6.0f) gx = ccx - cardW / 2.0f - gw - 14.0f;   // å³ã«å…¥ã‚‰ãªã‘ã‚Œã°å·¦
 
-        // ã©ƒJ[ƒhF’u‚©‚ê‚éã©‚ÌŒ©‚½–Ú‚ÆŒø‰ÊiƒJ[ƒh‚Ì‰¡j
+        // ç½ ã‚«ãƒ¼ãƒ‰ï¼šç½®ã‹ã‚Œã‚‹ç½ ã®è¦‹ãŸç›®ã¨åŠ¹æœï¼ˆã‚«ãƒ¼ãƒ‰ã®æ¨ªï¼‰
         const TerrainDef* trap = d->mainEffect.trapType.empty() ? nullptr : TerrainDataBase::Get(d->mainEffect.trapType);
         std::vector<std::wstring> trapLines;
         if (trap) trapLines = TrapLines(trap, d->mainEffect.value);
@@ -220,10 +220,10 @@ public:
         {
             auto& [n, ds] = es[row];
             tr->DrawString(n.c_str(), px + 12.0f, y, 16.0f, Rgba(1.0f, 0.85f, 0.4f));
-            auto hits = GlossaryLink::Find(ds, n);                    // —pŒê‚ÍF•t‚«
+            auto hits = GlossaryLink::Find(ds, n);                    // ç”¨èªã¯è‰²ä»˜ã
             int hov = inPanel ? tr->HitTestSpans(ds.c_str(), px + 12.0f, y + 20.0f, textW, 12.0f,
                 GlossaryLink::Spans(hits), s_mx, s_my) : -1;
-            if (hov >= 0 && s_click && GlossaryLink::open)           // ƒNƒŠƒbƒN‚Å—pŒêW‚Ì‚»‚Ìƒy[ƒW‚Ö
+            if (hov >= 0 && s_click && GlossaryLink::open)           // ã‚¯ãƒªãƒƒã‚¯ã§ç”¨èªé›†ã®ãã®ãƒšãƒ¼ã‚¸ã¸
             {
                 GlossaryLink::open(hits[hov].id);
                 s_click = false;
@@ -246,7 +246,7 @@ public:
     static const CardData* GeneratedCard(const CardData* d)
     {
         if (!d) return nullptr;
-        if (!d->endTurnAddCard.empty()) return CardDataBase::Get(d->endTurnAddCard);   // ô‚¢E‘B‚È‚Ç‚ª‰Á‚¦‚éƒJ[ƒh
+        if (!d->endTurnAddCard.empty()) return CardDataBase::Get(d->endTurnAddCard);   // å‘ªã„ãƒ»å¢—æ®–ãªã©ãŒåŠ ãˆã‚‹ã‚«ãƒ¼ãƒ‰
         const CardEffectData* es[] = { &d->mainEffect, &d->onHitEffect, &d->onHitEffect2,
                                        &d->onDiscardEffect, &d->subEffect, &d->subEffect2, &d->allEnemyEffect };
         for (auto* e : es)
@@ -257,10 +257,10 @@ public:
 private:
     static inline float s_mx = -1.0f, s_my = -1.0f;
     static inline bool s_click = false;
-    static inline CardData s_held;                  // c‚µ‚Ä‚¢‚éà–¾‚ÌƒJ[ƒhiƒRƒs[j
-    static inline const CardData* s_heldSrc = nullptr;   // ƒRƒs[Œ³i“¯‚¶ƒJ[ƒh‚È‚çÊ‚µ’¼‚³‚È‚¢j
+    static inline CardData s_held;                  // æ®‹ã—ã¦ã„ã‚‹èª¬æ˜ã®ã‚«ãƒ¼ãƒ‰ï¼ˆã‚³ãƒ”ãƒ¼ï¼‰
+    static inline const CardData* s_heldSrc = nullptr;   // ã‚³ãƒ”ãƒ¼å…ƒï¼ˆåŒã˜ã‚«ãƒ¼ãƒ‰ãªã‚‰å†™ã—ç›´ã•ãªã„ï¼‰
     static inline bool s_hasHeld = false, s_drawn = false;
-    static inline float s_args[7] = {};             // Draw ‚ÌˆÊ’u‚Ìˆø”
-    static inline float s_hold[4] = {};             // à–¾‚ğc‚·”ÍˆÍi¶ãE‰E‰ºj
-    static inline float s_panel[4] = {};            // à–¾‚ÌƒEƒBƒ“ƒhƒEi¶ãE‰E‰ºj
+    static inline float s_args[7] = {};             // Draw ã®ä½ç½®ã®å¼•æ•°
+    static inline float s_hold[4] = {};             // èª¬æ˜ã‚’æ®‹ã™ç¯„å›²ï¼ˆå·¦ä¸Šãƒ»å³ä¸‹ï¼‰
+    static inline float s_panel[4] = {};            // èª¬æ˜ã®ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ï¼ˆå·¦ä¸Šãƒ»å³ä¸‹ï¼‰
 };

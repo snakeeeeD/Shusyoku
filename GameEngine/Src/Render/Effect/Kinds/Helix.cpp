@@ -1,10 +1,10 @@
-#include "Helix.h"
+ï»¿#include "Helix.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
 
-// ---------- ƒf[ƒ^Feffects.json ‚Ì "parts" ‚Ì1‚Âi"type": "helix"j‚ğ“Ç‚Ş ----------
+// ---------- ãƒ‡ãƒ¼ã‚¿ï¼šeffects.json ã® "parts" ã®1ã¤ï¼ˆ"type": "helix"ï¼‰ã‚’èª­ã‚€ ----------
 std::unique_ptr<EffectPartDef> HelixDef::Load(const nlohmann::json& j)
 {
     auto d = std::make_unique<HelixDef>();
@@ -21,7 +21,7 @@ std::unique_ptr<EffectPartDef> HelixDef::Load(const nlohmann::json& j)
     d->backBright = j.value("backBright", d->backBright);
     d->outline = j.value("outline", d->outline);
     d->coreWidth = j.value("coreWidth", d->coreWidth);
-    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0•b‚¾‚ÆŠ„‚èZ‚Å‚«‚È‚¢‚Ì‚Å‰ºŒÀ
+    d->life = (std::max)(0.01f, j.value("life", d->life));   // 0ç§’ã ã¨å‰²ã‚Šç®—ã§ããªã„ã®ã§ä¸‹é™
     d->growTime = j.value("growTime", d->growTime);
     d->fadeFrom = j.value("fadeFrom", d->fadeFrom);
     d->segments = (std::max)(2, j.value("segments", d->segments));
@@ -36,7 +36,7 @@ std::unique_ptr<EffectPart> HelixDef::Spawn(const SpawnAt& at) const
     return std::make_unique<Helix>(*this, at);
 }
 
-// ---------- o‚· ----------
+// ---------- å‡ºã™ ----------
 Helix::Helix(const HelixDef& def, const SpawnAt& at) : m_def(def)
 {
     m_tex = TextureManager::Get(def.texture);
@@ -45,36 +45,36 @@ Helix::Helix(const HelixDef& def, const SpawnAt& at) : m_def(def)
     if (at.hasCam) m_fwd = at.camFwd;
 }
 
-// ---------- •`‚­ ----------
+// ---------- æã ----------
 void Helix::Draw(Renderer3D* r, EffectLayer layer)
 {
     if (layer != EffectLayer::Overlay || m_elapsed < 0.0f) return;
     float t = (std::min)(m_elapsed / m_def.life, 1.0f);
     float grow = (m_def.growTime > 0.0f) ? (std::min)(1.0f, m_elapsed / m_def.growTime) : 1.0f;
     float fade = (t > m_def.fadeFrom) ? 1.0f - (t - m_def.fadeFrom) / (std::max)(1.0f - m_def.fadeFrom, 0.01f) : 1.0f;
-    float thin = 0.5f + 0.5f * fade;                       // Á‚¦‚é‚Í×‚­‚È‚é
-    float top = m_def.height * grow;                       // ¡‚Ì‚‚³i‰º‚©‚çL‚Ñ‚éj
+    float thin = 0.5f + 0.5f * fade;                       // æ¶ˆãˆã‚‹æ™‚ã¯ç´°ããªã‚‹
+    float top = m_def.height * grow;                       // ä»Šã®é«˜ã•ï¼ˆä¸‹ã‹ã‚‰ä¼¸ã³ã‚‹ï¼‰
     float rot = XMConvertToRadians(m_def.spin) * m_elapsed;
-    DrawStrands(r, false, top, thin, fade, rot);          // ‰œ‚Ìü
-    if (m_coreTex)                                         // ^‚ñ’†‚Ì’Œi‰º’[‚ª’n–Êj
+    DrawStrands(r, false, top, thin, fade, rot);          // å¥¥ã®ç·š
+    if (m_coreTex)                                         // çœŸã‚“ä¸­ã®æŸ±ï¼ˆä¸‹ç«¯ãŒåœ°é¢ï¼‰
     {
         XMFLOAT4 c = m_def.coreColor; c.w *= fade;
         r->SetAdditive(true);
         r->DrawBillboard(m_coreTex, m_pos.x, m_pos.y, m_pos.z, m_def.coreWidth * thin, top, 0.0f, c);
         r->SetAdditive(false);
     }
-    DrawStrands(r, true, top, thin, fade, rot);           // è‘O‚Ìü
+    DrawStrands(r, true, top, thin, fade, rot);           // æ‰‹å‰ã®ç·š
 }
 
 void Helix::DrawStrands(Renderer3D* r, bool front, float top, float thin, float fade, float rot)
 {
     float fx = m_fwd.x, fz = m_fwd.z, fl = sqrtf(fx * fx + fz * fz);
     if (fl > 0.0001f) { fx /= fl; fz /= fl; }
-    auto pt = [&](int s, float v) {                         // s –{–Ú‚ÌA‚‚³‚ÌŠ„‡ v ‚Ì“_
+    auto pt = [&](int s, float v) {                         // s æœ¬ç›®ã®ã€é«˜ã•ã®å‰²åˆ v ã®ç‚¹
         float a = rot + v * m_def.turns * XM_2PI + s * XM_2PI / m_def.strands;
         return XMFLOAT3(m_pos.x + cosf(a) * m_def.radius * thin, m_pos.y + v * top, m_pos.z + sinf(a) * m_def.radius * thin);
     };
-    for (int pass = 0; pass < 2; pass++)                    // ‰æ‚èi‚Ó‚Â‚¤‚Ìd‚Ëj¨ Œõ‚éüi‰ÁZj
+    for (int pass = 0; pass < 2; pass++)                    // ç¸å–ã‚Šï¼ˆãµã¤ã†ã®é‡ã­ï¼‰â†’ å…‰ã‚‹ç·šï¼ˆåŠ ç®—ï¼‰
     {
         if (pass == 0 && m_def.outline <= 0.0f) continue;
         r->SetAdditive(pass == 1);
@@ -83,7 +83,7 @@ void Helix::DrawStrands(Renderer3D* r, bool front, float top, float thin, float 
             {
                 float v0 = (float)i / m_def.segments, v1 = (float)(i + 1) / m_def.segments;
                 float am = rot + (v0 + v1) * 0.5f * m_def.turns * XM_2PI + s * XM_2PI / m_def.strands;
-                float f = 0.5f - 0.5f * (cosf(am) * fx + sinf(am) * fz);   // 1è‘OiƒJƒƒ‰‚Ì•ûjA0‰œ
+                float f = 0.5f - 0.5f * (cosf(am) * fx + sinf(am) * fz);   // 1ï¼æ‰‹å‰ï¼ˆã‚«ãƒ¡ãƒ©ã®æ–¹ï¼‰ã€0ï¼å¥¥
                 if ((f >= 0.5f) != front) continue;
                 float w = m_def.width * (m_def.backWidth + (1.0f - m_def.backWidth) * f) * thin;
                 XMFLOAT3 p0 = pt(s, v0), p1 = pt(s, v1);

@@ -1,28 +1,28 @@
-#pragma once
-#include "Gpu.h"   // GPU ‚Ì‘‹Œû
+ï»¿#pragma once
+#include "Gpu.h"   // GPU ã®çª“å£
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
-#include "Gfx.h"        // Gfx::TexturePtri‰æ‘œ‚Ì‚¿åj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
+#include "Gfx.h"        // Gfx::TexturePtrï¼ˆç”»åƒã®æŒã¡ä¸»ï¼‰
 
 class TextureManager
 {
 public:
-    struct TextureFile { std::string key; std::wstring path; };   // ‚Ü‚Æ‚ß‚Ä“Ç‚Ş‚Ì1–‡
+    struct TextureFile { std::string key; std::wstring path; };   // ã¾ã¨ã‚ã¦èª­ã‚€æ™‚ã®1æš
 
     static bool Init(const Gpu& gpu);
     static void Shutdown();
 
-    // ƒeƒNƒXƒ`ƒƒ“Ç‚İ‚İ
+    // ãƒ†ã‚¯ã‚¹ãƒãƒ£èª­ã¿è¾¼ã¿
     static bool Load(const std::string& name, const wchar_t* filepath);
-    static int  LoadList(const std::string& jsonPath);   // ‰æ‘œ‚Ìˆê——iJSONj‚ğ‚Ü‚Æ‚ß‚Ä“Ç‚ŞB“Ç‚ß‚½”‚ğ•Ô‚·
-    static int  LoadMany(const std::vector<TextureFile>& files);   // ‚Ü‚Æ‚ß‚Ä“Ç‚Şi•¡”‚ÌƒRƒA‚Å“¯‚ÉjB“Ç‚ß‚½”‚ğ•Ô‚·
+    static int  LoadList(const std::string& jsonPath);   // ç”»åƒã®ä¸€è¦§ï¼ˆJSONï¼‰ã‚’ã¾ã¨ã‚ã¦èª­ã‚€ã€‚èª­ã‚ãŸæ•°ã‚’è¿”ã™
+    static int  LoadMany(const std::vector<TextureFile>& files);   // ã¾ã¨ã‚ã¦èª­ã‚€ï¼ˆè¤‡æ•°ã®ã‚³ã‚¢ã§åŒæ™‚ã«ï¼‰ã€‚èª­ã‚ãŸæ•°ã‚’è¿”ã™
 
-    // ƒeƒNƒXƒ`ƒƒæ“¾
+    // ãƒ†ã‚¯ã‚¹ãƒãƒ£å–å¾—
     static TextureRef Get(const std::string& name);
-    static bool Size(TextureRef tex, float& w, float& h);   // ‰æ‘œ‚Ì‘å‚«‚³iƒsƒNƒZƒ‹jBtex ‚ª‹ó‚È‚ç false
+    static bool Size(TextureRef tex, float& w, float& h);   // ç”»åƒã®å¤§ãã•ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰ã€‚tex ãŒç©ºãªã‚‰ false
 
 private:
-    static std::unordered_map<std::string, Gfx::TexturePtr> m_textures;   // ‚¿å‚Í‚±‚±iÁ‚·‚Æ GPU ‚©‚ç‚àÁ‚¦‚éj
+    static std::unordered_map<std::string, Gfx::TexturePtr> m_textures;   // æŒã¡ä¸»ã¯ã“ã“ï¼ˆæ¶ˆã™ã¨ GPU ã‹ã‚‰ã‚‚æ¶ˆãˆã‚‹ï¼‰
 };

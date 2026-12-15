@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include <utility>
@@ -7,9 +7,10 @@
 #include <ctime>
 #include <cstdio>
 #include <cstdlib>
-#include "TextConv.h"   // ToUtf8EToWString
+#include <random>
+#include "TextConv.h"   // ToUtf8ãƒ»ToWString
 
-// ƒeƒŒƒƒgƒŠ’liint/double/bool/•¶š—ñ‚ğ1‚Â‚É•ï‚Şj
+// ãƒ†ãƒ¬ãƒ¡ãƒˆãƒªå€¤ï¼ˆint/double/bool/æ–‡å­—åˆ—ã‚’1ã¤ã«åŒ…ã‚€ï¼‰
 struct TVal {
     enum Type { Int, Dbl, Bool, Str } type;
     long long i = 0; double d = 0; bool b = false; std::string s;
@@ -26,13 +27,13 @@ struct TVal {
 };
 using TFields = std::vector<std::pair<std::string, TVal>>;
 
-// ƒQ[ƒ€“àƒf[ƒ^ûWƒƒK[BJSONL{lŠÔ‰Â“ÇƒeƒLƒXƒg‚ğ logs/ ‚É“¯o—Í
-//   OS ‚²‚Æ‚Éˆá‚¤Šiƒtƒ@ƒCƒ‹‚ÌêŠEE‘—Mj‚Í Telemetry.cppB‘—M‚Í Windows ‚¾‚¯iWinHTTPjAƒuƒ‰ƒEƒU”Å‚Í‚Ü‚¾‘—‚ç‚È‚¢
+// ã‚²ãƒ¼ãƒ å†…ãƒ‡ãƒ¼ã‚¿åé›†ãƒ­ã‚¬ãƒ¼ã€‚JSONLï¼‹äººé–“å¯èª­ãƒ†ã‚­ã‚¹ãƒˆã‚’ logs/ ã«åŒæ™‚å‡ºåŠ›
+//   OS ã”ã¨ã«é•ã†æ‰€ï¼ˆãƒ•ã‚¡ã‚¤ãƒ«ã®å ´æ‰€ãƒ»æ™‚åˆ»ãƒ»é€ä¿¡ï¼‰ã¯ Telemetry.cppã€‚é€ä¿¡ã¯ Windows ã ã‘ï¼ˆWinHTTPï¼‰ã€ãƒ–ãƒ©ã‚¦ã‚¶ç‰ˆã¯ã¾ã é€ã‚‰ãªã„
 class Telemetry {
 #ifdef _DEBUG
-    static constexpr bool WRITE_FILES = true;    // ŠJ”­’†‚¾‚¯AèŒ³‚É‚àƒƒOiexe ‚Ì—×‚Ì logs/j‚ğ‘‚­
+    static constexpr bool WRITE_FILES = true;    // é–‹ç™ºä¸­ã ã‘ã€æ‰‹å…ƒã«ã‚‚ãƒ­ã‚°ï¼ˆexe ã®éš£ã® logs/ï¼‰ã‚’æ›¸ã
 #else
-    static constexpr bool WRITE_FILES = false;   // ”z‚é”Å‚Í‘‚©‚È‚¢iexe ‚Ì—×‚É logs ‚ğì‚ç‚È‚¢jB‘—M‚Í‚·‚é
+    static constexpr bool WRITE_FILES = false;   // é…ã‚‹ç‰ˆã¯æ›¸ã‹ãªã„ï¼ˆexe ã®éš£ã« logs ã‚’ä½œã‚‰ãªã„ï¼‰ã€‚é€ä¿¡ã¯ã™ã‚‹
 #endif
 public:
     static Telemetry& Instance() { static Telemetry t; return t; }
@@ -41,23 +42,23 @@ public:
         m_build = build;
 
         std::string ts = TimeStamp("%Y%m%d_%H%M%S");
-        char suf[8]; std::snprintf(suf, sizeof(suf), "_%04X", std::rand() & 0xFFFF);   // —”‚Ìí‚Í Game::Init ‚ªŒˆ‚ß‚é
-        m_sessionId = ts + suf;                       // —á 20260828_010203_9F3A
+        char suf[8]; std::snprintf(suf, sizeof(suf), "_%04X", (unsigned)(std::random_device{}() & 0xFFFF));   // ã‚²ãƒ¼ãƒ ã®ä¹±æ•°ï¼ˆrandï¼‰ã¯ä½¿ã‚ãªã„
+        m_sessionId = ts + suf;                       // ä¾‹ 20260828_010203_9F3A
 
         if (WRITE_FILES) OpenFiles();
-        m_open = true;   // ƒtƒ@ƒCƒ‹‚ğ‘‚©‚È‚­‚Ä‚àA‘—M—p‚É‚Í‚½‚ß‚é
+        m_open = true;   // ãƒ•ã‚¡ã‚¤ãƒ«ã‚’æ›¸ã‹ãªãã¦ã‚‚ã€é€ä¿¡ç”¨ã«ã¯ãŸã‚ã‚‹
         Log("session_start", { {"build", build} });
     }
 
     void Shutdown() {
         if (!m_open) return;
         Log("session_end", {});
-        Upload();              // = Upload(false) “¯ŠúB•Â‚¶‚é‘O‚ÉŠmÀ‚É‘—‚èØ‚é
+        Upload();              // = Upload(false) åŒæœŸã€‚é–‰ã˜ã‚‹å‰ã«ç¢ºå®Ÿã«é€ã‚Šåˆ‡ã‚‹
         m_jsonl.close(); m_txt.close();
         m_open = false;
     }
 
-    // ©“®•t—^‚³‚ê‚éƒRƒ“ƒeƒLƒXƒgiŠeLog‚É–ˆ‰ñ‚­‚Á‚Â‚­j
+    // è‡ªå‹•ä»˜ä¸ã•ã‚Œã‚‹ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆï¼ˆå„Logã«æ¯å›ãã£ã¤ãï¼‰
     void SetRun(int runId) { m_runId = runId; }
     void SetLocation(int layer, int floor) { m_layer = layer; m_floor = floor; }
     void SetScene(const std::string& s) { m_scene = s; }
@@ -84,9 +85,9 @@ public:
         for (auto& [k, v] : fields) j << ",\"" << Esc(k) << "\":" << JsonVal(v);
         j << "}";
         if (m_jsonl.is_open()) { m_jsonl << j.str() << "\n"; m_jsonl.flush(); }
-        m_payload += j.str(); m_payload += "\n";       // © ‘—M—pƒoƒbƒtƒ@
+        m_payload += j.str(); m_payload += "\n";       // â† é€ä¿¡ç”¨ãƒãƒƒãƒ•ã‚¡
 
-        // lŠÔ‰Â“Ç
+        // äººé–“å¯èª­
         std::ostringstream h;
         h << "[" << clock << "] L" << m_layer << "-" << m_floor
             << " " << m_scene << " | " << event;
@@ -94,13 +95,13 @@ public:
         if (m_txt.is_open()) { m_txt << h.str() << "\n"; m_txt.flush(); }
     }
 
-    // async=true: — ƒXƒŒƒbƒh‚Å‘—MiƒQ[ƒ€‚ğ~‚ß‚È‚¢j^false: “¯ŠúiI—¹‚Ég‚¤j
+    // async=true: è£ã‚¹ãƒ¬ãƒƒãƒ‰ã§é€ä¿¡ï¼ˆã‚²ãƒ¼ãƒ ã‚’æ­¢ã‚ãªã„ï¼‰ï¼false: åŒæœŸï¼ˆçµ‚äº†æ™‚ã«ä½¿ã†ï¼‰
     void Upload(bool async = false);   // Telemetry.cpp
 
 private:
-    void OpenFiles();                                 // Telemetry.cppFexe ‚Ì—×‚Ì logs/ ‚ğŠJ‚­
-    static std::string TimeStamp(const char* fmt);    // Telemetry.cppF¡‚Ìi‚»‚Ì“y’n‚Ìj
-    static void PostBody(std::string body);           // Telemetry.cppF‘—‚éiWindows ‚Í WinHTTPj
+    void OpenFiles();                                 // Telemetry.cppï¼šexe ã®éš£ã® logs/ ã‚’é–‹ã
+    static std::string TimeStamp(const char* fmt);    // Telemetry.cppï¼šä»Šã®æ™‚åˆ»ï¼ˆãã®åœŸåœ°ã®æ™‚åˆ»ï¼‰
+    static void PostBody(std::string body);           // Telemetry.cppï¼šé€ã‚‹ï¼ˆWindows ã¯ WinHTTPï¼‰
     static std::string Esc(const std::string& s) {
         std::string o; o.reserve(s.size());
         for (char c : s) {
@@ -134,11 +135,11 @@ private:
     std::string m_sessionId, m_build, m_scene;
     int m_runId = 0, m_layer = 0, m_floor = 0;
 
-    std::string m_payload;      // ‘—M—p‚ÉJSONL‘S•¶‚ğ•Û
+    std::string m_payload;      // é€ä¿¡ç”¨ã«JSONLå…¨æ–‡ã‚’ä¿æŒ
 #ifdef SUBMIT_BUILD
-    bool m_upload = false;      // ’ño—pƒrƒ‹ƒhFR¸‚·‚él‚ÌPC‚©‚ç‚Í‘—‚ç‚È‚¢
+    bool m_upload = false;      // æå‡ºç”¨ãƒ“ãƒ«ãƒ‰ï¼šå¯©æŸ»ã™ã‚‹äººã®PCã‹ã‚‰ã¯é€ã‚‰ãªã„
 #else
-    bool m_upload = true;       // ©•ª‚ÌPC‚Å‘—‚è‚½‚­‚È‚¢‚Í false ‚É
+    bool m_upload = true;       // è‡ªåˆ†ã®PCã§é€ã‚ŠãŸããªã„æ™‚ã¯ false ã«
 #endif
 
     std::time_t m_runStart = 0;

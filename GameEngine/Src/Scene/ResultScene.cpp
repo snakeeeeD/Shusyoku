@@ -1,4 +1,4 @@
-#include "ResultScene.h"
+ï»¿#include "ResultScene.h"
 #include "QuickPlay.h"
 #include "UiWindow.h"
 #include "Audio.h"
@@ -54,9 +54,9 @@ void ResultScene::Draw()
             m_textRenderer->DrawString(L"GAME OVER", m_screenWidth / 2.0f - 150.0f, m_screenHeight / 2.0f - 120.0f, 60.0f, Rgba(Rgba::Red));
 
         wchar_t buf[64];
-        swprintf_s(buf, L"Gold: %d", pd.gold);
+        std::swprintf(buf, std::size(buf), L"Gold: %d", pd.gold);
         m_textRenderer->DrawString(buf, m_screenWidth / 2.0f - 60.0f, m_screenHeight / 2.0f - 20.0f, 24.0f, Rgba(Rgba::White));
-        swprintf_s(buf, L"Deck: %d", (int)pd.deck.size());
+        std::swprintf(buf, std::size(buf), L"Deck: %d", (int)pd.deck.size());
         m_textRenderer->DrawString(buf, m_screenWidth / 2.0f - 60.0f, m_screenHeight / 2.0f + 14.0f, 24.0f, Rgba(Rgba::White));
 
         m_textRenderer->DrawString(L"click to title", m_screenWidth / 2.0f - 70.0f, m_screenHeight / 2.0f + 90.0f, 22.0f, Rgba(0.8f, 0.8f, 0.8f));
@@ -64,37 +64,37 @@ void ResultScene::Draw()
     else
     {
         float cx = m_screenWidth / 2.0f;
-        m_textRenderer->DrawTextCentered(m_cleared ? L"ƒNƒCƒbƒNƒvƒŒƒC ƒNƒŠƒAI" : L"GAME OVER",
+        m_textRenderer->DrawTextCentered(m_cleared ? L"ã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ ã‚¯ãƒªã‚¢ï¼" : L"GAME OVER",
             cx, m_screenHeight / 2.0f - 150.0f, 900.0f, 52.0f,
             m_cleared ? Rgba(Rgba::Gold) : Rgba(Rgba::Red));
         m_textRenderer->DrawTextCentered(
-            L"–{•Ò‚Å‚Í ƒ}ƒbƒv‚ði‚ñ‚ÅƒJ[ƒh‚ðW‚ßA‡¬‚ÅŽ©•ª‚¾‚¯‚ÌƒJ[ƒh‚àì‚ê‚é",
+            L"æœ¬ç·¨ã§ã¯ ãƒžãƒƒãƒ—ã‚’é€²ã‚“ã§ã‚«ãƒ¼ãƒ‰ã‚’é›†ã‚ã€åˆæˆã§è‡ªåˆ†ã ã‘ã®ã‚«ãƒ¼ãƒ‰ã‚‚ä½œã‚Œã‚‹",
             cx, m_screenHeight / 2.0f - 50.0f, 1000.0f, 20.0f, Rgba(0.9f, 0.9f, 0.9f));
         URect a = MainBtn(), b = TitleBtn();
-        m_textRenderer->DrawTextCentered(L"–{•Ò‚ðŽn‚ß‚é", a.x + a.w / 2.0f, a.y, a.w, 24.0f, Rgba(1, 1, 1), a.h);
-        m_textRenderer->DrawTextCentered(L"ƒ^ƒCƒgƒ‹‚Ö", b.x + b.w / 2.0f, b.y, b.w, 24.0f, Rgba(1, 1, 1), b.h);
+        m_textRenderer->DrawTextCentered(L"æœ¬ç·¨ã‚’å§‹ã‚ã‚‹", a.x + a.w / 2.0f, a.y, a.w, 24.0f, Rgba(1, 1, 1), a.h);
+        m_textRenderer->DrawTextCentered(L"ã‚¿ã‚¤ãƒˆãƒ«ã¸", b.x + b.w / 2.0f, b.y, b.w, 24.0f, Rgba(1, 1, 1), b.h);
     }
     m_textRenderer->End();
 }
 
 void ResultScene::HandleInput()
 {
-    if (m_timer < 0.6f) return;                  // 0.6•bŠÔ‚ÍƒNƒŠƒbƒN‚ð–³Ž‹iŽ‚¿‰z‚µƒNƒŠƒbƒN‘Îôj
+    if (m_timer < 0.6f) return;                  // 0.6ç§’é–“ã¯ã‚¯ãƒªãƒƒã‚¯ã‚’ç„¡è¦–ï¼ˆæŒã¡è¶Šã—ã‚¯ãƒªãƒƒã‚¯å¯¾ç­–ï¼‰
     if (!m_input.GetMouseButtonTrigger(0) || !onChangeSceneBlack) return;
     if (QuickPlay::Active())
     {
         Point mp = m_input.GetMousePos();
-        if (MainBtn().has(mp))   // –{•Ò‚ðŽn‚ß‚éFƒNƒCƒbƒN‚ðI‚¦‚Äi–{•Ò‚Ìó‘Ô‚É–ß‚µ‚Äj‚©‚çV‹Kƒ‰ƒ“
+        if (MainBtn().has(mp))   // æœ¬ç·¨ã‚’å§‹ã‚ã‚‹ï¼šã‚¯ã‚¤ãƒƒã‚¯ã‚’çµ‚ãˆã¦ï¼ˆæœ¬ç·¨ã®çŠ¶æ…‹ã«æˆ»ã—ã¦ï¼‰ã‹ã‚‰æ–°è¦ãƒ©ãƒ³
         {
             Audio::PlaySE("Assets/Sound/se/click.mp3");
             onChangeSceneBlack(SceneType::Field, []() { QuickPlay::End(); PlayerDataManager::StartNewGame(); });
         }
-        else if (TitleBtn().has(mp))   // ƒ^ƒCƒgƒ‹‚ÖiØ‘ÖŽž‚É QuickPlay::End ‚ªŒÄ‚Î‚ê‚éj
+        else if (TitleBtn().has(mp))   // ã‚¿ã‚¤ãƒˆãƒ«ã¸ï¼ˆåˆ‡æ›¿æ™‚ã« QuickPlay::End ãŒå‘¼ã°ã‚Œã‚‹ï¼‰
         {
             Audio::PlaySE("Assets/Sound/se/click.mp3");
             onChangeSceneBlack(SceneType::Title, []() {});
         }
         return;
     }
-    onChangeSceneBlack(SceneType::Title, []() {});   // V‚µ‚¢ƒ‰ƒ“‚Íƒ^ƒCƒgƒ‹‚Ìuƒjƒ…[ƒQ[ƒ€v‚ÅŽn‚ß‚éi‚±‚±‚Åì‚é‚ÆƒZ[ƒu‚ª‚Å‚«‚ÄƒRƒ“ƒeƒBƒjƒ…[‚ªo‚Ä‚µ‚Ü‚¤j
+    onChangeSceneBlack(SceneType::Title, []() {});   // æ–°ã—ã„ãƒ©ãƒ³ã¯ã‚¿ã‚¤ãƒˆãƒ«ã®ã€Œãƒ‹ãƒ¥ãƒ¼ã‚²ãƒ¼ãƒ ã€ã§å§‹ã‚ã‚‹ï¼ˆã“ã“ã§ä½œã‚‹ã¨ã‚»ãƒ¼ãƒ–ãŒã§ãã¦ã‚³ãƒ³ãƒ†ã‚£ãƒ‹ãƒ¥ãƒ¼ãŒå‡ºã¦ã—ã¾ã†ï¼‰
 }

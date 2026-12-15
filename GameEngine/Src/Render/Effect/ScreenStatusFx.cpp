@@ -1,10 +1,10 @@
-#include "ScreenStatusFx.h"
+ï»¿#include "ScreenStatusFx.h"
 #include "SpriteRenderer.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
-#include "EffectDataBase.h"   // “Å‚Ì‚à‚â‚ÌŞ¿iFxMaterialj
-#include "UiContext.h"        // ã‚Ì‘Ñ‚Ì‚‚³i‚µ‚¸‚­‚ªo‚Ä‚­‚éŠj
-#include "Se.h"               // ŒÛ“®‚Ì‰¹
+#include "EffectDataBase.h"   // æ¯’ã®ã‚‚ã‚„ã®æè³ªï¼ˆFxMaterialï¼‰
+#include "UiContext.h"        // ä¸Šã®å¸¯ã®é«˜ã•ï¼ˆã—ãšããŒå‡ºã¦ãã‚‹æ‰€ï¼‰
+#include "Se.h"               // é¼“å‹•ã®éŸ³
 #include <DirectXMath.h>
 #include <algorithm>
 #include <cmath>
@@ -14,48 +14,48 @@ using namespace DirectX;
 
 namespace
 {
-    const float LOW_HP_RATIO = 0.3f;     // HP‚ª‚±‚ÌŠ„‡ˆÈ‰º‚ÅÔ‚­‚·‚é
-    const float FADE_TIME = 0.5f;        // o‚éEÁ‚¦‚é‚Ì‚É‚©‚©‚é•b”
-    const float BEAT_PERIOD = 0.7f;      // ŒÛ“®1‰ñ‚Ì•b”iƒhƒNƒ“EƒhƒNƒ“‚Ì2‰ñ‚Å1‘gjB‰¹‚Ìƒtƒ@ƒCƒ‹i0.6•bj‚æ‚è’Z‚­‚µ‚È‚¢
-    const float BASE_ALPHA = 0.32f;      // ‚Ó‚¾‚ñ‚Ì”Z‚³i‰æ–Ê‚Ì’[‚Åj
-    const float BEAT_ALPHA = 0.5f;       // ŒÛ“®‚Å‘«‚·”Z‚³i1ƒZƒbƒg–ÚB“ü‚Á‚½’¼Œã‚¾‚¯‚È‚Ì‚Å‘å‚«‚ßj
-    const int   BEAT_SETS = 3;           // “ü‚Á‚½’¼Œã‚ÉŒÛ“®‚·‚é‰ñ”iƒhƒNƒ“EƒhƒNƒ“‚Å1ƒZƒbƒgjB‚»‚ÌŒã‚Í–¾–Å‚µ‚È‚¢il‚¦‚é×–‚‚É‚È‚ç‚È‚¢‚æ‚¤‚Éj
-    const float SET_STRENGTH[BEAT_SETS] = { 1.0f, 0.6f, 0.3f };   // ƒZƒbƒg‚²‚Æ‚Ì‹­‚³i‹­¨’†¨ãBŒõ‚Æ‰¹‚Ì—¼•û‚ÉŠ|‚¯‚éj
-    const float BEAT1_AT = 0.10f, BEAT2_AT = 0.32f;   // 1ƒZƒbƒg‚Ì’†‚ÅAƒhƒNƒ“i‹­j‚ÆƒhƒNƒ“iãj‚ª—ˆ‚é
-    const float BEAT2_WEIGHT = 0.6f;     // 2‚Â–Ú‚ÌƒhƒNƒ“‚Ì‹­‚³i1‚Â–Ú‚É‘Î‚µ‚Äj
-    const float BEAT_DELAY = 0.35f;      // 3Š„‚ğØ‚Á‚Ä‚©‚çŒÛ“®‚ªn‚Ü‚é‚Ü‚Å‚Ì•b”i”í’e‚Ì‰¹‚Æd‚È‚ç‚È‚¢‚æ‚¤‚Éj
-    int BeatSet(float t) { return (std::min)(BEAT_SETS - 1, (std::max)(0, (int)(t / BEAT_PERIOD))); }   // “ü‚Á‚Ä‚©‚ç t •b‚ª‰½ƒZƒbƒg–Ú‚©
+    const float LOW_HP_RATIO = 0.3f;     // HPãŒã“ã®å‰²åˆä»¥ä¸‹ã§èµ¤ãã™ã‚‹
+    const float FADE_TIME = 0.5f;        // å‡ºã‚‹ãƒ»æ¶ˆãˆã‚‹ã®ã«ã‹ã‹ã‚‹ç§’æ•°
+    const float BEAT_PERIOD = 0.7f;      // é¼“å‹•1å›ã®ç§’æ•°ï¼ˆãƒ‰ã‚¯ãƒ³ãƒ»ãƒ‰ã‚¯ãƒ³ã®2å›ã§1çµ„ï¼‰ã€‚éŸ³ã®ãƒ•ã‚¡ã‚¤ãƒ«ï¼ˆ0.6ç§’ï¼‰ã‚ˆã‚ŠçŸ­ãã—ãªã„
+    const float BASE_ALPHA = 0.32f;      // ãµã ã‚“ã®æ¿ƒã•ï¼ˆç”»é¢ã®ç«¯ã§ï¼‰
+    const float BEAT_ALPHA = 0.5f;       // é¼“å‹•ã§è¶³ã™æ¿ƒã•ï¼ˆ1ã‚»ãƒƒãƒˆç›®ã€‚å…¥ã£ãŸç›´å¾Œã ã‘ãªã®ã§å¤§ãã‚ï¼‰
+    const int   BEAT_SETS = 3;           // å…¥ã£ãŸç›´å¾Œã«é¼“å‹•ã™ã‚‹å›æ•°ï¼ˆãƒ‰ã‚¯ãƒ³ãƒ»ãƒ‰ã‚¯ãƒ³ã§1ã‚»ãƒƒãƒˆï¼‰ã€‚ãã®å¾Œã¯æ˜æ»…ã—ãªã„ï¼ˆè€ƒãˆã‚‹é‚ªé­”ã«ãªã‚‰ãªã„ã‚ˆã†ã«ï¼‰
+    const float SET_STRENGTH[BEAT_SETS] = { 1.0f, 0.6f, 0.3f };   // ã‚»ãƒƒãƒˆã”ã¨ã®å¼·ã•ï¼ˆå¼·â†’ä¸­â†’å¼±ã€‚å…‰ã¨éŸ³ã®ä¸¡æ–¹ã«æ›ã‘ã‚‹ï¼‰
+    const float BEAT1_AT = 0.10f, BEAT2_AT = 0.32f;   // 1ã‚»ãƒƒãƒˆã®ä¸­ã§ã€ãƒ‰ã‚¯ãƒ³ï¼ˆå¼·ï¼‰ã¨ãƒ‰ã‚¯ãƒ³ï¼ˆå¼±ï¼‰ãŒæ¥ã‚‹æ™‚åˆ»
+    const float BEAT2_WEIGHT = 0.6f;     // 2ã¤ç›®ã®ãƒ‰ã‚¯ãƒ³ã®å¼·ã•ï¼ˆ1ã¤ç›®ã«å¯¾ã—ã¦ï¼‰
+    const float BEAT_DELAY = 0.35f;      // 3å‰²ã‚’åˆ‡ã£ã¦ã‹ã‚‰é¼“å‹•ãŒå§‹ã¾ã‚‹ã¾ã§ã®ç§’æ•°ï¼ˆè¢«å¼¾ã®éŸ³ã¨é‡ãªã‚‰ãªã„ã‚ˆã†ã«ï¼‰
+    int BeatSet(float t) { return (std::min)(BEAT_SETS - 1, (std::max)(0, (int)(t / BEAT_PERIOD))); }   // å…¥ã£ã¦ã‹ã‚‰ t ç§’ãŒä½•ã‚»ãƒƒãƒˆç›®ã‹
     const XMFLOAT3 COLOR = { 0.75f, 0.02f, 0.04f };
 
-    // “ÅF’[‚Ì‚à‚âieffects.json ‚ÌŞ¿ fx_poison_edgeBŒ`EƒmƒCƒYEF‚Ì‘Ñj
+    // æ¯’ï¼šç«¯ã®ã‚‚ã‚„ï¼ˆeffects.json ã®æè³ª fx_poison_edgeã€‚å½¢ãƒ»ãƒã‚¤ã‚ºãƒ»è‰²ã®å¸¯ï¼‰
     const char* POISON_MATERIAL = "fx_poison_edge";
-    const float MIST_LIFE = 0.3f;        // ƒVƒF[ƒ_[‚É“n‚·ui‚İ‹ï‡vi‚¸‚Á‚Æ‚±‚Ì’lB‘å‚«‚¢‚Ù‚Ç—â‚¦‚½ˆÃ‚¢Fj
-    const float MIST_ALPHA = 0.55f;      // ‚à‚â‚Ì”Z‚³
-    // “ÅF‚µ‚¸‚­ifx_drop_poison ‚Ì‰æ‘œBF‚Í‰æ‘œ‚Ì‚Ü‚Üj
-    const float DRIP_W = 18.0f;          // ‚µ‚¸‚­‚Ì•iƒsƒNƒZƒ‹j
-    const float DRIP_GROW_MIN = 0.4f, DRIP_GROW_MAX = 0.55f;   // ã‚Ì‘Ñ‚Ì‰º‚Å‚Ó‚­‚ç‚Ş•b”
-    const float DRIP_GAP_MIN = 0.45f, DRIP_GAP_MAX = 0.9f;     // Ÿ‚Ì‚µ‚¸‚­‚Ü‚Å‚Ì•b”
-    const float DRIP_GRAVITY = 3000.0f;  // —‚¿‚é‰Á‘¬i1•b‚²‚Æ‚ÉA—‚¿‚é‘¬‚³‚ª‚±‚ÌƒsƒNƒZƒ‹/•b‚¸‚Â‘‚¦‚éj
-    const float DRIP_STRETCH = 0.025f;   // ‘¬‚³‚ÌŒü‚«‚ÉL‚Î‚·’·‚³‘¬‚³~‚±‚êi’¼‹ß‚±‚Ì•b”‚Éi‚Ş‹——£j
+    const float MIST_LIFE = 0.3f;        // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æ¸¡ã™ã€Œé€²ã¿å…·åˆã€ï¼ˆãšã£ã¨ã“ã®å€¤ã€‚å¤§ãã„ã»ã©å†·ãˆãŸæš—ã„è‰²ï¼‰
+    const float MIST_ALPHA = 0.55f;      // ã‚‚ã‚„ã®æ¿ƒã•
+    // æ¯’ï¼šã—ãšãï¼ˆfx_drop_poison ã®ç”»åƒã€‚è‰²ã¯ç”»åƒã®ã¾ã¾ï¼‰
+    const float DRIP_W = 18.0f;          // ã—ãšãã®å¹…ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
+    const float DRIP_GROW_MIN = 0.4f, DRIP_GROW_MAX = 0.55f;   // ä¸Šã®å¸¯ã®ä¸‹ã§ãµãã‚‰ã‚€ç§’æ•°
+    const float DRIP_GAP_MIN = 0.45f, DRIP_GAP_MAX = 0.9f;     // æ¬¡ã®ã—ãšãã¾ã§ã®ç§’æ•°
+    const float DRIP_GRAVITY = 3000.0f;  // è½ã¡ã‚‹åŠ é€Ÿï¼ˆ1ç§’ã”ã¨ã«ã€è½ã¡ã‚‹é€Ÿã•ãŒã“ã®ãƒ”ã‚¯ã‚»ãƒ«/ç§’ãšã¤å¢—ãˆã‚‹ï¼‰
+    const float DRIP_STRETCH = 0.025f;   // é€Ÿã•ã®å‘ãã«ä¼¸ã°ã™é•·ã•ï¼é€Ÿã•Ã—ã“ã‚Œï¼ˆç›´è¿‘ã“ã®ç§’æ•°ã«é€²ã‚€è·é›¢ï¼‰
     const float DRIP_STRETCH_MAX = 52.0f;
-    const float DRIP_FADE_START = 0.4f;  // —‚¿n‚ß‚Ä‚±‚Ì•b”‚Å”–‚­‚È‚èn‚ßi‰æ–Ê‚Ì–ñ4Š„‚Ì‚‚³j
-    const float DRIP_FADE_END = 0.56f;   // ‚±‚Ì•b”‚ÅÁ‚¦‚éi‰æ–Ê‚Ì–ñ7Š„‚Ì‚‚³j
+    const float DRIP_FADE_START = 0.4f;  // è½ã¡å§‹ã‚ã¦ã“ã®ç§’æ•°ã§è–„ããªã‚Šå§‹ã‚ï¼ˆç”»é¢ã®ç´„4å‰²ã®é«˜ã•ï¼‰
+    const float DRIP_FADE_END = 0.56f;   // ã“ã®ç§’æ•°ã§æ¶ˆãˆã‚‹ï¼ˆç”»é¢ã®ç´„7å‰²ã®é«˜ã•ï¼‰
 
-    // ‚â‚¯‚ÇF‰º‚Ì’[‚Ì‰Šieffects.json ‚ÌŞ¿ fx_burn_edgeBŒ`EƒmƒCƒYE‰Š‚ÌF‚Ì‘Ñj
+    // ã‚„ã‘ã©ï¼šä¸‹ã®ç«¯ã®ç‚ï¼ˆeffects.json ã®æè³ª fx_burn_edgeã€‚å½¢ãƒ»ãƒã‚¤ã‚ºãƒ»ç‚ã®è‰²ã®å¸¯ï¼‰
     const char* BURN_MATERIAL = "fx_burn_edge";
-    const float BURN_LIFE = 0.55f;       // ƒVƒF[ƒ_[‚É“n‚·ui‚İ‹ï‡vi‚¸‚Á‚Æ‚±‚Ì’lB0.55‚Åò`Ô‚Ì‰Š‚ÌFj
-    const float BURN_ALPHA = 0.65f;      // ‰Š‚Ì”Z‚³
-    // ‚â‚¯‚ÇF‰Î‚Ì•²iparticle ‚ÌŠÛ‚¢‰æ‘œ‚ÉF‚ğŠ|‚¯‚éj
-    const float EMBER_GAP_MIN = 0.03f, EMBER_GAP_MAX = 0.09f;   // Ÿ‚Ì‰Î‚Ì•²‚Ü‚Å‚Ì•b”
-    const float EMBER_LIFE_MIN = 1.4f, EMBER_LIFE_MAX = 2.4f;   // õ–½i•bj
-    const float EMBER_SPEED_MIN = 140.0f, EMBER_SPEED_MAX = 300.0f;   // ¸‚é‘¬‚³iƒsƒNƒZƒ‹/•bj
-    const float EMBER_SIZE_MIN = 3.6f, EMBER_SIZE_MAX = 6.0f;   // c‚Ì”¼ŒaiƒsƒNƒZƒ‹j
-    const float EMBER_SWAY = 20.0f;      // ¶‰E‚É‚ä‚ê‚é•iƒsƒNƒZƒ‹j
+    const float BURN_LIFE = 0.55f;       // ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«æ¸¡ã™ã€Œé€²ã¿å…·åˆã€ï¼ˆãšã£ã¨ã“ã®å€¤ã€‚0.55ã§æ©™ï½èµ¤ã®ç‚ã®è‰²ï¼‰
+    const float BURN_ALPHA = 0.65f;      // ç‚ã®æ¿ƒã•
+    // ã‚„ã‘ã©ï¼šç«ã®ç²‰ï¼ˆparticle ã®ä¸¸ã„ç”»åƒã«è‰²ã‚’æ›ã‘ã‚‹ï¼‰
+    const float EMBER_GAP_MIN = 0.03f, EMBER_GAP_MAX = 0.09f;   // æ¬¡ã®ç«ã®ç²‰ã¾ã§ã®ç§’æ•°
+    const float EMBER_LIFE_MIN = 1.4f, EMBER_LIFE_MAX = 2.4f;   // å¯¿å‘½ï¼ˆç§’ï¼‰
+    const float EMBER_SPEED_MIN = 140.0f, EMBER_SPEED_MAX = 300.0f;   // æ˜‡ã‚‹é€Ÿã•ï¼ˆãƒ”ã‚¯ã‚»ãƒ«/ç§’ï¼‰
+    const float EMBER_SIZE_MIN = 3.6f, EMBER_SIZE_MAX = 6.0f;   // èŠ¯ã®åŠå¾„ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
+    const float EMBER_SWAY = 20.0f;      // å·¦å³ã«ã‚†ã‚Œã‚‹å¹…ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
 
     float Rand(float lo, float hi) { return lo + (hi - lo) * (float)rand() / RAND_MAX; }
-    float Approach(float v, float target, float step) { return v + (std::max)(-step, (std::min)(step, target - v)); }   // –Ú•W‚Öˆê’è‚Ì‘¬‚³‚Å‹ß‚Ã‚¯‚é
+    float Approach(float v, float target, float step) { return v + (std::max)(-step, (std::min)(step, target - v)); }   // ç›®æ¨™ã¸ä¸€å®šã®é€Ÿã•ã§è¿‘ã¥ã‘ã‚‹
 
-    // ŒÛ“®‚Ì‹­‚³i0`–ñ1jB1ƒZƒbƒg‚Ì’†‚ÅAƒhƒNƒ“i‹­jEƒhƒNƒ“iãj‚Æ2‰ñ‚Ó‚­‚ç‚ŞBƒZƒbƒg‚ªi‚Ş‚Ù‚Çã‚­‚È‚é
+    // é¼“å‹•ã®å¼·ã•ï¼ˆ0ï½ç´„1ï¼‰ã€‚1ã‚»ãƒƒãƒˆã®ä¸­ã§ã€ãƒ‰ã‚¯ãƒ³ï¼ˆå¼·ï¼‰ãƒ»ãƒ‰ã‚¯ãƒ³ï¼ˆå¼±ï¼‰ã¨2å›ãµãã‚‰ã‚€ã€‚ã‚»ãƒƒãƒˆãŒé€²ã‚€ã»ã©å¼±ããªã‚‹
     float Heartbeat(float t)
     {
         float p = fmodf(t, BEAT_PERIOD);
@@ -66,31 +66,31 @@ namespace
 
 void ScreenStatusFx::Update(float dt, const ScreenStatus& s)
 {
-    // HP‚ª’á‚¢‚Æ‚«
+    // HPãŒä½ã„ã¨ã
     bool low = (s.maxHp > 0 && s.hp > 0 && s.hp <= s.maxHp * LOW_HP_RATIO);
-    if (low && !m_wasLow) m_beatLeft = BEAT_PERIOD * BEAT_SETS + BEAT_DELAY;   // 3Š„ˆÈ‰º‚É“ü‚Á‚½uŠÔF­‚µ‘Ò‚Á‚Ä‚©‚çŒÛ“®‚ğÅ‰‚©‚ç
-    if (!low) m_beatLeft = 0.0f;                                   // ‰ñ•œ‚µ‚½‚çŒÛ“®‚à‚â‚ß‚é
+    if (low && !m_wasLow) m_beatLeft = BEAT_PERIOD * BEAT_SETS + BEAT_DELAY;   // 3å‰²ä»¥ä¸‹ã«å…¥ã£ãŸç¬é–“ï¼šå°‘ã—å¾…ã£ã¦ã‹ã‚‰é¼“å‹•ã‚’æœ€åˆã‹ã‚‰
+    if (!low) m_beatLeft = 0.0f;                                   // å›å¾©ã—ãŸã‚‰é¼“å‹•ã‚‚ã‚„ã‚ã‚‹
     m_wasLow = low;
     const float total = BEAT_PERIOD * BEAT_SETS;
-    float before = total - m_beatLeft;                 // “ü‚Á‚Ä‚©‚ç‚ÌŠÔi‚±‚ÌƒtƒŒ[ƒ€‚Ì‘Oj
+    float before = total - m_beatLeft;                 // å…¥ã£ã¦ã‹ã‚‰ã®æ™‚é–“ï¼ˆã“ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã®å‰ï¼‰
     m_beatLeft = (std::max)(0.0f, m_beatLeft - dt);
     if (before < total) PlayBeatSe(before, total - m_beatLeft);
     m_lowHp = Approach(m_lowHp, low ? 1.0f : 0.0f, dt / FADE_TIME);
 
-    // “Å‚Ì‚Æ‚«
+    // æ¯’ã®ã¨ã
     m_time += dt;
     m_poison = Approach(m_poison, s.poisoned ? 1.0f : 0.0f, dt / FADE_TIME);
     UpdateDrips(dt, s.poisoned);
 
-    // ‚â‚¯‚Ç‚Ì‚Æ‚«
+    // ã‚„ã‘ã©ã®ã¨ã
     m_burn = Approach(m_burn, s.burning ? 1.0f : 0.0f, dt / FADE_TIME);
     UpdateEmbers(dt, s.burning);
 }
 
 void ScreenStatusFx::PlayBeatSe(float from, float to) const
 {
-    // ‰¹‚Ìƒtƒ@ƒCƒ‹‚ÍuƒhƒNƒhƒNv1‘g‚ÅA1‚Â–Ú‚Ì‰¹‚ª 0.1 •b‚ ‚½‚èiŒõ‚Ì1‚Â–Ú‚ÌR BEAT1_AT ‚Æ“¯‚¶jB
-    // ‚È‚Ì‚ÅAŠeƒZƒbƒg‚Ìn‚Ü‚è‚É1‰ñ–Â‚ç‚¹‚ÎAŒõ‚Ì2‚Â‚ÌR‚Æ‰¹‚Ì2‚Â‚Ì‰¹‚ª‚»‚ë‚¤
+    // éŸ³ã®ãƒ•ã‚¡ã‚¤ãƒ«ã¯ã€Œãƒ‰ã‚¯ãƒ‰ã‚¯ã€1çµ„ã§ã€1ã¤ç›®ã®éŸ³ãŒ 0.1 ç§’ã‚ãŸã‚Šï¼ˆå…‰ã®1ã¤ç›®ã®å±± BEAT1_AT ã¨åŒã˜ï¼‰ã€‚
+    // ãªã®ã§ã€å„ã‚»ãƒƒãƒˆã®å§‹ã¾ã‚Šã«1å›é³´ã‚‰ã›ã°ã€å…‰ã®2ã¤ã®å±±ã¨éŸ³ã®2ã¤ã®éŸ³ãŒãã‚ã†
     for (int k = 0; k < BEAT_SETS; k++)
     {
         float at = k * BEAT_PERIOD;
@@ -102,8 +102,8 @@ void ScreenStatusFx::UpdateEmbers(float dt, bool spawn)
 {
     for (auto& e : m_embers) e.age += dt;
     m_embers.erase(std::remove_if(m_embers.begin(), m_embers.end(),
-        [](const Ember& e) { return e.age >= e.life; }), m_embers.end());   // Á‚¦‚½‰Î‚Ì•²‚ğÌ‚Ä‚é
-    if (!spawn) { m_emberTimer = 0.0f; return; }   // ‚â‚¯‚Ç‚ª¡‚Á‚½‚çV‚µ‚¢‰Î‚Ì•²‚Ío‚³‚È‚¢
+        [](const Ember& e) { return e.age >= e.life; }), m_embers.end());   // æ¶ˆãˆãŸç«ã®ç²‰ã‚’æ¨ã¦ã‚‹
+    if (!spawn) { m_emberTimer = 0.0f; return; }   // ã‚„ã‘ã©ãŒæ²»ã£ãŸã‚‰æ–°ã—ã„ç«ã®ç²‰ã¯å‡ºã•ãªã„
     m_emberTimer -= dt;
     while (m_emberTimer <= 0.0f)
     {
@@ -117,8 +117,8 @@ void ScreenStatusFx::UpdateDrips(float dt, bool spawn)
 {
     for (auto& d : m_drips) d.age += dt;
     m_drips.erase(std::remove_if(m_drips.begin(), m_drips.end(),
-        [](const Drip& d) { return d.age >= d.grow + DRIP_FADE_END; }), m_drips.end());   // Á‚¦‚½‚µ‚¸‚­‚ğÌ‚Ä‚é
-    if (!spawn) { m_dripTimer = 0.0f; return; }   // “Å‚ª¡‚Á‚½‚çV‚µ‚¢‚µ‚¸‚­‚Ío‚³‚È‚¢i—‚¿‚Ä‚¢‚é“r’†‚Ì‚à‚Ì‚ÍÅŒã‚Ü‚Åj
+        [](const Drip& d) { return d.age >= d.grow + DRIP_FADE_END; }), m_drips.end());   // æ¶ˆãˆãŸã—ãšãã‚’æ¨ã¦ã‚‹
+    if (!spawn) { m_dripTimer = 0.0f; return; }   // æ¯’ãŒæ²»ã£ãŸã‚‰æ–°ã—ã„ã—ãšãã¯å‡ºã•ãªã„ï¼ˆè½ã¡ã¦ã„ã‚‹é€”ä¸­ã®ã‚‚ã®ã¯æœ€å¾Œã¾ã§ï¼‰
     m_dripTimer -= dt;
     if (m_dripTimer > 0.0f) return;
     m_dripTimer = Rand(DRIP_GAP_MIN, DRIP_GAP_MAX);
@@ -127,26 +127,26 @@ void ScreenStatusFx::UpdateDrips(float dt, bool spawn)
 
 void ScreenStatusFx::Draw(Renderer3D* r, SpriteRenderer* sr, float screenW, float screenH) const
 {
-    if (m_poison > 0.0f) DrawMist(r, POISON_MATERIAL, MIST_LIFE, MIST_ALPHA * m_poison);   // “Å‚Ì‚à‚âi’[‚Ì˜g~‡j
-    if (m_burn > 0.0f)   DrawMist(r, BURN_MATERIAL, BURN_LIFE, BURN_ALPHA * m_burn);    // ‚â‚¯‚Ç‚Ì‰Ši‰º‚Ì’[~‰Š‚ÌFj
+    if (m_poison > 0.0f) DrawMist(r, POISON_MATERIAL, MIST_LIFE, MIST_ALPHA * m_poison);   // æ¯’ã®ã‚‚ã‚„ï¼ˆç«¯ã®æ Ã—ç´«ï¼‰
+    if (m_burn > 0.0f)   DrawMist(r, BURN_MATERIAL, BURN_LIFE, BURN_ALPHA * m_burn);    // ã‚„ã‘ã©ã®ç‚ï¼ˆä¸‹ã®ç«¯Ã—ç‚ã®è‰²ï¼‰
 
     sr->Begin();
     DrawDrips(sr, screenW);
     DrawEmbers(sr, screenW, screenH);
     if (m_lowHp > 0.0f || m_beatLeft > 0.0f)
     {
-        float elapsed = BEAT_PERIOD * BEAT_SETS - m_beatLeft;   // ŒÛ“®‚ªn‚Ü‚Á‚Ä‚©‚ç‚ÌŠÔi‘Ò‚Á‚Ä‚¢‚éŠÔ‚Íƒ}ƒCƒiƒXj
+        float elapsed = BEAT_PERIOD * BEAT_SETS - m_beatLeft;   // é¼“å‹•ãŒå§‹ã¾ã£ã¦ã‹ã‚‰ã®æ™‚é–“ï¼ˆå¾…ã£ã¦ã„ã‚‹é–“ã¯ãƒã‚¤ãƒŠã‚¹ï¼‰
         float beat = (m_beatLeft > 0.0f && elapsed >= 0.0f) ? Heartbeat(elapsed) : 0.0f;
-        float a = m_lowHp * BASE_ALPHA + BEAT_ALPHA * beat;   // ŒÛ“®‚Íon‚ß‚Ì”–‚³‚ÉŠÖŒW‚È‚­A1‰ñ–Ú‚©‚ç‘å‚«‚­
-        // fx_vignetteF”’‚ÅA’[‚Ù‚Ç•s“§–¾E^‚ñ’†‚Í“§–¾‚Ì‰æ‘œBF‚Í‚±‚±‚ÅŠ|‚¯‚é
+        float a = m_lowHp * BASE_ALPHA + BEAT_ALPHA * beat;   // é¼“å‹•ã¯å‡ºå§‹ã‚ã®è–„ã•ã«é–¢ä¿‚ãªãã€1å›ç›®ã‹ã‚‰å¤§ãã
+        // fx_vignetteï¼šç™½ã§ã€ç«¯ã»ã©ä¸é€æ˜ãƒ»çœŸã‚“ä¸­ã¯é€æ˜ã®ç”»åƒã€‚è‰²ã¯ã“ã“ã§æ›ã‘ã‚‹
         sr->DrawSprite(TextureManager::Get("fx_vignette"), 0.0f, 0.0f, screenW, screenH,
             0.0f, XMFLOAT4(COLOR.x, COLOR.y, COLOR.z, a));
     }
     sr->End();
 }
 
-// ó‘Ô‚Ì‚à‚âFƒGƒtƒFƒNƒg—pƒVƒF[ƒ_[‚Å‰æ–Ê‚¢‚Á‚Ï‚¢‚ÉiŞ¿‚ÌŒ`~—¬‚ê‚éƒmƒCƒY~F‚Ì‘ÑjB
-// ‚¸‚Á‚Æo‚·‚à‚Ì‚È‚Ì‚Åui‚İ‹ï‡v‚Í life ‚ÅŒÅ’è‚µAƒmƒCƒY‚¾‚¯‚ğ—¬‚µ‘±‚¯‚é
+// çŠ¶æ…‹ã®ã‚‚ã‚„ï¼šã‚¨ãƒ•ã‚§ã‚¯ãƒˆç”¨ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã§ç”»é¢ã„ã£ã±ã„ã«ï¼ˆæè³ªã®å½¢Ã—æµã‚Œã‚‹ãƒã‚¤ã‚ºÃ—è‰²ã®å¸¯ï¼‰ã€‚
+// ãšã£ã¨å‡ºã™ã‚‚ã®ãªã®ã§ã€Œé€²ã¿å…·åˆã€ã¯ life ã§å›ºå®šã—ã€ãƒã‚¤ã‚ºã ã‘ã‚’æµã—ç¶šã‘ã‚‹
 void ScreenStatusFx::DrawMist(Renderer3D* r, const char* material, float life, float alpha) const
 {
     const FxMaterial* mat = EffectDataBase::GetMaterial(material);
@@ -163,26 +163,26 @@ void ScreenStatusFx::DrawMist(Renderer3D* r, const char* material, float life, f
     r->End();
 }
 
-// ‰Î‚Ì•²F‰æ–Ê‚Ì‰º‚©‚çA¶‰E‚É‚ä‚ç‚ä‚ç‚µ‚È‚ª‚ç¸‚èA‚¿‚ç‚Â‚«‚È‚ª‚çÁ‚¦‚éiŠO‘¤‚Ì’W‚¢Œõ{–¾‚é‚¢cj
+// ç«ã®ç²‰ï¼šç”»é¢ã®ä¸‹ã‹ã‚‰ã€å·¦å³ã«ã‚†ã‚‰ã‚†ã‚‰ã—ãªãŒã‚‰æ˜‡ã‚Šã€ã¡ã‚‰ã¤ããªãŒã‚‰æ¶ˆãˆã‚‹ï¼ˆå¤–å´ã®æ·¡ã„å…‰ï¼‹æ˜ã‚‹ã„èŠ¯ï¼‰
 void ScreenStatusFx::DrawEmbers(SpriteRenderer* sr, float screenW, float screenH) const
 {
     TextureRef tex = TextureManager::Get("particle");
-    float fade = (std::min)(1.0f, m_burn * 2.0f);   // ‚â‚¯‚Ç‚ª¡‚Á‚½‚çAc‚Á‚Ä‚¢‚é‰Î‚Ì•²‚à‘‚ß‚É”–‚­
+    float fade = (std::min)(1.0f, m_burn * 2.0f);   // ã‚„ã‘ã©ãŒæ²»ã£ãŸã‚‰ã€æ®‹ã£ã¦ã„ã‚‹ç«ã®ç²‰ã‚‚æ—©ã‚ã«è–„ã
     for (const Ember& e : m_embers)
     {
-        float u = e.age / e.life;                                  // õ–½‚Ìi‚İ‹ï‡i0¨1j
+        float u = e.age / e.life;                                  // å¯¿å‘½ã®é€²ã¿å…·åˆï¼ˆ0â†’1ï¼‰
         float x = e.x * screenW + EMBER_SWAY * sinf(e.phase + e.age * 3.0f);
         float y = screenH - e.speed * e.age;
         float flicker = 0.55f + 0.45f * sinf(e.phase * 5.0f + e.age * 30.0f);
         float a = powf(1.0f - u, 1.2f) * flicker * fade;
         float r = e.size * (1.0f - 0.4f * u);
-        float g = 0.55f + 0.35f * (1.0f - u);                     // ¸‚é‚Ù‚ÇÔ‚­
-        sr->DrawSprite(tex, x - r * 2.6f, y - r * 2.6f, r * 5.2f, r * 5.2f, 0.0f, XMFLOAT4(1.0f, g, 0.2f, a * 0.25f));   // ’W‚¢Œõ
-        sr->DrawSprite(tex, x - r, y - r, r * 2.0f, r * 2.0f, 0.0f, XMFLOAT4(1.0f, g + 0.1f, 0.35f, a));                 // c
+        float g = 0.55f + 0.35f * (1.0f - u);                     // æ˜‡ã‚‹ã»ã©èµ¤ã
+        sr->DrawSprite(tex, x - r * 2.6f, y - r * 2.6f, r * 5.2f, r * 5.2f, 0.0f, XMFLOAT4(1.0f, g, 0.2f, a * 0.25f));   // æ·¡ã„å…‰
+        sr->DrawSprite(tex, x - r, y - r, r * 2.0f, r * 2.0f, 0.0f, XMFLOAT4(1.0f, g + 0.1f, 0.35f, a));                 // èŠ¯
     }
 }
 
-// ‚µ‚¸‚­Fã‚Ì‘Ñ‚Ì‰º‚Ì’[‚Å‚Ó‚­‚ç‚ñ‚Å‚©‚çAd—Í‚Å—‚¿‚éB—‚¿‚éŠÔ‚Í‘¬‚³‚ÌŒü‚«i‰ºj‚ÉL‚Î‚µA“r’†‚Å”–‚­‚È‚Á‚ÄÁ‚¦‚é
+// ã—ãšãï¼šä¸Šã®å¸¯ã®ä¸‹ã®ç«¯ã§ãµãã‚‰ã‚“ã§ã‹ã‚‰ã€é‡åŠ›ã§è½ã¡ã‚‹ã€‚è½ã¡ã‚‹é–“ã¯é€Ÿã•ã®å‘ãï¼ˆä¸‹ï¼‰ã«ä¼¸ã°ã—ã€é€”ä¸­ã§è–„ããªã£ã¦æ¶ˆãˆã‚‹
 void ScreenStatusFx::DrawDrips(SpriteRenderer* sr, float screenW) const
 {
     TextureRef tex = TextureManager::Get("fx_drop_poison");
@@ -190,13 +190,13 @@ void ScreenStatusFx::DrawDrips(SpriteRenderer* sr, float screenW) const
     for (const Drip& d : m_drips)
     {
         float w = DRIP_W * d.size, h, y, alpha = 1.0f;
-        if (d.age < d.grow)   // ‚Ó‚­‚ç‚Ş
+        if (d.age < d.grow)   // ãµãã‚‰ã‚€
         {
             w *= 0.35f + 0.65f * d.age / d.grow;
             h = w * 1.5f;
             y = TOP_Y;
         }
-        else                  // —‚¿‚é
+        else                  // è½ã¡ã‚‹
         {
             float fall = d.age - d.grow;
             float speed = DRIP_GRAVITY * fall;
@@ -204,7 +204,7 @@ void ScreenStatusFx::DrawDrips(SpriteRenderer* sr, float screenW) const
             h = w * 1.5f + (std::min)(speed * DRIP_STRETCH, DRIP_STRETCH_MAX);
             alpha = 1.0f - (std::max)(0.0f, (fall - DRIP_FADE_START) / (DRIP_FADE_END - DRIP_FADE_START));
         }
-        float a = alpha * (std::min)(1.0f, m_poison * 2.0f);   // “Å‚ª¡‚Á‚½‚çAc‚Á‚Ä‚¢‚é‚µ‚¸‚­‚à‘‚ß‚É”–‚­
+        float a = alpha * (std::min)(1.0f, m_poison * 2.0f);   // æ¯’ãŒæ²»ã£ãŸã‚‰ã€æ®‹ã£ã¦ã„ã‚‹ã—ãšãã‚‚æ—©ã‚ã«è–„ã
         if (a <= 0.0f) continue;
         sr->DrawSprite(tex, d.x * screenW - w * 0.5f, y, w, h, 0.0f, XMFLOAT4(1.0f, 1.0f, 1.0f, a));
     }

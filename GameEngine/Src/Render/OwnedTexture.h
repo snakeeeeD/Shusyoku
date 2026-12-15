@@ -12,7 +12,7 @@ public:
     bool Load(const Gpu&, const std::filesystem::path& path)   // 読めなければ false（空になる）
     {
         m_tex.reset();
-        m_tex = TextureLoader::LoadFromFile(path.c_str());
+        m_tex = TextureLoader::LoadFromFile(path.wstring().c_str());   // c_str() はワイド文字とは限らない（Windows だけワイド）
         return m_tex != nullptr;
     }
     void Reset() { m_tex.reset(); }

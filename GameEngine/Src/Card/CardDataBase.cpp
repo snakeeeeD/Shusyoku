@@ -1,4 +1,4 @@
-#include "CardDataBase.h"
+ï»¿#include "CardDataBase.h"
 #include "DebugLog.h"
 #include "MaterialDataBase.h" 
 #include "GameUtils.h"
@@ -12,7 +12,7 @@ using json = nlohmann::json;
 
 std::unordered_map<std::string, CardData> CardDataBase::m_data;
 
-// cards.json ‚ÌƒJ[ƒh1–‡•ª‚ğ CardData ‚É‚·‚éiInit ‚ÆƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[‚Å‹¤’Êj
+// cards.json ã®ã‚«ãƒ¼ãƒ‰1æšåˆ†ã‚’ CardData ã«ã™ã‚‹ï¼ˆInit ã¨ã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã§å…±é€šï¼‰
 static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
 {
     data.id = c["id"];
@@ -128,7 +128,7 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
     }
     else data.onBurnEffect.hasEffect = false;
 
-    if (c.contains("burnEffect"))   // ‚±‚ÌƒJ[ƒh‚Å”R‚â‚µ‚½1–‡‚²‚Æ‚ÌŒø‰Ê
+    if (c.contains("burnEffect"))   // ã“ã®ã‚«ãƒ¼ãƒ‰ã§ç‡ƒã‚„ã—ãŸ1æšã”ã¨ã®åŠ¹æœ
     {
         data.burnEffect.hasEffect = true;
         data.burnEffect.type = StringToCardEffectType(c["burnEffect"]["type"]);
@@ -156,7 +156,7 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
         data.subEffect.hasEffect = false;
     }
 
-    // allEnemyEffect ‚Í upgrade ‚Ì‘OiŠî–{‚ÌƒJ[ƒh‚Ìˆê•”j
+    // allEnemyEffect ã¯ upgrade ã®å‰ï¼ˆåŸºæœ¬ã®ã‚«ãƒ¼ãƒ‰ã®ä¸€éƒ¨ï¼‰
     if (c.contains("allEnemyEffect"))
     {
         data.allEnemyEffect.hasEffect = true;
@@ -169,7 +169,7 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
         data.allEnemyEffect.hasEffect = false;
     }
 
-    // Šî–{‚ÌƒJ[ƒh‚ª‘S•”‚Å‚«‚Ä‚©‚çA‹­‰»”Å‚ğì‚é
+    // åŸºæœ¬ã®ã‚«ãƒ¼ãƒ‰ãŒå…¨éƒ¨ã§ãã¦ã‹ã‚‰ã€å¼·åŒ–ç‰ˆã‚’ä½œã‚‹
     hasUp = c.contains("upgrade");
     if (hasUp)
     {
@@ -190,15 +190,15 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
         if (up.onHitEffect.hasEffect)  up.onHitEffect.duration += u.value("onHitDuration", 0);
         if (up.onHitEffect2.hasEffect) up.onHitEffect2.duration += u.value("onHitDuration", 0);
         if (up.subEffect.hasEffect)   up.subEffect.value += u.value("subValue", 0);
-        if (up.allEnemyEffect.hasEffect) up.allEnemyEffect.duration += u.value("allEnemyDuration", 0);   // ‘S“G‚Ö‚ÌŒø‰Ê‚Ì‘±
+        if (up.allEnemyEffect.hasEffect) up.allEnemyEffect.duration += u.value("allEnemyDuration", 0);   // å…¨æ•µã¸ã®åŠ¹æœã®æŒç¶š
         if (up.cost < 0) up.cost = 0;
         if (u.contains("rangeType"))
             up.rangeType = StringToRangeType(u["rangeType"]);
         if (u.contains("description"))
             up.description = ToWString(u["description"]);
         if (up.onDiscardEffect.hasEffect) up.onDiscardEffect.value += u.value("onDiscardValue", 0);
-        if (u.contains("mainRandom")) up.mainEffect.random = u["mainRandom"];   // Ä‹pF‹­‰»‚Åƒ‰ƒ“ƒ_ƒ€¨‘I‚×‚é
-        if (u.contains("exhaust")) up.exhaust = u["exhaust"];                    // ‘M‚«‚ÌnEpF‹­‰»‚Å”pŠü‚ªŠO‚ê‚é
+        if (u.contains("mainRandom")) up.mainEffect.random = u["mainRandom"];   // ç„¼å´ï¼šå¼·åŒ–ã§ãƒ©ãƒ³ãƒ€ãƒ â†’é¸ã¹ã‚‹
+        if (u.contains("exhaust")) up.exhaust = u["exhaust"];                    // é–ƒãã®åˆƒãƒ»è¡“ï¼šå¼·åŒ–ã§å»ƒæ£„ãŒå¤–ã‚Œã‚‹
         if (up.onBurnEffect.hasEffect) up.onBurnEffect.value += u.value("onBurnValue", 0);
         if (up.burnEffect.hasEffect) up.burnEffect.value += u.value("burnValue", 0);
     }
@@ -209,11 +209,11 @@ void CardDataBase::Init()
     std::ifstream file("Assets/Data/cards.json");
     if (!file.is_open())
     {
-        DebugLog(L"š cards.json “Ç‚İ‚İ¸”s\n");
+        DebugLog(L"â˜… cards.json èª­ã¿è¾¼ã¿å¤±æ•—\n");
         return;
     }
 
-    DebugLog(L"š cards.json “Ç‚İ‚İ¬Œ÷\n");
+    DebugLog(L"â˜… cards.json èª­ã¿è¾¼ã¿æˆåŠŸ\n");
 
     try
     {
@@ -226,28 +226,28 @@ void CardDataBase::Init()
             bool hasUp = false;
             ParseCard(c, data, up, hasUp);
             m_data[data.id] = data;
-            if (hasUp) m_data[up.id] = up;   // ‹­‰»”Åiid + "+"j‚Í ParseCard ‚ªì‚é
+            if (hasUp) m_data[up.id] = up;   // å¼·åŒ–ç‰ˆï¼ˆid + "+"ï¼‰ã¯ ParseCard ãŒä½œã‚‹
 
 
             wchar_t buf[256];
-            swprintf_s(buf, L"š ƒJ[ƒh“Ç‚İ‚İ: %ls\n", data.name.c_str());
+            std::swprintf(buf, std::size(buf), L"â˜… ã‚«ãƒ¼ãƒ‰èª­ã¿è¾¼ã¿: %ls\n", data.name.c_str());
             DebugLog(buf);
         }
 
-        DebugLog(L"š CardDataBase ‰Šú‰»Š®—¹\n");
+        DebugLog(L"â˜… CardDataBase åˆæœŸåŒ–å®Œäº†\n");
     }
     catch (const json::exception& e)
     {
         char buf[512];
-        sprintf_s(buf, "š JSONƒGƒ‰[: %s\n", e.what());
+        std::snprintf(buf, std::size(buf), "â˜… JSONã‚¨ãƒ©ãƒ¼: %s\n", e.what());
         DebugLog(buf);
     }
 }
 
 void CardDataBase::Reload()
 {
-    m_data.clear();   // ŒÃ‚¢’è‹`i"+"”ÅECRAFTŠÜ‚Şj‚ğ‘SÁ‹
-    Init();           // cards.json ‚©‚ç“Ç‚İ’¼‚µ
+    m_data.clear();   // å¤ã„å®šç¾©ï¼ˆ"+"ç‰ˆãƒ»CRAFTå«ã‚€ï¼‰ã‚’å…¨æ¶ˆå»
+    Init();           // cards.json ã‹ã‚‰èª­ã¿ç›´ã—
 }
 
 bool CardDataBase::ParseCardText(const std::string& jsonText, CardData& base, CardData& upgraded, bool& hasUpgrade)
@@ -263,8 +263,8 @@ bool CardDataBase::ParseCardText(const std::string& jsonText, CardData& base, Ca
 
 int CardDataBase::s_craftDiscount = 0;
 
-// ƒŒƒŠƒbƒN‚Ìu‡¬ƒJ[ƒh‚ÌƒRƒXƒg-v‚ª‘O‚Æ•Ï‚í‚Á‚Ä‚¢‚½‚çAŠo‚¦‚Ä‚¢‚é‡¬ƒJ[ƒh‚ÌƒRƒXƒg‚¾‚¯ŒvZ‚µ’¼‚·
-//iƒf[ƒ^‚Íì‚è’¼‚³‚¸ cost ‚¾‚¯ã‘‚«èD‚È‚Ç‚ª‚Á‚Ä‚¢‚éƒ|ƒCƒ“ƒ^‚Í‚»‚Ì‚Ü‚Üg‚¦‚éj
+// ãƒ¬ãƒªãƒƒã‚¯ã®ã€Œåˆæˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆ-ã€ãŒå‰ã¨å¤‰ã‚ã£ã¦ã„ãŸã‚‰ã€è¦šãˆã¦ã„ã‚‹åˆæˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆã ã‘è¨ˆç®—ã—ç›´ã™
+//ï¼ˆãƒ‡ãƒ¼ã‚¿ã¯ä½œã‚Šç›´ã•ãš cost ã ã‘ä¸Šæ›¸ãï¼æ‰‹æœ­ãªã©ãŒæŒã£ã¦ã„ã‚‹ãƒã‚¤ãƒ³ã‚¿ã¯ãã®ã¾ã¾ä½¿ãˆã‚‹ï¼‰
 void CardDataBase::SyncCraftCosts()
 {
     int now = RelicManager::SumValue("craftCostDown");
@@ -276,7 +276,7 @@ void CardDataBase::SyncCraftCosts()
 
 const CardData* CardDataBase::Get(const std::string& id)
 {
-    SyncCraftCosts();   // ƒŒƒŠƒbƒN‚ÅŠ„ˆø‚ª•Ï‚í‚Á‚Ä‚¢‚½‚çA‡¬ƒJ[ƒh‚ÌƒRƒXƒg‚ğ‡‚í‚¹‚é
+    SyncCraftCosts();   // ãƒ¬ãƒªãƒƒã‚¯ã§å‰²å¼•ãŒå¤‰ã‚ã£ã¦ã„ãŸã‚‰ã€åˆæˆã‚«ãƒ¼ãƒ‰ã®ã‚³ã‚¹ãƒˆã‚’åˆã‚ã›ã‚‹
     auto it = m_data.find(id);
     if (it != m_data.end()) return &it->second;
 
@@ -302,7 +302,7 @@ static void applyEntry(CardData& c, const MaterialDef& m, const std::string& bas
         c.mainEffect.hasEffect = true; c.mainEffect.type = et;
         c.mainEffect.value = e->value; c.mainEffect.duration = e->duration; c.mainEffect.buffType = e->buffType;
     }
-    else if (e->slot == "sub")   // “¯‚¶í—Ş‚È‚ç‰ÁZ ¨ ‹ó‚¢‚Ä‚¢‚é˜g‚Öi2˜g‚Ü‚Åj¨ —¼•û–„‚Ü‚Á‚Ä‚¢‚½‚ç1‚Â–Ú‚É‰ÁZ
+    else if (e->slot == "sub")   // åŒã˜ç¨®é¡ãªã‚‰åŠ ç®— â†’ ç©ºã„ã¦ã„ã‚‹æ ã¸ï¼ˆ2æ ã¾ã§ï¼‰â†’ ä¸¡æ–¹åŸ‹ã¾ã£ã¦ã„ãŸã‚‰1ã¤ç›®ã«åŠ ç®—
     {
         for (CardEffectData* s : { &c.subEffect, &c.subEffect2 })
             if (s->hasEffect && s->type == et && s->buffType == e->buffType)
@@ -323,28 +323,28 @@ static void applyEntry(CardData& c, const MaterialDef& m, const std::string& bas
         }
         CardEffectData* slot = !c.onHitEffect.hasEffect ? &c.onHitEffect
             : (!c.onHitEffect2.hasEffect ? &c.onHitEffect2 : nullptr);
-        if (!slot) { c.onHitEffect.value += e->value; return; }   // —¼•û–„¨’l‚¾‚¯‰ÁZ
+        if (!slot) { c.onHitEffect.value += e->value; return; }   // ä¸¡æ–¹åŸ‹â†’å€¤ã ã‘åŠ ç®—
         slot->hasEffect = true; slot->type = et;
         slot->value = e->value; slot->duration = e->duration; slot->buffType = e->buffType;
     }
     else if (e->slot == "pierce")   c.pierce = true;
     else if (e->slot == "dash") {
         c.dash = true;
-        if (c.rangeType == RangeType::Adjacent) c.rangeType = RangeType::Cross; // ‹ßÚ¨’¼üdash‰»
-        c.range += e->value;                    // “Ëi‹——£
+        if (c.rangeType == RangeType::Adjacent) c.rangeType = RangeType::Cross; // è¿‘æ¥â†’ç›´ç·šdashåŒ–
+        c.range += e->value;                    // çªé€²è·é›¢
     }
     else if (e->slot == "range") {
-        if (c.rangeType == RangeType::Adjacent) { c.rangeType = RangeType::Area; c.range = 1; } // ‹ßÚ¨”ÍˆÍ‰»
-        c.range += e->value;                    // ”ÍˆÍ/Ë’ö+
+        if (c.rangeType == RangeType::Adjacent) { c.rangeType = RangeType::Area; c.range = 1; } // è¿‘æ¥â†’ç¯„å›²åŒ–
+        c.range += e->value;                    // ç¯„å›²/å°„ç¨‹+
     }
     else if (e->slot == "exhaust") { c.exhaust = true; c.mainEffect.value += e->value; }
     else if (e->slot == "reckless") { c.mainEffect.value += e->value; c.selfDamage += e->duration; }
-    // none / onArrival ‚Í˜‚¦’u‚«
+    // none / onArrival ã¯æ®ãˆç½®ã
 }
 
 CardData CardDataBase::BuildCrafted(const std::string& id)
 {
-    // "CRAFT:core|m1|m2" ‚ğ•ª‰ğ
+    // "CRAFT:core|m1|m2" ã‚’åˆ†è§£
     std::string body = id.substr(6);
     std::vector<std::string> parts;
     size_t pos = 0, bar;
@@ -358,7 +358,7 @@ CardData CardDataBase::BuildCrafted(const std::string& id)
 
     std::vector<const MaterialDef*> mats;
     for (size_t i = 1; i < parts.size(); i++)
-        mats.push_back(MaterialDataBase::GetMaterial(parts[i]));   // Œ©‚Â‚©‚ç‚È‚¢‘fŞ‚Í nullptriŒvZ–{‘Ì‚Å”ò‚Î‚·j
+        mats.push_back(MaterialDataBase::GetMaterial(parts[i]));   // è¦‹ã¤ã‹ã‚‰ãªã„ç´ æã¯ nullptrï¼ˆè¨ˆç®—æœ¬ä½“ã§é£›ã°ã™ï¼‰
     return BuildCraftedFrom(id, *base, mats);
 }
 
@@ -385,58 +385,58 @@ CardData CardDataBase::BuildCraftedFrom(const std::string& id, const BaseDef& ba
         c.cost += m->cost;
         applyEntry(c, *m, base->type);
         if (!m->vfx.empty()) c.vfx.push_back(m->vfx);
-        if (!tags.empty()) tags += L"E";
+        if (!tags.empty()) tags += L"ãƒ»";
         tags += ToWString(m->tag);
     }
-    // u•t‚¢‚Ä‚¢‚éŒø‰Ê‚·‚×‚Ä+v‚ÍÅŒã‚É‚Ü‚Æ‚ß‚Äi‘I‚Ô‡”Ô‚ÉŠÖŒW‚È‚­A‘S•”‚Ì‘fŞ‚ÌŒø‰Ê‚ÉŒø‚­j
+    // ã€Œä»˜ã„ã¦ã„ã‚‹åŠ¹æœã™ã¹ã¦+ã€ã¯æœ€å¾Œã«ã¾ã¨ã‚ã¦ï¼ˆé¸ã¶é †ç•ªã«é–¢ä¿‚ãªãã€å…¨éƒ¨ã®ç´ æã®åŠ¹æœã«åŠ¹ãï¼‰
     for (const MaterialDef* m : mats)
         if (const MatEntry* e = m ? m->entryFor(base->type) : nullptr; e && e->slot == "amplifyAll")
             for (CardEffectData* fx : { &c.mainEffect, &c.subEffect, &c.subEffect2, &c.onHitEffect, &c.onHitEffect2 })
                 if (fx->hasEffect && fx->value > 0) fx->value += e->value;
-    if (!tags.empty()) nm += L"y" + tags + L"z";
+    if (!tags.empty()) nm += L"ã€" + tags + L"ã€‘";
     c.cost -= RelicManager::SumValue("craftCostDown");
     if (c.cost < 0) c.cost = 0;
     c.name = nm;
 
-    // Œø‰Ê‚ğ‹ï‘Ì“I‚È•¶Œ¾‚É‚·‚éƒwƒ‹ƒp[
+    // åŠ¹æœã‚’å…·ä½“çš„ãªæ–‡è¨€ã«ã™ã‚‹ãƒ˜ãƒ«ãƒ‘ãƒ¼
     auto fxText = [](const CardEffectData& e) -> std::wstring
         {
             switch (e.type)
             {
-            case CardEffectType::Damage:     return std::to_wstring(e.value) + L"ƒ_ƒ[ƒW";
-            case CardEffectType::Block:      return L"ƒuƒƒbƒN+" + std::to_wstring(e.value);
-            case CardEffectType::Draw:       return L"ƒhƒ[" + std::to_wstring(e.value);
-            case CardEffectType::AddEnergy:  return L"ƒGƒiƒW[+" + std::to_wstring(e.value);
-            case CardEffectType::Heal:       return L"‰ñ•œ" + std::to_wstring(e.value);
-            case CardEffectType::Knockback:  return L"ƒmƒbƒNƒoƒbƒN";
-            case CardEffectType::Pull:       return L"ˆø‚«Šñ‚¹";
-            case CardEffectType::Engrave:    return L"M‹Â" + std::to_wstring(e.value);
+            case CardEffectType::Damage:     return std::to_wstring(e.value) + L"ãƒ€ãƒ¡ãƒ¼ã‚¸";
+            case CardEffectType::Block:      return L"ãƒ–ãƒ­ãƒƒã‚¯+" + std::to_wstring(e.value);
+            case CardEffectType::Draw:       return L"ãƒ‰ãƒ­ãƒ¼" + std::to_wstring(e.value);
+            case CardEffectType::AddEnergy:  return L"ã‚¨ãƒŠã‚¸ãƒ¼+" + std::to_wstring(e.value);
+            case CardEffectType::Heal:       return L"å›å¾©" + std::to_wstring(e.value);
+            case CardEffectType::Knockback:  return L"ãƒãƒƒã‚¯ãƒãƒƒã‚¯";
+            case CardEffectType::Pull:       return L"å¼•ãå¯„ã›";
+            case CardEffectType::Engrave:    return L"ä¿¡ä»°" + std::to_wstring(e.value);
             case CardEffectType::ApplyBuff:
             case CardEffectType::ApplyDebuff:
             {
                 std::wstring nm = BuffInfo::Get(StringToBuffType(e.buffType)).name;
                 return (e.value > 0) ? nm + std::to_wstring(e.value) : nm;
             }
-            default: return L"Œø‰Ê";
+            default: return L"åŠ¹æœ";
             }
         };
 
-    // à–¾¶¬
-    std::wstring hitSuffix = (c.hits > 1) ? (L"~" + std::to_wstring(c.hits)) : L"";
+    // èª¬æ˜ç”Ÿæˆ
+    std::wstring hitSuffix = (c.hits > 1) ? (L"Ã—" + std::to_wstring(c.hits)) : L"";
     switch (c.mainEffect.type)
     {
-    case CardEffectType::Damage:    c.description = L"{value}ƒ_ƒ[ƒW" + hitSuffix; break;
-    case CardEffectType::Block:     c.description = L"{value}ƒuƒƒbƒN"; break;
+    case CardEffectType::Damage:    c.description = L"{value}ãƒ€ãƒ¡ãƒ¼ã‚¸" + hitSuffix; break;
+    case CardEffectType::Block:     c.description = L"{value}ãƒ–ãƒ­ãƒƒã‚¯"; break;
     case CardEffectType::ApplyBuff: c.description = fxText(c.mainEffect); break;
-    default:                        c.description = L"“ÁêƒJ[ƒh"; break;
+    default:                        c.description = L"ç‰¹æ®Šã‚«ãƒ¼ãƒ‰"; break;
     }
-    if (c.pierce)         c.description += L" / ŠÑ’Ê";
-    if (c.dash)           c.description += L" / ˆÚ“®";
-    if (c.exhaust)        c.description += L" / Á–Õ";
-    if (c.selfDamage > 0) c.description += L" / ©" + std::to_wstring(c.selfDamage);
+    if (c.pierce)         c.description += L" / è²«é€š";
+    if (c.dash)           c.description += L" / ç§»å‹•";
+    if (c.exhaust)        c.description += L" / æ¶ˆè€—";
+    if (c.selfDamage > 0) c.description += L" / è‡ªå‚·" + std::to_wstring(c.selfDamage);
     if (c.subEffect.hasEffect)   c.description += L" / " + fxText(c.subEffect);
     if (c.subEffect2.hasEffect)  c.description += L" / " + fxText(c.subEffect2);
-    if (c.onHitEffect.hasEffect) c.description += L" / –½’†" + fxText(c.onHitEffect);
+    if (c.onHitEffect.hasEffect) c.description += L" / å‘½ä¸­æ™‚" + fxText(c.onHitEffect);
     return c;
 }
 
@@ -446,18 +446,18 @@ std::vector<std::string> CardDataBase::RewardPool()
     for (auto& kv : m_data)
     {
         const std::string& id = kv.first;
-        if (!id.empty() && id.back() == '+') continue;   // ‹­‰»”Å‚ÍœŠO
-        if (id.rfind("CRAFT:", 0) == 0) continue;         // ‡¬ƒJ[ƒhœŠO
-        if (kv.second.generated) continue;                // ¶¬ê—pœŠO
-        if (kv.second.starter && kv.second.type != CardType::Move) continue;   // ‰ŠúƒJ[ƒh(ˆÚ“®ˆÈŠO)‚ğœŠO
+        if (!id.empty() && id.back() == '+') continue;   // å¼·åŒ–ç‰ˆã¯é™¤å¤–
+        if (id.rfind("CRAFT:", 0) == 0) continue;         // åˆæˆã‚«ãƒ¼ãƒ‰é™¤å¤–
+        if (kv.second.generated) continue;                // ç”Ÿæˆå°‚ç”¨é™¤å¤–
+        if (kv.second.starter && kv.second.type != CardType::Move) continue;   // åˆæœŸã‚«ãƒ¼ãƒ‰(ç§»å‹•ä»¥å¤–)ã‚’é™¤å¤–
         v.push_back(id);
     }
 
     return v;
 }
 
-// •ñV‚Éo‚éƒJ[ƒh‚©‚çƒ‰ƒ“ƒ_ƒ€‚É1–‡Btype"Attack" ‚È‚Çi‹ó‚È‚çí—Ş‚ğ–â‚í‚È‚¢jBexclude ‚Æ“¯‚¶ƒJ[ƒhEó‘ÔˆÙíEô‚¢E‰ŠúƒJ[ƒh‚Íœ‚­
-// •Ï—eE‘M‚«‚ÌnE‘M‚«‚Ìp‚Å‹¤’Ê
+// å ±é…¬ã«å‡ºã‚‹ã‚«ãƒ¼ãƒ‰ã‹ã‚‰ãƒ©ãƒ³ãƒ€ãƒ ã«1æšã€‚typeï¼"Attack" ãªã©ï¼ˆç©ºãªã‚‰ç¨®é¡ã‚’å•ã‚ãªã„ï¼‰ã€‚exclude ã¨åŒã˜ã‚«ãƒ¼ãƒ‰ãƒ»çŠ¶æ…‹ç•°å¸¸ãƒ»å‘ªã„ãƒ»åˆæœŸã‚«ãƒ¼ãƒ‰ã¯é™¤ã
+// å¤‰å®¹ãƒ»é–ƒãã®åˆƒãƒ»é–ƒãã®è¡“ã§å…±é€š
 std::string CardDataBase::RandomPoolCard(const std::string& exclude, const std::string& type)
 {
     std::string ex = exclude;
@@ -466,10 +466,10 @@ std::string CardDataBase::RandomPoolCard(const std::string& exclude, const std::
     for (auto& id : RewardPool())
     {
         const CardData* c = Get(id);
-        if (!c || id == ex) continue;                                                  // Œ³‚Æ“¯‚¶ƒJ[ƒh‚Ío‚³‚È‚¢
-        if (c->type == CardType::Status || c->type == CardType::Curse) continue;      // ó‘ÔˆÙíEô‚¢‚Ío‚³‚È‚¢
-        if (c->starter) continue;                                                      // ‰ŠúƒJ[ƒhiŠî–{‚ÌˆÚ“®‚È‚Çj‚Ío‚³‚È‚¢
-        if (!type.empty() && c->type != StringToCardType(type)) continue;             // í—Ş‚Åi‚é
+        if (!c || id == ex) continue;                                                  // å…ƒã¨åŒã˜ã‚«ãƒ¼ãƒ‰ã¯å‡ºã•ãªã„
+        if (c->type == CardType::Status || c->type == CardType::Curse) continue;      // çŠ¶æ…‹ç•°å¸¸ãƒ»å‘ªã„ã¯å‡ºã•ãªã„
+        if (c->starter) continue;                                                      // åˆæœŸã‚«ãƒ¼ãƒ‰ï¼ˆåŸºæœ¬ã®ç§»å‹•ãªã©ï¼‰ã¯å‡ºã•ãªã„
+        if (!type.empty() && c->type != StringToCardType(type)) continue;             // ç¨®é¡ã§çµã‚‹
         v.push_back(id);
     }
     if (v.empty()) return "";
@@ -493,7 +493,7 @@ static int RarityBaseWeight(CardRarity r, bool rareBias)
 std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
     const std::vector<std::string>& deck, bool rareOnly, bool upgradableOnly)
 {
-    // ƒfƒbƒL‚Ìƒ^ƒO–‡”‚ğWŒv
+    // ãƒ‡ãƒƒã‚­ã®ã‚¿ã‚°æšæ•°ã‚’é›†è¨ˆ
     std::unordered_map<std::string, int> tagCounts;
     for (const auto& id : deck)
     {
@@ -501,11 +501,11 @@ std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
         if (!c) continue;
         for (const auto& t : c->tags) tagCounts[t]++;
     }
-    // ²‚ÌƒŒƒŠƒbƒNiƒ^ƒO•t‚«j‚ÍA1ŒÂ‚Å‚»‚Ì²‚ÌƒJ[ƒh2–‡•ª‚Æ”‚¦‚é
+    // è»¸ã®ãƒ¬ãƒªãƒƒã‚¯ï¼ˆã‚¿ã‚°ä»˜ãï¼‰ã¯ã€1å€‹ã§ãã®è»¸ã®ã‚«ãƒ¼ãƒ‰2æšåˆ†ã¨æ•°ãˆã‚‹
     const int RELIC_TAG_CARDS = 2;
     for (const auto& t : RelicManager::OwnedTags()) tagCounts[t] += RELIC_TAG_CARDS;
 
-    const float K = 0.5f;   // ƒ^ƒO1–‡‚ ‚½‚è‚Ìo‚â‚·‚³ŒW”
+    const float K = 0.5f;   // ã‚¿ã‚°1æšã‚ãŸã‚Šã®å‡ºã‚„ã™ã•ä¿‚æ•°
 
     struct WC { std::string id; float w; };
     std::vector<WC> pool;
@@ -513,9 +513,9 @@ std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
     {
         const CardData* c = Get(id);
         if (!c) continue;
-        if (rareOnly && c->rarity != CardRarity::Rare) continue;      // ƒŒƒA‚Ì‚İ
-        if (upgradableOnly && !Get(id + "+")) continue;               // ‹­‰»”Å‚ª‚ ‚éD‚Ì‚İ
-        if (!c->requireTag.empty())   // ²‚ÌƒJ[ƒh‚ªˆê’è–‡”‚È‚¢‚Æo‚È‚¢i‹zŒŒaF©²‚ÌƒfƒbƒL‚¾‚¯j
+        if (rareOnly && c->rarity != CardRarity::Rare) continue;      // ãƒ¬ã‚¢ã®ã¿
+        if (upgradableOnly && !Get(id + "+")) continue;               // å¼·åŒ–ç‰ˆãŒã‚ã‚‹æœ­ã®ã¿
+        if (!c->requireTag.empty())   // è»¸ã®ã‚«ãƒ¼ãƒ‰ãŒä¸€å®šæšæ•°ãªã„ã¨å‡ºãªã„ï¼ˆå¸è¡€æ–¬ï¼šè‡ªå‚·è»¸ã®ãƒ‡ãƒƒã‚­ã ã‘ï¼‰
         {
             auto it = tagCounts.find(c->requireTag);
             if (it == tagCounts.end() || it->second < c->requireCount) continue;
@@ -530,7 +530,7 @@ std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
         pool.push_back({ id, w });
     }
 
-    // d‚İ•t‚«Ed•¡‚È‚µ‚Å count –‡
+    // é‡ã¿ä»˜ããƒ»é‡è¤‡ãªã—ã§ count æš
     std::vector<std::string> result;
     for (int n = 0; n < count && !pool.empty(); ++n)
     {

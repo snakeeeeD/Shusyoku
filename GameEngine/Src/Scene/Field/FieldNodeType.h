@@ -1,16 +1,16 @@
-#pragma once
+ï»¿#pragma once
 
 enum class FieldNodeType
 {
-    Empty,    // ‹ói’Ê‰ß•s‰Âj
-    Start,    // ƒXƒ^[ƒg
-    Battle,   // ƒoƒgƒ‹
-    Rest,     // ‹xŒe
-    Shop,     // ƒVƒ‡ƒbƒv
-    Elite,    // ƒGƒŠ[ƒg
-    Boss,     // ƒ{ƒX
-    Event,    // ƒCƒxƒ“ƒg
-    Treasure, // à•ó
+    Empty,    // ç©ºï¼ˆé€šéä¸å¯ï¼‰
+    Start,    // ã‚¹ã‚¿ãƒ¼ãƒˆ
+    Battle,   // ãƒãƒˆãƒ«
+    Rest,     // ä¼‘æ†©
+    Shop,     // ã‚·ãƒ§ãƒƒãƒ—
+    Elite,    // ã‚¨ãƒªãƒ¼ãƒˆ
+    Boss,     // ãƒœã‚¹
+    Event,    // ã‚¤ãƒ™ãƒ³ãƒˆ
+    Treasure, // è²¡å®
 };
 
 inline const char* NodeIconName(FieldNodeType t)
@@ -33,14 +33,14 @@ inline const wchar_t* NodeDisplayName(FieldNodeType t)
 {
     switch (t)
     {
-    case FieldNodeType::Battle:   return L"ƒoƒgƒ‹";
-    case FieldNodeType::Elite:    return L"ƒGƒŠ[ƒg";
-    case FieldNodeType::Boss:     return L"ƒ{ƒX";
-    case FieldNodeType::Rest:     return L"‹xŒe";
-    case FieldNodeType::Shop:     return L"ƒVƒ‡ƒbƒv";
-    case FieldNodeType::Event:    return L"ƒCƒxƒ“ƒg";
-    case FieldNodeType::Treasure: return L"à•ó";
-    case FieldNodeType::Start:    return L"ƒXƒ^[ƒg";
+    case FieldNodeType::Battle:   return L"ãƒãƒˆãƒ«";
+    case FieldNodeType::Elite:    return L"ã‚¨ãƒªãƒ¼ãƒˆ";
+    case FieldNodeType::Boss:     return L"ãƒœã‚¹";
+    case FieldNodeType::Rest:     return L"ä¼‘æ†©";
+    case FieldNodeType::Shop:     return L"ã‚·ãƒ§ãƒƒãƒ—";
+    case FieldNodeType::Event:    return L"ã‚¤ãƒ™ãƒ³ãƒˆ";
+    case FieldNodeType::Treasure: return L"è²¡å®";
+    case FieldNodeType::Start:    return L"ã‚¹ã‚¿ãƒ¼ãƒˆ";
     default:                      return L"";
     }
 }
@@ -48,14 +48,14 @@ inline const wchar_t* NodeDesc(FieldNodeType t)
 {
     switch (t)
     {
-    case FieldNodeType::Battle:   return L"“G‚Æí“¬BŸ‚Â‚ÆƒJ[ƒh•ñVB";
-    case FieldNodeType::Elite:    return L"‹­“GB“|‚·‚Æ‚æ‚è‘½‚­‚Ì•ñVB";
-    case FieldNodeType::Boss:     return L"‘w‚ÌåB“|‚·‚ÆŸ‚Ì‘w‚Öi‚ŞB";
-    case FieldNodeType::Rest:     return L"‰ñ•œ^ƒJ[ƒh‹­‰»^ƒNƒ‰ƒtƒg‚©‚ç1‚ÂB";
-    case FieldNodeType::Shop:     return L"ƒS[ƒ‹ƒh‚Åw“üEƒJ[ƒhíœE‘fŞ”„‹pB";
-    case FieldNodeType::Event:    return L"ƒ‰ƒ“ƒ_ƒ€‚Èo—ˆ–‚ª‹N‚±‚éB";
-    case FieldNodeType::Treasure: return L"ƒŒƒŠƒbƒN‚â‘fŞ‚ªè‚É“ü‚éB";
-    case FieldNodeType::Start:    return L"ƒXƒ^[ƒg’n“_B";
+    case FieldNodeType::Battle:   return L"æ•µã¨æˆ¦é—˜ã€‚å‹ã¤ã¨ã‚«ãƒ¼ãƒ‰å ±é…¬ã€‚";
+    case FieldNodeType::Elite:    return L"å¼·æ•µã€‚å€’ã™ã¨ã‚ˆã‚Šå¤šãã®å ±é…¬ã€‚";
+    case FieldNodeType::Boss:     return L"å±¤ã®ä¸»ã€‚å€’ã™ã¨æ¬¡ã®å±¤ã¸é€²ã‚€ã€‚";
+    case FieldNodeType::Rest:     return L"å›å¾©ï¼ã‚«ãƒ¼ãƒ‰å¼·åŒ–ï¼ã‚¯ãƒ©ãƒ•ãƒˆã‹ã‚‰1ã¤ã€‚";
+    case FieldNodeType::Shop:     return L"ã‚´ãƒ¼ãƒ«ãƒ‰ã§è³¼å…¥ãƒ»ã‚«ãƒ¼ãƒ‰å‰Šé™¤ãƒ»ç´ æå£²å´ã€‚";
+    case FieldNodeType::Event:    return L"ãƒ©ãƒ³ãƒ€ãƒ ãªå‡ºæ¥äº‹ãŒèµ·ã“ã‚‹ã€‚";
+    case FieldNodeType::Treasure: return L"ãƒ¬ãƒªãƒƒã‚¯ã‚„ç´ æãŒæ‰‹ã«å…¥ã‚‹ã€‚";
+    case FieldNodeType::Start:    return L"ã‚¹ã‚¿ãƒ¼ãƒˆåœ°ç‚¹ã€‚";
     default:                      return L"";
     }
 }

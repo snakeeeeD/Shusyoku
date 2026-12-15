@@ -1,51 +1,51 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ‚ç‚¹‚ñ‚ª‰ñ‚è‚È‚ª‚ç¸‚é’Œieffects.json ‚Ì "parts" ‚Ì "type": "helix"jB‹•–³‚Ì’Œ‚È‚ÇB
-// ü‚Í‹æØ‚è‚²‚Æ‚ÉƒJƒƒ‰‚ÖŒü‚¢‚½‘ÑiRenderer3D::DrawBandjB‰œ‚Ìü¨^‚ñ’†‚Ì’Œ¨è‘O‚ÌüA‚Ì‡‚É•`‚¢‚Ä‘OŒã‚ğo‚·
+// ã‚‰ã›ã‚“ãŒå›ã‚ŠãªãŒã‚‰æ˜‡ã‚‹æŸ±ï¼ˆeffects.json ã® "parts" ã® "type": "helix"ï¼‰ã€‚è™šç„¡ã®æŸ±ãªã©ã€‚
+// ç·šã¯åŒºåˆ‡ã‚Šã”ã¨ã«ã‚«ãƒ¡ãƒ©ã¸å‘ã„ãŸå¸¯ï¼ˆRenderer3D::DrawBandï¼‰ã€‚å¥¥ã®ç·šâ†’çœŸã‚“ä¸­ã®æŸ±â†’æ‰‹å‰ã®ç·šã€ã®é †ã«æã„ã¦å‰å¾Œã‚’å‡ºã™
 struct HelixDef : EffectPartDef
 {
-    std::string texture = "fx_trail";  // ‚ç‚¹‚ñ‚Ìü‚ÌŠGi‰¡‚ª‚â‚í‚ç‚©‚­Á‚¦‚é‘Ñj
-    std::string coreTexture;           // ^‚ñ’†‚Ì’Œ‚ÌŠGi‹ó‚È‚ç–³‚µjB‰º’[‚ğ’n–Ê‚É—§‚Ä‚é
-    int strands = 3;                   // ‚ç‚¹‚ñ‚Ì–{”i“™ŠÔŠu‚É‚¸‚ç‚·j
-    float radius = 0.35f;              // ‚ç‚¹‚ñ‚Ì”¼Œaiƒ[ƒ‹ƒhj
-    float height = 2.6f;               // ‚‚³
-    float turns = 2.0f;                // ‰º‚©‚çã‚Ü‚Å‚ÉŠª‚­‰ñ”
-    float spin = 360.0f;               // ‰ñ‚é‘¬‚³i“x/•bj
-    float width = 0.09f;               // ü‚Ì‘¾‚³iè‘O‚ğ’Ê‚éŠj
-    float backWidth = 0.55f;           // ‰œ‚ğ’Ê‚éŠ‚Ì‘¾‚³iè‘O‚É‘Î‚·‚éŠ„‡j
-    float backBright = 0.4f;           // ‰œ‚ğ’Ê‚éŠ‚Ì–¾‚é‚³iè‘O‚É‘Î‚·‚éŠ„‡j
-    float outline = 0.05f;             // ‰æ‚è‚Ì‘¾‚³iü‚Ì‘¾‚³‚É‘«‚·•ªB0‚È‚ç–³‚µj
+    std::string texture = "fx_trail";  // ã‚‰ã›ã‚“ã®ç·šã®çµµï¼ˆæ¨ªãŒã‚„ã‚ã‚‰ã‹ãæ¶ˆãˆã‚‹å¸¯ï¼‰
+    std::string coreTexture;           // çœŸã‚“ä¸­ã®æŸ±ã®çµµï¼ˆç©ºãªã‚‰ç„¡ã—ï¼‰ã€‚ä¸‹ç«¯ã‚’åœ°é¢ã«ç«‹ã¦ã‚‹
+    int strands = 3;                   // ã‚‰ã›ã‚“ã®æœ¬æ•°ï¼ˆç­‰é–“éš”ã«ãšã‚‰ã™ï¼‰
+    float radius = 0.35f;              // ã‚‰ã›ã‚“ã®åŠå¾„ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰
+    float height = 2.6f;               // é«˜ã•
+    float turns = 2.0f;                // ä¸‹ã‹ã‚‰ä¸Šã¾ã§ã«å·»ãå›æ•°
+    float spin = 360.0f;               // å›ã‚‹é€Ÿã•ï¼ˆåº¦/ç§’ï¼‰
+    float width = 0.09f;               // ç·šã®å¤ªã•ï¼ˆæ‰‹å‰ã‚’é€šã‚‹æ‰€ï¼‰
+    float backWidth = 0.55f;           // å¥¥ã‚’é€šã‚‹æ‰€ã®å¤ªã•ï¼ˆæ‰‹å‰ã«å¯¾ã™ã‚‹å‰²åˆï¼‰
+    float backBright = 0.4f;           // å¥¥ã‚’é€šã‚‹æ‰€ã®æ˜ã‚‹ã•ï¼ˆæ‰‹å‰ã«å¯¾ã™ã‚‹å‰²åˆï¼‰
+    float outline = 0.05f;             // ç¸å–ã‚Šã®å¤ªã•ï¼ˆç·šã®å¤ªã•ã«è¶³ã™åˆ†ã€‚0ãªã‚‰ç„¡ã—ï¼‰
     XMFLOAT4 outlineColor = { 0.1f, 0.0f, 0.16f, 0.9f };
-    float coreWidth = 0.35f;           // ^‚ñ’†‚Ì’Œ‚Ì•
-    float life = 0.6f;                 // o‚Ä‚©‚çÁ‚¦‚é‚Ü‚Å
-    float growTime = 0.15f;            // ‰º‚©‚çã‚ÖL‚Ñ‚é•b”
-    float fadeFrom = 0.4f;             // õ–½‚Ì‚Ç‚±‚©‚ç×‚­”–‚­‚È‚èn‚ß‚é‚©i0`1j
-    int segments = 48;                 // 1–{‚ğ‰½‹æØ‚è‚Å•`‚­‚©i‘½‚¢‚Ù‚Ç‚È‚ß‚ç‚©j
+    float coreWidth = 0.35f;           // çœŸã‚“ä¸­ã®æŸ±ã®å¹…
+    float life = 0.6f;                 // å‡ºã¦ã‹ã‚‰æ¶ˆãˆã‚‹ã¾ã§
+    float growTime = 0.15f;            // ä¸‹ã‹ã‚‰ä¸Šã¸ä¼¸ã³ã‚‹ç§’æ•°
+    float fadeFrom = 0.4f;             // å¯¿å‘½ã®ã©ã“ã‹ã‚‰ç´°ãè–„ããªã‚Šå§‹ã‚ã‚‹ã‹ï¼ˆ0ï½1ï¼‰
+    int segments = 48;                 // 1æœ¬ã‚’ä½•åŒºåˆ‡ã‚Šã§æãã‹ï¼ˆå¤šã„ã»ã©ãªã‚ã‚‰ã‹ï¼‰
     XMFLOAT4 color = { 1, 1, 1, 1 };
     XMFLOAT4 coreColor = { 1, 1, 1, 1 };
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚é‚ç‚¹‚ñ‚Ì’Œ1–{
+// å‡ºã¦ã„ã‚‹ã‚‰ã›ã‚“ã®æŸ±1æœ¬
 class Helix : public EffectPart
 {
 public:
     Helix(const HelixDef& def, const SpawnAt& at);
     void Update(float dt) override { m_elapsed += dt; }
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ã‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒãj‚Å•`‚­
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œï¼‰ã§æã
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    void DrawStrands(Renderer3D* r, bool front, float top, float thin, float fade, float rot);   // ‰œifront=falsej‚©è‘O‚Ì‹æØ‚è‚¾‚¯•`‚­
-    const HelixDef& m_def;               // ‘¾‚³‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    void DrawStrands(Renderer3D* r, bool front, float top, float thin, float fade, float rot);   // å¥¥ï¼ˆfront=falseï¼‰ã‹æ‰‹å‰ã®åŒºåˆ‡ã‚Šã ã‘æã
+    const HelixDef& m_def;               // å¤ªã•ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     TextureRef m_coreTex = nullptr;
-    XMFLOAT3 m_pos = { 0, 0, 0 };        // ª‚à‚Æi’n–Êj
-    XMFLOAT3 m_fwd = { 0, 0, 1 };        // ƒJƒƒ‰‚Ì‘Oi‘Ñ‚ÌŒü‚«‚ÆAè‘O^‰œ‚ğŒˆ‚ß‚éj
+    XMFLOAT3 m_pos = { 0, 0, 0 };        // æ ¹ã‚‚ã¨ï¼ˆåœ°é¢ï¼‰
+    XMFLOAT3 m_fwd = { 0, 0, 1 };        // ã‚«ãƒ¡ãƒ©ã®å‰ï¼ˆå¸¯ã®å‘ãã¨ã€æ‰‹å‰ï¼å¥¥ã‚’æ±ºã‚ã‚‹ï¼‰
     float m_elapsed = 0.0f;
 };

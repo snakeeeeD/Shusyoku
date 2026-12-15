@@ -1,13 +1,13 @@
-#pragma once
+ï»¿#pragma once
 #include "PlayerData.h"
 
 class PlayerDataManager
 {
 public:
-    static void Init();           // ‰Šúƒf[ƒ^ì¬
-    static void Save();           // playerdata.json ‚É•Û‘¶
-    static void Load();           // playerdata.json ‚©‚ç“Ç‚İ‚İ
-    static void AddCard(const std::string& id); // ƒJ[ƒh’Ç‰Á
+    static void Init();           // åˆæœŸãƒ‡ãƒ¼ã‚¿ä½œæˆ
+    static void Save();           // playerdata.json ã«ä¿å­˜
+    static void Load();           // playerdata.json ã‹ã‚‰èª­ã¿è¾¼ã¿
+    static void AddCard(const std::string& id); // ã‚«ãƒ¼ãƒ‰è¿½åŠ 
 
     static bool HasSaveData();
     static void DeleteSave();
@@ -20,7 +20,7 @@ public:
     static void RemoveCard(int index);
 
     static void AddGold(int amount);
-    static bool SpendGold(int amount);              // ‘«‚è‚È‚¯‚ê‚Îfalse
+    static bool SpendGold(int amount);              // è¶³ã‚Šãªã‘ã‚Œã°false
     static void AddMaterial(const std::string& id, int n = 1);
     static bool SpendMaterial(const std::string& id, int count);
     static int  GetMaterialCount(const std::string& id);
@@ -31,12 +31,12 @@ public:
     static int  MaterialCount(const std::string& id);
 
     static void AddRelic(const std::string& id);
-    static std::vector<std::string> TakeRelicUpgrades();   // ƒŒƒŠƒbƒNi–‚«Îj‚Å‹­‰»‚µ‚½ƒJ[ƒhBó‚¯æ‚é‚Æ‹ó‚É‚È‚é
+    static std::vector<std::string> TakeRelicUpgrades();   // ãƒ¬ãƒªãƒƒã‚¯ï¼ˆç£¨ãçŸ³ï¼‰ã§å¼·åŒ–ã—ãŸã‚«ãƒ¼ãƒ‰ã€‚å—ã‘å–ã‚‹ã¨ç©ºã«ãªã‚‹
     static void RemoveRelic(const std::string& id);
 
     static bool IsRunOver() { return s_runOver; }
 
-    static void SetSaveEnabled(bool on) { s_saveEnabled = on; }   // false‚ÌŠÔ‚ÍSave/DeleteSave‚µ‚È‚¢iƒNƒCƒbƒNƒvƒŒƒC—pj
+    static void SetSaveEnabled(bool on) { s_saveEnabled = on; }   // falseã®é–“ã¯Save/DeleteSaveã—ãªã„ï¼ˆã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ç”¨ï¼‰
 
 private:
     static PlayerData m_data;

@@ -1,4 +1,4 @@
-#include "Se.h"
+ï»¿#include "Se.h"
 #include "DebugLog.h"
 #include "PlayerDataManager.h"
 #include "CardDataBase.h"
@@ -24,7 +24,7 @@ bool PlayerDataManager::HasSaveData()
 
 void PlayerDataManager::Init()
 {
-	// í‚É‰Šúƒf[ƒ^‚ÅŠJniƒRƒ“ƒeƒBƒjƒ…[‚Íƒ^ƒCƒgƒ‹‚Å‘I‘ğj
+	// å¸¸ã«åˆæœŸãƒ‡ãƒ¼ã‚¿ã§é–‹å§‹ï¼ˆã‚³ãƒ³ãƒ†ã‚£ãƒ‹ãƒ¥ãƒ¼ã¯ã‚¿ã‚¤ãƒˆãƒ«ã§é¸æŠï¼‰
 	m_data.hp = 50;
 	m_data.maxHp = 50;
 	m_data.deck = {
@@ -34,7 +34,7 @@ void PlayerDataManager::Init()
 		"POW_power_attack", "POW_buff_defense"
 	};
 
-	m_data.gold = 100;          // ŠJnŠ‹à
+	m_data.gold = 100;          // é–‹å§‹æ‰€æŒé‡‘
 	m_data.materials.clear();
 
 	m_data.currentNodeIndex = 0;
@@ -58,12 +58,12 @@ void PlayerDataManager::Save()
 	j["currentNodeIndex"] = m_data.currentNodeIndex;
 	j["clearedNodes"] = m_data.clearedNodes;
 
-	// ƒtƒB[ƒ‹ƒhˆÊ’uE•à”
+	// ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ä½ç½®ãƒ»æ­©æ•°
 	j["fieldPlayerCol"] = m_data.fieldPlayerCol;
 	j["fieldPlayerRow"] = m_data.fieldPlayerRow;
 	j["fieldSteps"] = m_data.fieldSteps;
 
-	// ƒtƒB[ƒ‹ƒhƒm[ƒhî•ñ
+	// ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ãƒãƒ¼ãƒ‰æƒ…å ±
 	j["fieldNodeTypes"] = m_data.fieldNodeTypes;
 	j["fieldNodeEnemyIds"] = m_data.fieldNodeEnemyIds;
 	j["fieldNodeVisited"] = m_data.fieldNodeVisited;
@@ -93,16 +93,16 @@ void PlayerDataManager::Save()
 	j["bgmVolume"] = m_data.bgmVolume;
 	j["relicCounters"] = m_data.relicCounters;
 
-	// © ‘S•”’Ç‰Á‚µ‚Ä‚©‚çƒtƒ@ƒCƒ‹‚É‘‚«‚Ş
+	// â† å…¨éƒ¨è¿½åŠ ã—ã¦ã‹ã‚‰ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãè¾¼ã‚€
 	std::ofstream file(SAVE_PATH);
 	if (file.is_open())
 	{
 		file << j.dump(2);
-		DebugLog(L"š ƒZ[ƒuŠ®—¹\n");
+		DebugLog(L"â˜… ã‚»ãƒ¼ãƒ–å®Œäº†\n");
 	}
 	else
 	{
-		DebugLog(L"š ƒZ[ƒu¸”s\n");
+		DebugLog(L"â˜… ã‚»ãƒ¼ãƒ–å¤±æ•—\n");
 	}
 }
 
@@ -124,7 +124,7 @@ void PlayerDataManager::Load()
 		m_data.maxHp = j["maxHp"];
 		m_data.deck = j["deck"].get<std::vector<std::string >>();
 
-		// ƒtƒB[ƒ‹ƒhisó‹µ‚Ì“Ç‚İ‚İ
+		// ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰é€²è¡ŒçŠ¶æ³ã®èª­ã¿è¾¼ã¿
 		if (j.contains("currentNodeIndex"))
 			m_data.currentNodeIndex = j["currentNodeIndex"];
 		else
@@ -151,7 +151,7 @@ void PlayerDataManager::Load()
 			for (auto& e : j["rewards"])
 				m_data.rewards.push_back({ e.value("kind", ""), e.value("id", ""), e.value("count", 0), e.value("rare", false),
 					e.value("choices", std::vector<std::string>{}), e.value("rerolls", 0) });
-		if (auto c = j.value("bossRelicChoices", std::vector<std::string>{}); !c.empty())   // ‘O‚ÌŒ`‚ÌƒZ[ƒui¡‚Í•ñV‚Ì1‚Âj
+		if (auto c = j.value("bossRelicChoices", std::vector<std::string>{}); !c.empty())   // å‰ã®å½¢ã®ã‚»ãƒ¼ãƒ–ï¼ˆä»Šã¯å ±é…¬ã®1ã¤ï¼‰
 			m_data.rewards.push_back({ "bossRelic", "", 0, false, c });
 		m_data.startBlessing = j.value("startBlessing", false);
 		m_data.openNode = j.value("openNode", std::string());
@@ -183,10 +183,10 @@ void PlayerDataManager::Load()
 	catch (const json::exception& e)
 	{
 		char buf[512];
-		sprintf_s(buf, " ƒZ[ƒuƒf[ƒ^“Ç‚İ‚İƒGƒ‰[: %s\n", e.what());
+		std::snprintf(buf, std::size(buf), " ã‚»ãƒ¼ãƒ–ãƒ‡ãƒ¼ã‚¿èª­ã¿è¾¼ã¿ã‚¨ãƒ©ãƒ¼: %s\n", e.what());
 		DebugLog(buf);
 
-		// ¸”s‚µ‚½‚ç‰Šúƒf[ƒ^
+		// å¤±æ•—ã—ãŸã‚‰åˆæœŸãƒ‡ãƒ¼ã‚¿
 		m_data.hp = 50;
 		m_data.maxHp = 50;
 		m_data.deck = {
@@ -198,7 +198,7 @@ void PlayerDataManager::Load()
 	}
 }
 
-// ô‚¢‚ªƒfƒbƒL‚É‰Á‚í‚Á‚½‚ÌƒŒƒŠƒbƒNiô‚¢‚Ì“V”‰j
+// å‘ªã„ãŒãƒ‡ãƒƒã‚­ã«åŠ ã‚ã£ãŸæ™‚ã®ãƒ¬ãƒªãƒƒã‚¯ï¼ˆå‘ªã„ã®å¤©ç§¤ï¼‰
 static void OnCardAdded(PlayerData& pd, const std::string& id)
 {
 	const CardData* c = CardDataBase::Get(id);
@@ -212,10 +212,10 @@ void PlayerDataManager::AddCard(const std::string& id)
 {
 	m_data.deck.push_back(id);
 	OnCardAdded(m_data, id);
-	Save();		// ƒJ[ƒh’Ç‰Á‚µ‚½‚ç‘¦ƒZ[ƒu
+	Save();		// ã‚«ãƒ¼ãƒ‰è¿½åŠ ã—ãŸã‚‰å³ã‚»ãƒ¼ãƒ–
 }
 
-// ƒtƒB[ƒ‹ƒhis‚ğ•Û‘¶
+// ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰é€²è¡Œã‚’ä¿å­˜
 void PlayerDataManager::SaveFieldProgress(int nodeIndex, const std::vector<bool>& clearedNodes)
 {
 	m_data.currentNodeIndex = nodeIndex;
@@ -223,7 +223,7 @@ void PlayerDataManager::SaveFieldProgress(int nodeIndex, const std::vector<bool>
 	Save();
 }
 
-// V‹KƒQ[ƒ€ŠJn
+// æ–°è¦ã‚²ãƒ¼ãƒ é–‹å§‹
 void PlayerDataManager::StartNewGame()
 {
 	m_data.hp = 50;
@@ -236,10 +236,10 @@ void PlayerDataManager::StartNewGame()
 
 	m_data.tutorialField = false;
 	m_data.tutorialBattle = false;
-	m_data.tutorialCamera = false;   // Å‰‚Ìí“¬‚Ìà–¾‚Æ“¯‚¶‚­Aƒ‰ƒ“‚²‚Æ‚Éo‚µ’¼‚·
+	m_data.tutorialCamera = false;   // æœ€åˆã®æˆ¦é—˜ã®èª¬æ˜ã¨åŒã˜ãã€ãƒ©ãƒ³ã”ã¨ã«å‡ºã—ç›´ã™
 	s_runOver = false;
 
-	m_data.gold = 100;          // ŠJnŠ‹à
+	m_data.gold = 100;          // é–‹å§‹æ‰€æŒé‡‘
 	m_data.materials.clear();
 	m_data.relics.clear();
 	m_data.removeCount = 0;
@@ -254,9 +254,9 @@ void PlayerDataManager::StartNewGame()
 	m_data.lastNormalEnemy.clear();
 	m_data.lastEliteEnemy.clear();
 	m_data.fieldNodeVisited.clear();
-	m_data.relics = { "travelers_charm" };   // ‰ŠúƒŒƒŠƒbƒNi‰ñ•œ{ƒŒƒŠƒbƒN“±“üj
+	m_data.relics = { "travelers_charm" };   // åˆæœŸãƒ¬ãƒªãƒƒã‚¯ï¼ˆå›å¾©ï¼‹ãƒ¬ãƒªãƒƒã‚¯å°å…¥ï¼‰
 	m_data.rewards.clear();
-	m_data.startBlessing = true;             // Å‰‚ÌƒtƒB[ƒ‹ƒh‚Åu—·—§‚¿v‚Ì4‘ğ‚ğŠJ‚­
+	m_data.startBlessing = true;             // æœ€åˆã®ãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã§ã€Œæ—…ç«‹ã¡ã€ã®4æŠã‚’é–‹ã
 	m_data.openNode.clear();
 	Telemetry::Instance().BeginRun();
 	Telemetry::Instance().SetLocation(m_data.layer, 0);
@@ -271,7 +271,7 @@ void PlayerDataManager::DeleteSave()
 	if (!s_saveEnabled) return;
 
 	std::error_code ec;
-	std::filesystem::remove(SAVE_PATH, ec);   // ƒƒCƒhƒpƒX‚ÅŠmÀ‚Éíœi“ú–{ŒêCWD‘Îôj
+	std::filesystem::remove(SAVE_PATH, ec);   // ãƒ¯ã‚¤ãƒ‰ãƒ‘ã‚¹ã§ç¢ºå®Ÿã«å‰Šé™¤ï¼ˆæ—¥æœ¬èªCWDå¯¾ç­–ï¼‰
 	s_runOver = true;
 }
 
@@ -279,7 +279,7 @@ void PlayerDataManager::RemoveCard(int index)
 {
 	if (index >= 0 && index < (int)m_data.deck.size())
 	{
-		if (!CardDataBase::CanRemove(m_data.deck[index])) return;   // íœ•s‰Â‚Ìô‚¢‚ÍA‚Ç‚ÌŒo˜H‚©‚ç‚àÁ‚³‚È‚¢
+		if (!CardDataBase::CanRemove(m_data.deck[index])) return;   // å‰Šé™¤ä¸å¯ã®å‘ªã„ã¯ã€ã©ã®çµŒè·¯ã‹ã‚‰ã‚‚æ¶ˆã•ãªã„
 		Telemetry::Instance().Log("card_remove", { {"id", m_data.deck[index]} });
 		m_data.deck.erase(m_data.deck.begin() + index);
 		Save();
@@ -327,8 +327,8 @@ void PlayerDataManager::UpgradeCard(int index)
 {
 	if (index < 0 || index >= (int)m_data.deck.size()) return;
 	std::string& id = m_data.deck[index];
-	if (id.rfind("CRAFT:", 0) == 0) return;			  // ƒNƒ‰ƒtƒgƒJ[ƒh‚ÍƒAƒbƒvƒOƒŒ[ƒh•s‰Â
-	if (!id.empty() && id.back() == '+') return;      // Šù‚É‹­‰»Ï‚İ
+	if (id.rfind("CRAFT:", 0) == 0) return;			  // ã‚¯ãƒ©ãƒ•ãƒˆã‚«ãƒ¼ãƒ‰ã¯ã‚¢ãƒƒãƒ—ã‚°ãƒ¬ãƒ¼ãƒ‰ä¸å¯
+	if (!id.empty() && id.back() == '+') return;      // æ—¢ã«å¼·åŒ–æ¸ˆã¿
 	if (!CardDataBase::Get(id + "+")) return;
 	std::string before = id;
 	id += "+";
@@ -342,7 +342,7 @@ int PlayerDataManager::MaterialCount(const std::string& id)
 	return it != m_data.materials.end() ? it->second : 0;
 }
 
-static std::vector<std::string> s_relicUpgrades;   // ƒŒƒŠƒbƒN‚Å‹­‰»‚µ‚½ƒJ[ƒhi’b–è‚Ì‰‰o‚ÅŒ©‚¹‚é‚Ü‚Åj
+static std::vector<std::string> s_relicUpgrades;   // ãƒ¬ãƒªãƒƒã‚¯ã§å¼·åŒ–ã—ãŸã‚«ãƒ¼ãƒ‰ï¼ˆé›å†¶ã®æ¼”å‡ºã§è¦‹ã›ã‚‹ã¾ã§ï¼‰
 std::vector<std::string> PlayerDataManager::TakeRelicUpgrades()
 {
 	std::vector<std::string> v;
@@ -357,19 +357,19 @@ void PlayerDataManager::AddRelic(const std::string& id)
 		m_data.relics.push_back(id);
 		Telemetry::Instance().Log("relic_get", { {"id", id} });
 
-		// æ“¾‚ÉŒø‚­‰i‘±ƒXƒe[ƒ^ƒXŒni¡Œã‚à‚±‚±‚É’Ç‹Lj
+		// å–å¾—æ™‚ã«åŠ¹ãæ°¸ç¶šã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ç³»ï¼ˆä»Šå¾Œã‚‚ã“ã“ã«è¿½è¨˜ï¼‰
 		if (auto d = RelicManager::Get(id))
 		{
 			int mh = d->ValueOf("maxHp");
 			if (mh != 0)
 			{
 				m_data.maxHp += mh; if (m_data.maxHp < 1) m_data.maxHp = 1;
-				if (mh > 0) m_data.hp += mh;                              // ‘‚¦‚½•ª‚Í‰ñ•œ
-				if (m_data.hp > m_data.maxHp) m_data.hp = m_data.maxHp;   // Œ¸‚Á‚½‚Í’´‚¦‚½•ª‚¾‚¯í‚é
+				if (mh > 0) m_data.hp += mh;                              // å¢—ãˆãŸåˆ†ã¯å›å¾©
+				if (m_data.hp > m_data.maxHp) m_data.hp = m_data.maxHp;   // æ¸›ã£ãŸæ™‚ã¯è¶…ãˆãŸåˆ†ã ã‘å‰Šã‚‹
 			}
 			m_data.fieldSteps += d->ValueOf("steps");
 			if (d->Has("upgradeOnGet")) RelicManager::NotifyFired(id);
-			for (int n = d->ValueOf("upgradeOnGet"); n > 0; n--)   // –‚«ÎFƒ‰ƒ“ƒ_ƒ€‚ÈƒJ[ƒh‚ğ‹­‰»
+			for (int n = d->ValueOf("upgradeOnGet"); n > 0; n--)   // ç£¨ãçŸ³ï¼šãƒ©ãƒ³ãƒ€ãƒ ãªã‚«ãƒ¼ãƒ‰ã‚’å¼·åŒ–
 			{
 				std::vector<int> can;
 				for (int i = 0; i < (int)m_data.deck.size(); i++) if (CardDataBase::CanUpgrade(m_data.deck[i])) can.push_back(i);
@@ -378,7 +378,7 @@ void PlayerDataManager::AddRelic(const std::string& id)
 				UpgradeCard(i);
 				s_relicUpgrades.push_back(m_data.deck[i]);
 			}
-			// æ“¾‚ÉƒfƒbƒL‚ÖƒJ[ƒh‚ğ‰Á‚¦‚éiƒ{ƒXƒŒƒŠƒbƒN‚Ì‘ã‚Ìô‚¢‚È‚ÇjBvalue ‚Í–‡”iÈ—ª‚Å1–‡j
+			// å–å¾—æ™‚ã«ãƒ‡ãƒƒã‚­ã¸ã‚«ãƒ¼ãƒ‰ã‚’åŠ ãˆã‚‹ï¼ˆãƒœã‚¹ãƒ¬ãƒªãƒƒã‚¯ã®ä»£å„Ÿã®å‘ªã„ãªã©ï¼‰ã€‚value ã¯æšæ•°ï¼ˆçœç•¥ã§1æšï¼‰
 			for (auto& e : d->extra)
 				if (e.kind == "addCard" && !e.param.empty())
 					for (int i = 0; i < (e.value > 0 ? e.value : 1); i++) { m_data.deck.push_back(e.param); OnCardAdded(m_data, e.param); }
@@ -392,7 +392,7 @@ void PlayerDataManager::RemoveRelic(const std::string& id)
 	auto& v = m_data.relics;
 	auto it = std::find(v.begin(), v.end(), id);
 	if (it == v.end()) return;
-	// –³‚­‚È‚Á‚Ä‚àAæ“¾‚É‘‚¦‚½Å‘åHPEHPE•à”‚Í–ß‚³‚È‚¢i‚»‚Ì‚Ü‚ÜjB–ˆ‘w‚Ì•à”‚Í‚Á‚Ä‚¢‚éƒŒƒŠƒbƒN‚¾‚¯‚Å”‚¦‚é‚Ì‚ÅAŸ‚Ì‘w‚©‚ç©‘R‚ÉŒø‚©‚È‚­‚È‚é
+	// ç„¡ããªã£ã¦ã‚‚ã€å–å¾—æ™‚ã«å¢—ãˆãŸæœ€å¤§HPãƒ»HPãƒ»æ­©æ•°ã¯æˆ»ã•ãªã„ï¼ˆãã®ã¾ã¾ï¼‰ã€‚æ¯å±¤ã®æ­©æ•°ã¯æŒã£ã¦ã„ã‚‹ãƒ¬ãƒªãƒƒã‚¯ã ã‘ã§æ•°ãˆã‚‹ã®ã§ã€æ¬¡ã®å±¤ã‹ã‚‰è‡ªç„¶ã«åŠ¹ã‹ãªããªã‚‹
 	v.erase(it);
 	Save();
 }

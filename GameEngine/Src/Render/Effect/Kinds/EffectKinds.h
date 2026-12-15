@@ -1,16 +1,16 @@
-#pragma once
+ï»¿#pragma once
 #include <memory>
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
 
-// í—Ş‚Ì–¼‘Oi"burst" "sheet" cj‚©‚çA‚»‚Ìí—Ş‚Ìƒf[ƒ^‚Ì“Ç‚İ•û‚ğ’T‚·B
-// í—Ş‚Ìˆê——‚Í EffectKinds.cpp ‚Ì•\‚¾‚¯‚É‚ ‚éií—Ş‚Ì’†g‚ÍAí—Ş‚²‚Æ‚Ìƒtƒ@ƒCƒ‹j
+// ç¨®é¡ã®åå‰ï¼ˆ"burst" "sheet" â€¦ï¼‰ã‹ã‚‰ã€ãã®ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ã®èª­ã¿æ–¹ã‚’æ¢ã™ã€‚
+// ç¨®é¡ã®ä¸€è¦§ã¯ EffectKinds.cpp ã®è¡¨ã ã‘ã«ã‚ã‚‹ï¼ˆç¨®é¡ã®ä¸­èº«ã¯ã€ç¨®é¡ã”ã¨ã®ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰
 namespace EffectKinds
 {
-    // 1‚Â‚Ô‚ñ‚Ì JSON ‚ğ“Ç‚ñ‚Åƒf[ƒ^‚ğì‚éŠÖ”iŠeí—Ş‚ÌƒNƒ‰ƒX‚ª static ‚Å‚Âj
+    // 1ã¤ã¶ã‚“ã® JSON ã‚’èª­ã‚“ã§ãƒ‡ãƒ¼ã‚¿ã‚’ä½œã‚‹é–¢æ•°ï¼ˆå„ç¨®é¡ã®ã‚¯ãƒ©ã‚¹ãŒ static ã§æŒã¤ï¼‰
     using LoadFn = std::unique_ptr<EffectPartDef>(*)(const nlohmann::json& j);
 
-    // type ‚Ìí—Ş‚Ì“Ç‚İ•û‚Å j ‚ğ“Ç‚ŞB’m‚ç‚È‚¢í—Ş‚È‚ç nullptr
+    // type ã®ç¨®é¡ã®èª­ã¿æ–¹ã§ j ã‚’èª­ã‚€ã€‚çŸ¥ã‚‰ãªã„ç¨®é¡ãªã‚‰ nullptr
     std::unique_ptr<EffectPartDef> Load(const std::string& type, const nlohmann::json& j);
 }

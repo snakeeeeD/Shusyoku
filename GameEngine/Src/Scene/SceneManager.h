@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "Scene.h"
 #include "HoverLift.h"
 #include <memory>
@@ -26,9 +26,9 @@
 #include "UiContext.h"
 #include "GlossaryPanel.h"
 #include "SettingsPanel.h"
-#include "Tutorials.h"     // TutorialPanel ‚ÆAƒ`ƒ…[ƒgƒŠƒAƒ‹‚Ì’†g‚Ì•\
-#include "CraftTutorial.h"   // ‡¬‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹is“®‚Åi‚Şj
-#include "Splash.h"          // ‹N“®ƒƒS
+#include "Tutorials.h"     // TutorialPanel ã¨ã€ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ã®ä¸­èº«ã®è¡¨
+#include "CraftTutorial.h"   // åˆæˆã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼ˆè¡Œå‹•ã§é€²ã‚€ï¼‰
+#include "Splash.h"          // èµ·å‹•ãƒ­ã‚´
 #include "EventPanel.h"
 #include "ItemPanel.h"
 #include "DeckPanel.h"
@@ -64,30 +64,30 @@ public:
 
     enum class Fade { None, Out, In };
     Fade m_fadeState = Fade::None;
-    float m_fadeAlpha = 0.0f;                 // 1=^‚Á•, 0=“§–¾
+    float m_fadeAlpha = 0.0f;                 // 1=çœŸã£é»’, 0=é€æ˜
     SceneType m_pendingScene = SceneType::Title;
-    static constexpr float FADE_SPEED = 3.0f; // 1•b‚ ‚½‚èi–ñ0.33•b‚ÅŠ®—¹j
-    void DoChangeScene(SceneType type);       // ÀÛ‚ÌØ‘Ö
+    static constexpr float FADE_SPEED = 3.0f; // 1ç§’ã‚ãŸã‚Šï¼ˆç´„0.33ç§’ã§å®Œäº†ï¼‰
+    void DoChangeScene(SceneType type);       // å®Ÿéš›ã®åˆ‡æ›¿
 
-    void ChangeScene(SceneType type, std::function<void()> onBlack);  // onBlack‚ğ^‚Á•‚ÌuŠÔ‚ÉÀs
-    std::function<void()> m_onBlack;                                  // ˆÃ“]Š®—¹‚Éˆê“x‚¾‚¯Às
+    void ChangeScene(SceneType type, std::function<void()> onBlack);  // onBlackã‚’çœŸã£é»’ã®ç¬é–“ã«å®Ÿè¡Œ
+    std::function<void()> m_onBlack;                                  // æš—è»¢å®Œäº†æ™‚ã«ä¸€åº¦ã ã‘å®Ÿè¡Œ
 
     void Update(float deltaTime);
     void Draw();
     void DrawImGui();
     void HandleInput();
 
-    bool BattleTutorialActive() const;   // ¡‚Ìí“¬‚Å‰íEƒJƒƒ‰‘€ì‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹’†‚©iƒqƒ“ƒg‚ğ~‚ß‚éj
-    std::vector<URect> CraftTutorialSpots(bool clickable = false) const;   // ‡¬‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹‚Å¡Æ‚ç‚·êŠiclickable‰Ÿ‚¹‚éŠ‚¾‚¯j
-    void ShowTutorialOnce(TutorialId id);   // ‰‚ß‚Ä‚Ì‚É1‰ñ‚¾‚¯i’†g‚Í Tutorials.hj
-    URect TutorialSpot(const TutorialPanel::Page& pg) const;   // Æ‚ç‚·êŠií“¬‚Ì•¨‚È‚ç¡‚ÌˆÊ’uj
+    bool BattleTutorialActive() const;   // ä»Šã®æˆ¦é—˜ã§åˆæˆ¦ãƒ»ã‚«ãƒ¡ãƒ©æ“ä½œã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ä¸­ã‹ï¼ˆãƒ’ãƒ³ãƒˆã‚’æ­¢ã‚ã‚‹ï¼‰
+    std::vector<URect> CraftTutorialSpots(bool clickable = false) const;   // åˆæˆã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ã§ä»Šç…§ã‚‰ã™å ´æ‰€ï¼ˆclickableï¼æŠ¼ã›ã‚‹æ‰€ã ã‘ï¼‰
+    void ShowTutorialOnce(TutorialId id);   // åˆã‚ã¦ã®æ™‚ã«1å›ã ã‘ï¼ˆä¸­èº«ã¯ Tutorials.hï¼‰
+    URect TutorialSpot(const TutorialPanel::Page& pg) const;   // ç…§ã‚‰ã™å ´æ‰€ï¼ˆæˆ¦é—˜ã®ç‰©ãªã‚‰ä»Šã®ä½ç½®ï¼‰
 
     void DrawBarTips();
 
 
     void  GetBackBtnRect(float& x, float& y, float& w, float& h) const;
     bool  BackBtnHit(Point m) const;
-    void  DrawBehindPanels(UiContext& ui, bool covered);   // ƒCƒxƒ“ƒgE•ñVE‹xŒe‚Ì‘‹icovered‘Ñ‚©‚çŠJ‚¢‚½‘‹‚ÌŒã‚ëBˆÃ‚­Œ©‚¦‚é‚¾‚¯‚Å”½‰‚µ‚È‚¢j
+    void  DrawBehindPanels(UiContext& ui, bool covered);   // ã‚¤ãƒ™ãƒ³ãƒˆãƒ»å ±é…¬ãƒ»ä¼‘æ†©ã®çª“ï¼ˆcoveredï¼å¸¯ã‹ã‚‰é–‹ã„ãŸçª“ã®å¾Œã‚ã€‚æš—ãè¦‹ãˆã‚‹ã ã‘ã§åå¿œã—ãªã„ï¼‰
     void  DrawBackButton();
 
     std::string m_generalBgm;
@@ -98,7 +98,7 @@ private:
     Scene* m_currentScene;
     SceneType m_currentType;
 
-    Gpu m_gpu;   // GPU ‚Ì‘‹Œûiê–Ê‚ğì‚éE‘‹‚É“n‚·j
+    Gpu m_gpu;   // GPU ã®çª“å£ï¼ˆå ´é¢ã‚’ä½œã‚‹æ™‚ãƒ»çª“ã«æ¸¡ã™ï¼‰
 
     TextRenderer* m_textRenderer = nullptr;
 
@@ -108,7 +108,7 @@ private:
     SpriteRenderer* m_uiSprite = nullptr;
     Input m_uiInput;
 
-    // ‹N“®ƒƒS‚ÌŠÔiƒQ[ƒ€‚Ì“Ç‚İ‚İ‚ğ1ƒRƒ}‚É1‚Â‚¸‚Âi‚ß‚éj
+    // èµ·å‹•ãƒ­ã‚´ã®é–“ï¼ˆã‚²ãƒ¼ãƒ ã®èª­ã¿è¾¼ã¿ã‚’1ã‚³ãƒã«1ã¤ãšã¤é€²ã‚ã‚‹ï¼‰
     Splash m_splash;
     bool m_booting = true;
     std::vector<std::function<void()>> m_loadSteps;
@@ -116,14 +116,14 @@ private:
     std::vector<std::function<void()>> BootLoadSteps();
     void UpdateBoot(float deltaTime);
 
-    static constexpr float BAR_H = UiContext::BAR_H;   // ã‚Ì‘Ñ‚Ì‚‚³i‘‹‚Æ‹¤’Êj
+    static constexpr float BAR_H = UiContext::BAR_H;   // ä¸Šã®å¸¯ã®é«˜ã•ï¼ˆçª“ã¨å…±é€šï¼‰
 
 
 
     bool m_mDrag = false;
     int  m_mDragStartY = 0;
     int  m_mDragLastY = 0;
-    bool m_mDragMoved = false;   // è‡’lˆÈã“®‚¢‚½ƒhƒ‰ƒbƒOˆµ‚¢i‘I‘ğ‚ğ—}§j
+    bool m_mDragMoved = false;   // é–¾å€¤ä»¥ä¸Šå‹•ã„ãŸï¼ãƒ‰ãƒ©ãƒƒã‚°æ‰±ã„ï¼ˆé¸æŠã‚’æŠ‘åˆ¶ï¼‰
 
     float m_uiTime = 0.0f;
 
@@ -137,62 +137,62 @@ private:
 
 
     void OpenRest();
-    bool CanCraft() const;                    // ‡¬‚Å‚«‚é‰æ–Ê‚©ií“¬’†‚ÍŸ‚Á‚½Œã‚¾‚¯j
-    const wchar_t* TravelBlock() const;       // ƒ}ƒbƒv‚ÅŸ‚Ìƒ}ƒX‚Öi‚ß‚È‚¢——Rinullptri‚ß‚éBL""i‚ß‚È‚¢‚ªA——R‚Í‘‚©‚È‚¢j
-    void Travel(int col, int row);            // ƒ}ƒbƒv‚Ì‘‹‚ÅAŸ‚Ìƒ}ƒX‚ğ‰Ÿ‚µ‚½
-    FieldMap::Battle m_nextBattle;            // Ÿ‚Én‚ß‚éí“¬
-    void Proceed();                           // uæ‚Éi‚ŞvFƒ}ƒbƒv‚ğŠJ‚­iƒNƒCƒbƒNƒvƒŒƒC‚ÍŸ‚Ìí“¬‚Öj
-    void EnterRoom();                         // •”‰®‚É“ü‚Á‚½F—·—§‚¿EƒCƒxƒ“ƒgE‹xŒe‚ğŠJ‚­
-    void SyncOpenNode();                      // ƒCƒxƒ“ƒgE‹xŒe‚Ì“r’†‚ğŠo‚¦‚éi‚Â‚Ã‚«‚©‚çŠJ‚«’¼‚·j
-    bool m_autoMap = false;                   // •”‰®‚É‰½‚à–³‚¯‚ê‚ÎA“ü‚Á‚½‚É1‰ñƒ}ƒbƒv‚ğŠJ‚­
+    bool CanCraft() const;                    // åˆæˆã§ãã‚‹ç”»é¢ã‹ï¼ˆæˆ¦é—˜ä¸­ã¯å‹ã£ãŸå¾Œã ã‘ï¼‰
+    const wchar_t* TravelBlock() const;       // ãƒãƒƒãƒ—ã§æ¬¡ã®ãƒã‚¹ã¸é€²ã‚ãªã„ç†ç”±ï¼ˆnullptrï¼é€²ã‚ã‚‹ã€‚L""ï¼é€²ã‚ãªã„ãŒã€ç†ç”±ã¯æ›¸ã‹ãªã„ï¼‰
+    void Travel(int col, int row);            // ãƒãƒƒãƒ—ã®çª“ã§ã€æ¬¡ã®ãƒã‚¹ã‚’æŠ¼ã—ãŸ
+    FieldMap::Battle m_nextBattle;            // æ¬¡ã«å§‹ã‚ã‚‹æˆ¦é—˜
+    void Proceed();                           // ã€Œå…ˆã«é€²ã‚€ã€ï¼šãƒãƒƒãƒ—ã‚’é–‹ãï¼ˆã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ã¯æ¬¡ã®æˆ¦é—˜ã¸ï¼‰
+    void EnterRoom();                         // éƒ¨å±‹ã«å…¥ã£ãŸï¼šæ—…ç«‹ã¡ãƒ»ã‚¤ãƒ™ãƒ³ãƒˆãƒ»ä¼‘æ†©ã‚’é–‹ã
+    void SyncOpenNode();                      // ã‚¤ãƒ™ãƒ³ãƒˆãƒ»ä¼‘æ†©ã®é€”ä¸­ã‚’è¦šãˆã‚‹ï¼ˆã¤ã¥ãã‹ã‚‰é–‹ãç›´ã™ï¼‰
+    bool m_autoMap = false;                   // éƒ¨å±‹ã«ä½•ã‚‚ç„¡ã‘ã‚Œã°ã€å…¥ã£ãŸæ™‚ã«1å›ãƒãƒƒãƒ—ã‚’é–‹ã
 
-    float m_craftFxTimer = 0.0f;         // >0‚ÌŠÔ ‰‰oÄ¶
-    std::string m_craftFxCard;           // Š®¬ƒJ[ƒhID
-    bool m_craftFxForge = false;         // ‚±‚Ì‰‰o‚ª’b–èi‹­‰»E‡¬j‚©Bô‚¢‚È‚Ç‚ğŒ©‚¹‚é‚Í¡‚Ü‚Å‚Ì‰‰o
+    float m_craftFxTimer = 0.0f;         // >0ã®é–“ æ¼”å‡ºå†ç”Ÿ
+    std::string m_craftFxCard;           // å®Œæˆã‚«ãƒ¼ãƒ‰ID
+    bool m_craftFxForge = false;         // ã“ã®æ¼”å‡ºãŒé›å†¶ï¼ˆå¼·åŒ–ãƒ»åˆæˆï¼‰ã‹ã€‚å‘ªã„ãªã©ã‚’è¦‹ã›ã‚‹æ™‚ã¯ä»Šã¾ã§ã®æ¼”å‡º
     static constexpr float CRAFT_FX_DURATION = 0.9f;
     void DrawCraftFx();
-    void StartCardFx(const std::string& id, bool forge);   // ƒJ[ƒh‚ÌoŒ»‰‰o‚ğn‚ß‚é
-    void DrawForgeFx(const CardData* card);                // ’b–è‚Ì‰‰oiForgeFxj
+    void StartCardFx(const std::string& id, bool forge);   // ã‚«ãƒ¼ãƒ‰ã®å‡ºç¾æ¼”å‡ºã‚’å§‹ã‚ã‚‹
+    void DrawForgeFx(const CardData* card);                // é›å†¶ã®æ¼”å‡ºï¼ˆForgeFxï¼‰
     struct CardFx { std::string id; bool forge; };
-    std::vector<CardFx> m_craftFxQueue;        // ‘±‚¯‚ÄŒ©‚¹‚éƒJ[ƒhiô‚¢‚ğ2–‡‚à‚ç‚¤E–‚«Î‚Å‹­‰»‚µ‚½‚È‚ÇjBforge’b–è‚Ì‰‰o
-    void PlayNextCardFx();                     // —ñ‚Ìæ“ª‚ÌƒJ[ƒh‚ğoŒ»‰‰o‚ÅŒ©‚¹‚é
+    std::vector<CardFx> m_craftFxQueue;        // ç¶šã‘ã¦è¦‹ã›ã‚‹ã‚«ãƒ¼ãƒ‰ï¼ˆå‘ªã„ã‚’2æšã‚‚ã‚‰ã†æ™‚ãƒ»ç£¨ãçŸ³ã§å¼·åŒ–ã—ãŸæ™‚ãªã©ï¼‰ã€‚forgeï¼é›å†¶ã®æ¼”å‡º
+    void PlayNextCardFx();                     // åˆ—ã®å…ˆé ­ã®ã‚«ãƒ¼ãƒ‰ã‚’å‡ºç¾æ¼”å‡ºã§è¦‹ã›ã‚‹
 
     void DrawRelicBar();
     void GetRelicRect(int i, float& x, float& y, float& w, float& h) const;
     std::string HoveredRelic(Point mp) const;
 
 
-    bool m_eatRelease = false;   // Šm”F‚Ì‘‹‚Å‰Ÿ‚µ‚½ƒNƒŠƒbƒN‚Ìu—£‚·v‚ğA•Â‚¶‚½Œã‚Ì‰æ–Ê‚É“n‚³‚È‚¢
+    bool m_eatRelease = false;   // ç¢ºèªã®çª“ã§æŠ¼ã—ãŸã‚¯ãƒªãƒƒã‚¯ã®ã€Œé›¢ã™ã€ã‚’ã€é–‰ã˜ãŸå¾Œã®ç”»é¢ã«æ¸¡ã•ãªã„
 
 
 
-    bool m_swallowSceneClick = false;   // ƒ‚[ƒ_ƒ‹‚ğ•Â‚¶‚½ƒNƒŠƒbƒN‚ª‰º‚ÌƒV[ƒ“‚É˜R‚ê‚È‚¢‚æ‚¤Aƒ{ƒ^ƒ“‚ğ—£‚·‚Ü‚ÅƒV[ƒ“‚Ì“ü—Í‚ğ~‚ß‚é
-    // —pŒêW‚Ì‘‹iGlossary::RequestOpen ‚Å‚Ç‚±‚©‚ç‚Å‚àŠJ‚¯‚éj
+    bool m_swallowSceneClick = false;   // ãƒ¢ãƒ¼ãƒ€ãƒ«ã‚’é–‰ã˜ãŸã‚¯ãƒªãƒƒã‚¯ãŒä¸‹ã®ã‚·ãƒ¼ãƒ³ã«æ¼ã‚Œãªã„ã‚ˆã†ã€ãƒœã‚¿ãƒ³ã‚’é›¢ã™ã¾ã§ã‚·ãƒ¼ãƒ³ã®å…¥åŠ›ã‚’æ­¢ã‚ã‚‹
+    // ç”¨èªé›†ã®çª“ï¼ˆGlossary::RequestOpen ã§ã©ã“ã‹ã‚‰ã§ã‚‚é–‹ã‘ã‚‹ï¼‰
     GlossaryPanel m_glossary;
-    // İ’è‚Ì‘‹i‘Ñ‚ÌƒMƒAEƒ^ƒCƒgƒ‹‚Ì¶‰º‚©‚çj
+    // è¨­å®šã®çª“ï¼ˆå¸¯ã®ã‚®ã‚¢ãƒ»ã‚¿ã‚¤ãƒˆãƒ«ã®å·¦ä¸‹ã‹ã‚‰ï¼‰
     SettingsPanel m_settings;
-    // ƒy[ƒWŒ^‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹
+    // ãƒšãƒ¼ã‚¸å‹ã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«
     TutorialPanel m_tutorial;
-    CraftTutorial m_craftTut;                  // ‡¬‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹i‰Ÿ—˜‚Å‚à‚ç‚Á‚½ƒRƒA‚Æ‘fŞ‚Å1–‡ì‚éj
-    float m_craftTutWait = -1.0f;              // o‚·‚Ü‚Å‚Ì‘Ò‚¿i-1‘Ò‚Á‚Ä‚¢‚È‚¢j
-    // ƒCƒxƒ“ƒg‚Ì‘‹iƒtƒB[ƒ‹ƒh‚ÌƒCƒxƒ“ƒgƒ}ƒXEƒGƒfƒBƒ^‚©‚çj
+    CraftTutorial m_craftTut;                  // åˆæˆã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ï¼ˆåˆå‹åˆ©ã§ã‚‚ã‚‰ã£ãŸã‚³ã‚¢ã¨ç´ æã§1æšä½œã‚‹ï¼‰
+    float m_craftTutWait = -1.0f;              // å‡ºã™ã¾ã§ã®å¾…ã¡ï¼ˆ-1ï¼å¾…ã£ã¦ã„ãªã„ï¼‰
+    // ã‚¤ãƒ™ãƒ³ãƒˆã®çª“ï¼ˆãƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã®ã‚¤ãƒ™ãƒ³ãƒˆãƒã‚¹ãƒ»ã‚¨ãƒ‡ã‚£ã‚¿ã‹ã‚‰ï¼‰
     EventPanel m_event;
-    // ƒAƒCƒeƒ€‚Ì‘‹i‚¿•¨‚Æ‡¬j
+    // ã‚¢ã‚¤ãƒ†ãƒ ã®çª“ï¼ˆæŒã¡ç‰©ã¨åˆæˆï¼‰
     ItemPanel m_items;
-    // ƒfƒbƒL‚Ì‘‹i‘Ñ‚ÌuƒfƒbƒLvE‹xŒe‚Ìu‹­‰»vj
+    // ãƒ‡ãƒƒã‚­ã®çª“ï¼ˆå¸¯ã®ã€Œãƒ‡ãƒƒã‚­ã€ãƒ»ä¼‘æ†©ã®ã€Œå¼·åŒ–ã€ï¼‰
     DeckPanel m_deck;
-    RestPanel m_rest;             // ‹xŒe‚Ì‘‹
-    MapPanel m_map;               // ƒ}ƒbƒv‚Ì‘‹
-    BossRelicPanel m_bossRelic;   // ƒ{ƒX‚ÌƒŒƒŠƒbƒN‚Ì3‘ğ
-    CardRewardPanel m_cardReward; // ƒJ[ƒhŠl“¾‚Ì‘‹
-    RewardListPanel m_rewardList; // Ÿ‚Á‚½‚Ì•ñV‚Ìˆê——
-    void OpenCardReward(const std::vector<std::string>& choices, bool canReturn);   // ƒJ[ƒhŠl“¾‚Ì‘‹‚ğŠJ‚­i‹L˜^E‹ÈE‰‰ñ‚Ìà–¾‚àj
-    std::string m_cardMode;       // ¡‚ÌƒJ[ƒhŠl“¾‚Ìí—Şiˆø‚«’¼‚µ‚ÅA“¯‚¶í—Ş‚ğì‚éj
-    // ‘‹‚ÌƒNƒ‰ƒX‚É“n‚·•`‰æ‚Æ“ü—Í‚Ì“¹‹ï
+    RestPanel m_rest;             // ä¼‘æ†©ã®çª“
+    MapPanel m_map;               // ãƒãƒƒãƒ—ã®çª“
+    BossRelicPanel m_bossRelic;   // ãƒœã‚¹ã®ãƒ¬ãƒªãƒƒã‚¯ã®3æŠ
+    CardRewardPanel m_cardReward; // ã‚«ãƒ¼ãƒ‰ç²å¾—ã®çª“
+    RewardListPanel m_rewardList; // å‹ã£ãŸæ™‚ã®å ±é…¬ã®ä¸€è¦§
+    void OpenCardReward(const std::vector<std::string>& choices, bool canReturn);   // ã‚«ãƒ¼ãƒ‰ç²å¾—ã®çª“ã‚’é–‹ãï¼ˆè¨˜éŒ²ãƒ»æ›²ãƒ»åˆå›ã®èª¬æ˜ã‚‚ï¼‰
+    std::string m_cardMode;       // ä»Šã®ã‚«ãƒ¼ãƒ‰ç²å¾—ã®ç¨®é¡ï¼ˆå¼•ãç›´ã—ã§ã€åŒã˜ç¨®é¡ã‚’ä½œã‚‹ï¼‰
+    // çª“ã®ã‚¯ãƒ©ã‚¹ã«æ¸¡ã™æç”»ã¨å…¥åŠ›ã®é“å…·
     UiContext Ui() { return { m_textRenderer, m_uiSprite, &m_uiInput, m_screenWidth, m_screenHeight, m_uiTime, &m_gpu }; }
     bool AnyModalOpen() const;
-    bool PanelPausesScene() const;        // ƒV[ƒ“‚Ì Update ‚ğ~‚ß‚é‘‹‚ªŠJ‚¢‚Ä‚¢‚é‚©
-    // “ü—ÍiHandleInput ‚Íã‚©‚ç‡‚ÉŒÄ‚ÑAó‚¯æ‚Á‚½Š‚Å~‚Ü‚éj
+    bool PanelPausesScene() const;        // ã‚·ãƒ¼ãƒ³ã® Update ã‚’æ­¢ã‚ã‚‹çª“ãŒé–‹ã„ã¦ã„ã‚‹ã‹
+    // å…¥åŠ›ï¼ˆHandleInput ã¯ä¸Šã‹ã‚‰é †ã«å‘¼ã³ã€å—ã‘å–ã£ãŸæ‰€ã§æ­¢ã¾ã‚‹ï¼‰
     bool HandleConfirmAndTooltip();
     void HandleScrollDrag();
     void LogInputState();
@@ -203,10 +203,10 @@ private:
     bool HandleRewardListInput(UiContext& ui);
     bool HandleFieldPanelInput(UiContext& ui);
     void PassInputToScene();
-    bool TooltipBlocked() const;          // ƒJ[ƒh‚Ìà–¾‚ğc‚¹‚È‚¢‰æ–Ê‚ªŠJ‚¢‚Ä‚¢‚é‚©
+    bool TooltipBlocked() const;          // ã‚«ãƒ¼ãƒ‰ã®èª¬æ˜ã‚’æ®‹ã›ãªã„ç”»é¢ãŒé–‹ã„ã¦ã„ã‚‹ã‹
 
 
-    // ã•”‚Ì‘Ñ‚Ì”’l—“i0=HP, 1=Steps, 2=Layer, 3=GjB•`‰æ‚Æà–¾‚Ìƒzƒo[”»’è‚Å‹¤—L
+    // ä¸Šéƒ¨ã®å¸¯ã®æ•°å€¤æ¬„ï¼ˆ0=HP, 1=Steps, 2=Layer, 3=Gï¼‰ã€‚æç”»ã¨èª¬æ˜ã®ãƒ›ãƒãƒ¼åˆ¤å®šã§å…±æœ‰
     URect BarStatRect(int i) const
     {
         const float xs[] = { 8.0f, 136.0f, 268.0f, (float)m_screenWidth - 572.0f };
@@ -214,8 +214,8 @@ private:
         return { xs[i], 6.0f, ws[i], 28.0f };
     }
 
-    URect BarGearRect() const { return { (float)m_screenWidth - 58.0f, 5.0f, 48.0f, 30.0f }; }   // ‘Ñ‚Ìİ’èƒ{ƒ^ƒ“iƒMƒAj
-    // ã•”‚Ì‘Ñ‚Ìƒ{ƒ^ƒ“i0=ƒ}ƒbƒv, 1=ƒAƒCƒeƒ€, 2=ƒfƒbƒLjB•`‰æEƒNƒŠƒbƒNEà–¾‚Å‹¤—L
+    URect BarGearRect() const { return { (float)m_screenWidth - 58.0f, 5.0f, 48.0f, 30.0f }; }   // å¸¯ã®è¨­å®šãƒœã‚¿ãƒ³ï¼ˆã‚®ã‚¢ï¼‰
+    // ä¸Šéƒ¨ã®å¸¯ã®ãƒœã‚¿ãƒ³ï¼ˆ0=ãƒãƒƒãƒ—, 1=ã‚¢ã‚¤ãƒ†ãƒ , 2=ãƒ‡ãƒƒã‚­ï¼‰ã€‚æç”»ãƒ»ã‚¯ãƒªãƒƒã‚¯ãƒ»èª¬æ˜ã§å…±æœ‰
     URect BarButtonRect(int i) const
     {
         const float xs[] = { (float)m_screenWidth - 680.0f, (float)m_screenWidth - 470.0f, (float)m_screenWidth - 220.0f };
@@ -223,10 +223,10 @@ private:
         return { xs[i], 5.0f, ws[i], 30.0f };
     }
 
-    // ƒzƒo[’†‚Ìƒ{ƒ^ƒ“‚Í­‚µ‚¿ã‚°‚Ä•`‚­i”»’è‚ÆF‚ÍŒ³‚Ì‹éŒ`‚Ì‚Ü‚Ü‚¿ã‚ª‚Á‚Ä‚àŠO‚ê‚È‚¢BUiContext ‚Æ‹¤’Êj
+    // ãƒ›ãƒãƒ¼ä¸­ã®ãƒœã‚¿ãƒ³ã¯å°‘ã—æŒã¡ä¸Šã’ã¦æãï¼ˆåˆ¤å®šã¨è‰²ã¯å…ƒã®çŸ©å½¢ã®ã¾ã¾ï¼æŒã¡ä¸ŠãŒã£ã¦ã‚‚å¤–ã‚Œãªã„ã€‚UiContext ã¨å…±é€šï¼‰
     URect Lifted(const URect& r) { return Ui().Lifted(r); }
 
-    // ã•”‚Ìƒo[iHPEƒfƒbƒLEİ’è‚È‚Çj‚ğo‚·ƒV[ƒ“‚©
+    // ä¸Šéƒ¨ã®ãƒãƒ¼ï¼ˆHPãƒ»ãƒ‡ãƒƒã‚­ãƒ»è¨­å®šãªã©ï¼‰ã‚’å‡ºã™ã‚·ãƒ¼ãƒ³ã‹
     bool HasTopBar() const { return m_currentType != SceneType::Title && m_currentType != SceneType::QuickSelect; }
-    bool Popping() const { return m_map.Animating() || m_items.Animating() || m_deck.Animating(); }   // ‘Ñ‚Ì‘‹‚ªŠJ‚­E•Â‚¶‚é“r’†i‰Ÿ‚¹‚È‚¢j
+    bool Popping() const { return m_map.Animating() || m_items.Animating() || m_deck.Animating(); }   // å¸¯ã®çª“ãŒé–‹ããƒ»é–‰ã˜ã‚‹é€”ä¸­ï¼ˆæŠ¼ã›ãªã„ï¼‰
 };

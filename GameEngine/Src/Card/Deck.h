@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <string>
 #include <algorithm>
@@ -10,11 +10,11 @@ public:
     Deck();
 
     void AddCard(const std::string& id);
-    void AddCardRandom(const std::string& id);   // RD‚Ìƒ‰ƒ“ƒ_ƒ€‚ÈˆÊ’u‚É‘}“ü
+    void AddCardRandom(const std::string& id);   // å±±æœ­ã®ãƒ©ãƒ³ãƒ€ãƒ ãªä½ç½®ã«æŒ¿å…¥
     std::string DrawCard();
     std::string DrawSpecificCard(const std::string& id);
     std::string SalvageCard(const std::string& id);
-    std::string ReclaimCard(const std::string& id);   // ”pŠüD‚©‚çæ‚èo‚·iŠD‚©‚ç‚ÌÄ¶j
+    std::string ReclaimCard(const std::string& id);   // å»ƒæ£„æœ­ã‹ã‚‰å–ã‚Šå‡ºã™ï¼ˆç°ã‹ã‚‰ã®å†ç”Ÿï¼‰
     void DiscardCard(const std::string& id);
     void ExhaustCard(const std::string& id);
     void ShuffleDrawPile();
@@ -25,10 +25,10 @@ public:
     int GetExhaustPileCount() const { return (int)m_exhaustPile.size(); }
     const std::vector<std::string>& GetExhaustPile() const { return m_exhaustPile; }
 
-    const std::vector<std::string>& GetDrawPile()    const { return m_drawPile; }    // © ’Ç‰Á
-    const std::vector<std::string>& GetDiscardPile() const { return m_discardPile; } // © ’Ç‰Á
+    const std::vector<std::string>& GetDrawPile()    const { return m_drawPile; }    // â† è¿½åŠ 
+    const std::vector<std::string>& GetDiscardPile() const { return m_discardPile; } // â† è¿½åŠ 
 
-    // ˆø‚¢‚½”q‚ÉÌ‚ÄD‚ğRD‚Ö–ß‚µ‚Ä‚¢‚½‚çA–ß‚µ‚½Œã‚Éˆø‚¢‚½–‡”‚ğ•Ô‚·i‰‰o—pB“Ç‚Ş‚ÆÁ‚¦‚éB–ß‚µ‚Ä‚¢‚È‚¯‚ê‚Î0j
+    // å¼•ã„ãŸæ‹å­ã«æ¨ã¦æœ­ã‚’å±±æœ­ã¸æˆ»ã—ã¦ã„ãŸã‚‰ã€æˆ»ã—ãŸå¾Œã«å¼•ã„ãŸæšæ•°ã‚’è¿”ã™ï¼ˆæ¼”å‡ºç”¨ã€‚èª­ã‚€ã¨æ¶ˆãˆã‚‹ã€‚æˆ»ã—ã¦ã„ãªã‘ã‚Œã°0ï¼‰
     int ConsumeReshuffled() { int n = m_reshuffled ? m_drawnAfterReshuffle : 0; m_reshuffled = false; m_drawnAfterReshuffle = 0; return n; }
 
 private:

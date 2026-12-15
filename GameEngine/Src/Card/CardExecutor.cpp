@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "BuffPopup.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
@@ -16,11 +16,11 @@
 #include <queue>
 #include <map>
 
-// ƒJ[ƒh‚ğg‚¤iExecuteU‚è•ª‚¯‚ÆA‚Ç‚Ìƒtƒ@ƒCƒ‹‚©‚ç‚àg‚¤¬‚³‚ÈŠÖ”j
-// g‚¢•û‚²‚Æ‚Ìˆ—‚ÍA1‰ñ‚ÌƒJ[ƒhg—pPlay ‚Ìƒƒ“ƒo[ŠÖ”‚ÅA‹@”\‚²‚Æ‚Ìƒtƒ@ƒCƒ‹‚É‚ ‚éF
-//   CardExecutorAttack.cpp  UŒ‚      CardExecutorMove.cpp   ˆÚ“®     CardExecutorSkill.cpp  ƒXƒLƒ‹iƒTƒuŒø‰Ê‚àj
-//   CardExecutorTrap.cpp    ã©        CardExecutorFaith.cpp  M‹Â     CardExecutorFinish.cpp ƒpƒ[EŒã•Ğ•t‚¯E©
-//   CardExecutorVfx.cpp     ƒJ[ƒh‚Ì‰‰o                               CardExecutorPush.cpp   ƒmƒbƒNƒoƒbƒNEˆø‚«Šñ‚¹
+// ã‚«ãƒ¼ãƒ‰ã‚’ä½¿ã†ï¼ˆExecuteï¼æŒ¯ã‚Šåˆ†ã‘ã¨ã€ã©ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚‚ä½¿ã†å°ã•ãªé–¢æ•°ï¼‰
+// ä½¿ã„æ–¹ã”ã¨ã®å‡¦ç†ã¯ã€1å›ã®ã‚«ãƒ¼ãƒ‰ä½¿ç”¨ï¼Play ã®ãƒ¡ãƒ³ãƒãƒ¼é–¢æ•°ã§ã€æ©Ÿèƒ½ã”ã¨ã®ãƒ•ã‚¡ã‚¤ãƒ«ã«ã‚ã‚‹ï¼š
+//   CardExecutorAttack.cpp  æ”»æ’ƒ      CardExecutorMove.cpp   ç§»å‹•     CardExecutorSkill.cpp  ã‚¹ã‚­ãƒ«ï¼ˆã‚µãƒ–åŠ¹æœã‚‚ï¼‰
+//   CardExecutorTrap.cpp    ç½         CardExecutorFaith.cpp  ä¿¡ä»°     CardExecutorFinish.cpp ãƒ‘ãƒ¯ãƒ¼ãƒ»å¾Œç‰‡ä»˜ã‘ãƒ»è‡ªå‚·
+//   CardExecutorVfx.cpp     ã‚«ãƒ¼ãƒ‰ã®æ¼”å‡º                               CardExecutorPush.cpp   ãƒãƒƒã‚¯ãƒãƒƒã‚¯ãƒ»å¼•ãå¯„ã›
 
 CardExecutor::ExecuteResult CardExecutor::Execute(
     const CardData& data, const std::string& cardId,
@@ -34,18 +34,18 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
     outNewPlayerCol = playerCol;
     outNewPlayerRow = playerRow;
 
-    // 1‰ñ‚ÌƒJ[ƒhg—pig‚¢•û‚²‚Æ‚Ìˆ—‚Í Play ‚Ìƒƒ“ƒo[ŠÖ”CardExecutorAttack.cpp ‚È‚Çj
+    // 1å›ã®ã‚«ãƒ¼ãƒ‰ä½¿ç”¨ï¼ˆä½¿ã„æ–¹ã”ã¨ã®å‡¦ç†ã¯ Play ã®ãƒ¡ãƒ³ãƒãƒ¼é–¢æ•°ï¼CardExecutorAttack.cpp ãªã©ï¼‰
     Play p{ data, cardId, targetCol, targetRow, player, enemies, gridMap, playerCol, playerRow,
             hand, cardIndex, deck, outNewPlayerCol, outNewPlayerRow, explicitPath };
 
 
-    // ƒGƒlƒ‹ƒM[‚ª‘«‚è‚é‚©‚ğæ‚ÉŠm”F
+    // ã‚¨ãƒãƒ«ã‚®ãƒ¼ãŒè¶³ã‚Šã‚‹ã‹ã‚’å…ˆã«ç¢ºèª
     int costOverride = (cardIndex >= 0 && cardIndex < (int)hand.GetCards().size()) ? hand.GetCards()[cardIndex]->CostThisTurn() : -1;
-    p.payCost = player->CostOf(data, costOverride);   // ‚±‚Ì1–‡‚Ì‚±‚Ìƒ^[ƒ“‚ÌƒRƒXƒg‚ª‚ ‚ê‚Î‚»‚ê
+    p.payCost = player->CostOf(data, costOverride);   // ã“ã®1æšã®ã“ã®ã‚¿ãƒ¼ãƒ³ã®ã‚³ã‚¹ãƒˆãŒã‚ã‚Œã°ãã‚Œ
     if (player->GetEnergy() < p.payCost)
         return p.result;
 
-    if (data.unplayable) return p.result;   // g—p•s‰ÂƒJ[ƒh‚Í’e‚­
+    if (data.unplayable) return p.result;   // ä½¿ç”¨ä¸å¯ã‚«ãƒ¼ãƒ‰ã¯å¼¾ã
 
     struct SlotGuard {
         Hand& h;
@@ -53,12 +53,12 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
         ~SlotGuard() { h.ReserveSlot(false); }
     } slotGuard(hand);
 
-    bool go = false;   // trueg‚¦‚½‚Ì‚ÅŒã•Ğ•t‚¯‚Öifalseg‚¦‚È‚©‚Á‚½A‚Ü‚½‚Í‚»‚Ìê‚Åg‚¢Ø‚Á‚½j
+    bool go = false;   // trueï¼ä½¿ãˆãŸã®ã§å¾Œç‰‡ä»˜ã‘ã¸ï¼ˆfalseï¼ä½¿ãˆãªã‹ã£ãŸã€ã¾ãŸã¯ãã®å ´ã§ä½¿ã„åˆ‡ã£ãŸï¼‰
     switch (data.type)
     {
     case CardType::Attack: go = p.Attack(); break;
     case CardType::Move:   go = p.Move();   break;
-    case CardType::Status:   // –WŠQƒXƒLƒ‹‚Æ“¯‚¶Ä¶ˆ—iŒø‰Ê‚È‚µ”pŠü/Ì‚ÄD‚Öj
+    case CardType::Status:   // å¦¨å®³ï¼ã‚¹ã‚­ãƒ«ã¨åŒã˜å†ç”Ÿå‡¦ç†ï¼ˆåŠ¹æœãªã—ï¼å»ƒæ£„/æ¨ã¦æœ­ã¸ï¼‰
     case CardType::Curse:
     case CardType::Skill:  go = p.Skill();  break;
     case CardType::Power:  go = p.Power();  break;
@@ -74,9 +74,9 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
 Enemy* CardExecutor::GetEnemyAt(int col, int row, std::vector<Enemy*>& enemies)
 {
     for (auto enemy : enemies)
-        if (enemy->OccupiesCell(col, row))                                    // “ª{“·‘Ì
+        if (enemy->OccupiesCell(col, row))                                    // é ­ï¼‹èƒ´ä½“
         {
-            enemy->MarkHeadHit(enemy->IsWeakPoint(col, row));   // “ª‚©Œõ‚éƒEƒƒR
+            enemy->MarkHeadHit(enemy->IsWeakPoint(col, row));   // é ­ã‹å…‰ã‚‹ã‚¦ãƒ­ã‚³
             enemy->MarkWeakHit(col, row);
             enemy->MarkHitCell(col, row);
             return enemy;
@@ -101,7 +101,7 @@ std::vector<Enemy*> CardExecutor::GetEnemiesInRange(
             {
                 inRange = true;
                 enemy->MarkHitCell(cc, cr);
-                if (enemy->IsWeakPoint(cc, cr)) { headHit = true; enemy->MarkWeakHit(cc, cr); }   // “ª‚©Œõ‚éƒEƒƒR‚ğŠÜ‚Ş
+                if (enemy->IsWeakPoint(cc, cr)) { headHit = true; enemy->MarkWeakHit(cc, cr); }   // é ­ã‹å…‰ã‚‹ã‚¦ãƒ­ã‚³ã‚’å«ã‚€
             }
         }
         if (inRange) { enemy->MarkHeadHit(headHit); result.push_back(enemy); }
@@ -113,12 +113,12 @@ int CardExecutor::EffectiveHits(const CardData& data, const Player* player)
 {
     int h = data.hits;
     if (data.sanctuaryHits > 0 && Faith::IsSanctuary(player->GetFeetFaith())) h += data.sanctuaryHits;
-    if (data.type == CardType::Attack && h > 1)           // © •¡”‰ñUŒ‚‚Ì‚¾‚¯
+    if (data.type == CardType::Attack && h > 1)           // â† è¤‡æ•°å›æ”»æ’ƒã®æ™‚ã ã‘
         h += RelicManager::SumValue("multiHit");
     return h;
 }
 
-// onHitƒfƒoƒt•t—^‚ÌVFXibuffType ¨ effects.json‚ÌIDj
+// onHitãƒ‡ãƒãƒ•ä»˜ä¸æ™‚ã®VFXï¼ˆbuffType â†’ effects.jsonã®IDï¼‰
 void CardExecutor::PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* gridMap)
 {
     if (!e.hasEffect || e.buffType.empty() || !enemy) return;
@@ -130,7 +130,7 @@ void CardExecutor::PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* 
     else if (b == "Vulnerable") fx = "expose";
     else if (b == "Root")       fx = "bind";
     else if (b == "Burn")       fx = "burn";
-    else return;   // ‘Î‰ƒGƒtƒFƒNƒg‚ª–³‚¢í‚Ío‚³‚È‚¢
+    else return;   // å¯¾å¿œã‚¨ãƒ•ã‚§ã‚¯ãƒˆãŒç„¡ã„ç¨®ã¯å‡ºã•ãªã„
 
     float wx = (enemy->gridCol - gridMap->GetCols() / 2.0f) * 1.1f;
     float wz = (enemy->gridRow - gridMap->GetRows() / 2.0f) * 1.1f;
@@ -138,13 +138,13 @@ void CardExecutor::PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* 
 
     if (b == "Poison")
     {
-        int shown = e.value + RelicManager::SumValue("poisonAdd");   // “Å‚ÌS“¾‚Ô‚ñ‚à•\¦
+        int shown = e.value + RelicManager::SumValue("poisonAdd");   // æ¯’ã®å¿ƒå¾—ã¶ã‚“ã‚‚è¡¨ç¤º
         FloatingTextManager::Spawn(wx, 0.7f, wz, std::to_wstring(shown),
             BuffInfo::Get(BuffType::Poison).color, 32.0f);
     }
 }
 
-// –½’†Œø‰Ê‚Ìu‚ŞvF“–‚½‚Á‚½“G‚Ì—§‚Á‚Ä‚¢‚éƒ}ƒX‚ÉM‹Â‚ğ‚Ş
+// å‘½ä¸­æ™‚åŠ¹æœã®ã€Œåˆ»ã‚€ã€ï¼šå½“ãŸã£ãŸæ•µã®ç«‹ã£ã¦ã„ã‚‹ãƒã‚¹ã«ä¿¡ä»°ã‚’åˆ»ã‚€
 void CardExecutor::ApplyOnHitFaith(const CardEffectData& e, Enemy* enemy, GridMap* gridMap)
 {
     if (!e.hasEffect || e.type != CardEffectType::Engrave || !enemy) return;
@@ -172,7 +172,7 @@ void CardExecutor::ApplyAllEnemyEffect(const CardData& data, std::vector<Enemy*>
     }
 }
 
-// “G‚Ì™F‰£‚Á‚½‚É•Ô‚Á‚Ä‚­‚é
+// æ•µã®æ£˜ï¼šæ®´ã£ãŸæ™‚ã«è¿”ã£ã¦ãã‚‹
 void CardExecutor::ReflectThorns(Enemy* enemy, Player* player)
 {
     int v = enemy->GetBuffManager().GetBuffValue(BuffType::Thorns);
@@ -181,7 +181,7 @@ void CardExecutor::ReflectThorns(Enemy* enemy, Player* player)
     BuffPopupManager::Fired(*enemy, BuffType::Thorns);
 }
 
-// ‰ÎFˆÚ“®‚µ‚½ƒ}ƒX‚Ì•ª‚¾‚¯ƒ_ƒ[ƒW
+// ç«å‚·ï¼šç§»å‹•ã—ãŸãƒã‚¹ã®åˆ†ã ã‘ãƒ€ãƒ¡ãƒ¼ã‚¸
 void CardExecutor::BurnOnMove(Player* player, int moveDist)
 {
     int v = player->GetBuffManager().GetBuffValue(BuffType::Burn) * moveDist;

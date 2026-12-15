@@ -1,50 +1,50 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ”ò‚Ñ“¹‹ïieffects.json ‚Ì "parts" ‚Ì "type": "projectile"jBEffectManager::PlayFrom ‚Åo‚·B
-// ”ò‚Ñn‚ß‚©‚ç’…‚­Š‚Ü‚ÅAŒˆ‚Ü‚Á‚½•b”‚Å­‚µŒÊ‚ğ•`‚¢‚Ä”ò‚Ôˆê–‡ŠG‚ÆA‚»‚ÌŒã‚ë‚ÉL‚Ñ‚é‹OÕB
-// “–‚½‚é‚Ü‚Å‚Ì•b”‚Íˆê’è‚È‚Ì‚ÅA‰“‚¢‚Ù‚Ç‘¬‚¢B‹OÕ‚Ì’·‚³‚ÆŒÊ‚Ì‚‚³‚Íu‹——£‚ÌŠ„‡vi‹——£‚ª•Ï‚í‚Á‚Ä‚à“¯‚¶Œ`j
+// é£›ã³é“å…·ï¼ˆeffects.json ã® "parts" ã® "type": "projectile"ï¼‰ã€‚EffectManager::PlayFrom ã§å‡ºã™ã€‚
+// é£›ã³å§‹ã‚ã‹ã‚‰ç€ãæ‰€ã¾ã§ã€æ±ºã¾ã£ãŸç§’æ•°ã§å°‘ã—å¼§ã‚’æã„ã¦é£›ã¶ä¸€æšçµµã¨ã€ãã®å¾Œã‚ã«ä¼¸ã³ã‚‹è»Œè·¡ã€‚
+// å½“ãŸã‚‹ã¾ã§ã®ç§’æ•°ã¯ä¸€å®šãªã®ã§ã€é ã„ã»ã©é€Ÿã„ã€‚è»Œè·¡ã®é•·ã•ã¨å¼§ã®é«˜ã•ã¯ã€Œè·é›¢ã®å‰²åˆã€ï¼ˆè·é›¢ãŒå¤‰ã‚ã£ã¦ã‚‚åŒã˜å½¢ï¼‰
 struct ProjectileDef : EffectPartDef
 {
-    std::string texture;               // ”ò‚ÔŠGiãŒü‚«‚É•`‚­BfaceTravel ‚È‚çæ‚ªi‚ŞŒü‚«‚ğŒü‚­j
-    float life = 0.3f;                 // ”ò‚Ô•b”“–‚½‚é‚Ü‚Åi“G‚Ì windup ‚Æ“¯‚¶”š‚É‚·‚éj
-    float size = 0.3f;                 // ŠG‚Ì•iƒ[ƒ‹ƒhj
-    float aspect = 1.0f;               // ‚‚³€•
+    std::string texture;               // é£›ã¶çµµï¼ˆä¸Šå‘ãã«æãã€‚faceTravel ãªã‚‰å…ˆãŒé€²ã‚€å‘ãã‚’å‘ãï¼‰
+    float life = 0.3f;                 // é£›ã¶ç§’æ•°ï¼å½“ãŸã‚‹ã¾ã§ï¼ˆæ•µã® windup ã¨åŒã˜æ•°å­—ã«ã™ã‚‹ï¼‰
+    float size = 0.3f;                 // çµµã®å¹…ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰
+    float aspect = 1.0f;               // é«˜ã•Ã·å¹…
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    bool faceTravel = false;           // ŠG‚Ìã‚ğAi‚ŞŒü‚«‚ÉŒü‚¯‚éi–îj
-    float spin = 0.0f;                 // ‰ñ‚·‘¬‚³i“x/•bBŠâ‚È‚ÇBfaceTravel ‚Å‚È‚¢j
-    float arc = 0.1f;                  // ŒÊ‚Ì‚‚³i‹——£‚ÌŠ„‡j
-    std::string trailTexture = "fx_trail";   // ‹OÕ‚Ì‘Ñ‚ÌŠGi‰¡‚Í‚â‚í‚ç‚©‚­Á‚¦Ac‚Íˆê—lj
-    float trailWidth = 0.05f;          // ‹OÕ‚Ì‘¾‚³iƒ[ƒ‹ƒhB“ª‚ÌŠBŒã‚ë‚Ù‚Ç×‚¢jB0‚È‚ç‹OÕ‚È‚µ
-    float trailLen = 0.4f;             // ‹OÕ‚Ì’·‚³i‹——£‚ÌŠ„‡j
+    bool faceTravel = false;           // çµµã®ä¸Šã‚’ã€é€²ã‚€å‘ãã«å‘ã‘ã‚‹ï¼ˆçŸ¢ï¼‰
+    float spin = 0.0f;                 // å›ã™é€Ÿã•ï¼ˆåº¦/ç§’ã€‚å²©ãªã©ã€‚faceTravel ã§ãªã„æ™‚ï¼‰
+    float arc = 0.1f;                  // å¼§ã®é«˜ã•ï¼ˆè·é›¢ã®å‰²åˆï¼‰
+    std::string trailTexture = "fx_trail";   // è»Œè·¡ã®å¸¯ã®çµµï¼ˆæ¨ªã¯ã‚„ã‚ã‚‰ã‹ãæ¶ˆãˆã€ç¸¦ã¯ä¸€æ§˜ï¼‰
+    float trailWidth = 0.05f;          // è»Œè·¡ã®å¤ªã•ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ã€‚é ­ã®æ‰€ã€‚å¾Œã‚ã»ã©ç´°ã„ï¼‰ã€‚0ãªã‚‰è»Œè·¡ãªã—
+    float trailLen = 0.4f;             // è»Œè·¡ã®é•·ã•ï¼ˆè·é›¢ã®å‰²åˆï¼‰
     XMFLOAT4 trailColor = { 1, 1, 1, 0.8f };
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// ”ò‚ñ‚Å‚¢‚é”ò‚Ñ“¹‹ï1‚Â
+// é£›ã‚“ã§ã„ã‚‹é£›ã³é“å…·1ã¤
 class Projectile : public EffectPart
 {
 public:
     Projectile(const ProjectileDef& def, const SpawnAt& at);
     void Update(float dt) override { m_elapsed += dt; }
-    void Draw(Renderer3D* r, EffectLayer layer) override;   // ã‚Ì‡”ÔiƒLƒƒƒ‰‚ÌŒãj‚Å•`‚­
+    void Draw(Renderer3D* r, EffectLayer layer) override;   // ä¸Šã®é †ç•ªï¼ˆã‚­ãƒ£ãƒ©ã®å¾Œï¼‰ã§æã
     bool IsDone() const override { return m_elapsed >= m_def.life; }
 private:
-    XMFLOAT3 PosAt(float u) const;       // ”ò‚ñ‚¾Š„‡ ui0‚©‚ç1j‚ÌˆÊ’uF‚Ü‚Á‚·‚®i‚Ş{ã‚ÖŒÊ
+    XMFLOAT3 PosAt(float u) const;       // é£›ã‚“ã å‰²åˆ uï¼ˆ0ã‹ã‚‰1ï¼‰ã®ä½ç½®ï¼šã¾ã£ã™ãé€²ã‚€ï¼‹ä¸Šã¸å¼§
     void DrawTrail(Renderer3D* r, float u);
     void DrawHead(Renderer3D* r, float u);
-    const ProjectileDef& m_def;          // ‘å‚«‚³‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    const ProjectileDef& m_def;          // å¤§ãã•ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     TextureRef m_trailTex = nullptr;
     XMFLOAT3 m_from = { 0, 0, 0 }, m_to = { 0, 0, 0 };
-    float m_arcH = 0.0f;                 // ŒÊ‚Ì‚‚³iƒ[ƒ‹ƒhj‹——£~arc
-    XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 }, m_fwd = { 0, 0, 1 };   // ƒJƒƒ‰‚Ì‰EEãE‘O
-    XMFLOAT4 m_color = { 1, 1, 1, 1 }, m_trailColor = { 1, 1, 1, 1 };       // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
+    float m_arcH = 0.0f;                 // å¼§ã®é«˜ã•ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ï¼‰ï¼è·é›¢Ã—arc
+    XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 }, m_fwd = { 0, 0, 1 };   // ã‚«ãƒ¡ãƒ©ã®å³ãƒ»ä¸Šãƒ»å‰
+    XMFLOAT4 m_color = { 1, 1, 1, 1 }, m_trailColor = { 1, 1, 1, 1 };       // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
     float m_scale = 1.0f;
     float m_elapsed = 0.0f;
 };

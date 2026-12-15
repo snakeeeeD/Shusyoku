@@ -1,4 +1,4 @@
-#include "EventDataBase.h"
+ï»¿#include "EventDataBase.h"
 #include <fstream>
 #include <cstdlib>
 #include <vector>
@@ -63,7 +63,7 @@ EventDef EventDataBase::Roll(const std::string& id)
 
     d.choices.clear();
     std::vector<int> used;
-    for (const auto& slot : d.slots)   // ˜g‚²‚Æ‚ÉA‚»‚Ì group ‚©‚çi‚Ü‚¾o‚µ‚Ä‚¢‚È‚¢•¨‚ğj1‚Â
+    for (const auto& slot : d.slots)   // æ ã”ã¨ã«ã€ãã® group ã‹ã‚‰ï¼ˆã¾ã å‡ºã—ã¦ã„ãªã„ç‰©ã‚’ï¼‰1ã¤
     {
         std::vector<int> cand;
         for (int i = 0; i < (int)src->choices.size(); i++)
@@ -74,12 +74,12 @@ EventDef EventDataBase::Roll(const std::string& id)
         used.push_back(pick);
         d.choices.push_back(src->choices[pick]);
     }
-    for (const auto& c : src->choices)   // group ‚Ì–³‚¢‘I‘ğˆ‚Í–ˆ‰ño‚·iu‰½‚à‚µ‚È‚¢v‚È‚Çj
+    for (const auto& c : src->choices)   // group ã®ç„¡ã„é¸æŠè‚¢ã¯æ¯å›å‡ºã™ï¼ˆã€Œä½•ã‚‚ã—ãªã„ã€ãªã©ï¼‰
         if (c.group.empty()) d.choices.push_back(c);
     return d;
 }
 
-static bool InLayer(const EventDef& d, int layer)   // 0‘S‘wA‚»‚êˆÈŠO‚Í layer`maxLayer
+static bool InLayer(const EventDef& d, int layer)   // 0ï¼å…¨å±¤ã€ãã‚Œä»¥å¤–ã¯ layerï½maxLayer
 {
     return d.layer == 0 || (d.layer <= layer && layer <= d.maxLayer);
 }
@@ -91,7 +91,7 @@ std::string EventDataBase::RandomId(int layer)
         if (InLayer(kv.second, layer) && kv.second.random && !s_usedIds.count(kv.first))
             ids.push_back(kv.first);
 
-    if (ids.empty())   // ‚±‚Ì‘w‚Åo‚¹‚éƒCƒxƒ“ƒg‚ªs‚«‚½ ¨ —š—ğƒŠƒZƒbƒg
+    if (ids.empty())   // ã“ã®å±¤ã§å‡ºã›ã‚‹ã‚¤ãƒ™ãƒ³ãƒˆãŒå°½ããŸ â†’ å±¥æ­´ãƒªã‚»ãƒƒãƒˆ
     {
         s_usedIds.clear();
         for (auto& kv : s_events)
@@ -100,7 +100,7 @@ std::string EventDataBase::RandomId(int layer)
     if (ids.empty()) return "";
 
     std::string pick = ids[rand() % ids.size()];
-    s_usedIds.insert(pick);   // o‚µ‚½‚ç‹L˜^
+    s_usedIds.insert(pick);   // å‡ºã—ãŸã‚‰è¨˜éŒ²
     return pick;
 }
 
@@ -108,6 +108,6 @@ std::vector<std::string> EventDataBase::AllIds()
 {
     std::vector<std::string> ids;
     for (auto& kv : s_events) ids.push_back(kv.first);
-    std::sort(ids.begin(), ids.end());   // •\¦‡‚ğˆÀ’è‚³‚¹‚é
+    std::sort(ids.begin(), ids.end());   // è¡¨ç¤ºé †ã‚’å®‰å®šã•ã›ã‚‹
     return ids;
 }

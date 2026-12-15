@@ -1,9 +1,9 @@
-#pragma once
+ï»¿#pragma once
 #include "FieldNodeType.h"
 #include <string>
 #include <vector>
 
-// “Á’èˆÊ’u‚É”z’u‚·‚éƒ}ƒX‚Ìİ’è
+// ç‰¹å®šä½ç½®ã«é…ç½®ã™ã‚‹ãƒã‚¹ã®è¨­å®š
 struct FixedNodeConfig
 {
     int col;
@@ -12,16 +12,16 @@ struct FixedNodeConfig
     std::string enemyId;
 };
 
-// ƒ}ƒX‚Ìí—Ş‚²‚Æ‚ÌãŒÀİ’è
+// ãƒã‚¹ã®ç¨®é¡ã”ã¨ã®ä¸Šé™è¨­å®š
 struct NodeTypeLimit
 {
     FieldNodeType type;
-    int maxCount;   // -1‚Å–³§ŒÀ
-    int weight;     // oŒ»d‚İi‘å‚«‚¢‚Ù‚Ço‚â‚·‚¢j
+    int maxCount;   // -1ã§ç„¡åˆ¶é™
+    int weight;     // å‡ºç¾é‡ã¿ï¼ˆå¤§ãã„ã»ã©å‡ºã‚„ã™ã„ï¼‰
 };
 
 struct FieldMapConfig
 {
     std::vector<NodeTypeLimit> typeLimits;
-    std::vector<FixedNodeConfig> fixedNodes; // “Á’èˆÊ’u‚ÉŒÅ’è”z’u‚·‚éƒ}ƒX
+    std::vector<FixedNodeConfig> fixedNodes; // ç‰¹å®šä½ç½®ã«å›ºå®šé…ç½®ã™ã‚‹ãƒã‚¹
 };

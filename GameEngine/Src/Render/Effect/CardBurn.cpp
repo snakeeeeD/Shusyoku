@@ -1,8 +1,8 @@
-#include "CardBurn.h"
+ï»¿#include "CardBurn.h"
 #include "TextRenderer.h"
 #include "Renderer3D.h"
-#include "RenderConfig.h"      // ŽÀÛ‚Ì‰ð‘œ“xig_renderWidth / g_renderHeightj
-#include "EffectDataBase.h"    // —n‚¯‚éŒ©‚½–Ú‚ÌÞŽ¿ifx_dissolveB“G‚ð“|‚µ‚½‚Æ‚«‚Æ“¯‚¶j
+#include "RenderConfig.h"      // å®Ÿéš›ã®è§£åƒåº¦ï¼ˆg_renderWidth / g_renderHeightï¼‰
+#include "EffectDataBase.h"    // æº¶ã‘ã‚‹è¦‹ãŸç›®ã®æè³ªï¼ˆfx_dissolveã€‚æ•µã‚’å€’ã—ãŸã¨ãã¨åŒã˜ï¼‰
 #include "TextureManager.h"
 
 bool CardBurn::EnsureTarget()
@@ -13,8 +13,8 @@ bool CardBurn::EnsureTarget()
 bool CardBurn::BeginCapture(TextRenderer* text)
 {
     if (!EnsureTarget()) return false;
-    m_target.Begin(true);   // “§–¾‚Å“h‚è‚Â‚Ô‚µ‚ÄA•`‚«æ‚É‚·‚é
-    text->SetTarget(m_target.Texture());   // •¶Žš‚à“¯‚¶ŠG‚É•`‚­
+    m_target.Begin(true);   // é€æ˜Žã§å¡—ã‚Šã¤ã¶ã—ã¦ã€æãå…ˆã«ã™ã‚‹
+    text->SetTarget(m_target.Texture());   // æ–‡å­—ã‚‚åŒã˜çµµã«æã
     m_capturing = true;
     return true;
 }
@@ -35,7 +35,7 @@ void CardBurn::Draw(Renderer3D* r, float x, float y, float w, float h, float pro
     dp.progress = progress;
     dp.noiseScale = mat->noiseScale; dp.glow = mat->glow;
     dp.seed = seed;
-    dp.premultiplied = 1.0f;   // ‚Ü‚Æ‚ß‚½ŠG‚ÍAF‚É“§–¾“x‚ªŠ|‚©‚Á‚½Œ`‚Å“ü‚Á‚Ä‚¢‚é
+    dp.premultiplied = 1.0f;   // ã¾ã¨ã‚ãŸçµµã¯ã€è‰²ã«é€æ˜Žåº¦ãŒæŽ›ã‹ã£ãŸå½¢ã§å…¥ã£ã¦ã„ã‚‹
     r->DrawDissolveScreen(m_target.Texture(), TextureManager::Get(mat->noise), TextureManager::Get(mat->ramp), dp,
         x, y, w, h, XMFLOAT4(1, 1, 1, 1));
 }

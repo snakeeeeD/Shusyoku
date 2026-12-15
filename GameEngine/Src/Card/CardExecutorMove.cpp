@@ -1,4 +1,4 @@
-#include "CardExecutor.h"
+ï»¿#include "CardExecutor.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -15,9 +15,9 @@
 #include <queue>
 #include <map>
 
-// ˆÚ“®ƒJ[ƒhiŒo˜HE’nŒ`E•tŒø‰Êj
+// ç§»å‹•ã‚«ãƒ¼ãƒ‰ï¼ˆçµŒè·¯ãƒ»åœ°å½¢ãƒ»ä»˜éšåŠ¹æœï¼‰
 
-// ˆÚ“®ƒJ[ƒhFŒo˜H‚ğŒˆ‚ß‚Ä“®‚«A’Ê‚Á‚½ƒ}ƒX‚Ì’nŒ`E‚â‚¯‚ÇE•tŒø‰Ê
+// ç§»å‹•ã‚«ãƒ¼ãƒ‰ï¼šçµŒè·¯ã‚’æ±ºã‚ã¦å‹•ãã€é€šã£ãŸãƒã‚¹ã®åœ°å½¢ãƒ»ã‚„ã‘ã©ãƒ»ä»˜éšåŠ¹æœ
 bool CardExecutor::Play::Move()
 {
     std::vector<std::pair<int, int>> path;
@@ -29,7 +29,7 @@ bool CardExecutor::Play::Move()
     outNewPlayerRow = targetRow;
     gridMap->SetCellType(targetCol, targetRow, CellType::Player);
 
-    // ’Ê‰ßƒ}ƒX‚Ì’nŒ`Œø‰ÊiÅŒã‚Ìƒ}ƒX‚ÍBattleScene‘¤‚Åˆ—j
+    // é€šéãƒã‚¹ã®åœ°å½¢åŠ¹æœï¼ˆæœ€å¾Œã®ãƒã‚¹ã¯BattleSceneå´ã§å‡¦ç†ï¼‰
     for (int i = 0; i < (int)path.size() - 1; i++)
     {
         auto& passCell = gridMap->GetCell(path[i].first, path[i].second);
@@ -37,18 +37,18 @@ bool CardExecutor::Play::Move()
             TriggerTerrain(passCell, player);
     }
 
-    // ˆÚ“®‹——£iÀÛ‚ÌŒo˜H’·j
+    // ç§»å‹•è·é›¢ï¼ˆå®Ÿéš›ã®çµŒè·¯é•·ï¼‰
     int moveDist = (int)path.size();
 
     BurnOnMove(player, moveDist);
 
-    result.moveDist = moveDist;   // ˆÚ“®‚ÌŒø‰Ê‚Í BattleScene::OnPlayerMoved
+    result.moveDist = moveDist;   // ç§»å‹•ã®åŠ¹æœã¯ BattleScene::OnPlayerMoved
 
     ApplyMoveExtras();
     return true;
 }
 
-// ˆÚ“®‚ÌŒo˜HFè‚Åˆø‚¢‚½Œo˜H‚È‚çŠm‚©‚ß‚Äg‚¢A–³‚¯‚ê‚ÎÅ’ZŒo˜H‚ğ’T‚·is‚«æ targetCol/Row ‚àŒˆ‚Ü‚éj
+// ç§»å‹•ã®çµŒè·¯ï¼šæ‰‹ã§å¼•ã„ãŸçµŒè·¯ãªã‚‰ç¢ºã‹ã‚ã¦ä½¿ã„ã€ç„¡ã‘ã‚Œã°æœ€çŸ­çµŒè·¯ã‚’æ¢ã™ï¼ˆè¡Œãå…ˆ targetCol/Row ã‚‚æ±ºã¾ã‚‹ï¼‰
 bool CardExecutor::Play::FindMovePath(std::vector<std::pair<int, int>>& path)
 {
     int moveRange = player->GetMoveRange(data.range);
@@ -56,7 +56,7 @@ bool CardExecutor::Play::FindMovePath(std::vector<std::pair<int, int>>& path)
 
     if (explicitPath && !explicitPath->empty())
     {
-        // è“®Œo˜HFŒŸØ‚µ‚ÄÌ—p
+        // æ‰‹å‹•çµŒè·¯ï¼šæ¤œè¨¼ã—ã¦æ¡ç”¨
         if ((int)explicitPath->size() > moveRange)
             return false;
 
@@ -81,7 +81,7 @@ bool CardExecutor::Play::FindMovePath(std::vector<std::pair<int, int>>& path)
         if (cell.type != CellType::Empty)
             return false;
 
-        // BFS ‚ÅŒo˜H’Tõ
+        // BFS ã§çµŒè·¯æ¢ç´¢
         std::queue<std::pair<int, int>> bfsQueue;
         std::map<std::pair<int, int>, int> dist;
         std::map<std::pair<int, int>, std::pair<int, int>> parent;
@@ -134,7 +134,7 @@ bool CardExecutor::Play::FindMovePath(std::vector<std::pair<int, int>>& path)
     return true;
 }
 
-// ˆÚ“®ƒJ[ƒh©g‚Ì•tŒø‰ÊiˆÚ“®{ƒuƒƒbƒNEƒhƒ[j
+// ç§»å‹•ã‚«ãƒ¼ãƒ‰è‡ªèº«ã®ä»˜éšåŠ¹æœï¼ˆç§»å‹•ï¼‹ãƒ–ãƒ­ãƒƒã‚¯ãƒ»ãƒ‰ãƒ­ãƒ¼ï¼‰
 void CardExecutor::Play::ApplyMoveExtras()
 {
     switch (data.mainEffect.type)

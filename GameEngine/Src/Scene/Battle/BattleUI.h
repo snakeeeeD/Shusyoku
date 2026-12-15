@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
 #include "Renderer3D.h"
@@ -21,7 +21,7 @@
 #include <vector>
 #include <utility>
 #include <string>
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
 enum class BattleResult
 {
@@ -38,9 +38,9 @@ struct DrawCardEffect
     float alpha;
     float timer;
     bool  done;
-    float delay = 0.0f;      // >0 ‚ÌŠÔ‚Í‘Ò‚ÂiƒŠƒVƒƒƒbƒtƒ‹‰‰o‚ÌŒã‚É”ò‚Î‚·j
-    bool  started = false;   // “®‚«o‚µ‚½i‰¹‚ğ–Â‚ç‚µ‚½j‚©
-    float startX = 0.0f, startY = 0.0f;   // “®‚«o‚µ‚½ˆÊ’uiRDj
+    float delay = 0.0f;      // >0 ã®é–“ã¯å¾…ã¤ï¼ˆãƒªã‚·ãƒ£ãƒƒãƒ•ãƒ«æ¼”å‡ºã®å¾Œã«é£›ã°ã™ï¼‰
+    bool  started = false;   // å‹•ãå‡ºã—ãŸï¼ˆéŸ³ã‚’é³´ã‚‰ã—ãŸï¼‰ã‹
+    float startX = 0.0f, startY = 0.0f;   // å‹•ãå‡ºã—ãŸä½ç½®ï¼ˆå±±æœ­ï¼‰
 };
 
 struct DiscardCardEffect {
@@ -50,13 +50,13 @@ struct DiscardCardEffect {
     float alpha;
     float timer;
     bool done;
-    CardType cardType = CardType::Skill;   // í•ÊiF•\¦—pj
-    float delay = 0.0f;                     // ŠJn’x‰„i‰ß•‰‰×‚Ìæo‚µ—pj
+    CardType cardType = CardType::Skill;   // ç¨®åˆ¥ï¼ˆè‰²è¡¨ç¤ºç”¨ï¼‰
+    float delay = 0.0f;                     // é–‹å§‹é…å»¶ï¼ˆéè² è·ã®å…ˆå‡ºã—ç”¨ï¼‰
     const CardData* data = nullptr;
-    bool  fromCenter = false;               // ’†‰›ƒXƒ^[ƒgi‰ß•‰‰×j
+    bool  fromCenter = false;               // ä¸­å¤®ã‚¹ã‚¿ãƒ¼ãƒˆï¼ˆéè² è·ï¼‰
     bool exhaust = false;
     bool sparked = false;
-    bool streaked = false;   // Ì‚ÄD‚Ö‚ÌŒõ‚Ì‘Ñ‚ğo‚µ‚½‚©
+    bool streaked = false;   // æ¨ã¦æœ­ã¸ã®å…‰ã®å¸¯ã‚’å‡ºã—ãŸã‹
 };
 
 
@@ -73,8 +73,8 @@ struct PlayCardEffect {
     bool isBurn = false;
     bool exhaust = false;
     bool sparked = false;
-    bool streaked = false;   // Ì‚ÄD‚Ö‚ÌŒõ‚Ì‘Ñ‚ğo‚µ‚½‚©
-    float offsetX = 0.0f;    // ^‚ñ’†‚©‚ç‰E‚Ö‚¸‚ç‚·i”R‚â‚µ‚½ƒJ[ƒh‚ğAg‚Á‚½ƒJ[ƒh‚Ì‰¡‚É•À‚×‚éj
+    bool streaked = false;   // æ¨ã¦æœ­ã¸ã®å…‰ã®å¸¯ã‚’å‡ºã—ãŸã‹
+    float offsetX = 0.0f;    // çœŸã‚“ä¸­ã‹ã‚‰å³ã¸ãšã‚‰ã™ï¼ˆç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ã‚’ã€ä½¿ã£ãŸã‚«ãƒ¼ãƒ‰ã®æ¨ªã«ä¸¦ã¹ã‚‹ï¼‰
 };
 
 struct BattleUIContext
@@ -101,7 +101,7 @@ struct BattleUIContext
     bool isPlayerTurn;
     bool showMoveArrows = true;
     bool cardSelecting = false;
-    int pileHideIndex = -1;   // ˆê——‚©‚çŠO‚·”Ô†iŠD‚©‚ç‚ÌÄ¶Fg‚Á‚½‚Î‚©‚è‚Ì1–‡j
+    int pileHideIndex = -1;   // ä¸€è¦§ã‹ã‚‰å¤–ã™ç•ªå·ï¼ˆç°ã‹ã‚‰ã®å†ç”Ÿï¼šä½¿ã£ãŸã°ã‹ã‚Šã®1æšï¼‰
     float cameraZoom;
 
     int screenWidth, screenHeight;
@@ -114,7 +114,7 @@ struct BattleUIContext
     int discardSelectCount = 0;
     const std::vector<int>* discardSelected = nullptr;
     bool discardViewMode = false;
-    bool burnSelect = false;        // ‘I‚Ô‰æ–Ê‚ªu”R‚â‚·v—p‚©iˆÄ“à‚Ì•¶‚ÆAŒõ‚ç‚¹‚éƒJ[ƒh‚ª•Ï‚í‚éj
+    bool burnSelect = false;        // é¸ã¶ç”»é¢ãŒã€Œç‡ƒã‚„ã™ã€ç”¨ã‹ï¼ˆæ¡ˆå†…ã®æ–‡ã¨ã€å…‰ã‚‰ã›ã‚‹ã‚«ãƒ¼ãƒ‰ãŒå¤‰ã‚ã‚‹ï¼‰
 };
 
 struct UiEmber 
@@ -133,9 +133,9 @@ public:
 
     void UpdateDrawCardEffects(float deltaTime);
     void StartDrawCardEffect(const std::string& cardId);
-    void StartReshuffleEffect(int count);   // ƒVƒƒƒbƒtƒ‹F‰E‰º‚ÌÌ‚ÄD‚©‚ç¶‰º‚ÌRD‚ÖA–‡”•ª‚ÌŒõ‚Ì‘ÑiPileFxj
-    void HoldNewestDraws(int n, float t, float step = 0.0f);   // ÅŒã‚Éˆø‚¢‚½ n –‡‚ğ‘Ò‚½‚¹‚éi1–‡–Ú‚Í t •bAˆÈ~ step •b‚¸‚Â’x‚ç‚¹‚éj
-    void StartEffectDraws(const std::vector<std::string>& ids); // ƒJ[ƒh‚ÌŒø‰Ê‚Åˆø‚¢‚½•ªFg‚Á‚½ƒJ[ƒh‚ªo‚Ä‚©‚ç1–‡‚¸‚Âˆø‚­
+    void StartReshuffleEffect(int count);   // ã‚·ãƒ£ãƒƒãƒ•ãƒ«ï¼šå³ä¸‹ã®æ¨ã¦æœ­ã‹ã‚‰å·¦ä¸‹ã®å±±æœ­ã¸ã€æšæ•°åˆ†ã®å…‰ã®å¸¯ï¼ˆPileFxï¼‰
+    void HoldNewestDraws(int n, float t, float step = 0.0f);   // æœ€å¾Œã«å¼•ã„ãŸ n æšã‚’å¾…ãŸã›ã‚‹ï¼ˆ1æšç›®ã¯ t ç§’ã€ä»¥é™ step ç§’ãšã¤é…ã‚‰ã›ã‚‹ï¼‰
+    void StartEffectDraws(const std::vector<std::string>& ids); // ã‚«ãƒ¼ãƒ‰ã®åŠ¹æœã§å¼•ã„ãŸåˆ†ï¼šä½¿ã£ãŸã‚«ãƒ¼ãƒ‰ãŒå‡ºã¦ã‹ã‚‰1æšãšã¤å¼•ã
     void StartDiscardEffects();
     void StartOverflowDiscardEffect();
     void UpdateDiscardEffects(float deltaTime);
@@ -143,9 +143,9 @@ public:
         int selectedIndex, Point mousePos, bool selectedNeedsTarget,
         const std::vector<int>* discardSelected = nullptr);
     void OnCardRemoved(int index);
-    void OnCardInserted(bool front, float delay, int handBefore = -1);   // èD‚ÉƒJ[ƒh‚ª‰Á‚í‚Á‚½F^‚ñ’†‚ÅŒ©‚¹‚Ä‚©‚çèD‚Öifront¶’[^false‰E’[Bdelay •b‚Í‰B‚µ‚Ä‘Ò‚ÂjBhandBefore‰Á‚í‚é‘O‚ÌèD‚Ì–‡”iŒã‚ë‚É‘«‚·j
-    void PushDrawAnim();   // ˆø‚¢‚½ƒJ[ƒh‚Ì“®‚«‚ğ1–‡‚Ô‚ñ‘«‚·iRD‚©‚çj
-    void StartHandCardPeek(int index, float delay);   // •Û—¯ƒJ[ƒh‚ğ’†‰›‚Ö‰•œ‚³‚¹‚ÄèD‚É–ß‚·
+    void OnCardInserted(bool front, float delay, int handBefore = -1);   // æ‰‹æœ­ã«ã‚«ãƒ¼ãƒ‰ãŒåŠ ã‚ã£ãŸï¼šçœŸã‚“ä¸­ã§è¦‹ã›ã¦ã‹ã‚‰æ‰‹æœ­ã¸ï¼ˆfrontï¼å·¦ç«¯ï¼falseï¼å³ç«¯ã€‚delay ç§’ã¯éš ã—ã¦å¾…ã¤ï¼‰ã€‚handBeforeï¼åŠ ã‚ã‚‹å‰ã®æ‰‹æœ­ã®æšæ•°ï¼ˆå¾Œã‚ã«è¶³ã™æ™‚ï¼‰
+    void PushDrawAnim();   // å¼•ã„ãŸã‚«ãƒ¼ãƒ‰ã®å‹•ãã‚’1æšã¶ã‚“è¶³ã™ï¼ˆå±±æœ­ã‹ã‚‰ï¼‰
+    void StartHandCardPeek(int index, float delay);   // ä¿ç•™ã‚«ãƒ¼ãƒ‰ã‚’ä¸­å¤®ã¸å¾€å¾©ã•ã›ã¦æ‰‹æœ­ã«æˆ»ã™
     void UpdatePlayCardEffects(float deltaTime);
 
     void ClearCardAnimations() { m_cardAnims.clear(); }
@@ -157,22 +157,22 @@ public:
 
     TextRenderer* GetTextRenderer() { return m_textRenderer; }
     int GetPanelHoveredEnemy() const { return m_panelHoveredEnemy; }
-    // ©•ª‚Ìó‘Ôi¶‰ºFƒGƒiƒW[‚ÌƒI[ƒuEHPEƒuƒƒbƒNj‚Ì”z’uB•`‰æ‚ÆˆÊ’u‚ÌQÆ‚Å‹¤—L
+    // è‡ªåˆ†ã®çŠ¶æ…‹ï¼ˆå·¦ä¸‹ï¼šã‚¨ãƒŠã‚¸ãƒ¼ã®ã‚ªãƒ¼ãƒ–ãƒ»HPãƒ»ãƒ–ãƒ­ãƒƒã‚¯ï¼‰ã®é…ç½®ã€‚æç”»ã¨ä½ç½®ã®å‚ç…§ã§å…±æœ‰
     struct PlayerHudRects { URect panel, orb, hp, block; };
     PlayerHudRects PlayerHud() const;
 
-    // “G‚Ì‘‹i‰EãjFs“®—\‚Ìs”‚Å‚‚³‚ª•Ï‚í‚éB•`‰æEƒNƒŠƒbƒN”»’èEƒJƒƒ‰‚Ì‰ñ”ğ‚Í‘S•”‚±‚ê‚ğg‚¤
+    // æ•µã®çª“ï¼ˆå³ä¸Šï¼‰ï¼šè¡Œå‹•äºˆå‘Šã®è¡Œæ•°ã§é«˜ã•ãŒå¤‰ã‚ã‚‹ã€‚æç”»ãƒ»ã‚¯ãƒªãƒƒã‚¯åˆ¤å®šãƒ»ã‚«ãƒ¡ãƒ©ã®å›é¿ã¯å…¨éƒ¨ã“ã‚Œã‚’ä½¿ã†
     static void GetEnemyEntryRect(int i, const std::vector<Enemy*>& enemies, int screenWidth,
         float& x, float& y, float& w, float& h);
-    static int  EnemyEntryAt(Point p, const std::vector<Enemy*>& enemies, int screenWidth);   // –³‚¯‚ê‚Î-1
-    // uAv‚Å‹æØ‚Á‚ÄibreakAtCommajAmaxCh•¶š‚ÅÜ‚è•Ô‚µ‚½s‚Ìˆê——
+    static int  EnemyEntryAt(Point p, const std::vector<Enemy*>& enemies, int screenWidth);   // ç„¡ã‘ã‚Œã°-1
+    // ã€Œã€ã€ã§åŒºåˆ‡ã£ã¦ï¼ˆbreakAtCommaï¼‰ã€maxChæ–‡å­—ã§æŠ˜ã‚Šè¿”ã—ãŸè¡Œã®ä¸€è¦§
     static std::vector<std::wstring> WrapLines(const std::wstring& s, int maxCh, bool breakAtComma);
 
     int GetCardAtScreenPos(Point p) const;
 
     int GetCardAnimCount() const { return (int)m_cardAnims.size(); }
 
-    bool IsCardLockedToCenter() const { return m_cardLockedToCenter; }   // ‘I‘ğ’†‚ÌƒJ[ƒh‚ª’†‰›‚ÉŒÅ’è‚³‚ê‚Ä‚¢‚é‚©
+    bool IsCardLockedToCenter() const { return m_cardLockedToCenter; }   // é¸æŠä¸­ã®ã‚«ãƒ¼ãƒ‰ãŒä¸­å¤®ã«å›ºå®šã•ã‚Œã¦ã„ã‚‹ã‹
 
     bool GetCardRect(int i, float& x, float& y, float& w, float& h) const
     {
@@ -189,30 +189,30 @@ public:
     void StartDiscardEffectAt(int cardIndex, const CardData* data = nullptr, float delay = 0.0f, bool exhaust = false);
     void StartBurnDiscard(const CardData* data, float delay);
     void StartPlayCardEffectFromHand(const CardData* data, int cardIndex, float delay = 0.0f, bool isBurn = false);
-    void StartBurnFromHand(const CardData* data, int cardIndex, int slot, int total);   // ”R‚â‚µ‚½ƒJ[ƒhF^‚ñ’†‚Ì‰Eislot ”Ô–Új‚ÖBtotal –‡‚ª‰æ–Ê‚Éû‚Ü‚é‚æ‚¤ŠÔ‚ğ‹l‚ß‚é
-    static float BurnShowTime();   // ”R‚â‚µ‚½ƒJ[ƒh‚ª^‚ñ’†‚Å”R‚¦ã‚ª‚é‚Ü‚Å‚Ì•b”i’ÇŒ‚‚Ì‰Î‚Ì‹Ê‚Í‚±‚±‚©‚çj
+    void StartBurnFromHand(const CardData* data, int cardIndex, int slot, int total);   // ç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ï¼šçœŸã‚“ä¸­ã®å³ï¼ˆslot ç•ªç›®ï¼‰ã¸ã€‚total æšãŒç”»é¢ã«åã¾ã‚‹ã‚ˆã†é–“ã‚’è©°ã‚ã‚‹
+    static float BurnShowTime();   // ç‡ƒã‚„ã—ãŸã‚«ãƒ¼ãƒ‰ãŒçœŸã‚“ä¸­ã§ç‡ƒãˆä¸ŠãŒã‚‹ã¾ã§ã®ç§’æ•°ï¼ˆè¿½æ’ƒã®ç«ã®ç‰ã¯ã“ã“ã‹ã‚‰ï¼‰
 
     void StartAddedCardEffect(const CardData* data, const std::string& target, int idx, int count);
     void UpdateAddedCardEffects(float dt);
     void DrawAddedCardEffectsFull(const BattleUIContext& ctx);
-    void DrawAddedCardsTop(const BattleUIContext& ctx);   // “GƒAƒCƒRƒ““™‚Ìã‚ÉÅ‘O–Ê‚Å
+    void DrawAddedCardsTop(const BattleUIContext& ctx);   // æ•µã‚¢ã‚¤ã‚³ãƒ³ç­‰ã®ä¸Šã«æœ€å‰é¢ã§
 
     void DrawUnitStatusSprites(float footX, float footY, float scale, bool isBoss,
         const HPBarInfo& bar, BuffManager& bm, Point mousePos, float timer);
     void DrawUnitStatusText(float footX, float footY, float scale, bool isBoss,
         const HPBarInfo& bar, BuffManager& bm);
 
-    void DrawLoseBanner();   // •‰‚¯‚½‚Ì GAME OVERiUI ‚æ‚èã‚Ì‰‰o‚ÌA‚³‚ç‚Éãj
+    void DrawLoseBanner();   // è² ã‘ãŸæ™‚ã® GAME OVERï¼ˆUI ã‚ˆã‚Šä¸Šã®æ¼”å‡ºã®ã€ã•ã‚‰ã«ä¸Šï¼‰
 
     bool GetHitmarkRect(Enemy* enemy, Renderer3D* renderer3D, float& x, float& y, float& w, float& h) const;
 
-    static constexpr float BURN_EFFECT_DUR = 0.75f;   // ‰ß•‰‰×‚Í’·‚ßi‚½‚ß time‚İj
+    static constexpr float BURN_EFFECT_DUR = 0.75f;   // éè² è·ã¯é•·ã‚ï¼ˆãŸã‚ timeè¾¼ã¿ï¼‰
 
-    // RDEÌ‚ÄDE”pŠü‚Ìˆê——i•`‰æ‚ÆƒNƒŠƒbƒN”»’è‚Å‹¤—Lj
+    // å±±æœ­ãƒ»æ¨ã¦æœ­ãƒ»å»ƒæ£„ã®ä¸€è¦§ï¼ˆæç”»ã¨ã‚¯ãƒªãƒƒã‚¯åˆ¤å®šã§å…±æœ‰ï¼‰
     URect PileViewerRect() const;
-    URect PileCardRect(int i, int count) const;   // i–‡–Ú‚ÌŒ©‚½–Ú‚Ç‚¨‚è‚Ì‹éŒ`
-    int   PileCardAt(Point p, int count) const;   // –³‚¯‚ê‚Î-1
-    static std::vector<std::string> PileForView(Deck* deck, bool showDraw, bool showDiscard, int hideIndex = -1);   // •\¦‡‚Ìˆê——
+    URect PileCardRect(int i, int count) const;   // iæšç›®ã®è¦‹ãŸç›®ã©ãŠã‚Šã®çŸ©å½¢
+    int   PileCardAt(Point p, int count) const;   // ç„¡ã‘ã‚Œã°-1
+    static std::vector<std::string> PileForView(Deck* deck, bool showDraw, bool showDiscard, int hideIndex = -1);   // è¡¨ç¤ºé †ã®ä¸€è¦§
 
 private:
     SpriteRenderer* m_spriteRenderer = nullptr;
@@ -227,9 +227,9 @@ private:
     std::vector<DrawCardEffect> m_drawCardEffects;
     std::vector<PlayCardEffect> m_playCardEffects;
 
-    std::vector<float> m_pendingHolds;                   // èD‘¤‚Ì‘Ò‹@‚Ì—\–ñiŸ‚Ì UpdateCardAnimations ‚ÅÅŒã‚Ì”–‡‚É“–‚Ä‚éBŒÃ‚¢‡j
-    static constexpr float EFFECT_DRAW_DELAY = 0.40f;   // Œø‰Ê‚Ìƒhƒ[Fg‚Á‚½ƒJ[ƒh‚ª’†‰›‚©‚ç—£‚ê‚Ä‚©‚çˆø‚«n‚ß‚éi’†‰›‚Å~‚Ü‚é‚Ì‚Í PLAY_EFFECT_DUR*0.72à0.32•bj
-    static constexpr float EFFECT_DRAW_STEP  = 0.12f;   // 1–‡‚²‚Æ‚ÌŠÔŠu
+    std::vector<float> m_pendingHolds;                   // æ‰‹æœ­å´ã®å¾…æ©Ÿã®äºˆç´„ï¼ˆæ¬¡ã® UpdateCardAnimations ã§æœ€å¾Œã®æ•°æšã«å½“ã¦ã‚‹ã€‚å¤ã„é †ï¼‰
+    static constexpr float EFFECT_DRAW_DELAY = 0.40f;   // åŠ¹æœã®ãƒ‰ãƒ­ãƒ¼ï¼šä½¿ã£ãŸã‚«ãƒ¼ãƒ‰ãŒä¸­å¤®ã‹ã‚‰é›¢ã‚Œã¦ã‹ã‚‰å¼•ãå§‹ã‚ã‚‹ï¼ˆä¸­å¤®ã§æ­¢ã¾ã‚‹ã®ã¯ PLAY_EFFECT_DUR*0.72â‰’0.32ç§’ï¼‰
+    static constexpr float EFFECT_DRAW_STEP  = 0.12f;   // 1æšã”ã¨ã®é–“éš”
 
     static constexpr float CARD_HOVER_W = 110.0f;
     static constexpr float CARD_HOVER_H = 140.0f;
@@ -238,35 +238,35 @@ private:
     void DrawHPBar(float x, float y, float w, float h, const HPBarInfo& info, float time);
     void DrawEnemyHPBar(Enemy* enemy, Renderer3D* renderer3D);
     void DrawEnemyInfoPanel(const BattleUIContext& ctx);
-    // Ú×‚Ì‘‹‚Ì1si•`‰æ‚Æ‚‚³ŒvZ‚Å“¯‚¶‚à‚Ì‚ğg‚¤j
+    // è©³ç´°ã®çª“ã®1è¡Œï¼ˆæç”»ã¨é«˜ã•è¨ˆç®—ã§åŒã˜ã‚‚ã®ã‚’ä½¿ã†ï¼‰
     struct DetailRow { std::wstring text; float size; Rgba color; float y; };
     std::vector<DetailRow> EnemyDetailRows(Enemy* e, float x, float topY, Point mp,
         float minH, float& height) const;
     void DrawPlayerHud(const BattleUIContext& ctx);
     void DrawTargetIndicators(const BattleUIContext& ctx);
-    // ---- •`‚­‡”Ô‚Ì•”•iiDraw ‚©‚çŒÄ‚ÔB// ‚ÌŒã‚ë’u‚¢‚Ä‚ ‚éƒtƒ@ƒCƒ‹j ----
-    void DrawEnemyMoveArrows(const BattleUIContext& ctx);    // TargetF“G‚ÌˆÚ“®—\’è
+    // ---- æãé †ç•ªã®éƒ¨å“ï¼ˆDraw ã‹ã‚‰å‘¼ã¶ã€‚// ã®å¾Œã‚ï¼ç½®ã„ã¦ã‚ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰ ----
+    void DrawEnemyMoveArrows(const BattleUIContext& ctx);    // Targetï¼šæ•µã®ç§»å‹•äºˆå®š
     void DrawAttackTargets(const BattleUIContext& ctx, const CardData* data);   // Target
     void DrawDashPreview(const BattleUIContext& ctx, const CardData* data);     // Target
     void DrawPiercePreview(const BattleUIContext& ctx, const CardData* data);   // Target
     void DrawAttackArrows(const BattleUIContext& ctx, const CardData* data);    // Target
     void DrawSkillTargets(const BattleUIContext& ctx, const CardData* data);    // Target
     void DrawMoveTargets(const BattleUIContext& ctx, const CardData* data);     // Target
-    void DrawUnitStatuses(const BattleUIContext& ctx);       // UnitStatusF“ª‚Ìã
-    void DrawPilesAndHud(const BattleUIContext& ctx);        // HudF¶‰º‚Ì©•ª‚Ìó‘ÔERD—Ş
-    void DrawHandArea(const BattleUIContext& ctx);           // HandFèD‚Ü‚í‚è
-    void DrawPlayerBuffList(const BattleUIContext& ctx);     // HudFƒoƒt‚Ìˆê——
-    void DrawTurnEndButton(const BattleUIContext& ctx);      // HudFƒ^[ƒ“I—¹ƒ{ƒ^ƒ“
-    void DrawTurnBanner();                                   // HudFƒ^[ƒ“‚Ìƒoƒi[
+    void DrawUnitStatuses(const BattleUIContext& ctx);       // UnitStatusï¼šé ­ã®ä¸Š
+    void DrawPilesAndHud(const BattleUIContext& ctx);        // Hudï¼šå·¦ä¸‹ã®è‡ªåˆ†ã®çŠ¶æ…‹ãƒ»å±±æœ­é¡
+    void DrawHandArea(const BattleUIContext& ctx);           // Handï¼šæ‰‹æœ­ã¾ã‚ã‚Š
+    void DrawPlayerBuffList(const BattleUIContext& ctx);     // Hudï¼šãƒãƒ•ã®ä¸€è¦§
+    void DrawTurnEndButton(const BattleUIContext& ctx);      // Hudï¼šã‚¿ãƒ¼ãƒ³çµ‚äº†ãƒœã‚¿ãƒ³
+    void DrawTurnBanner();                                   // Hudï¼šã‚¿ãƒ¼ãƒ³ã®ãƒãƒŠãƒ¼
     void DrawBuffTooltip(const BattleUIContext& ctx);        // Tooltip
     void DrawIntentTooltip(const BattleUIContext& ctx);      // Tooltip
     void DrawCellTooltips(const BattleUIContext& ctx);       // Tooltip
-    static inline std::string s_hoverKey;                    // ƒzƒo[’†‚Ìƒ{ƒ^ƒ“iRDEÌ‚Ä‚é‰æ–ÊEƒ^[ƒ“I—¹B‰¹‚ğ1‰ñ‚¾‚¯–Â‚ç‚·j
+    static inline std::string s_hoverKey;                    // ãƒ›ãƒãƒ¼ä¸­ã®ãƒœã‚¿ãƒ³ï¼ˆå±±æœ­ãƒ»æ¨ã¦ã‚‹ç”»é¢ãƒ»ã‚¿ãƒ¼ãƒ³çµ‚äº†ã€‚éŸ³ã‚’1å›ã ã‘é³´ã‚‰ã™ï¼‰
     void DrawArrowIndicator(float sx, float sy, const DirectX::XMFLOAT4& color, float highlightTimer);
     void DrawPileViewer(const BattleUIContext& ctx);
     void DrawCardEffects();
     std::vector<CardAnimState> m_cardAnims;
-    int m_prevHoverAnim = -1;   // ‘O‚ÌƒtƒŒ[ƒ€‚Éƒzƒo[‚µ‚Ä‚¢‚½èDi—h‚ç‚·‡}j
+    int m_prevHoverAnim = -1;   // å‰ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã«ãƒ›ãƒãƒ¼ã—ã¦ã„ãŸæ‰‹æœ­ï¼ˆæºã‚‰ã™åˆå›³ï¼‰
     std::vector<DiscardCardEffect> m_discardCardEffects;
     void DrawPlayCardEffects();
     void DrawPlayerOffScreenIndicator(const BattleUIContext& ctx);
@@ -277,26 +277,26 @@ private:
 
     BuffType m_hoveredBuffType = BuffType::AttackUp;
     int m_hoveredBuffValue = 0;
-    std::wstring m_hoveredBuffNote;   // ŠúŒÀ‚Â‚«‚Ì•ª‚Ìc‚èƒ^[ƒ“ià–¾‚Ì‰º‚Éo‚·j
+    std::wstring m_hoveredBuffNote;   // æœŸé™ã¤ãã®åˆ†ã®æ®‹ã‚Šã‚¿ãƒ¼ãƒ³ï¼ˆèª¬æ˜ã®ä¸‹ã«å‡ºã™ï¼‰
     float m_hoveredBuffX = 0;
     float m_hoveredBuffY = 0;
     bool m_hasHoveredBuff = false;
-    bool m_overUnitStatus = false;   // ƒ}ƒEƒX‚ªHPƒo[Eƒoƒt‚Ìã‚É‚ ‚é
-    static constexpr unsigned long long CELL_TIP_DELAY_MS = 500;   // ƒ}ƒX‚Ìà–¾‚ªo‚é‚Ü‚Å‚ÌŠÔ
-    std::pair<int, int> m_tipCell{ -1, -1 };                       // ƒJ[ƒ\ƒ‹‚ª~‚Ü‚Á‚Ä‚¢‚éƒ}ƒX
-    unsigned long long m_tipSince = 0;                             // ‚»‚Ìƒ}ƒX‚Éæ‚Á‚½
+    bool m_overUnitStatus = false;   // ãƒã‚¦ã‚¹ãŒHPãƒãƒ¼ãƒ»ãƒãƒ•ã®ä¸Šã«ã‚ã‚‹
+    static constexpr unsigned long long CELL_TIP_DELAY_MS = 500;   // ãƒã‚¹ã®èª¬æ˜ãŒå‡ºã‚‹ã¾ã§ã®æ™‚é–“
+    std::pair<int, int> m_tipCell{ -1, -1 };                       // ã‚«ãƒ¼ã‚½ãƒ«ãŒæ­¢ã¾ã£ã¦ã„ã‚‹ãƒã‚¹
+    unsigned long long m_tipSince = 0;                             // ãã®ãƒã‚¹ã«ä¹—ã£ãŸæ™‚åˆ»
     bool m_cardLockedToCenter = false;
 
     bool GetEnemyScreenPos(Enemy* enemy, Renderer3D* renderer3D, float& outX, float& outY) const;
     bool GetEnemyFootPos(Enemy* enemy, Renderer3D* renderer3D, float& outX, float& outY) const;
-    bool GetStatusFoot(Enemy* enemy, const BattleUIContext& ctx, float& outX, float& outY) const;   // “GUI‚ÌŠî€ˆÊ’u
+    bool GetStatusFoot(Enemy* enemy, const BattleUIContext& ctx, float& outX, float& outY) const;   // æ•µUIã®åŸºæº–ä½ç½®
     URect UnitStatusRect(float footX, float footY, float scale, bool isBoss, BuffManager& bm) const;
 
     static void GridToWorld(GridMap* gridMap, int col, int row, float& outX, float& outZ);
     void GetPlayEffectTransform(const PlayCardEffect& e, float& x, float& y, float& scale, float& rot);
     void DrawPlayCardEffectsFull(const BattleUIContext& ctx);
     void DrawDiscardEffectsFull(const BattleUIContext& ctx);
-    // ”pŠüFƒJ[ƒh‚ğ1–‡‚ÌŠG‚É‚Ü‚Æ‚ß‚Ä‚©‚çA•¶š‚²‚ÆÄ‚¯‚é‚æ‚¤‚É—n‚©‚·iƒXƒvƒ‰ƒCƒg‚ğ•`‚¢‚Ä‚¢‚é“r’†‚ÅŒÄ‚Ôj
+    // å»ƒæ£„ï¼šã‚«ãƒ¼ãƒ‰ã‚’1æšã®çµµã«ã¾ã¨ã‚ã¦ã‹ã‚‰ã€æ–‡å­—ã”ã¨ç„¼ã‘ã‚‹ã‚ˆã†ã«æº¶ã‹ã™ï¼ˆã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚’æã„ã¦ã„ã‚‹é€”ä¸­ã§å‘¼ã¶ï¼‰
     void DrawCardBurning(const BattleUIContext& ctx, const CardData* data, CardType type,
         float baseX, float baseY, float scale, float rot, float progress);
     void SpawnExhaustEmbers(float cx, float cy, float w, float h);
@@ -314,26 +314,26 @@ private:
     };
     std::vector<AddedCardEffect> m_addedCardEffects;
 
-    static constexpr float ADD_HOLD = 0.55f;   // ƒJ[ƒh‚ğŒ©‚¹‚éŠÔ
-    static constexpr float ADD_FLY = 0.45f;   // ƒpƒCƒ‹‚Ö”ò‚ÔŠÔ
+    static constexpr float ADD_HOLD = 0.55f;   // ã‚«ãƒ¼ãƒ‰ã‚’è¦‹ã›ã‚‹æ™‚é–“
+    static constexpr float ADD_FLY = 0.45f;   // ãƒ‘ã‚¤ãƒ«ã¸é£›ã¶æ™‚é–“
 
     static constexpr float PLAY_EFFECT_DUR = 0.45f;
     static constexpr float DISCARD_EFFECT_DUR = 0.55f;
-    static constexpr float DISCARD_ARC = 70.0f;   // Ì‚Ä‚½ƒJ[ƒh‚ªÌ‚ÄD‚Ö”ò‚ÔŒÊ‚Ì‚‚³
-    static constexpr float EXHAUST_FADE_DUR = 0.3f;   // ”pŠüƒtƒF[ƒhŠÔi‘å=’x‚¢j
-    static constexpr float EXHAUST_BURN_DUR = 0.55f;  // ”pŠüFƒJ[ƒh‚ªÄ‚¯‚Ä—n‚¯‚«‚é‚Ü‚Å‚Ì•b”
+    static constexpr float DISCARD_ARC = 70.0f;   // æ¨ã¦ãŸã‚«ãƒ¼ãƒ‰ãŒæ¨ã¦æœ­ã¸é£›ã¶å¼§ã®é«˜ã•
+    static constexpr float EXHAUST_FADE_DUR = 0.3f;   // å»ƒæ£„ãƒ•ã‚§ãƒ¼ãƒ‰æ™‚é–“ï¼ˆå¤§=é…ã„ï¼‰
+    static constexpr float EXHAUST_BURN_DUR = 0.55f;  // å»ƒæ£„ï¼šã‚«ãƒ¼ãƒ‰ãŒç„¼ã‘ã¦æº¶ã‘ãã‚‹ã¾ã§ã®ç§’æ•°
 
     bool WorldToScreen(float wx, float wy, float wz, Renderer3D* renderer3D,
         float& outX, float& outY) const;
     void DrawFloatingTexts(const BattleUIContext& ctx);
-    void DrawBuffPopups(const BattleUIContext& ctx);   // ƒoƒtEƒfƒoƒt‚ª•t‚¢‚½‚ÌA“ª‚Ìã‚ÌƒAƒCƒRƒ“
+    void DrawBuffPopups(const BattleUIContext& ctx);   // ãƒãƒ•ãƒ»ãƒ‡ãƒãƒ•ãŒä»˜ã„ãŸæ™‚ã®ã€é ­ã®ä¸Šã®ã‚¢ã‚¤ã‚³ãƒ³
 
-    // “GƒCƒ“ƒeƒ“ƒgƒAƒCƒRƒ“‚Ìƒzƒo[à–¾
+    // æ•µã‚¤ãƒ³ãƒ†ãƒ³ãƒˆã‚¢ã‚¤ã‚³ãƒ³ã®ãƒ›ãƒãƒ¼èª¬æ˜
     bool m_intentHover = false;
     std::wstring m_intentTitle, m_intentBody;
     float m_intentX = 0.0f, m_intentY = 0.0f;
 
     std::vector<UiEmber> m_exhaustEmbers;
-    CardBurn m_cardBurn;   // ”pŠü‚ÌƒJ[ƒh‚ğ1–‡‚ÌŠG‚É‚Ü‚Æ‚ß‚é•Ê‚ÌŠG
+    CardBurn m_cardBurn;   // å»ƒæ£„ã®ã‚«ãƒ¼ãƒ‰ã‚’1æšã®çµµã«ã¾ã¨ã‚ã‚‹åˆ¥ã®çµµ
 
 };

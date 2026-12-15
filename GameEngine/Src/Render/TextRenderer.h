@@ -1,23 +1,23 @@
-#pragma once
-#include "Gpu.h"   // GPU ‚Ì‘‹Œû
+ï»¿#pragma once
+#include "Gpu.h"   // GPU ã®çª“å£
 #include <memory>
 #include <vector>
 #include <cstdint>
-#include "FontRole.h"   // –{•¶M PLUS 1pAŒ©o‚µNoto Serif JPi•¶š‚ÌƒAƒgƒ‰ƒX‚Æ‹¤’Êj
+#include "FontRole.h"   // æœ¬æ–‡ï¼M PLUS 1pã€è¦‹å‡ºã—ï¼Noto Serif JPï¼ˆæ–‡å­—ã®ã‚¢ãƒˆãƒ©ã‚¹ã¨å…±é€šï¼‰
 #include "SdfText.h"
-#include "Rgba.h"       // •¶š‚ÌFi©‘O‚ÌŒ^j
+#include "Rgba.h"       // æ–‡å­—ã®è‰²ï¼ˆè‡ªå‰ã®å‹ï¼‰
 
-class DWriteText;   // ‘O‚Ì•`‚«•ûiDirectWriteBD3D11 ”Å‚¾‚¯BF4 ‚ÅŒ©”ä‚×‚é—pj
+class DWriteText;   // å‰ã®æãæ–¹ï¼ˆDirectWriteã€‚D3D11 ç‰ˆã ã‘ã€‚F4 ã§è¦‹æ¯”ã¹ã‚‹ç”¨ï¼‰
 
-// •¶‚Ìˆê•”‚¾‚¯F‚ğ•Ï‚¦‚é”ÍˆÍi—pŒê‚ÌƒnƒCƒ‰ƒCƒg‚È‚Çj
+// æ–‡ã®ä¸€éƒ¨ã ã‘è‰²ã‚’å¤‰ãˆã‚‹ç¯„å›²ï¼ˆç”¨èªã®ãƒã‚¤ãƒ©ã‚¤ãƒˆãªã©ï¼‰
 struct TextSpan { uint32_t start = 0, length = 0; Rgba color; };
-struct TextSize { float width = 0.0f, height = 0.0f; };   // •¶š‚Ì‘å‚«‚³iMeasure ‚ÌŒ‹‰Êj
+struct TextSize { float width = 0.0f, height = 0.0f; };   // æ–‡å­—ã®å¤§ãã•ï¼ˆMeasure ã®çµæœï¼‰
 
-// •¶š‚ğ•`‚­B‚Ó‚¾‚ñ‚Í SDFiSdfTextjBD3D11 ”Å‚¾‚¯AF4 ‚Å‘O‚Ì•`‚«•ûiDirectWritej‚É‚àØ‚è‘Ö‚¦‚ç‚ê‚é
+// æ–‡å­—ã‚’æãã€‚ãµã ã‚“ã¯ SDFï¼ˆSdfTextï¼‰ã€‚D3D11 ç‰ˆã ã‘ã€F4 ã§å‰ã®æãæ–¹ï¼ˆDirectWriteï¼‰ã«ã‚‚åˆ‡ã‚Šæ›¿ãˆã‚‰ã‚Œã‚‹
 class TextRenderer
 {
 public:
-    // ‚±‚Ì”ÍˆÍ‚¾‚¯ƒtƒHƒ“ƒg‚Ìí—Ş‚ğ•Ï‚¦‚éiƒJ[ƒh–¼‚È‚Çj
+    // ã“ã®ç¯„å›²ã ã‘ãƒ•ã‚©ãƒ³ãƒˆã®ç¨®é¡ã‚’å¤‰ãˆã‚‹ï¼ˆã‚«ãƒ¼ãƒ‰åãªã©ï¼‰
     struct RoleScope
     {
         TextRenderer& tr; FontRole prev;
@@ -31,14 +31,14 @@ public:
     bool Init(const Gpu& gpu);
     void Shutdown();
 
-    // ƒeƒLƒXƒg•`‰æi–¼‘O‚ğ DrawText ‚É‚·‚é‚ÆAWindows ‚ÌŒˆ‚Ü‚è–‚Å DrawTextW ‚É’u‚«Š·‚í‚Á‚Ä‚µ‚Ü‚¤‚Ì‚Å DrawStringj
+    // ãƒ†ã‚­ã‚¹ãƒˆæç”»ï¼ˆåå‰ã‚’ DrawText ã«ã™ã‚‹ã¨ã€Windows ã®æ±ºã¾ã‚Šäº‹ã§ DrawTextW ã«ç½®ãæ›ã‚ã£ã¦ã—ã¾ã†ã®ã§ DrawStringï¼‰
     void DrawString(const wchar_t* text,
         float x, float y,
         float size = 24.0f,
         Rgba color = Rgba(Rgba::White),
         float rotation = 0.0f, float pivotX = 0.0f, float pivotY = 0.0f);
 
-    // c•ûŒüƒOƒ‰ƒf[ƒVƒ‡ƒ“iã’[ƒ¿ aTop ¨ ‰º’[ƒ¿ aBotj
+    // ç¸¦æ–¹å‘ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³ï¼ˆä¸Šç«¯Î± aTop â†’ ä¸‹ç«¯Î± aBotï¼‰
     void DrawTextGradientV(const wchar_t* text, float x, float y, float size,
         Rgba color, float aTop, float aBot);
 
@@ -47,25 +47,25 @@ public:
         Rgba color,
         Rgba outline = Rgba(Rgba::Black),
         float thickness = 2.0f,
-        float rotation = 0.0f, float pivotX = 0.0f, float pivotY = 0.0f,   // èD‚ÌŒX‚«—p
-        const std::vector<TextSpan>* spans = nullptr);                      // ‚±‚Ì”ÍˆÍ‚¾‚¯F‚ğ•Ï‚¦‚éiƒJ[ƒh‚Ìã‚ª‚Á‚½”š‚È‚Çj
+        float rotation = 0.0f, float pivotX = 0.0f, float pivotY = 0.0f,   // æ‰‹æœ­ã®å‚¾ãç”¨
+        const std::vector<TextSpan>* spans = nullptr);                      // ã“ã®ç¯„å›²ã ã‘è‰²ã‚’å¤‰ãˆã‚‹ï¼ˆã‚«ãƒ¼ãƒ‰ã®ä¸ŠãŒã£ãŸæ•°å­—ãªã©ï¼‰
 
-    // ‰æ‚è{Šes‚ğ‰¡‚Ì’†‰›‚ÉiƒJ[ƒh‚Ìà–¾•¶jBcenterX ‚ğ’†S‚É• width ‚Ì˜g‚ÅBèD‚ÌŒX‚«i‰ñ“]j‚ÆF‚Ì”ÍˆÍ‚àg‚¦‚é
+    // ç¸å–ã‚Šï¼‹å„è¡Œã‚’æ¨ªã®ä¸­å¤®ã«ï¼ˆã‚«ãƒ¼ãƒ‰ã®èª¬æ˜æ–‡ï¼‰ã€‚centerX ã‚’ä¸­å¿ƒã«å¹… width ã®æ ã§ã€‚æ‰‹æœ­ã®å‚¾ãï¼ˆå›è»¢ï¼‰ã¨è‰²ã®ç¯„å›²ã‚‚ä½¿ãˆã‚‹
     void DrawOutlinedTextCenterH(const wchar_t* text, float centerX, float y, float width, float size,
         Rgba color, Rgba outline, float thickness,
         float rotation, float pivotX, float pivotY, const std::vector<TextSpan>* spans = nullptr);
 
-    // ’†‰›‘µ‚¦FcenterX ‚ğ’†S‚É• width ‚Ì˜g‚Å•`‚­i‚Í‚İo‚·s‚ÍÜ‚è•Ô‚µAŠes‚ª’†‰›‚É‘µ‚¤j
-    // height > 0 ‚È‚çAy~y+height ‚Ìc‚Ì’†‰›‚É‚à‘µ‚¦‚é
+    // ä¸­å¤®æƒãˆï¼šcenterX ã‚’ä¸­å¿ƒã«å¹… width ã®æ ã§æãï¼ˆã¯ã¿å‡ºã™è¡Œã¯æŠ˜ã‚Šè¿”ã—ã€å„è¡ŒãŒä¸­å¤®ã«æƒã†ï¼‰
+    // height > 0 ãªã‚‰ã€y~y+height ã®ç¸¦ã®ä¸­å¤®ã«ã‚‚æƒãˆã‚‹
     void DrawTextCentered(const wchar_t* text, float centerX, float y, float width,
         float size = 24.0f, Rgba color = Rgba(Rgba::White), float height = 0.0f);
 
-    // ‰æ‚è{’†‰›‘µ‚¦iƒoƒi[‚Ì•¶š‚È‚Çj
+    // ç¸å–ã‚Šï¼‹ä¸­å¤®æƒãˆï¼ˆãƒãƒŠãƒ¼ã®æ–‡å­—ãªã©ï¼‰
     void DrawOutlinedTextCentered(const wchar_t* text, float centerX, float y, float width, float height,
         float size, Rgba color,
         Rgba outline = Rgba(Rgba::Black), float thickness = 2.0f);
 
-    // lŠpiƒ{ƒ^ƒ“Eƒoƒi[E‘‹j‚Ì^‚ñ’†‚É’u‚­BUiWindow::Button ‚È‚Ç‚É“n‚µ‚½‚Ì‚Æ“¯‚¶ x, y, w, h ‚ğ“n‚¹‚Î‚æ‚¢
+    // å››è§’ï¼ˆãƒœã‚¿ãƒ³ãƒ»ãƒãƒŠãƒ¼ãƒ»çª“ï¼‰ã®çœŸã‚“ä¸­ã«ç½®ãã€‚UiWindow::Button ãªã©ã«æ¸¡ã—ãŸã®ã¨åŒã˜ x, y, w, h ã‚’æ¸¡ã›ã°ã‚ˆã„
     void DrawTextInRect(const wchar_t* text, float x, float y, float w, float h,
         float size = 24.0f, Rgba color = Rgba(Rgba::White))
     {
@@ -78,41 +78,41 @@ public:
         DrawOutlinedTextCentered(text, x + w / 2.0f, y, w, h, size, color, outline, thickness);
     }
 
-    // •`‚¢‚½‚Ì‘å‚«‚³i˜_—À•WjBˆÊ’u‚ğè‚Å‡‚í‚¹‚¸A‚±‚ê‚Å’†‰›‚É’u‚­
+    // æã„ãŸæ™‚ã®å¤§ãã•ï¼ˆè«–ç†åº§æ¨™ï¼‰ã€‚ä½ç½®ã‚’æ‰‹ã§åˆã‚ã›ãšã€ã“ã‚Œã§ä¸­å¤®ã«ç½®ã
     TextSize Measure(const wchar_t* text, float size, FontRole role = FontRole::Body, float maxWidth = 4000.0f);
 
-    // ¶‘µ‚¦‚ÅÜ‚è•Ô‚µAspans ‚Ì”ÍˆÍ‚¾‚¯F‚ğ•Ï‚¦‚Ä•`‚­i—pŒê‚ÌƒnƒCƒ‰ƒCƒgj
+    // å·¦æƒãˆã§æŠ˜ã‚Šè¿”ã—ã€spans ã®ç¯„å›²ã ã‘è‰²ã‚’å¤‰ãˆã¦æãï¼ˆç”¨èªã®ãƒã‚¤ãƒ©ã‚¤ãƒˆï¼‰
     void DrawTextSpans(const wchar_t* text, float x, float y, float width, float size,
         Rgba color, const std::vector<TextSpan>& spans);
-    // DrawTextSpans ‚Æ“¯‚¶’u‚«•û‚ÅA(mx, my) ‚É‚ ‚é”ÍˆÍ‚Ì”Ô†‚ğ•Ô‚·i–³‚¯‚ê‚Î -1j
+    // DrawTextSpans ã¨åŒã˜ç½®ãæ–¹ã§ã€(mx, my) ã«ã‚ã‚‹ç¯„å›²ã®ç•ªå·ã‚’è¿”ã™ï¼ˆç„¡ã‘ã‚Œã° -1ï¼‰
     int HitTestSpans(const wchar_t* text, float x, float y, float width, float size,
         const std::vector<TextSpan>& spans, float mx, float my);
 
-    // ¶‘µ‚¦‚Å• width ‚ÉÜ‚è•Ô‚µ‚Ä•`‚­ià–¾•¶‚È‚Çj
+    // å·¦æƒãˆã§å¹… width ã«æŠ˜ã‚Šè¿”ã—ã¦æãï¼ˆèª¬æ˜æ–‡ãªã©ï¼‰
     void DrawTextBox(const wchar_t* text, float x, float y, float width, float size,
         Rgba color = Rgba(Rgba::White));
 
-    // ‰æ‚è‚Ì©“®•t—^iŠù’èONjB•t‚¯‚½‚­‚È‚¢‰æ–Ê‚¾‚¯ˆê“I‚ÉOFF‚É‚·‚é
+    // ç¸å–ã‚Šã®è‡ªå‹•ä»˜ä¸ï¼ˆæ—¢å®šONï¼‰ã€‚ä»˜ã‘ãŸããªã„ç”»é¢ã ã‘ä¸€æ™‚çš„ã«OFFã«ã™ã‚‹
     void SetAutoOutline(bool on) { m_autoOutline = on; }
 
-    // ‚±‚±‚©‚ç ClearStretch ‚Ü‚ÅA(cx, cy) ‚ğ’†S‚Éc‰¡•Ê‚ÉL‚Ñk‚İ‚³‚¹‚Ä•`‚­iSpriteRenderer ‚Æ“¯‚¶j
+    // ã“ã“ã‹ã‚‰ ClearStretch ã¾ã§ã€(cx, cy) ã‚’ä¸­å¿ƒã«ç¸¦æ¨ªåˆ¥ã«ä¼¸ã³ç¸®ã¿ã•ã›ã¦æãï¼ˆSpriteRenderer ã¨åŒã˜ï¼‰
     void SetStretch(float cx, float cy, float sx, float sy);
     void ClearStretch();
 
-    // F4F•¶š‚Ì•`‚«•û‚ğØ‚è‘Ö‚¦‚éiDirectWrite ¨ SDF ¨ SDF ‚ÉF‚ğ•t‚¯‚Ä–Úˆó ¨ cBV‹Œ‚ÌŒ©”ä‚×—pj
-    //   Ø‚è‘Ö‚¦‚Í‘S•”‚Ì TextRenderer ‚Å‹¤’Êiê–Ê‚²‚Æ‚É•Ê‚Ì TextRenderer ‚ª‚ ‚é‚½‚ßj
-    //   DirectWrite ‚ª–³‚¢iGL ”Åj‚Í SDF ‚Æ–Úˆó‚Ì2‚Â‚¾‚¯
+    // F4ï¼šæ–‡å­—ã®æãæ–¹ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹ï¼ˆDirectWrite â†’ SDF â†’ SDF ã«è‰²ã‚’ä»˜ã‘ã¦ç›®å° â†’ â€¦ã€‚æ–°æ—§ã®è¦‹æ¯”ã¹ç”¨ï¼‰
+    //   åˆ‡ã‚Šæ›¿ãˆã¯å…¨éƒ¨ã® TextRenderer ã§å…±é€šï¼ˆå ´é¢ã”ã¨ã«åˆ¥ã® TextRenderer ãŒã‚ã‚‹ãŸã‚ï¼‰
+    //   DirectWrite ãŒç„¡ã„æ™‚ï¼ˆGL ç‰ˆï¼‰ã¯ SDF ã¨ç›®å°ã®2ã¤ã ã‘
     void ToggleSdf();
     bool UsingSdf() const { return m_sdfReady && s_sdfMode != 0; }
-    const wchar_t* SdfModeName() const { return !UsingSdf() ? L"DirectWrite" : (s_sdfMode == 1 ? L"SDF" : L"SDFi…FSDF ‚Å•`‚¢‚½šj"); }
+    const wchar_t* SdfModeName() const { return !UsingSdf() ? L"DirectWrite" : (s_sdfMode == 1 ? L"SDF" : L"SDFï¼ˆæ°´è‰²ï¼SDF ã§æã„ãŸå­—ï¼‰"); }
 
     void Begin();
     void End();
 
-    // •`‚«æ‚ğØ‚è‘Ö‚¦‚éi•`‚«æ‚É‚Å‚«‚éŠGBnullptr ‚Å‰æ–Ê‚É–ß‚·jBƒJ[ƒh‚ğ1–‡‚ÌŠG‚É‚Ü‚Æ‚ß‚é‚È‚Ç
+    // æãå…ˆã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹ï¼ˆæãå…ˆã«ã§ãã‚‹çµµã€‚nullptr ã§ç”»é¢ã«æˆ»ã™ï¼‰ã€‚ã‚«ãƒ¼ãƒ‰ã‚’1æšã®çµµã«ã¾ã¨ã‚ã‚‹æ™‚ãªã©
     void SetTarget(TextureRef target);
 
-    static Rgba Warm(Rgba c);       // ^‚Á”’‚Í­‚µ‰·‚©‚¢”’‚ÉiDirectWrite ‚Ì•û‚Å‚àg‚¤j
+    static Rgba Warm(Rgba c);       // çœŸã£ç™½ã¯å°‘ã—æ¸©ã‹ã„ç™½ã«ï¼ˆDirectWrite ã®æ–¹ã§ã‚‚ä½¿ã†ï¼‰
 
 private:
     void AutoOutline(const Rgba& color, float size, Rgba& outline, float& thickness) const;
@@ -122,11 +122,11 @@ private:
     bool m_autoOutline = true;
     FontRole m_role = FontRole::Body;
 
-    std::unique_ptr<DWriteText> m_dw;                // ‘O‚Ì•`‚«•ûiDirectWritejBGL ”ÅEì‚ê‚È‚©‚Á‚½‚Í‹ó
-    std::shared_ptr<SdfText> m_sdf;                  // V‚µ‚¢•`‚«•ûiSDFjB‘S•”‚Ì TextRenderer ‚Å1‚Â‚ğg‚¢‰ñ‚·
-    bool m_sdfReady = false;                         // €”õ‚Å‚«‚½‚©i¸”s‚µ‚½‚ç DirectWrite ‚Ì‚Ü‚Üj
-    static inline int s_sdfMode = 1;                 // 0=DirectWrite / 1=SDF / 2=SDF{–Úˆó‚ÌFiF4B‘S•”‚Å‹¤’ÊBÅ‰‚©‚ç SDFj
-    TextureRef m_sdfTarget = nullptr;                // SDF ‚Ì•`‚«æinullptr‰æ–Êj
-    DirectX::XMFLOAT4 m_sdfStretch = { 0, 0, 1, 1 }; // L‚Ñk‚İiSDF —pB’†Sx, ’†Sy, ‰¡, cj
-    std::vector<SdfText::Span> m_sdfSpans;           // F‚Ì”ÍˆÍiSDF —p‚Éì‚è’¼‚·Bg‚¢‰ñ‚·j
+    std::unique_ptr<DWriteText> m_dw;                // å‰ã®æãæ–¹ï¼ˆDirectWriteï¼‰ã€‚GL ç‰ˆãƒ»ä½œã‚Œãªã‹ã£ãŸæ™‚ã¯ç©º
+    std::shared_ptr<SdfText> m_sdf;                  // æ–°ã—ã„æãæ–¹ï¼ˆSDFï¼‰ã€‚å…¨éƒ¨ã® TextRenderer ã§1ã¤ã‚’ä½¿ã„å›ã™
+    bool m_sdfReady = false;                         // æº–å‚™ã§ããŸã‹ï¼ˆå¤±æ•—ã—ãŸã‚‰ DirectWrite ã®ã¾ã¾ï¼‰
+    static inline int s_sdfMode = 1;                 // 0=DirectWrite / 1=SDF / 2=SDFï¼‹ç›®å°ã®è‰²ï¼ˆF4ã€‚å…¨éƒ¨ã§å…±é€šã€‚æœ€åˆã‹ã‚‰ SDFï¼‰
+    TextureRef m_sdfTarget = nullptr;                // SDF ã®æãå…ˆï¼ˆnullptrï¼ç”»é¢ï¼‰
+    DirectX::XMFLOAT4 m_sdfStretch = { 0, 0, 1, 1 }; // ä¼¸ã³ç¸®ã¿ï¼ˆSDF ç”¨ã€‚ä¸­å¿ƒx, ä¸­å¿ƒy, æ¨ª, ç¸¦ï¼‰
+    std::vector<SdfText::Span> m_sdfSpans;           // è‰²ã®ç¯„å›²ï¼ˆSDF ç”¨ã«ä½œã‚Šç›´ã™ã€‚ä½¿ã„å›ã™ï¼‰
 };

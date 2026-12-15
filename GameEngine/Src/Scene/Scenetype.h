@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 enum class SceneType
 {
@@ -7,5 +7,5 @@ enum class SceneType
     Battle,
     Shop,
     Result,
-    QuickSelect,   // ƒNƒCƒbƒNƒvƒŒƒC‚ÌƒfƒbƒL‘I‘ğ
+    QuickSelect,   // ã‚¯ã‚¤ãƒƒã‚¯ãƒ—ãƒ¬ã‚¤ã®ãƒ‡ãƒƒã‚­é¸æŠ
 };

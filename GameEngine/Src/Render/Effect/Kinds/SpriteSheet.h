@@ -1,38 +1,38 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
-#include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj
+#include "GpuTypes.h"   // TextureRefï¼ˆç”»åƒã®æŒã¡æ‰‹ï¼‰
 
-// ƒRƒ}‘—‚è‚ÌŠG‚Ìí—Ş‚Ìƒf[ƒ^ieffects.json ‚Ì "sheets" ‚Ì1‚Âj
+// ã‚³ãƒé€ã‚Šã®çµµã®ç¨®é¡ã®ãƒ‡ãƒ¼ã‚¿ï¼ˆeffects.json ã® "sheets" ã®1ã¤ï¼‰
 struct SheetDef : EffectPartDef
 {
-    std::string texture;              // ƒV[ƒg‚ÌƒeƒNƒXƒ`ƒƒID
-    int cols = 1, rows = 1;           // c‰¡‚ÌƒRƒ}”
-    int frames = 0;                   // ‘ƒRƒ}”i0‚È‚çcols*rowsj
-    float fps = 20.0f;                // Ä¶‘¬“x
-    float scale = 1.0f;               // •\¦ƒTƒCƒYi•j
-    float aspect = 1.0f;              // ‚‚³€•i1‚Å³•ûŒ`B—ô‚¯–Ú‚©‚çƒvƒŒƒCƒ„[‚Ü‚Å‰¡‚ÉL‚Î‚·‚È‚Çj
-    float yOffset = 0.0f;             // ”­¶ˆÊ’u‚Ìy•â³
+    std::string texture;              // ã‚·ãƒ¼ãƒˆã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ID
+    int cols = 1, rows = 1;           // ç¸¦æ¨ªã®ã‚³ãƒæ•°
+    int frames = 0;                   // ç·ã‚³ãƒæ•°ï¼ˆ0ãªã‚‰cols*rowsï¼‰
+    float fps = 20.0f;                // å†ç”Ÿé€Ÿåº¦
+    float scale = 1.0f;               // è¡¨ç¤ºã‚µã‚¤ã‚ºï¼ˆå¹…ï¼‰
+    float aspect = 1.0f;              // é«˜ã•Ã·å¹…ï¼ˆ1ã§æ­£æ–¹å½¢ã€‚è£‚ã‘ç›®ã‹ã‚‰ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¾ã§æ¨ªã«ä¼¸ã°ã™æ™‚ãªã©ï¼‰
+    float yOffset = 0.0f;             // ç™ºç”Ÿä½ç½®ã®yè£œæ­£
     XMFLOAT4 color = { 1, 1, 1, 1 };
-    bool loop = false;                // false‚Å1ü‚µ‚ÄÁ–Å
-    XMFLOAT3 offset = { 0, 0, 0 };    // ”­¶ˆÊ’u‚ÌƒIƒtƒZƒbƒgi‰æ–ÊŠO‚©‚ço‚·—pj
-    XMFLOAT3 vel = { 0, 0, 0 };       // ƒ[ƒ‹ƒh‘¬“x(–ˆ•b)3D‹óŠÔ‚ğ”ò‚Ô
-    int   startFrame = 0;             // ƒV[ƒg“à‚ÌŠJnƒRƒ}i“GƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[‚¾‚¯‚ªg‚¤j
-    float delay = 0.0f;               // ‚±‚ÌƒV[ƒg‚¾‚¯‚Ì’x‰„
-    bool  autoFlipX = false;          // ”­¶ˆÊ’u(x<0)‚È‚ç¶‰E”½“]‚µ‚Ä”½‘Î‘¤‚©‚ço‚·
-    bool  flipX = false;              // í‚É¶‰E”½“]iautoFlipX ‚Æ‚Í“Æ—§j
-    float rotDeg = 0.0f;              // ‚±‚ÌƒV[ƒg©‘Ì‚Ì‰ñ“](“x)
-    float rollJitter = 0.0f;          // 0‚æ‚è‘å‚«‚¢‚ÆAo‚·‚½‚Ñ‚É‰æ–Ê‚Ì’†‚Å }‚±‚ÌŠp“x(“x) ‚Ìƒ‰ƒ“ƒ_ƒ€‚ÉŒX‚¯‚éiŠš‚İ‚Â‚«‚ª‰½”­‚àd‚È‚é‚È‚Çj
-    XMFLOAT3 fromCamera = { 0, 0, 0 };   // ƒJƒƒ‰Šî€‚Ì”­¶ˆÊ’u(‰E, ã, ‘O)
-    bool  useCamera = false;             // fromCamera ‚ğg‚¤‚©
-    float travel = 0.0f;                 // ’…’e‚Ü‚Å‚Ì•b”(>0‚Å‘¬“x‚ğ©“®ŒvZ)
+    bool loop = false;                // falseã§1å‘¨ã—ã¦æ¶ˆæ»…
+    XMFLOAT3 offset = { 0, 0, 0 };    // ç™ºç”Ÿä½ç½®ã®ã‚ªãƒ•ã‚»ãƒƒãƒˆï¼ˆç”»é¢å¤–ã‹ã‚‰å‡ºã™ç”¨ï¼‰
+    XMFLOAT3 vel = { 0, 0, 0 };       // ãƒ¯ãƒ¼ãƒ«ãƒ‰é€Ÿåº¦(æ¯ç§’)ï¼3Dç©ºé–“ã‚’é£›ã¶
+    int   startFrame = 0;             // ã‚·ãƒ¼ãƒˆå†…ã®é–‹å§‹ã‚³ãƒï¼ˆæ•µã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã ã‘ãŒä½¿ã†ï¼‰
+    float delay = 0.0f;               // ã“ã®ã‚·ãƒ¼ãƒˆã ã‘ã®é…å»¶
+    bool  autoFlipX = false;          // ç™ºç”Ÿä½ç½®(x<0)ãªã‚‰å·¦å³åè»¢ã—ã¦åå¯¾å´ã‹ã‚‰å‡ºã™
+    bool  flipX = false;              // å¸¸ã«å·¦å³åè»¢ï¼ˆautoFlipX ã¨ã¯ç‹¬ç«‹ï¼‰
+    float rotDeg = 0.0f;              // ã“ã®ã‚·ãƒ¼ãƒˆè‡ªä½“ã®å›è»¢(åº¦)
+    float rollJitter = 0.0f;          // 0ã‚ˆã‚Šå¤§ãã„ã¨ã€å‡ºã™ãŸã³ã«ç”»é¢ã®ä¸­ã§ Â±ã“ã®è§’åº¦(åº¦) ã®ãƒ©ãƒ³ãƒ€ãƒ ã«å‚¾ã‘ã‚‹ï¼ˆå™›ã¿ã¤ããŒä½•ç™ºã‚‚é‡ãªã‚‹æ™‚ãªã©ï¼‰
+    XMFLOAT3 fromCamera = { 0, 0, 0 };   // ã‚«ãƒ¡ãƒ©åŸºæº–ã®ç™ºç”Ÿä½ç½®(å³, ä¸Š, å‰)
+    bool  useCamera = false;             // fromCamera ã‚’ä½¿ã†ã‹
+    float travel = 0.0f;                 // ç€å¼¾ã¾ã§ã®ç§’æ•°(>0ã§é€Ÿåº¦ã‚’è‡ªå‹•è¨ˆç®—)
 
-    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // í—Ş‚Ì•\‚©‚çŒÄ‚Î‚ê‚é
+    static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // ç¨®é¡ã®è¡¨ã‹ã‚‰å‘¼ã°ã‚Œã‚‹
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;
 };
 
-// o‚Ä‚¢‚éƒRƒ}‘—‚è‚ÌŠG1‚ÂBŒˆ‚Ü‚Á‚½‘¬‚³‚ÅƒRƒ}‚ği‚ßA1ü‚µ‚½‚çÁ‚¦‚éiloop ‚È‚ç Stop ‚³‚ê‚é‚Ü‚Å‘±‚­j
+// å‡ºã¦ã„ã‚‹ã‚³ãƒé€ã‚Šã®çµµ1ã¤ã€‚æ±ºã¾ã£ãŸé€Ÿã•ã§ã‚³ãƒã‚’é€²ã‚ã€1å‘¨ã—ãŸã‚‰æ¶ˆãˆã‚‹ï¼ˆloop ãªã‚‰ Stop ã•ã‚Œã‚‹ã¾ã§ç¶šãï¼‰
 class SpriteSheet : public EffectPart
 {
 public:
@@ -40,18 +40,18 @@ public:
     void Update(float dt) override;
     void Draw(Renderer3D* r, EffectLayer layer) override;
     bool IsDone() const override;
-    void Stop(float fadeSec) override;   // ƒtƒF[ƒh‚µ‚ÄÁ‚·ifadeSec<=0‚Å‘¦Á‚µj
+    void Stop(float fadeSec) override;   // ãƒ•ã‚§ãƒ¼ãƒ‰ã—ã¦æ¶ˆã™ï¼ˆfadeSec<=0ã§å³æ¶ˆã—ï¼‰
 private:
-    const SheetDef& m_def;            // ƒRƒ}”E‘¬‚³‚È‚Ç‚Íƒf[ƒ^‚ğŒ©‚És‚­iƒf[ƒ^‚Í‹N“®’†‚¸‚Á‚Æc‚éj
+    const SheetDef& m_def;            // ã‚³ãƒæ•°ãƒ»é€Ÿã•ãªã©ã¯ãƒ‡ãƒ¼ã‚¿ã‚’è¦‹ã«è¡Œãï¼ˆãƒ‡ãƒ¼ã‚¿ã¯èµ·å‹•ä¸­ãšã£ã¨æ®‹ã‚‹ï¼‰
     TextureRef m_tex = nullptr;
     XMFLOAT3 m_pos = { 0, 0, 0 }, m_vel = { 0, 0, 0 };
-    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ƒf[ƒ^‚ÌF~ŒÄ‚ñ‚¾‘¤‚ÌF
+    XMFLOAT4 m_color = { 1, 1, 1, 1 };   // ãƒ‡ãƒ¼ã‚¿ã®è‰²Ã—å‘¼ã‚“ã å´ã®è‰²
     float m_rot = 0.0f;
-    bool m_rolled = false;               // ‰æ–Ê‚Ì’†‚ÅŒX‚¯‚Ä•`‚­‚©irollJitterj
-    XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 };   // ŒX‚¯‚Ä•`‚­‚ÌAŠG‚Ì‰E‚ÆãiƒJƒƒ‰‚Ì‰E‚Æã‚ğ‰ñ‚µ‚½‚à‚Ìj
+    bool m_rolled = false;               // ç”»é¢ã®ä¸­ã§å‚¾ã‘ã¦æãã‹ï¼ˆrollJitterï¼‰
+    XMFLOAT3 m_right = { 1, 0, 0 }, m_up = { 0, 1, 0 };   // å‚¾ã‘ã¦æãæ™‚ã®ã€çµµã®å³ã¨ä¸Šï¼ˆã‚«ãƒ¡ãƒ©ã®å³ã¨ä¸Šã‚’å›ã—ãŸã‚‚ã®ï¼‰
     bool m_flipX = false;
     int m_frames = 1;
-    float m_elapsed = 0.0f;           // ƒ}ƒCƒiƒX‚ÌŠÔ‚Í‘Ò‚¿i‚±‚ÌƒV[ƒg‚¾‚¯‚Ì’x‰„j
+    float m_elapsed = 0.0f;           // ãƒã‚¤ãƒŠã‚¹ã®é–“ã¯å¾…ã¡ï¼ˆã“ã®ã‚·ãƒ¼ãƒˆã ã‘ã®é…å»¶ï¼‰
     bool m_fading = false;
     float m_fade = 0.0f, m_fadeDur = 0.3f;
 };

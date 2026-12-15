@@ -1,19 +1,19 @@
-#include "Hint.h"
+ï»¿#include "Hint.h"
 #include "PlayerDataManager.h"
 #include <algorithm>
 #include <cstring>
 
-// ƒqƒ“ƒgˆê——B‘‚â‚·‚Í‚±‚±‚É1s‘«‚µ‚ÄAó‹µ‚ª‹N‚«‚éŠ‚Å Hint::Request(id) ‚ğŒÄ‚Ô
+// ãƒ’ãƒ³ãƒˆä¸€è¦§ã€‚å¢—ã‚„ã™æ™‚ã¯ã“ã“ã«1è¡Œè¶³ã—ã¦ã€çŠ¶æ³ãŒèµ·ãã‚‹æ‰€ã§ Hint::Request(id) ã‚’å‘¼ã¶
 static const HintDef DEFS[] = {
-    { "endTurn", L"ƒGƒiƒW[i¶‰ºj‚ğg‚¢Ø‚Á‚½\nƒ^[ƒ“ƒGƒ“ƒh‚Å“G‚Ì”Ô‚ÖBŸ‚Ìƒ^[ƒ“‚É‰ñ•œ‚·‚é", 1072, 536, 196, 72 },
-    { "focus",   L"“G‚â‰Eã‚Ì‘‹‚Éƒ}ƒEƒX‚ğæ‚¹‚é‚Æ\n‚»‚Ì“G‚ÌUŒ‚”ÍˆÍ‚ª“_–Å‚·‚é" },
-    { "steps",   L"•à”‚ª0‚É‚È‚Á‚½\n‚±‚±‚©‚çæ‚Íi‚Ş‚Ù‚Ç“G‚ª‹­‚­‚È‚é", 130, 5, 110, 28 },
-    { "snakeWeak", L"“ª‚ÆŒõ‚éƒEƒƒR‚ğ‰£‚é‚Æ2”{ƒ_ƒ[ƒW\n‘Ì‚Íd‚­AƒJ[ƒh‚ÌUŒ‚‚Í”¼•ª‚É‚È‚é" },
-    { "molt",    L"ƒJ[ƒh‚ÌUŒ‚‚ğó‚¯‚é‚Ù‚Ç’E”ç‚µ‚ÄAŠª‚«‚Â‚«‚ÆUŒ‚—Í‚ªã‚ª‚é\nc‚è‚Í“G‚Ìƒoƒt‚Ì”š‚ÅŠm”F‚Å‚«‚éB“ÅEã©E¹’n‚Å‚Í’E”ç‚µ‚È‚¢" },
-    { "fuse",    L"“G‚ª—×‚É‚¢‚éã©‚ÍA“±‰Îü‚ªi‚Şiƒsƒbƒsƒb‚Æ“_–Åj\n3‚½‚Ü‚Á‚½Ÿ‚Ìƒ^[ƒ“A‚Ü‚¾“G‚ª—×‚É‚¢‚½‚ç©•ª‚Å”š”­‚·‚é" },
-    { "quickAttack", L"“Í‚­“G‚ª1‘Ì‚¾‚¯‚Ì‚Í\nèD‚Ì­‚µã‚Ü‚Å“®‚©‚µ‚Ä—£‚·‚¾‚¯‚ÅUŒ‚‚Å‚«‚é", 340, 500, 600, 56 },   // ˜gg—pƒ‰ƒCƒ“i‰æ–Ê‰º‚©‚ç190j‚Ì‚ ‚½‚è
+    { "endTurn", L"ã‚¨ãƒŠã‚¸ãƒ¼ï¼ˆå·¦ä¸‹ï¼‰ã‚’ä½¿ã„åˆ‡ã£ãŸ\nã‚¿ãƒ¼ãƒ³ã‚¨ãƒ³ãƒ‰ã§æ•µã®ç•ªã¸ã€‚æ¬¡ã®ã‚¿ãƒ¼ãƒ³ã«å›å¾©ã™ã‚‹", 1072, 536, 196, 72 },
+    { "focus",   L"æ•µã‚„å³ä¸Šã®çª“ã«ãƒã‚¦ã‚¹ã‚’ä¹—ã›ã‚‹ã¨\nãã®æ•µã®æ”»æ’ƒç¯„å›²ãŒç‚¹æ»…ã™ã‚‹" },
+    { "steps",   L"æ­©æ•°ãŒ0ã«ãªã£ãŸ\nã“ã“ã‹ã‚‰å…ˆã¯é€²ã‚€ã»ã©æ•µãŒå¼·ããªã‚‹", 130, 5, 110, 28 },
+    { "snakeWeak", L"é ­ã¨å…‰ã‚‹ã‚¦ãƒ­ã‚³ã‚’æ®´ã‚‹ã¨2å€ãƒ€ãƒ¡ãƒ¼ã‚¸\nä½“ã¯ç¡¬ãã€ã‚«ãƒ¼ãƒ‰ã®æ”»æ’ƒã¯åŠåˆ†ã«ãªã‚‹" },
+    { "molt",    L"ã‚«ãƒ¼ãƒ‰ã®æ”»æ’ƒã‚’å—ã‘ã‚‹ã»ã©è„±çš®ã—ã¦ã€å·»ãã¤ãã¨æ”»æ’ƒåŠ›ãŒä¸ŠãŒã‚‹\næ®‹ã‚Šã¯æ•µã®ãƒãƒ•ã®æ•°å­—ã§ç¢ºèªã§ãã‚‹ã€‚æ¯’ãƒ»ç½ ãƒ»è–åœ°ã§ã¯è„±çš®ã—ãªã„" },
+    { "fuse",    L"æ•µãŒéš£ã«ã„ã‚‹ç½ ã¯ã€å°ç«ç·šãŒé€²ã‚€ï¼ˆãƒ”ãƒƒãƒ”ãƒƒã¨ç‚¹æ»…ï¼‰\n3ãŸã¾ã£ãŸæ¬¡ã®ã‚¿ãƒ¼ãƒ³ã€ã¾ã æ•µãŒéš£ã«ã„ãŸã‚‰è‡ªåˆ†ã§çˆ†ç™ºã™ã‚‹" },
+    { "quickAttack", L"å±Šãæ•µãŒ1ä½“ã ã‘ã®æ™‚ã¯\næ‰‹æœ­ã®å°‘ã—ä¸Šã¾ã§å‹•ã‹ã—ã¦é›¢ã™ã ã‘ã§æ”»æ’ƒã§ãã‚‹", 340, 500, 600, 56 },   // æ ï¼ä½¿ç”¨ãƒ©ã‚¤ãƒ³ï¼ˆç”»é¢ä¸‹ã‹ã‚‰190ï¼‰ã®ã‚ãŸã‚Š
 };
-static constexpr float SHOW_TIME = 9.0f;   // ©“®‚Å•Â‚¶‚é‚Ü‚Åi•bj
+static constexpr float SHOW_TIME = 9.0f;   // è‡ªå‹•ã§é–‰ã˜ã‚‹ã¾ã§ï¼ˆç§’ï¼‰
 static constexpr float FADE = 0.3f;
 
 const HintDef* Hint::Find(const char* id)
@@ -30,7 +30,7 @@ void Hint::Request(const char* id)
     if (PlayerDataManager::GetData().seenHints.count(id)) return;
     if (std::find(s_queue.begin(), s_queue.end(), d) != s_queue.end()) return;
     s_queue.push_back(d);
-    if (!s_cur && !s_hold) Next();   // ‘Ò‚½‚¹‚Ä‚¢‚éŠÔ‚ÍA‡”Ô‘Ò‚¿‚É“ü‚ê‚é‚¾‚¯
+    if (!s_cur && !s_hold) Next();   // å¾…ãŸã›ã¦ã„ã‚‹é–“ã¯ã€é †ç•ªå¾…ã¡ã«å…¥ã‚Œã‚‹ã ã‘
 }
 
 void Hint::Resolve(const char* id)
@@ -38,13 +38,13 @@ void Hint::Resolve(const char* id)
     const HintDef* d = Find(id);
     if (!d) return;
     s_queue.erase(std::remove(s_queue.begin(), s_queue.end(), d), s_queue.end());
-    if (s_cur == d && s_time < SHOW_TIME - FADE) s_time = SHOW_TIME - FADE;   // ‰ğÁ‚µ‚½‚çƒtƒF[ƒh‚µ‚Ä•Â‚¶‚é
+    if (s_cur == d && s_time < SHOW_TIME - FADE) s_time = SHOW_TIME - FADE;   // è§£æ¶ˆã—ãŸã‚‰ãƒ•ã‚§ãƒ¼ãƒ‰ã—ã¦é–‰ã˜ã‚‹
 }
 
 void Hint::Hold(bool on)
 {
     s_hold = on;
-    if (!on && !s_cur) Next();   // ‘Ò‚½‚¹‚Ä‚¢‚½ƒqƒ“ƒg‚ğo‚·
+    if (!on && !s_cur) Next();   // å¾…ãŸã›ã¦ã„ãŸãƒ’ãƒ³ãƒˆã‚’å‡ºã™
 }
 
 void Hint::Update(float dt)
@@ -57,26 +57,26 @@ void Hint::Update(float dt)
 void Hint::Next()
 {
     s_cur = nullptr;
-    if (s_queue.empty() || s_hold) return;   // ‘Ò‚½‚¹‚Ä‚¢‚éŠÔ‚ÍŸ‚ğo‚³‚È‚¢
+    if (s_queue.empty() || s_hold) return;   // å¾…ãŸã›ã¦ã„ã‚‹é–“ã¯æ¬¡ã‚’å‡ºã•ãªã„
     s_cur = s_queue.front();
     s_queue.erase(s_queue.begin());
     s_time = 0.0f;
-    PlayerDataManager::GetData().seenHints.insert(s_cur->id);   // •\¦‚µ‚½“_‚ÅŠù“Ç
+    PlayerDataManager::GetData().seenHints.insert(s_cur->id);   // è¡¨ç¤ºã—ãŸæ™‚ç‚¹ã§æ—¢èª­
     PlayerDataManager::Save();
 }
 
 void Hint::Clear()
 {
-    if (s_cur && s_time < 2.0f)   // ‚Ù‚ÚŒ©‚¹‚¸‚ÉÁ‚¦‚é‚Í–¢“Ç‚É–ß‚·iŸ‚Ì‹@‰ï‚É‚Ü‚½o‚éj
+    if (s_cur && s_time < 2.0f)   // ã»ã¼è¦‹ã›ãšã«æ¶ˆãˆã‚‹æ™‚ã¯æœªèª­ã«æˆ»ã™ï¼ˆæ¬¡ã®æ©Ÿä¼šã«ã¾ãŸå‡ºã‚‹ï¼‰
         PlayerDataManager::GetData().seenHints.erase(s_cur->id);
     s_cur = nullptr;
     s_queue.clear();
-    s_hold = false;   // ƒV[ƒ“‚ª•Ï‚í‚Á‚½‚ç‘Ò‚½‚¹‚é‚Ì‚à‚â‚ß‚éiƒfƒ‚‘O‚Éí“¬‚ªI‚í‚Á‚Ä‚àAŸ‚Ì‰æ–Ê‚Ìƒqƒ“ƒg‚ª~‚Ü‚ç‚È‚¢‚æ‚¤‚Éj
+    s_hold = false;   // ã‚·ãƒ¼ãƒ³ãŒå¤‰ã‚ã£ãŸã‚‰å¾…ãŸã›ã‚‹ã®ã‚‚ã‚„ã‚ã‚‹ï¼ˆãƒ‡ãƒ¢å‰ã«æˆ¦é—˜ãŒçµ‚ã‚ã£ã¦ã‚‚ã€æ¬¡ã®ç”»é¢ã®ãƒ’ãƒ³ãƒˆãŒæ­¢ã¾ã‚‰ãªã„ã‚ˆã†ã«ï¼‰
 }
 
 void Hint::MarkAllSeen()
 {
-    Clear();   // •\¦’†E‡”Ô‘Ò‚¿‚Ìƒqƒ“ƒg‚ğÁ‚·
+    Clear();   // è¡¨ç¤ºä¸­ãƒ»é †ç•ªå¾…ã¡ã®ãƒ’ãƒ³ãƒˆã‚’æ¶ˆã™
     auto& seen = PlayerDataManager::GetData().seenHints;
     for (auto& d : DEFS) seen.insert(d.id);
 }
