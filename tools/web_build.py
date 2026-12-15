@@ -7,10 +7,11 @@
 #        （VS でファイルを足せば、ここは直さなくてよい。ブラウザで使わない物だけ EXCLUDE に書く）
 #     2. 変わったファイルだけ、並べてコンパイルする（.cpp → .o。どのヘッダーを読んだかは .d に残して見比べる）
 #     3. 全部を1つにまとめる（リンク）。素材（Assets と GL のシェーダー）も詰める
+#        Assets は x64/Web/stage に写してから詰める。その時に BGM・動画だけ軽くする（CONVERT。元の Assets は変えない）
 #
 #   使い方：python web_build.py          変わった所だけ作り直す
 #           python web_build.py --clean  全部作り直す
-import glob, hashlib, json, os, re, shutil, subprocess, sys, time
+import fnmatch, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +19,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..'))
 PROJ = os.path.join(ROOT, 'GameEngine')
 OUT = os.path.join(ROOT, 'x64', 'Web')
 OBJ = os.path.join(OUT, 'obj')
+STAGE = os.path.join(OUT, 'stage', 'Assets')   # ブラウザ版に詰める Assets（写し＋軽くした物）
 
 # ブラウザでは使わないファイル（vcxproj にはある物）
 EXCLUDE = {
@@ -51,10 +53,16 @@ LINK_FLAGS = [
 # 素材に入れない物（開発中の自分のセーブ・設定。ブラウザ版は /save に、初めは無しから作る）
 PRELOAD_EXCLUDE = ['*playerdata.json', '*playerdata.json.*', '*settings.json']
 
-# 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く
-#   今は全部を最初に読む（約190MB）。分け方・保存（IndexedDB）は 5e で見直す
+# ブラウザ版だけ軽くする素材（Assets からの場所, ffmpeg に渡す設定）。ほかの物はそのまま写す
+#   設定を変えたら、次のビルドで全部作り直す
+CONVERT = [
+    ('Sound/bgm/*.mp3', ['-b:a', '128k']),                                       # BGM：256k → 128k（聞き比べて差がわからなかった）
+    ('Video/*.mpg', ['-c:v', 'mpeg1video', '-q:v', '6', '-c:a', 'copy']),       # 用語集の動画：画質を少し下げる
+]
+
+# 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く。全部を最初に読む
 PRELOAD = [
-    (os.path.join(PROJ, 'Assets'), 'Assets'),
+    (STAGE, 'Assets'),
     (os.path.join(PROJ, 'Shaders', 'GL'), 'Shaders/GL'),
 ]
 
@@ -99,6 +107,61 @@ def deps_newer(o, d):
     return False
 
 
+def stage_assets():
+    # Assets を STAGE に写す（変わった物だけ）。CONVERT に当たる物は ffmpeg で軽くして置く
+    src_root = os.path.join(PROJ, 'Assets')
+    ffmpeg = shutil.which('ffmpeg')
+    if not ffmpeg: print('ffmpeg が見つからないので、BGM・動画は軽くせずにそのまま写します')
+    stamp = os.path.join(STAGE, '..', 'convert.txt')
+    key = json.dumps(CONVERT) + str(bool(ffmpeg))
+    redo = not os.path.exists(stamp) or open(stamp, encoding='utf-8').read() != key   # 設定が変わった：軽くする物は全部作り直す
+
+    copy, conv, want = [], [], set()
+    for dirpath, _, files in os.walk(src_root):
+        for f in files:
+            src = os.path.join(dirpath, f)
+            rel = os.path.relpath(src, src_root).replace(os.sep, '/')
+            dst = os.path.join(STAGE, rel)
+            want.add(os.path.normcase(dst))
+            args = next((a for pat, a in CONVERT if fnmatch.fnmatch(rel, pat)), None) if ffmpeg else None
+            fresh = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
+            if args is not None:
+                if redo or not fresh: conv.append((src, dst, args))
+            elif not (fresh and os.path.getsize(dst) == os.path.getsize(src)):
+                copy.append((src, dst))
+
+    # Assets から消えた物は、STAGE からも消す
+    removed = 0
+    for dirpath, _, files in os.walk(STAGE):
+        for f in files:
+            p = os.path.join(dirpath, f)
+            if os.path.normcase(p) not in want: os.remove(p); removed += 1
+
+    for src, dst in copy:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+
+    def convert_one(job):
+        src, dst, args = job
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        tmp = dst + '.tmp' + os.path.splitext(dst)[1]   # 途中で止まっても、壊れた物が残らないように
+        r = subprocess.run([ffmpeg, '-v', 'error', '-y', '-i', src] + args + [tmp], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode:
+            if os.path.exists(tmp): os.remove(tmp)
+            shutil.copy2(src, dst)   # 失敗したら元のまま使う
+            return f'{os.path.relpath(src, src_root)}：軽くできなかったので元のまま（{r.stderr.strip()[:200]}）'
+        os.replace(tmp, dst)
+        return None
+    with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+        for msg in ex.map(convert_one, conv):
+            if msg: print(msg)
+    os.makedirs(STAGE, exist_ok=True)
+    open(stamp, 'w', encoding='utf-8').write(key)
+
+    size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(STAGE) for f in fs)
+    print(f'素材：写した {len(copy)}・軽くした {len(conv)}・消した {removed}（全部で {size / 1e6:.1f} MB）')
+
+
 def main():
     if '--clean' in sys.argv and os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -134,6 +197,7 @@ def main():
     print(f'コンパイル終わり：{time.time() - t0:.1f} 秒、失敗 {len(failed)}、警告 {warned}')
     if failed: sys.exit(1)
 
+    stage_assets()
     out = os.path.join(OUT, 'index.html')
     cmd = [empp] + [obj_path(s) for s in srcs] + ['-o', out] + LINK_FLAGS
     for src, dst in PRELOAD: cmd += ['--preload-file', f'{src}@{dst}']

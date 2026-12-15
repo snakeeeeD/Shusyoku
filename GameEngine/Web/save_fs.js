@@ -10,4 +10,6 @@ Module.preRun.push(function () {
     if (err) console.error('save: ' + err);
     removeRunDependency('save');
   });
+  // 「このサイトの保存は、容量が足りなくても消さないで」とブラウザに頼む（認めるかはブラウザが決める。待たない）
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 });

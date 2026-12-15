@@ -140,6 +140,8 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* e)
 SDL_AppResult SDL_AppIterate(void* appstate)
 {
     (void)appstate;
+    if (FramePacer::Skip(FrameLimitFps(Settings::Get().frameLimit)))   // ブラウザ：設定の上限より速く来たコマは飛ばす
+        return SDL_APP_CONTINUE;
     PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
     const Uint64 now = SDL_GetPerformanceCounter();
     float deltaTime = (float)((now - s_prev) / s_freq);
@@ -337,7 +339,7 @@ void Render()
     PerfStats::EndPhase(PerfStats::Phase::Draw);
     Gfx::Present();
     PerfStats::EndPhase(PerfStats::Phase::Present);   // GPU が追いついていないと、ここで待たされる
-    FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる。ブラウザでは待たない）
+    FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる。ブラウザでは待たず、上の Skip で飛ばす）
     PerfStats::EndPhase(PerfStats::Phase::Wait);
 }
 
