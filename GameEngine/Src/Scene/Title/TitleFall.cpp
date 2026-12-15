@@ -71,7 +71,7 @@ bool TitleFall::UseAny()
     return false;
 }
 
-void TitleFall::Update(float dt, POINT mouse, bool live, DirectX::XMFLOAT2 hero)
+void TitleFall::Update(float dt, Point mouse, bool live, DirectX::XMFLOAT2 hero)
 {
     dt = (std::min)(dt, 0.03f); m_time += dt;
     m_timer -= dt;

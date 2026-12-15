@@ -4,7 +4,7 @@
 // ここは手順の表（指示・目的の一文）と「できたか」「どこを照らすか」だけ。進み方・OK・スキップ・描き方は ActionGuide
 #include <vector>
 #include <string>
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include "ActionGuide.h"
 #include "URect.h"
 
@@ -28,8 +28,8 @@ public:
     void Update(float dt, const ItemPanel& items);
     // 照らす場所（itemsBtn＝上の帯の「アイテム」）。clickable＝押せる所だけ（入る先の枠は照らすが押させない）
     std::vector<URect> Spots(const RewardListPanel& rewards, const ItemPanel& items, const URect& itemsBtn, bool clickable) const;
-    bool SkipClicked(POINT p, float screenW) { return m_guide.SkipClicked(p, screenW); }
-    bool AllowsClick(POINT p, const std::vector<URect>& clickSpots) const;   // 押せる所だけ（OK の間はどこも押せない）
+    bool SkipClicked(Point p, float screenW) { return m_guide.SkipClicked(p, screenW); }
+    bool AllowsClick(Point p, const std::vector<URect>& clickSpots) const;   // 押せる所だけ（OK の間はどこも押せない）
     void Draw(UiContext& ui, const std::vector<URect>& spots, const std::vector<URect>& clickSpots) const;
 
 private:

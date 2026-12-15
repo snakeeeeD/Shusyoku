@@ -40,7 +40,7 @@ void BattleScene::HandleDiscardSelectInput()
 {
     m_highlighter.ClearPlayerHighlight(m_gridMap);      // グリッドの範囲表示を出さない
 
-    POINT mp = m_input.GetMousePos();
+    Point mp = m_input.GetMousePos();
     bool click = m_input.GetMouseButtonTrigger(0);
 
     if (click && m_battleUI->IsOnDiscardView(mp))       // 閲覧モード切替
@@ -73,7 +73,7 @@ void BattleScene::HandleDiscardSelectInput()
 }
 
 // 「盤面を見る」の間：山札などのボタンで一覧を開く／一覧の外で閉じる（手札は選ばない）
-void BattleScene::HandleDiscardViewMode(POINT mp, bool click)
+void BattleScene::HandleDiscardViewMode(Point mp, bool click)
 {
     if (click)
     {
@@ -167,7 +167,7 @@ void BattleScene::ToggleDiscardSelect(int idx)
 }
 
 // 一覧から選ぶ（山札から探す・捨て札から回収・廃棄札から戻す）。選んだら／枠の外なら閉じる
-void BattleScene::HandlePilePick(POINT mousePos)
+void BattleScene::HandlePilePick(Point mousePos)
 {
     auto displayPile = BattleUI::PileForView(&m_deck, m_showDrawPile, m_showDiscardPile, m_reclaimHideIdx);
     int i = m_battleUI->PileCardAt(mousePos, (int)displayPile.size());   // 描画と同じ矩形で判定

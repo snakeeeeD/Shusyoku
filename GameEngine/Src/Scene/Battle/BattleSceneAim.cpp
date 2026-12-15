@@ -37,8 +37,8 @@
 
 // 狙い（選んでいるカードの範囲・敵の攻撃範囲のハイライト・攻撃の構え）
 
-// 選んでいる（なければ指している）カードの範囲のハイライト。handTopOffset＝手札の範囲の上端（画面の下からの距離）
-void BattleScene::UpdateCardHighlight(float handTopOffset)
+// 選んでいる（なければ指している）カードの範囲のハイライト
+void BattleScene::UpdateCardHighlight()
 {
     int highlightCardIndex = m_selectedCardIndex >= 0 ? m_selectedCardIndex : m_hoveredCardIndex;
     if (highlightCardIndex >= 0 && highlightCardIndex < (int)m_hand.GetCards().size())
@@ -47,17 +47,6 @@ void BattleScene::UpdateCardHighlight(float handTopOffset)
         ApplyKnifeThrow(dataThrow, m_player);
         const CardData* data = &dataThrow;
 
-        RECT cardArea = { 0, 0, 0, 0 };
-        if (!m_hand.GetCards().empty())
-        {
-            int numCards = (int)m_hand.GetCards().size();
-            float totalW = numCards * (CardVisual::CARD_W + 10.0f);
-            float leftX = m_screenWidth / 2.0f - totalW / 2.0f;
-            float rightX = leftX + totalW;
-            float topY = m_screenHeight - handTopOffset;
-            cardArea = { (LONG)leftX, (LONG)topY, (LONG)rightX, (LONG)m_screenHeight };
-        }
-
         m_highlighter.SetTravelPath(&m_movePath);
 
         m_highlighter.UpdatePlayerHighlight(
@@ -65,7 +54,7 @@ void BattleScene::UpdateCardHighlight(float handTopOffset)
             m_enemies, m_gridMap, m_player,
             m_highlightTimer, m_hoveredCell,
             m_renderer3D, m_screenWidth, m_screenHeight,
-            cardArea, m_player->GetBuffManager().HasBuff(BuffType::MoveLock), AttackTarget());
+            m_player->GetBuffManager().HasBuff(BuffType::MoveLock), AttackTarget());
     }
     else
     {

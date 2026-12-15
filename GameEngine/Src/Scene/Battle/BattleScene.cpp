@@ -101,11 +101,10 @@ BattleScene::~BattleScene()
 }
 
 bool BattleScene::Init(const Gpu& gpu,
-                       int screenWidth, int screenHeight, HWND hWnd)
+                       int screenWidth, int screenHeight)
 {
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
-    m_hWnd = hWnd;
 
     m_selectedCardIndex = -1;
     m_hoveredCardIndex  = -1;
@@ -136,7 +135,6 @@ bool BattleScene::Init(const Gpu& gpu,
     HitStop::Clear();   // 前の戦闘の停止を持ち越さない
     DecideEnemyActions();
 
-    m_input.SetWindowHandle(hWnd);
     ClearBattleEffects();
     RunTurnCycle();
     m_turnBurnPending = true;   // 1ターン目も、灰の王冠の廃棄・よろめきを見る（回転の輪が済んでから）
@@ -252,7 +250,7 @@ void BattleScene::Update(float deltaTime)
     HandleCameraInput();                      // ホイール・右ドラッグ（単押しで選択解除）
     UpdateAimCamera(deltaTime);               // 狙いカメラ・操作デモ・カメラ更新
     m_highlighter.SetSelectedEnemy(FocusEnemy());
-    UpdateCardHighlight(CardVisual::CARD_HIDE_Y_OFFSET);   // 選んでいるカードの範囲（※最後にもう一度、手札の上端を変えて更新している）
+    UpdateCardHighlight();                    // 選んでいるカードの範囲（※最後にもう一度更新している）
     m_highlightTimer += deltaTime * 0.5f; // 点滅速度調整（0に戻さない：戻すと整数倍でない点滅・色の入れ替わりがワープする）
     if (m_arrowRevealTimer > 0.0f) m_arrowRevealTimer -= deltaTime;
     if (m_battleResult != BattleResult::None) { UpdateAfterBattleEnd(deltaTime); return; }
@@ -268,7 +266,7 @@ void BattleScene::Update(float deltaTime)
     UpdateHandAnimations(deltaTime);          // 手札のアニメ
     if (CheckBattleEnd()) return;             // 勝ち／不死鳥の尾羽／負け
     if (m_turnManager.IsEnemyTurn()) UpdateEnemyTurn(deltaTime);   // 敵のターン（BattleSceneEnemyTurn.cpp）
-    UpdateCardHighlight(CardVisual::CARD_H + CardVisual::CARD_HOVER_Y_OFFSET);
+    UpdateCardHighlight();
 }
 
 // プレイヤーと敵の動き・HP表示・当たった時の光

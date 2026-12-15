@@ -47,7 +47,7 @@ void MapPanel::Draw(UiContext& ui, bool canTravel, const wchar_t* note)
 	const int   KEY_N = (int)(sizeof(KEYS) / sizeof(KEYS[0]));
 	const float KEY_X = sheet.x + 26.0f, KEY_Y = sheet.y + 150.0f, KEY_STEP = 44.0f, KEY_SIZE = 28.0f;
 
-	const POINT mp = ui.input->GetMousePos();
+	const Point mp = ui.input->GetMousePos();
 	FieldNodeType hover = FieldNodeType::Empty;
 	float hoverX = 0.0f, hoverY = 0.0f;
 

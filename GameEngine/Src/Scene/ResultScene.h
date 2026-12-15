@@ -16,7 +16,7 @@ public:
     ResultScene();
     ~ResultScene();
     bool Init(const Gpu& gpu,
-        int screenWidth, int screenHeight, HWND hWnd) override;
+        int screenWidth, int screenHeight) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void HandleInput() override;
@@ -30,7 +30,6 @@ private:
     Input m_input;
     TextureRef m_whiteTexture = nullptr;
     int m_screenWidth = 0, m_screenHeight = 0;
-    HWND m_hWnd = nullptr;
     bool m_cleared = false;
     float m_timer = 0.0f;
 

@@ -1,5 +1,4 @@
 #pragma once
-#include<d3d11.h>
 #include "Gpu.h"   // GPU ‚Ì‘‹Œû
 
 class Scene
@@ -7,7 +6,7 @@ class Scene
 public:
 	virtual ~Scene() {};
 	virtual bool Init(const Gpu& gpu,
-		int screenWidth, int screenHeight, HWND hWnd) = 0;
+		int screenWidth, int screenHeight) = 0;
 	virtual void Update(float deltaTime) = 0;
 	virtual void Draw() = 0;
 	virtual void DrawImGui() {};

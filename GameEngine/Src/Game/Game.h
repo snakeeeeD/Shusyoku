@@ -1,7 +1,6 @@
 #pragma once
 #include "Gpu.h"   // GPU ‚Ì‘‹Œû
 #include"SpriteRenderer.h"
-#include <d3d11.h>
 #include "input.h"
 #include "GridMap.h"
 #include "SceneManager.h"
@@ -13,7 +12,7 @@ public:
     ~Game();
 
     bool Init(const Gpu& gpu,
-        	int screenWidth, int screenHeight, HWND hWnd);
+        	int screenWidth, int screenHeight);
     void Update(float deltaTime);
     void Draw();
     void DrawImGui();

@@ -7,15 +7,14 @@ ResultScene::ResultScene() {}
 ResultScene::~ResultScene() { delete m_spriteRenderer; delete m_textRenderer; }
 
 bool ResultScene::Init(const Gpu& gpu,
-    int screenWidth, int screenHeight, HWND hWnd)
+    int screenWidth, int screenHeight)
 {
-    m_screenWidth = screenWidth; m_screenHeight = screenHeight; m_hWnd = hWnd;
+    m_screenWidth = screenWidth; m_screenHeight = screenHeight;
     m_spriteRenderer = new SpriteRenderer();
     if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
     if (!m_textRenderer->Init(gpu)) return false;
     m_whiteTexture = TextureManager::Get("white");
-    m_input.SetWindowHandle(hWnd);
     return true;
 }
 
@@ -34,7 +33,7 @@ void ResultScene::Draw()
         m_cleared ? XMFLOAT4(0.05f, 0.08f, 0.05f, 1.0f) : XMFLOAT4(0.08f, 0.03f, 0.03f, 1.0f));
 
     bool quick = QuickPlay::Active();
-    POINT mp = m_input.GetMousePos();
+    Point mp = m_input.GetMousePos();
     if (quick)
     {
         URect a = MainBtn(), b = TitleBtn();
@@ -84,7 +83,7 @@ void ResultScene::HandleInput()
     if (!m_input.GetMouseButtonTrigger(0) || !onChangeSceneBlack) return;
     if (QuickPlay::Active())
     {
-        POINT mp = m_input.GetMousePos();
+        Point mp = m_input.GetMousePos();
         if (MainBtn().has(mp))   // 本編を始める：クイックを終えて（本編の状態に戻して）から新規ラン
         {
             Audio::PlaySE("Assets/Sound/se/click.mp3");

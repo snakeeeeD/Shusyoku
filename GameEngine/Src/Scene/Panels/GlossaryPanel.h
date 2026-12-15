@@ -1,7 +1,7 @@
 ﻿#pragma once
 // 用語集の窓。どこからでも Glossary::RequestOpen で開ける（SceneManager が受け取って Open する）
 // 状態（今のカテゴリ・選んでいる用語・戻るの記録・動画）はこのクラスの中だけ
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <memory>
 #include <string>
 #include <utility>

@@ -106,7 +106,7 @@ bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz
     bool tapped = false;
     if (in.GetMouseButtonPress(1))
     {
-        POINT mp = in.GetMousePos();
+        Point mp = in.GetMousePos();
         if (!m_dragging)
         {
             m_dragging = true;

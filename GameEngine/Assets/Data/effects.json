@@ -1215,6 +1215,7 @@
     },
     {
       "id": "meteor2",
+      "glow": 0.0,
       "bursts": [],
       "then": "explosion",
       "thenDelay": 0.6,
@@ -1234,6 +1235,7 @@
     },
     {
       "id": "meteor_fall",
+      "glow": 0.0,
       "bursts": [],
       "sheets": [
         {

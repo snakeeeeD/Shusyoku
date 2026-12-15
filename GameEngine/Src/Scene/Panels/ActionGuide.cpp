@@ -104,7 +104,7 @@ URect ActionGuide::SkipRect() const
     return { m_box.x + m_box.w - 118.0f, m_box.y + m_box.h - 30.0f, 106.0f, 24.0f };
 }
 
-bool ActionGuide::SkipClicked(POINT p, float screenW)
+bool ActionGuide::SkipClicked(Point p, float screenW)
 {
     (void)screenW;   // 窓の場所は Draw で決めた m_box
     if (!Active() || m_box.w <= 0.0f || !SkipRect().has(p)) return false;
@@ -113,7 +113,7 @@ bool ActionGuide::SkipClicked(POINT p, float screenW)
     return true;
 }
 
-bool ActionGuide::InSpots(POINT p, const std::vector<URect>& spots) const
+bool ActionGuide::InSpots(Point p, const std::vector<URect>& spots) const
 {
     for (auto& s : spots) if (s.has(p)) return true;
     return false;

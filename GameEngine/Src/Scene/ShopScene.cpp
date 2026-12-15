@@ -33,15 +33,14 @@ static int SellPriceOf(const std::string& id)
 static std::string s_hoverKey;
 
 bool ShopScene::Init(const Gpu& gpu,
-    int screenWidth, int screenHeight, HWND hWnd)
+    int screenWidth, int screenHeight)
 {
-    m_screenWidth = screenWidth; m_screenHeight = screenHeight; m_hWnd = hWnd;
+    m_screenWidth = screenWidth; m_screenHeight = screenHeight;
     m_spriteRenderer = new SpriteRenderer();
     if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
     if (!m_textRenderer->Init(gpu)) return false;
     m_whiteTexture = TextureManager::Get("white");
-    m_input.SetWindowHandle(hWnd);
     GenerateStock();
     return true;
 }
@@ -223,7 +222,7 @@ void ShopScene::Draw()
             m_spriteRenderer->DrawSprite(m_whiteTexture, st.x, st.y, st.w, st.h, SALE_TILT, XMFLOAT4(0.88f, 0.16f, 0.14f, 1.0f));
         }
     }
-    POINT mp = m_input.GetMousePos();
+    Point mp = m_input.GetMousePos();
 
     // カード削除
     float rmX = 40.0f, rmY = m_screenHeight - 70.0f, rmW = 220.0f, rmH = 44.0f;
@@ -369,7 +368,7 @@ void ShopScene::HandleInput()
 {
     if (!m_readyForInput) { if (!m_input.GetMouseButtonPress(0)) m_readyForInput = true; return; }
 
-    POINT mousePos = m_input.GetMousePos();
+    Point mousePos = m_input.GetMousePos();
 
     // 削除モード中
     if (m_removeMode)
@@ -538,7 +537,7 @@ void ShopScene::GetDeckSlot(int i, float& x, float& y) const
     y = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // スクロール分ずらす
 }
 
-int ShopScene::DeckCardAt(POINT p) const
+int ShopScene::DeckCardAt(Point p) const
 {
     auto& deck = PlayerDataManager::GetData().deck;
     for (int i = 0; i < (int)deck.size(); i++)   // どのカードを押したかだけ返す（削除できるかは呼ぶ側で判定）
@@ -642,7 +641,7 @@ void ShopScene::GetSellSlot(int i, float& x, float& y) const
     x = startX + (i % cols) * (w + gap);
     y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / cols) * (h + gap);
 }
-int ShopScene::SellItemAt(POINT p) const
+int ShopScene::SellItemAt(Point p) const
 {
     auto ids = OwnedItemIds();
     for (int i = 0; i < (int)ids.size(); i++)

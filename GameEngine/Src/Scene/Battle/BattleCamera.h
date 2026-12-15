@@ -1,7 +1,7 @@
 ﻿#pragma once
 // 戦闘のカメラ：位置・ズーム・手での操作・狙いカメラ・操作デモ
 // 盤面やカードの事情は知らない（知っているのは盤面の大きさだけ）。BattleScene が「どこへ寄せたいか」を渡す
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include "Settings.h"
 
 class Input;
@@ -66,7 +66,7 @@ private:
 
     bool  m_dragging = false;            // 右ボタンを押している
     bool  m_dragged = false;             // 押している間に動かした（単押しと区別）
-    POINT m_dragStart = { 0, 0 };
+    Point m_dragStart = { 0, 0 };
 
     bool  m_aimPanned = false;           // この選択でカメラを寄せたか
     bool  m_aimKeep = false;             // 移動カードを使った → 戻さない

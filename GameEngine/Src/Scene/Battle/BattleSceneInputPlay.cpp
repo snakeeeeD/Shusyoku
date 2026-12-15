@@ -43,7 +43,7 @@ void BattleScene::HandleReleaseToPlay()
     // 全カード: グリッドエリア上で左ボタンを離したら使用
     if (m_input.GetMouseButtonRelease(0) && m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)cards.size())
     {
-        POINT releasePos = m_input.GetMousePos();
+        Point releasePos = m_input.GetMousePos();
         if (releasePos.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET)   // 使用ライン（見た目の線と同じ定数）
         {
             const Card* card = cards[m_selectedCardIndex];
@@ -93,7 +93,7 @@ bool BattleScene::ReleaseMovePath(const std::vector<std::pair<int, int>>*& usePa
 }
 
 // 離したマスから狙う先を決める（射程内の敵が1体だけなら自動で狙う・離したマスに止まっていた時だけ使う）。使えないなら false
-bool BattleScene::FindReleaseTarget(const CardData& dataCopy, POINT releasePos, bool hasPath, int& targetCol, int& targetRow)
+bool BattleScene::FindReleaseTarget(const CardData& dataCopy, Point releasePos, bool hasPath, int& targetCol, int& targetRow)
 {
     CardType ct = dataCopy.type;
     auto cellInRng = [&](int ec, int er) { return CellInCardRange(dataCopy, ec, er); };

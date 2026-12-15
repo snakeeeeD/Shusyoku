@@ -2,7 +2,7 @@
 // アイテムの窓：持ち物（コア・素材の一覧）と合成（コア＋素材でカードを作る／合成カードに素材を足す）。
 // 2つは同じ画面の2つの状態（「合成する」で合成へ、「戻る」で持ち物へ）なので、位置・マスを共有してモードで出し分ける。
 // 窓の外のこと（「戻る」ボタン・ドラッグの判定・作ったカードの出現演出・戦闘中かどうか）は SceneManager が持つ
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <string>
 #include <utility>
 #include <vector>
@@ -23,7 +23,7 @@ public:
     bool IsCraft() const { return m_mode == Mode::Craft; }
 
     // クリック（持ち物：「合成する」で合成へ／合成：枠・コア・合成カード・素材・作成）。作ったカードの ID を返す（空＝なし）
-    std::string HandleClick(UiContext& ui, POINT m, bool canCraft);
+    std::string HandleClick(UiContext& ui, Point m, bool canCraft);
     void ScrollBy(float dy) { if (IsCraft()) m_scrollTarget += dy; }   // 合成の下の一覧だけ（入りきらない時に動く）
     void Update(UiContext& ui, float dt, bool dragging);              // スクロールの補間・はみ出した分を戻す
     void Draw(UiContext& ui, bool canCraft);               // 持ち物／合成 を出し分け（canCraft＝戦闘中でない）
@@ -46,7 +46,7 @@ private:
     std::vector<std::string> m_mods;    // 付ける素材
     int  m_editIdx = -1;                // 素材を足している合成カード（デッキの番号。-1＝新しく作る）
     int  m_locked = 0;                  // m_mods の先頭の、もう付いている素材の数（外せない）
-    std::string HandleCraftClick(POINT m);
+    std::string HandleCraftClick(Point m);
     std::string DoCraft();              // 作ったカードの ID（作れなければ空）
     std::vector<int> CraftEditables() const;   // 素材を足せる合成カード（デッキの番号）
     std::vector<std::pair<std::string, int>> CraftBases() const;   // 持っているコア
@@ -89,13 +89,13 @@ private:
     URect PreviewCardRect() const;
     URect DescRect() const;
     void  GetCraftEditRect(int k, float& x, float& y, float& w, float& h) const;   // 空き枠のある合成カード
-    std::string HoveredItem(POINT mp) const;
+    std::string HoveredItem(Point mp) const;
     int  m_sw = 1280, m_sh = 720;   // 位置の計算に使う画面の大きさ（HandleClick/Update/Draw の最初で受け取る）
 
     // 描画
     void DrawInventory(UiContext& ui, bool canCraft);
     void DrawCraft(UiContext& ui);
-    void DrawItemTooltip(UiContext& ui, const std::string& id, POINT mp);
+    void DrawItemTooltip(UiContext& ui, const std::string& id, Point mp);
     // アイテムのマス（持ち物・合成で共通）：左にアイコン → 名前（入りきらなければ縮める）→ 右上の角に個数バッジ
     float DrawItemIcons(UiContext& ui, const std::vector<const char*>& icons, float x, float y, float h, float size, float a);   // 戻り値＝名前の左端
     void  DrawItemBadge(UiContext& ui, float x, float y, float w, float a);

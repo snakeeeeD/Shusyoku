@@ -1,5 +1,5 @@
 #pragma once
-#include <d3d11.h>
+#include "Point.h"   // âÊñ ÇÃè„ÇÃì_
 #include <DirectXMath.h>
 #include <vector>
 #include <string>
@@ -61,9 +61,9 @@ public:
 	int GetRows() const { return m_rows; }
 	Cell& GetCell(int col, int row) { return m_cells[row][col]; }
 
-	ClickResult GetClickedCell(POINT mousePos);
+	ClickResult GetClickedCell(Point mousePos);
 
-	ClickResult GetClickedCell3D(POINT mousePos,
+	ClickResult GetClickedCell3D(Point mousePos,
 		const XMMATRIX& viewMatrix,
 		const XMMATRIX& projMatrix,
 		int screenWidth, int screenHeight);

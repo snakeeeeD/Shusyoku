@@ -1,7 +1,7 @@
 ﻿#pragma once
 // イベントの窓：選択肢 → 結果（受け取った物の一覧）／カード選択・レリック選択（削除・強化・変化・入れ替え）。
 // 窓の外でやること（戦闘・ショップ・カード報酬へ進む、呪いが手に入る瞬間を見せる）は HandleInput の戻り値で SceneManager に頼む
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <string>
 #include <vector>
 #include "URect.h"
@@ -57,7 +57,7 @@ private:
     }
     void  CardSlot(int i, float& x, float& y) const;
     URect CardPickerPanel() const;               // カード選択の一覧を囲む窓（デッキ枚数で高さが決まる）
-    int   CardAt(POINT p) const;
+    int   CardAt(Point p) const;
     URect RelicRect(int i) const
     {
         const float w = 150.0f, h = 124.0f, gap = 14.0f; const int cols = 6;
@@ -65,7 +65,7 @@ private:
         return { startX + (i % cols) * (w + gap), 170.0f + (i / cols) * (h + gap), w, h };
     }
     URect RelicPanel() const;
-    int   RelicAt(POINT p) const;
+    int   RelicAt(Point p) const;
 
     int  m_sw = 1280, m_sh = 720;   // 位置の計算に使う画面の大きさ（HandleInput/Update/Draw の最初で受け取る）
 

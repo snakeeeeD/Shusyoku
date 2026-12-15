@@ -93,7 +93,7 @@ struct BattleUIContext
     std::pair<int, int> hoveredCell;
     float highlightTimer;
     BattleResult battleResult;
-    POINT mousePos;
+    Point mousePos;
 
     bool showDrawPile;
     bool showDiscardPile;
@@ -140,7 +140,7 @@ public:
     void StartOverflowDiscardEffect();
     void UpdateDiscardEffects(float deltaTime);
     void UpdateCardAnimations(float deltaTime, int handSize, int hoveredIndex,
-        int selectedIndex, POINT mousePos, bool selectedNeedsTarget,
+        int selectedIndex, Point mousePos, bool selectedNeedsTarget,
         const std::vector<int>* discardSelected = nullptr);
     void OnCardRemoved(int index);
     void OnCardInserted(bool front, float delay, int handBefore = -1);   // 手札にカードが加わった：真ん中で見せてから手札へ（front＝左端／false＝右端。delay 秒は隠して待つ）。handBefore＝加わる前の手札の枚数（後ろに足す時）
@@ -164,11 +164,11 @@ public:
     // 敵の窓（右上）：行動予告の行数で高さが変わる。描画・クリック判定・カメラの回避は全部これを使う
     static void GetEnemyEntryRect(int i, const std::vector<Enemy*>& enemies, int screenWidth,
         float& x, float& y, float& w, float& h);
-    static int  EnemyEntryAt(POINT p, const std::vector<Enemy*>& enemies, int screenWidth);   // 無ければ-1
+    static int  EnemyEntryAt(Point p, const std::vector<Enemy*>& enemies, int screenWidth);   // 無ければ-1
     // 「、」で区切って（breakAtComma）、maxCh文字で折り返した行の一覧
     static std::vector<std::wstring> WrapLines(const std::wstring& s, int maxCh, bool breakAtComma);
 
-    int GetCardAtScreenPos(POINT p) const;
+    int GetCardAtScreenPos(Point p) const;
 
     int GetCardAnimCount() const { return (int)m_cardAnims.size(); }
 
@@ -184,8 +184,8 @@ public:
 
     void GetDiscardConfirmRect(float& x, float& y, float& w, float& h) const;
     void GetDiscardViewRect(float& x, float& y, float& w, float& h) const;
-    bool IsOnDiscardConfirm(POINT p) const;
-    bool IsOnDiscardView(POINT p) const;
+    bool IsOnDiscardConfirm(Point p) const;
+    bool IsOnDiscardView(Point p) const;
     void StartDiscardEffectAt(int cardIndex, const CardData* data = nullptr, float delay = 0.0f, bool exhaust = false);
     void StartBurnDiscard(const CardData* data, float delay);
     void StartPlayCardEffectFromHand(const CardData* data, int cardIndex, float delay = 0.0f, bool isBurn = false);
@@ -198,7 +198,7 @@ public:
     void DrawAddedCardsTop(const BattleUIContext& ctx);   // 敵アイコン等の上に最前面で
 
     void DrawUnitStatusSprites(float footX, float footY, float scale, bool isBoss,
-        const HPBarInfo& bar, BuffManager& bm, POINT mousePos, float timer);
+        const HPBarInfo& bar, BuffManager& bm, Point mousePos, float timer);
     void DrawUnitStatusText(float footX, float footY, float scale, bool isBoss,
         const HPBarInfo& bar, BuffManager& bm);
 
@@ -211,7 +211,7 @@ public:
     // 山札・捨て札・廃棄の一覧（描画とクリック判定で共有）
     URect PileViewerRect() const;
     URect PileCardRect(int i, int count) const;   // i枚目の見た目どおりの矩形
-    int   PileCardAt(POINT p, int count) const;   // 無ければ-1
+    int   PileCardAt(Point p, int count) const;   // 無ければ-1
     static std::vector<std::string> PileForView(Deck* deck, bool showDraw, bool showDiscard, int hideIndex = -1);   // 表示順の一覧
 
 private:
@@ -240,7 +240,7 @@ private:
     void DrawEnemyInfoPanel(const BattleUIContext& ctx);
     // 詳細の窓の1行（描画と高さ計算で同じものを使う）
     struct DetailRow { std::wstring text; float size; D2D1_COLOR_F color; float y; };
-    std::vector<DetailRow> EnemyDetailRows(Enemy* e, float x, float topY, POINT mp,
+    std::vector<DetailRow> EnemyDetailRows(Enemy* e, float x, float topY, Point mp,
         float minH, float& height) const;
     void DrawPlayerHud(const BattleUIContext& ctx);
     void DrawTargetIndicators(const BattleUIContext& ctx);

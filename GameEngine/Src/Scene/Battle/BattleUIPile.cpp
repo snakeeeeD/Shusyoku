@@ -53,7 +53,7 @@ URect BattleUI::PileCardRect(int i, int count) const
              v.y + 64.0f + (i / cols) * (h + gap), w, h };
 }
 
-int BattleUI::PileCardAt(POINT p, int count) const
+int BattleUI::PileCardAt(Point p, int count) const
 {
     for (int i = 0; i < count; i++)
         if (PileCardRect(i, count).has(p)) return i;

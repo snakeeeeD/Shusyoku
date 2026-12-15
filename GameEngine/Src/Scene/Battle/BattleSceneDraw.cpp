@@ -169,7 +169,7 @@ BattleUIContext BattleScene::MakeUIContext()
     ctx.isPlayerTurn = m_turnManager.IsPlayerTurn();
     ctx.showMoveArrows = (!m_turnManager.IsPlayerTurn() || m_arrowRevealTimer <= 0.0f)
         && !EnemyIntentVisual::Hidden();   // 目隠し中は移動予定も見せない
-    ctx.mousePos = m_uiBlocked ? POINT{ -10000, -10000 } : m_input.GetMousePos();   // 窓の後ろのボタンにホバーさせない
+    ctx.mousePos = m_uiBlocked ? Point{ -10000, -10000 } : m_input.GetMousePos();   // 窓の後ろのボタンにホバーさせない
     ctx.outOfRangeCells = &m_highlighter.GetOutOfRangeCells();
     ctx.travelPath = &m_movePath;
     ctx.selectedEnemy = FocusEnemy();

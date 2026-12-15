@@ -173,7 +173,7 @@ void EventPanel::HandleInputBody(UiContext& ui, Request& rq)
 		else
 		{
 			const EventDef* e = Def();
-			POINT m = ui.input->GetMousePos();
+			Point m = ui.input->GetMousePos();
 			if (e) for (int i = 0; i < (int)e->choices.size(); i++)
 			{
 				float x, y, w, h; ChoiceRect(i, x, y, w, h);
@@ -359,7 +359,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 	const EventDef* e = Def();
 	if (!e) { m_open = false; return; }
 	TextureRef white = TextureManager::Get("white");
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	int n = (int)e->choices.size();
 	bool result = (m_result >= 0);
 	URect p = Column();
@@ -585,7 +585,7 @@ URect EventPanel::CardPickerPanel() const
 	return { (m_sw - gridW) / 2.0f - 24.0f, 126.0f, gridW + 48.0f, h < maxH ? h : maxH };
 }
 
-int EventPanel::CardAt(POINT p) const
+int EventPanel::CardAt(Point p) const
 {
 	auto& deck = PlayerDataManager::GetData().deck;
 	for (int i = 0; i < (int)deck.size(); i++)
@@ -772,7 +772,7 @@ URect EventPanel::RelicPanel() const
 	return { r0.x - 24.0f, r0.y - 24.0f, gridW + 48.0f, rows * (r0.h + 14.0f) - 14.0f + 48.0f };
 }
 
-int EventPanel::RelicAt(POINT p) const
+int EventPanel::RelicAt(Point p) const
 {
 	int n = (int)PlayerDataManager::GetData().relics.size();
 	for (int i = 0; i < n; i++)

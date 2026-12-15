@@ -64,7 +64,7 @@ public:
     ~BattleScene();
 
     bool Init(const Gpu& gpu,
-        int screenWidth, int screenHeight, HWND hWnd) override;
+        int screenWidth, int screenHeight) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void DrawImGui() override;
@@ -123,16 +123,16 @@ public:
     void TickCountRelics(const char* kind);         // カウント系レリックを1つ進める（attack/skill/move/card/burn）
 
     // ---- 入力の部品（// の後ろ＝置いてあるファイル） ----
-    void HandleDiscardViewMode(POINT mp, bool click);       // InputSelect：「盤面を見る」の間
+    void HandleDiscardViewMode(Point mp, bool click);       // InputSelect：「盤面を見る」の間
     void ConfirmDiscardSelect();                            // InputSelect：選んだカードを確定
     void ToggleDiscardSelect(int idx);                      // InputSelect：選ぶ／外す
-    void HandlePilePick(POINT mousePos);                    // InputSelect：一覧から選ぶ
+    void HandlePilePick(Point mousePos);                    // InputSelect：一覧から選ぶ
     int  SelectedMoveRange();                               // InputMove：移動カードの移動範囲（違えば -1）
     void EditMovePath(int moveRangeSel);                    // InputMove：経路を伸ばす・戻す
     bool IceSlideDirection(const Cell& movedCell, int oldCol, int oldRow, const std::vector<std::pair<int, int>>* usePath, int& slideDx, int& slideDy);   // InputMove
     void SlideOnIce(int slideDx, int slideDy, float px, float pz, const std::vector<std::pair<int, int>>* usePath);   // InputMove
     bool ReleaseMovePath(const std::vector<std::pair<int, int>>*& usePath);   // InputPlay：移動の経路を使わないなら true
-    bool FindReleaseTarget(const CardData& dataCopy, POINT releasePos, bool hasPath, int& targetCol, int& targetRow);   // InputPlay
+    bool FindReleaseTarget(const CardData& dataCopy, Point releasePos, bool hasPath, int& targetCol, int& targetRow);   // InputPlay
     int  ApplyFirstAttackBonus(const CardData* dataPtr);    // InputPlay：最初の攻撃の上乗せ
     void RemoveFirstAttackBonus(int faBonus, bool used);    // InputPlay
     void AfterCardUsed(const CardExecutor::ExecuteResult& execResult, const CardData* dataPtr, const CardData& dataCopy,
@@ -170,7 +170,7 @@ public:
     void HandleRightClickCancel();                  // Input：右クリックで取り消す
     void HandleCameraInput();                       // CameraLink：カメラの手での操作
     void UpdateAimCamera(float deltaTime);          // CameraLink：狙いカメラ・デモ・カメラ更新
-    void UpdateCardHighlight(float handTopOffset);  // Aim：選んでいるカードの範囲
+    void UpdateCardHighlight();  // Aim：選んでいるカードの範囲
     void UpdateEnemyHighlight();                    // Aim：敵の攻撃範囲
     void UpdateReadyPose();                         // Aim：攻撃の構え
     void UpdateHints();                             // Hint：その場ヒント
@@ -302,7 +302,6 @@ private:
     BattleResult m_battleResult;
     bool m_lastBoss = false;   // 最後の層のボスに勝った（結果画面へ）
 
-    HWND m_hWnd;
     int m_screenWidth;
     int m_screenHeight;
 
@@ -429,7 +428,7 @@ private:
     bool AimsFreely(const CardData& d) const { return d.dash || d.rangeType == RangeType::Cone; }   // 空きマスを指す意味があるカード（突進先・扇の向き）
     int  FocusEnemy() const;          // 今注目している敵（範囲の点滅・選択枠・パネル強調で共通）
     const Enemy* AttackTarget() const { int i = AttackTargetEnemy(); return i >= 0 ? m_enemies[i] : nullptr; }
-    POINT m_prevPathMouse = { -1, -1 };   // 前フレームのマウス位置（経路を変えるのはマウスが動いた時だけにする）
+    Point m_prevPathMouse = { -1, -1 };   // 前フレームのマウス位置（経路を変えるのはマウスが動いた時だけにする）
 
 
     // 描画（BattleSceneDraw.cpp）。Draw は描く順番を並べるだけ

@@ -8,10 +8,10 @@ Game::~Game()
 }
 
 bool Game::Init(const Gpu& gpu,
-    int screenWidth, int screenHeight, HWND hWnd)
+    int screenWidth, int screenHeight)
 {
     m_sceneManager = new SceneManager();
-    bool ok = m_sceneManager->Init(gpu, screenWidth, screenHeight, hWnd);
+    bool ok = m_sceneManager->Init(gpu, screenWidth, screenHeight);
     Telemetry::Instance().Init("v0.1");
     return ok;
 }

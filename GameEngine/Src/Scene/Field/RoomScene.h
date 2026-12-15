@@ -13,7 +13,7 @@ class RoomScene : public Scene
 public:
     ~RoomScene() override;
     bool Init(const Gpu& gpu,
-        int screenWidth, int screenHeight, HWND hWnd) override;
+        int screenWidth, int screenHeight) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void HandleInput() override;

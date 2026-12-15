@@ -48,7 +48,7 @@ URect DeckPanel::UpgradeBtnRect() const
 }
 
 // クリック・ホイール。戻る（backHit）で閉じたら true
-bool DeckPanel::HandleInput(UiContext& ui, POINT m, bool clickRel, bool backHit)
+bool DeckPanel::HandleInput(UiContext& ui, Point m, bool clickRel, bool backHit)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
 	m_scrollTarget -= ui.input->GetMouseWheelDelta() * 0.5f;
@@ -248,7 +248,7 @@ void DeckPanel::DrawPreview(UiContext& ui)
 		ui.sprite->DrawSprite(white, 0, 0, (float)m_sw, (float)m_sh, 0.0f, XMFLOAT4(0, 0, 0, 0.7f));
 		ui.DrawCard(cur, x0, y0, PS, false); ui.DrawCard(upd, x0 + cw + gap, y0, PS, false);
 		// 強化する ボタン（カード下寄り、ホバーで浮く＋SE）
-		POINT mp = ui.input->GetMousePos();
+		Point mp = ui.input->GetMousePos();
 		bool bHov = (mp.x >= bX && mp.x <= bX + bW && mp.y >= bY && mp.y <= bY + bH);
 		if (bHov && !m_upgradeBtnHov) Audio::PlaySE("Assets/Sound/se/hover.mp3");
 		m_upgradeBtnHov = bHov;
@@ -335,7 +335,7 @@ float DeckPanel::DeckMaxScroll() const
 	return m > 0.0f ? m : 0.0f;                          // 収まるデッキは0(スクロール無し)
 }
 
-int DeckPanel::GetDeckCardAt(POINT p) const
+int DeckPanel::GetDeckCardAt(Point p) const
 {
 	auto vis = VisibleDeckIndices();
 	for (int slot = 0; slot < (int)vis.size(); slot++)

@@ -82,7 +82,7 @@ std::vector<URect> CraftTutorial::Spots(const RewardListPanel& rewards, const It
     return s;
 }
 
-bool CraftTutorial::AllowsClick(POINT p, const std::vector<URect>& clickSpots) const
+bool CraftTutorial::AllowsClick(Point p, const std::vector<URect>& clickSpots) const
 {
     return !m_guide.ShowingOk() && m_guide.InSpots(p, clickSpots);
 }

@@ -115,8 +115,8 @@ void BattleScene::UpdateHoveredCell()
     // カード選択中はマウスのマスにハイライト
     if (m_selectedCardIndex >= 0)
     {
-        POINT mousePos = m_input.GetMousePos();
-        POINT gridMousePos = mousePos;
+        Point mousePos = m_input.GetMousePos();
+        Point gridMousePos = mousePos;
         if (gridMousePos.y > m_screenHeight + 200)
             gridMousePos.y = m_screenHeight + 200;
         auto result = m_gridMap->GetClickedCell3D(
@@ -134,7 +134,7 @@ void BattleScene::UpdateHoveredCell()
     }
     else
     {
-        POINT mousePos = m_input.GetMousePos();
+        Point mousePos = m_input.GetMousePos();
         auto result = m_gridMap->GetClickedCell3D(
             mousePos,
             m_renderer3D->GetViewMatrix(),
@@ -167,12 +167,12 @@ void BattleScene::HandleClickInput()
     // 山札・捨て札ボタンの位置（PileFx：描く所と同じ）
     const float pileSW = (float)m_screenWidth, pileSH = (float)m_screenHeight;
 
-    POINT mousePos = m_input.GetMousePos();
+    Point mousePos = m_input.GetMousePos();
 
     // カードエリアにマウスがあるかチェック
     bool isOnCard = (m_battleUI->GetCardAtScreenPos(mousePos) >= 0);
 
-    POINT gridMousePos2 = mousePos;
+    Point gridMousePos2 = mousePos;
     if (gridMousePos2.y > m_screenHeight - 200)
         gridMousePos2.y = m_screenHeight - 200;
     auto result = m_gridMap->GetClickedCell3D(
@@ -238,7 +238,7 @@ void BattleScene::HandleClickInput()
 // 手札：クリックで選ぶ／同じカードで解除（エナジー不足は知らせて解除）、ホバー
 void BattleScene::HandleHandInput()
 {
-    POINT mousePos = m_input.GetMousePos();
+    Point mousePos = m_input.GetMousePos();
     int cardUnder = m_battleUI->GetCardAtScreenPos(mousePos);
     if (cardUnder >= 0 && m_input.GetMouseButtonTrigger(0))
     {
@@ -289,7 +289,7 @@ void BattleScene::HandleTurnEndAndPanel()
 
         if (m_input.GetMouseButtonTrigger(0))
         {
-            POINT mp = m_input.GetMousePos();
+            Point mp = m_input.GetMousePos();
             if (mp.x >= btnX && mp.x <= btnX + btnW
                 && mp.y >= btnY && mp.y <= btnY + btnH)
             {

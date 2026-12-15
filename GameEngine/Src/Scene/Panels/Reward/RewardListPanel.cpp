@@ -178,7 +178,7 @@ RewardListPanel::Result RewardListPanel::HandleInput(UiContext& ui)
     if (rs.empty() && m_emptyTime >= AUTO_NEXT && !m_hold) { m_state = State::Done; return Result::Proceed; }   // 全部受け取った（合成のチュートリアル中は待つ）
     if (!ui.input->GetMouseButtonTrigger(0)) return Result::None;
 
-    POINT mp = ui.input->GetMousePos();
+    Point mp = ui.input->GetMousePos();
     for (int i = 0; i < (int)rs.size(); i++)
     {
         if (!RowRect(i).has(mp)) continue;
@@ -253,7 +253,7 @@ void RewardListPanel::Draw(UiContext& ui)
     m_sw = ui.screenW; m_sh = ui.screenH;
     auto& rs = PlayerDataManager::GetData().rewards;
     TextureRef white = TextureManager::Get("white");
-    POINT mp = ui.input->GetMousePos();
+    Point mp = ui.input->GetMousePos();
     const bool active = (m_state == State::Open && m_time >= INPUT_AT);
     float dim = DIM * Clamp01(m_time / FADE_IN), all = 1.0f;
     if (m_state == State::FadeOut) { all = Clamp01(1.0f - m_stateTime / DIM_OUT); dim *= all; }

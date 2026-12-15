@@ -1,6 +1,6 @@
 ﻿#pragma once
 // 画面の端を降ってくるカード。クリックすると、主人公へ飛んで使われる
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <DirectXMath.h>
 #include <functional>
 #include <vector>
@@ -15,7 +15,7 @@ public:
     std::function<void(const CardData*)> onUse;      // 主人公に届いた
 
     void Init(float screenW, float screenH);
-    void Update(float dt, POINT mouse, bool live, DirectX::XMFLOAT2 hero);
+    void Update(float dt, Point mouse, bool live, DirectX::XMFLOAT2 hero);
     void SetOn(bool on) { m_on = on; }               // 題名が出そろうまでは降らせない。off＝新しく降らせず、今あるカードは消していく
     bool Hovered() const { return m_hover >= 0; }
     bool UseHovered();                               // ホバー中のカードを使う

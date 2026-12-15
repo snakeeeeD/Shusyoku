@@ -28,7 +28,7 @@ using namespace DirectX;
 // 手札（描画・並び／ホバーのアニメ・入る／抜ける・キーワード・捨てる画面のボタン）
 
 void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIndex,
-    int selectedIndex, POINT mousePos, bool selectedNeedsTarget,
+    int selectedIndex, Point mousePos, bool selectedNeedsTarget,
     const std::vector<int>* discardSelected)
 {
     int prevSize = (int)m_cardAnims.size();
@@ -152,7 +152,7 @@ void BattleUI::StartHandCardPeek(int index, float delay)
         m_cardAnims[index].peekTimer = -delay;   // delay後に中央へ
 }
 
-int BattleUI::GetCardAtScreenPos(POINT p) const
+int BattleUI::GetCardAtScreenPos(Point p) const
 {
     int n = (int)m_cardAnims.size();
     if (n == 0) return -1;
@@ -218,13 +218,13 @@ void BattleUI::GetDiscardViewRect(float& x, float& y, float& w, float& h) const
     y = m_screenHeight - 330.0f;
 }
 
-bool BattleUI::IsOnDiscardConfirm(POINT p) const
+bool BattleUI::IsOnDiscardConfirm(Point p) const
 {
     float x, y, w, h; GetDiscardConfirmRect(x, y, w, h);
     return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
 }
 
-bool BattleUI::IsOnDiscardView(POINT p) const
+bool BattleUI::IsOnDiscardView(Point p) const
 {
     float x, y, w, h; GetDiscardViewRect(x, y, w, h);
     return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;

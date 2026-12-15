@@ -24,7 +24,7 @@ public:
     ~TitleScene();
 
     bool Init(const Gpu& gpu,
-        int screenWidth, int screenHeight, HWND hWnd) override;
+        int screenWidth, int screenHeight) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void HandleInput() override;
@@ -62,7 +62,7 @@ private:
     Phase m_phase = Phase::In;
     float m_phaseTime = 0.0f;
     float m_idle = 0.0f;                        // 何も触っていない秒数
-    POINT m_prevMouse = { -1, -1 };
+    Point m_prevMouse = { -1, -1 };
 
     int  m_live = 0;                            // HandleInput が呼ばれている間だけ正（窓が開いている間・暗転中は 0）
     bool m_skipFirstFrame = true;

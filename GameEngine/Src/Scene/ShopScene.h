@@ -29,7 +29,7 @@ public:
     ShopScene();
     ~ShopScene();
     bool Init(const Gpu& gpu,
-        int screenWidth, int screenHeight, HWND hWnd) override;
+        int screenWidth, int screenHeight) override;
     void Update(float deltaTime) override;
     void Draw() override;
     void HandleInput() override;
@@ -66,7 +66,6 @@ private:
     TextureRef m_whiteTexture = nullptr;
 
     int m_screenWidth = 0, m_screenHeight = 0;
-    HWND m_hWnd = nullptr;
 
     std::vector<ShopItem> m_items;
     int  m_hoveredIndex = -1;
@@ -94,14 +93,14 @@ private:
     bool m_removedThisShop = false;          // Ç±ÇÃÉVÉáÉbÉvÇ≈çÌèúçœÇ›Ç©
     void DrawDeckRemoval();
     void GetDeckSlot(int i, float& x, float& y) const;
-    int  DeckCardAt(POINT p) const;
+    int  DeckCardAt(Point p) const;
     int RemovePrice() const;
 
     bool m_sellMode = false;
     void DrawSellMode();
     std::vector<std::string> OwnedItemIds() const;
     void GetSellSlot(int i, float& x, float& y) const;
-    int  SellItemAt(POINT p) const;
+    int  SellItemAt(Point p) const;
 
     int m_prevHovered = -1;
 

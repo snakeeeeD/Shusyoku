@@ -57,7 +57,7 @@ public:
     }
 
     bool Init(const Gpu& gpu,
-        int screenWidth, int screenHeight, HWND hWnd);
+        int screenWidth, int screenHeight);
 
     void ChangeScene(SceneType type);
 
@@ -85,7 +85,7 @@ public:
 
 
     void  GetBackBtnRect(float& x, float& y, float& w, float& h) const;
-    bool  BackBtnHit(POINT m) const;
+    bool  BackBtnHit(Point m) const;
     void  DrawBehindPanels(UiContext& ui, bool covered);   // イベント・報酬・休憩の窓（covered＝帯から開いた窓の後ろ。暗く見えるだけで反応しない）
     void  DrawBackButton();
 
@@ -103,7 +103,6 @@ private:
 
     int m_screenWidth;
     int m_screenHeight;
-    HWND m_hWnd;
 
     SpriteRenderer* m_uiSprite = nullptr;
     Input m_uiInput;
@@ -125,7 +124,7 @@ private:
 
 
 
-    void DrawItemTooltip(const std::string& id, POINT mp);
+    void DrawItemTooltip(const std::string& id, Point mp);
 
 
     void OpenRest();
@@ -151,7 +150,7 @@ private:
 
     void DrawRelicBar();
     void GetRelicRect(int i, float& x, float& y, float& w, float& h) const;
-    std::string HoveredRelic(POINT mp) const;
+    std::string HoveredRelic(Point mp) const;
 
 
     bool m_eatRelease = false;   // 確認の窓で押したクリックの「離す」を、閉じた後の画面に渡さない

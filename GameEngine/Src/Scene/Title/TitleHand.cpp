@@ -78,7 +78,7 @@ URect TitleHand::PickRect() const
     return r;
 }
 
-void TitleHand::Update(float dt, POINT mouse, bool live, XMFLOAT2 hero)
+void TitleHand::Update(float dt, Point mouse, bool live, XMFLOAT2 hero)
 {
     const int n = (int)m_items.size();
     dt = (std::min)(dt, 0.03f);

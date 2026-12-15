@@ -15,7 +15,7 @@ BossRelicPanel::Result BossRelicPanel::HandleInput(UiContext& ui)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
 	if (m_time < FADE_IN || !ui.input->GetMouseButtonTrigger(0)) return Result::None;
-	POINT m = ui.input->GetMousePos();
+	Point m = ui.input->GetMousePos();
 	int n = (int)m_choices.size();
 	for (int i = 0; i < n; i++)
 	{
@@ -49,7 +49,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 	const float a = m_time < FADE_IN ? m_time / FADE_IN : 1.0f;   // ふわっと出る濃さ
 	int n = (int)choices.size();
 	TextureRef white = TextureManager::Get("white");
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	const float bnW = 520.0f, bnH = 90.0f, bnX = m_sw / 2.0f - bnW / 2.0f, bnY = 78.0f;
 
 	// ---- スプライト ----

@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Gpu.h"   // GPU の窓口
 // タイトルのメニュー。手札のカードとして並べる（並びと動きは戦闘の手札と同じ HandMotion）
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <vector>
 #include "HandMotion.h"
 #include "CardBurn.h"
@@ -29,7 +29,7 @@ public:
     URect PickRect() const;                                  // 選んだカードの今の場所
     static constexpr float PICK_COME = 0.36f, PICK_END = 0.24f, PICK_BURN = 0.75f;   // 真ん中へ来る・消える・焼ける（秒）
 
-    void Update(float dt, POINT mouse, bool live, XMFLOAT2 hero);   // live＝マウスに反応するか（窓が開いている間は false）。hero＝主人公の画面の位置
+    void Update(float dt, Point mouse, bool live, XMFLOAT2 hero);   // live＝マウスに反応するか（窓が開いている間は false）。hero＝主人公の画面の位置
     TitleMenu Hovered() const { return m_hover >= 0 ? m_items[m_hover].menu : TitleMenu::None; }
     void Draw(SpriteRenderer* sr, TextRenderer* tr, Renderer3D* r3d, float time);
 

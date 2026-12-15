@@ -59,7 +59,7 @@ void GridMap::Draw(SpriteRenderer* renderer)
             m_cells[row][col].gameObject.Draw(renderer);
 }
 
-GridMap::ClickResult GridMap::GetClickedCell(POINT mousePos)
+GridMap::ClickResult GridMap::GetClickedCell(Point mousePos)
 {
     for (int row = 0; row < m_rows; row++)
     {
@@ -76,7 +76,7 @@ GridMap::ClickResult GridMap::GetClickedCell(POINT mousePos)
     return { nullptr, -1, -1 };
 }
 
-GridMap::ClickResult GridMap::GetClickedCell3D(POINT mousePos,
+GridMap::ClickResult GridMap::GetClickedCell3D(Point mousePos,
     const XMMATRIX& viewMatrix,
     const XMMATRIX& projMatrix,
     int screenWidth, int screenHeight)

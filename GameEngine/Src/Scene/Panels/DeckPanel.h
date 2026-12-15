@@ -1,7 +1,7 @@
 ﻿#pragma once
 // デッキの窓：一覧（見るだけ／強化後の姿の切り替え／クリックで拡大）と、休憩の強化（強化できるカードだけ・「強化する」）。
 // 窓の外のこと（「戻る」ボタン・ドラッグの判定・休憩へ戻す・強化したカードの出現演出）は SceneManager が持つ
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <string>
 #include <vector>
 #include "URect.h"
@@ -19,7 +19,7 @@ public:
     bool IsOpen() const { return m_open; }
 
     // クリック・ホイール。戻る（backHit）で閉じたら true（休憩から来ていたら休憩へ戻すのは外）
-    bool HandleInput(UiContext& ui, POINT m, bool clickRel, bool backHit);
+    bool HandleInput(UiContext& ui, Point m, bool clickRel, bool backHit);
     std::string TakeUpgraded();                  // 強化したカード（出現演出用。受け取ったら空に）
     void ScrollBy(float dy) { m_scrollTarget += dy; }   // ドラッグ（判定は持ち物と共通なので外）
     void Update(UiContext& ui, float dt);        // スクロールの補間
@@ -33,7 +33,7 @@ private:
     // 位置（描画とクリックで共有）
     bool GetDeckCardBase(int i, float& baseX, float& baseY) const;   // カードの基準位置
     float DeckMaxScroll() const;
-    int  GetDeckCardAt(POINT p) const;           // 座標→デッキの番号
+    int  GetDeckCardAt(Point p) const;           // 座標→デッキの番号
     std::vector<int> VisibleDeckIndices() const; // 並べるカード（強化モードでは強化できるものだけ）
     URect UpgradeBtnRect() const;                // 「強化する」（描画とクリックで同じ矩形）
     int  DeckHoverIndex(UiContext& ui);          // ホバー中のカード（説明の上では前のカードのまま）

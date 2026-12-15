@@ -277,7 +277,7 @@ bool InitD3D()
 
     // ゲーム初期化
     g_game = new Game();
-    if (!g_game->Init(Gpu{ g_pd3dDevice, g_pImmediateContext, g_pSwapChain }, SCREEN_WIDTH, SCREEN_HEIGHT, g_hWnd))
+    if (!g_game->Init(Gpu{ g_pd3dDevice, g_pImmediateContext, g_pSwapChain }, SCREEN_WIDTH, SCREEN_HEIGHT))
     {
         OutputDebugStringW(L"Game の初期化に失敗\n");
         return false;

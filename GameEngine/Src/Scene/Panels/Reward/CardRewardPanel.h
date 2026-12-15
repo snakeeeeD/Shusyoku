@@ -38,7 +38,7 @@ private:
     Pose  CardPose(int i) const;                         // i 枚目の今の姿（配られる・消える動き）
 
     void  CardBase(int i, float& bx, float& by) const;   // i 枚目のカードを CardVisual に渡す基準（1倍のカードの左上）
-    int   CardAt(POINT p) const;
+    int   CardAt(Point p) const;
     URect SkipRect() const { return { m_sw / 2.0f - 70.0f, m_sh - 120.0f, 140.0f, 44.0f }; }
     URect RerollRect() const { URect s = SkipRect(); return { s.x - 160.0f, s.y, 140.0f, 44.0f }; }
     float DealTime() const { return m_time - m_dealBase; }   // 配り始めからの秒

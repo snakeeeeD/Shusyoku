@@ -220,7 +220,7 @@ void BattleUI::DrawBuffPopups(const BattleUIContext& ctx)
 }
 
 void BattleUI::DrawUnitStatusSprites(float footX, float footY, float scale, bool isBoss,
-    const HPBarInfo& bar, BuffManager& bm, POINT mousePos, float timer)
+    const HPBarInfo& bar, BuffManager& bm, Point mousePos, float timer)
 {
     float barWidth = (isBoss ? 100.0f : 50.0f) * scale;
     float barHeight = (isBoss ? 15.0f : 10.0f) * scale;

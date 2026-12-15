@@ -23,7 +23,7 @@ public:
     static bool Active() { return s_active; }
     static void Close() { s_active = false; s_onYes = nullptr; }
 
-    static void HandleInput(POINT m, bool click, int sw, int sh)
+    static void HandleInput(Point m, bool click, int sw, int sh)
     {
         if (!s_active || !click) return;
         URect panel, yes, no; Layout(sw, sh, panel, yes, no);
@@ -41,7 +41,7 @@ public:
         }
     }
 
-    static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white, POINT m, int sw, int sh)
+    static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white, Point m, int sw, int sh)
     {
         if (!s_active) return;
         URect panel, yes, no; Layout(sw, sh, panel, yes, no);

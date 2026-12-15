@@ -39,7 +39,7 @@ void ItemPanel::BackToInventory()
 	m_editIdx = -1; m_locked = 0;
 }
 
-std::string ItemPanel::HandleClick(UiContext& ui, POINT m, bool canCraft)
+std::string ItemPanel::HandleClick(UiContext& ui, Point m, bool canCraft)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
 	if (IsCraft()) return HandleCraftClick(m);
@@ -245,7 +245,7 @@ void ItemPanel::DrawItemName(UiContext& ui, const wchar_t* s, float left, float 
 void ItemPanel::DrawCraft(UiContext& ui)
 {
 	TextureRef white = TextureManager::Get("white");
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	const XMFLOAT4 gold(1.0f, 0.85f, 0.2f, 1.0f);
 	const URect panel = CraftPanelRect(), card = PreviewCardRect(), desc = DescRect();
 	const float bnW = 360.0f, bnH = 64.0f, bnY = panel.y - bnH + 8.0f;   // 見出しの布（持ち物の窓と同じ）
@@ -447,7 +447,7 @@ bool ItemPanel::ModRect(const std::string& id, URect& r) const
 	return false;
 }
 
-std::string ItemPanel::HandleCraftClick(POINT m)
+std::string ItemPanel::HandleCraftClick(Point m)
 {
 	// 枠クリックで解除（最初に判定）
 	int nSlots = 1 + CraftModSlots();
@@ -647,7 +647,7 @@ std::vector<std::pair<std::string, int>> ItemPanel::CraftMods() const
 	return v;
 }
 
-std::string ItemPanel::HoveredItem(POINT mp) const
+std::string ItemPanel::HoveredItem(Point mp) const
 {
 	auto hit = [&](float x, float y, float w, float h) {   // 合成の一覧の端で薄い行は反応しない
 		return mp.x >= x && mp.x <= x + w && mp.y >= y && mp.y <= y + h && (!IsCraft() || ListAlpha(y) >= 0.6f); };
@@ -658,7 +658,7 @@ std::string ItemPanel::HoveredItem(POINT mp) const
 	return "";
 }
 
-void ItemPanel::DrawItemTooltip(UiContext& ui, const std::string& id, POINT mp)
+void ItemPanel::DrawItemTooltip(UiContext& ui, const std::string& id, Point mp)
 {
 	TextureRef white = TextureManager::Get("white");
 	ItemTooltip::Draw(ui.sprite, ui.text, white, id,
@@ -668,7 +668,7 @@ void ItemPanel::DrawItemTooltip(UiContext& ui, const std::string& id, POINT mp)
 void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 {
 	TextureRef white = TextureManager::Get("white");
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	std::string hid = HoveredItem(mp);
 	auto bases = CraftBases();
 	auto mods = CraftMods();

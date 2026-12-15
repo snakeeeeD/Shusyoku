@@ -268,6 +268,7 @@
     <ClInclude Include="Src\Scene\Battle\HitStop.h" />
     <ClInclude Include="Src\Render\HpBar.h" />
     <ClInclude Include="Src\Input\input.h" />
+    <ClInclude Include="Src\Input\Point.h" />
     <ClInclude Include="Src\Card\ItemTooltip.h" />
     <ClInclude Include="Src\Card\Material\MaterialData.h" />
     <ClInclude Include="Src\Card\Material\MaterialDataBase.h" />

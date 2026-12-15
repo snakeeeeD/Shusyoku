@@ -2,7 +2,7 @@
 // 行動で進むチュートリアルの共通部分：手順の進み方・OK・スキップ・暗幕と照らす枠・手本の手・指示の窓。
 // 「何をしたらできたか」「どこを照らすか」は使う側（BattleTutorial・CraftTutorial）が決めて渡す
 #include <vector>
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <DirectXMath.h>
 #include "URect.h"
 
@@ -17,8 +17,8 @@ public:
     bool ShowingOk() const { return m_okTimer > 0.0f; }   // OK を見せている間（次の手順の前）
     void Pass();                                     // 今の手順ができた：OK を出して、見せ終わったら次へ
     bool ConsumeFinished();                          // 最後まで行った／スキップした（その1回だけ true）
-    bool SkipClicked(POINT p, float screenW);        // スキップのボタンを押したか（押したら終わる）
-    bool InSpots(POINT p, const std::vector<URect>& spots) const;   // 照らしている所か（そこだけ押せるようにする時に）
+    bool SkipClicked(Point p, float screenW);        // スキップのボタンを押したか（押したら終わる）
+    bool InSpots(Point p, const std::vector<URect>& spots) const;   // 照らしている所か（そこだけ押せるようにする時に）
     void Update(float dt);
 
     // 手本の手：from → to へ動いて押す。ghost＝掴んだカードの影も一緒に運ぶ（ドラッグの手本）

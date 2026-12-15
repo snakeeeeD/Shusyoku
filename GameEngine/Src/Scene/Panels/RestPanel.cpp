@@ -37,7 +37,7 @@ RestPanel::Action RestPanel::HandleInput(UiContext& ui)
 	if (!m_armed || !ui.input->GetMouseButtonRelease(0)) return Action::None;
 	m_armed = false;
 
-	POINT m = ui.input->GetMousePos();
+	Point m = ui.input->GetMousePos();
 	if (NextButton::Rect().has(m))
 	{
 		Audio::PlaySE("Assets/Sound/se/click.mp3");
@@ -65,7 +65,7 @@ RestPanel::Action RestPanel::HandleInput(UiContext& ui)
 void RestPanel::Draw(UiContext& ui)
 {
 	TextureRef white = TextureManager::Get("white");
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	const int heal = HealAmount();
 	const std::wstring labels[2] = { L"回復する", L"カードを鍛える" };
 	const std::wstring effs[2] = { L"（HP +" + std::to_wstring(heal) + L"）", L"（カードを1枚強化）" };

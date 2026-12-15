@@ -26,7 +26,7 @@ QuickSelectScene::~QuickSelectScene()
 }
 
 bool QuickSelectScene::Init(const Gpu& gpu,
-    int screenWidth, int screenHeight, HWND hWnd)
+    int screenWidth, int screenHeight)
 {
     m_screenWidth = screenWidth; m_screenHeight = screenHeight;
     m_sprite = new SpriteRenderer();
@@ -34,7 +34,6 @@ bool QuickSelectScene::Init(const Gpu& gpu,
     m_text = new TextRenderer();
     if (!m_text->Init(gpu)) return false;
     m_white = TextureManager::Get("white");
-    m_input.SetWindowHandle(hWnd);
     return true;
 }
 
@@ -75,7 +74,7 @@ void QuickSelectScene::HandleInput()
         return;
     }
 
-    POINT mp = m_input.GetMousePos();
+    Point mp = m_input.GetMousePos();
     int n = (int)QuickPlay::Decks().size();
 
     // マウスが乗っているカード
@@ -124,7 +123,7 @@ void QuickSelectScene::HandleInput()
 void QuickSelectScene::Draw()
 {
     const auto& decks = QuickPlay::Decks();
-    POINT mp = m_input.GetMousePos();
+    Point mp = m_input.GetMousePos();
     const XMFLOAT4 gold(1.0f, 0.85f, 0.2f, 1.0f);
     URect info = InfoRect(), grid = GridRect(), back = BackBtn(), start = StartBtn();
     bool canStart = (m_selected >= 0);

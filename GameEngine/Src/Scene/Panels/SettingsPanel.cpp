@@ -67,7 +67,7 @@ SettingsPanel::Layout SettingsPanel::MakeLayout(const UiContext& ui) const
 SettingsPanel::Action SettingsPanel::HandleInput(UiContext& ui)
 {
 	if (m_pop.Animating()) return Action::None;
-	POINT m = ui.input->GetMousePos();
+	Point m = ui.input->GetMousePos();
 	bool click = ui.input->GetMouseButtonTrigger(0);
 	Layout su = MakeLayout(ui);
 
@@ -130,7 +130,7 @@ void SettingsPanel::Draw(UiContext& ui)
 	Layout d = u;
 	for (URect* r : { &d.disp, &d.shake, &d.aimCam, &d.tilt, &d.fps, &d.light, &d.glossary, &d.title, &d.gameEnd, &d.close, &d.cfmYes, &d.cfmNo })
 		*r = ui.Lifted(*r);
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	auto& s = Settings::Get();
 
 	ui.sprite->Begin();
@@ -251,7 +251,7 @@ void SettingsPanel::DrawRowHelp(UiContext& ui, const Layout& u) const
 		{ u.fps,    L"フレームレート",   L"1秒に絵を描く回数の上限。\n\n60：おすすめ。ノートPCでもコマの間隔がそろって、なめらかに見える。\n120：速いGPU向け。\n無制限：描けるだけ描く。コマの間隔がばらついて、かくついて見えることがある。" },
 		{ u.light,  L"光の演出",         L"光のにじみ・光る攻撃・漂う光の粒・光の筋・雲の影など、戦闘の画面の仕上げ。\n\n強：おすすめ。\n弱：にじみと空気の演出をうすく。\nオフ：仕上げをしない。一番軽い（内蔵GPUのノートPC向け）。" },
 	};
-	const POINT mp = ui.input->GetMousePos();
+	const Point mp = ui.input->GetMousePos();
 	for (auto& h : HELP)
 	{
 		const URect row = { u.panel.x + 30.0f, h.row.y, h.row.x + h.row.w - (u.panel.x + 30.0f), h.row.h };   // 項目名からボタンの右端まで

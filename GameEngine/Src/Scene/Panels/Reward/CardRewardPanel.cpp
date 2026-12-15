@@ -91,7 +91,7 @@ bool CardRewardPanel::CardsRect(float& x, float& y, float& w, float& h) const
     return true;
 }
 
-int CardRewardPanel::CardAt(POINT p) const
+int CardRewardPanel::CardAt(Point p) const
 {
     for (int i = 0; i < (int)m_choices.size(); i++)
     {
@@ -122,7 +122,7 @@ CardRewardPanel::Result CardRewardPanel::HandleInput(UiContext& ui)
         return m_picked >= 0 ? Result::Picked : Result::Skipped;
     }
     if (m_state != State::Choosing || DealTime() < INPUT_AT || !ui.input->GetMouseButtonTrigger(0)) return Result::None;
-    POINT mp = ui.input->GetMousePos();
+    Point mp = ui.input->GetMousePos();
     if (int i = CardAt(mp); i >= 0)
     {
         Audio::PlaySE("Assets/Sound/se/click.mp3");
@@ -169,7 +169,7 @@ void CardRewardPanel::Draw(UiContext& ui)
     if (m_state == State::FadeOut) { float k = 1.0f - m_stateTime / DIM_OUT; dim *= k > 0.0f ? k : 0.0f; }
 
     const float bnW = 480.0f, bnH = 96.0f, bnX = (m_sw - bnW) / 2.0f, bnY = 78.0f;   // 布バナー（文字もこの四角の真ん中に置く）
-    POINT mp = ui.input->GetMousePos();
+    Point mp = ui.input->GetMousePos();
     const bool choosing = (m_state == State::Choosing && DealTime() >= INPUT_AT);
     const int hov = choosing ? CardAt(mp) : -1;
     const URect sk = SkipRect();

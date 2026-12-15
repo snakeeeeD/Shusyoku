@@ -65,7 +65,7 @@ bool Input::IsKeyDown(Key key)
 	return SDL_GetKeyboardState(nullptr)[KEY_CODES[(int)key]];
 }
 
-POINT Input::GetMousePos() const
+Point Input::GetMousePos() const
 {
 	if (m_away) return { -10000, -10000 };
 	SDL_Window* w; int ww, wh;
@@ -76,7 +76,7 @@ POINT Input::GetMousePos() const
 		return { -1, -1 };
 
 	// 1280x720 Šî€‚É•ÏŠ·
-	return { (LONG)(x * 1280.0f / ww), (LONG)(y * 720.0f / wh) };
+	return { (int)(x * 1280.0f / ww), (int)(y * 720.0f / wh) };
 }
 
 bool Input::GetMouseButtonPress(int button)

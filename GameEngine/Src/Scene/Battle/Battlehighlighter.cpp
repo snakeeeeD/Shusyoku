@@ -65,7 +65,6 @@ void BattleHighlighter::UpdatePlayerHighlight(
     std::pair<int, int> hoveredCell,
     Renderer3D* renderer3D,
     int screenWidth, int screenHeight,
-    const RECT& cardArea,
     bool moveLocked,
     const Enemy* attackTarget)
 {

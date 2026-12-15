@@ -64,7 +64,7 @@ void BattleUI::GetEnemyEntryRect(int i, const std::vector<Enemy*>& enemies, int 
     }
 }
 
-int BattleUI::EnemyEntryAt(POINT p, const std::vector<Enemy*>& enemies, int screenWidth)
+int BattleUI::EnemyEntryAt(Point p, const std::vector<Enemy*>& enemies, int screenWidth)
 {
     for (int i = 0; i < (int)enemies.size(); i++)
     {
@@ -76,7 +76,7 @@ int BattleUI::EnemyEntryAt(POINT p, const std::vector<Enemy*>& enemies, int scre
 }
 
 // 詳細の窓の中身（行動予定・ブロック・移動不可・バフ）。高さもここで決まる
-std::vector<BattleUI::DetailRow> BattleUI::EnemyDetailRows(Enemy* e, float x, float topY, POINT mp,
+std::vector<BattleUI::DetailRow> BattleUI::EnemyDetailRows(Enemy* e, float x, float topY, Point mp,
     float minH, float& height) const
 {
     std::vector<DetailRow> rows;
@@ -120,7 +120,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
     const auto& enemies = *ctx.enemies;
     float iconSize = 55.0f;
 
-    POINT mp = ctx.mousePos;
+    Point mp = ctx.mousePos;
     int hoveredEnemy = -1;
 
     for (int i = 0; i < (int)enemies.size(); i++)

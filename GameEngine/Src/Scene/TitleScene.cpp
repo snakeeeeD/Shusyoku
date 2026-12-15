@@ -21,7 +21,7 @@ TitleScene::~TitleScene()
 }
 
 bool TitleScene::Init(const Gpu& gpu,
-    int screenWidth, int screenHeight, HWND hWnd)
+    int screenWidth, int screenHeight)
 {
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
@@ -35,7 +35,6 @@ bool TitleScene::Init(const Gpu& gpu,
     m_break.Init(gpu);
     m_hand.Init(gpu, (float)screenWidth, (float)screenHeight,
         PlayerDataManager::HasSaveData() && !PlayerDataManager::IsRunOver());
-    m_input.SetWindowHandle(hWnd);
     m_fall.Init((float)screenWidth, (float)screenHeight);
     m_fall.onUse = [this](const CardData* d) { m_stage.UseCard(d); };
     m_logo.Init((float)screenWidth);
@@ -64,7 +63,7 @@ void TitleScene::UpdatePhase(float dt)
         break;
     case Phase::Live:
     {
-        POINT mp = m_input.GetMousePos();
+        Point mp = m_input.GetMousePos();
         bool moved = (mp.x != m_prevMouse.x || mp.y != m_prevMouse.y);
         m_prevMouse = mp;
         if (moved || m_live <= 0) m_idle = 0.0f;   // 触った／窓が開いている間は数えない

@@ -11,7 +11,7 @@ RoomScene::~RoomScene()
 }
 
 bool RoomScene::Init(const Gpu& gpu,
-    int screenWidth, int screenHeight, HWND hWnd)
+    int screenWidth, int screenHeight)
 {
     m_gpu = gpu;
     m_screenWidth = screenWidth;
@@ -20,7 +20,6 @@ bool RoomScene::Init(const Gpu& gpu,
     if (!m_spriteRenderer->Init(gpu, screenWidth, screenHeight)) return false;
     m_textRenderer = new TextRenderer();
     if (!m_textRenderer->Init(gpu)) return false;
-    m_input.SetWindowHandle(hWnd);
 
     const int layer = PlayerDataManager::GetData().layer;
     Se::SetFloor(layer);   // 足音をこの層の地面に

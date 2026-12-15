@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include <vector>
 #include <cmath>
-#include <d3d11.h>
 #include <DirectXMath.h>
 #include "GpuTypes.h"   // TextureRef（画像の持ち手）
 using namespace DirectX;

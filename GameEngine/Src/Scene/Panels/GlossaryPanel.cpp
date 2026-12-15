@@ -105,7 +105,7 @@ void GlossaryPanel::Open(const std::string& id)
 void GlossaryPanel::HandleInput(UiContext& ui)
 {
 	if (m_pop.Animating()) return;
-	POINT m = ui.input->GetMousePos();
+	Point m = ui.input->GetMousePos();
 	bool click = ui.input->GetMouseButtonTrigger(0);
 	GlossUI g = GlossLayout(ui.screenW, ui.screenH);
 	auto items = Items();
@@ -171,7 +171,7 @@ void GlossaryPanel::Draw(UiContext& ui)
 {
 	TextureRef white = TextureManager::Get("white");
 	GlossUI g = GlossLayout(ui.screenW, ui.screenH);
-	POINT mp = ui.input->GetMousePos();
+	Point mp = ui.input->GetMousePos();
 	auto& cats = Glossary::Categories();
 	auto& all = Glossary::All();
 	auto items = Items();

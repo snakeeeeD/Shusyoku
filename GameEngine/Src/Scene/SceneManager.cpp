@@ -60,12 +60,11 @@ SceneManager::~SceneManager()
 	Audio::Shutdown();
 }
 
-bool SceneManager::Init(const Gpu& gpu, int screenWidth, int screenHeight, HWND hWnd)
+bool SceneManager::Init(const Gpu& gpu, int screenWidth, int screenHeight)
 {
 	m_gpu = gpu;
 	m_screenWidth = screenWidth;
 	m_screenHeight = screenHeight;
-	m_hWnd = hWnd;
 
 	TextureManager::Init(gpu);
 	Audio::Init();
@@ -104,7 +103,6 @@ bool SceneManager::Init(const Gpu& gpu, int screenWidth, int screenHeight, HWND 
 
 	m_uiSprite = new SpriteRenderer();
 	m_uiSprite->Init(gpu, screenWidth, screenHeight);
-	m_uiInput.SetWindowHandle(hWnd);
 	{ URect d = BarButtonRect(2); CardGainFx::SetDeckPos(d.x + d.w / 2.0f, d.y + d.h / 2.0f); }   // 手に入れたカードが飛ぶ先
 	RemoveFx::Init(gpu);
 
@@ -277,7 +275,7 @@ void SceneManager::DoChangeScene(SceneType type)
 
 	if (m_currentScene)
 	{
-		m_currentScene->Init(m_gpu, m_screenWidth, m_screenHeight, m_hWnd);
+		m_currentScene->Init(m_gpu, m_screenWidth, m_screenHeight);
 	}
 
 	switch (type)
@@ -599,7 +597,7 @@ bool SceneManager::HandleConfirmAndTooltip()
 	}
 	{
 		// カードの説明の上のクリックは説明が使う（シーンには渡さない）
-		POINT tm = m_uiInput.GetMousePos();
+		Point tm = m_uiInput.GetMousePos();
 		bool tclick = m_uiInput.GetMouseButtonTrigger(0);
 		CardTooltip::SetMouse((float)tm.x, (float)tm.y, tclick);
 		if (tclick && CardTooltip::MouseInPanel() && !TooltipBlocked()) { m_swallowSceneClick = true; return true; }
@@ -615,7 +613,7 @@ void SceneManager::HandleScrollDrag()
 		// ホイールでもスクロール（合成の下の一覧が入りきらない時だけ動く）
 		if (m_items.IsCraft()) m_items.ScrollBy(-m_uiInput.GetMouseWheelDelta() * 0.5f);
 		bool held = m_uiInput.GetMouseButtonPress(0);
-		POINT mp = m_uiInput.GetMousePos();
+		Point mp = m_uiInput.GetMousePos();
 		if (held && (m_deck.IsOpen() || m_items.IsOpen()))
 		{
 			if (!m_mDrag) { m_mDrag = true; m_mDragStartY = mp.y; m_mDragLastY = mp.y; m_mDragMoved = false; }
@@ -669,7 +667,7 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 
 	if (m_craftTut.Active())   // 合成のチュートリアル：スキップと、照らしている所しか押せない
 	{
-		const POINT p = m_uiInput.GetMousePos();
+		const Point p = m_uiInput.GetMousePos();
 		const bool press = m_uiInput.GetMouseButtonTrigger(0), rel = m_uiInput.GetMouseButtonRelease(0);
 		if (press && m_craftTut.SkipClicked(p, (float)m_screenWidth)) return true;
 		if ((press || rel) && !m_craftTut.AllowsClick(p, CraftTutorialSpots(true))) return true;
@@ -677,7 +675,7 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 
 	// 用語集（キーワードのクリックなど、どこからでも開ける）
 	std::string glossId;
-	POINT gm = ui.input->GetMousePos();
+	Point gm = ui.input->GetMousePos();
 	const URect glossFrom = { gm.x - 20.0f, gm.y - 12.0f, 40.0f, 24.0f };   // 押した所から広がる
 	if (Glossary::TakeRequest(glossId)) m_glossary.OpenFrom(glossId, glossFrom);
 	if (m_glossary.IsOpen()) { m_glossary.HandleInput(ui); return true; }
@@ -703,7 +701,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 	if (Popping()) return true;   // 窓が開く・閉じる途中
 	if (HasTopBar())
 	{
-		POINT m = m_uiInput.GetMousePos();
+		Point m = m_uiInput.GetMousePos();
 		bool click = m_uiInput.GetMouseButtonTrigger(0);
 		bool clickRel = m_uiInput.GetMouseButtonRelease(0) && !m_mDragMoved;  // タップ(離した瞬間・非ドラッグ)]::]
 		bool onDeckBtn = click && BarButtonRect(2).has(m);
@@ -762,7 +760,7 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 
 	if (HasTopBar() && CanCraft())
 	{
-		POINT m = m_uiInput.GetMousePos();
+		Point m = m_uiInput.GetMousePos();
 		bool click = m_uiInput.GetMouseButtonTrigger(0);
 		bool clickRel = m_uiInput.GetMouseButtonRelease(0) && !m_mDragMoved;
 		if (m_items.IsCraft())
@@ -973,7 +971,7 @@ void SceneManager::DrawBarTips()
 {
 	if (AnyModalOpen()) return;   // モーダル表示中はバー説明を出さない
 
-	POINT mp = m_uiInput.GetMousePos();
+	Point mp = m_uiInput.GetMousePos();
 	if (mp.y < 5 || mp.y > 35) return;
 
 	struct Tip { float x0, x1; const wchar_t* title; const wchar_t* desc; bool hideOnField; };
@@ -1150,7 +1148,7 @@ void SceneManager::Update(float deltaTime)
 	if (m_currentScene) m_currentScene->Update(deltaTime);   // 戦闘はfreeLook中は早期return
 }
 
-void SceneManager::DrawItemTooltip(const std::string& id, POINT mp)
+void SceneManager::DrawItemTooltip(const std::string& id, Point mp)
 {
 	TextureRef white = TextureManager::Get("white");
 	ItemTooltip::Draw(m_uiSprite, m_textRenderer, white, id,
@@ -1333,7 +1331,7 @@ void SceneManager::GetBackBtnRect(float& x, float& y, float& w, float& h) const
 	y = m_screenHeight - h - 16.0f;
 }
 
-bool SceneManager::BackBtnHit(POINT m) const
+bool SceneManager::BackBtnHit(Point m) const
 {
 	float x, y, w, h; GetBackBtnRect(x, y, w, h);
 	return m.x >= x && m.x <= x + w && m.y >= y && m.y <= y + h;
@@ -1361,7 +1359,7 @@ void SceneManager::GetRelicRect(int i, float& x, float& y, float& w, float& h) c
 	y = BAR_H + 4.0f + row * (h + 4.0f);   // はみ出したら下の行へ
 }
 
-std::string SceneManager::HoveredRelic(POINT mp) const
+std::string SceneManager::HoveredRelic(Point mp) const
 {
 	auto& relics = PlayerDataManager::GetData().relics;
 	for (int i = 0; i < (int)relics.size(); i++)

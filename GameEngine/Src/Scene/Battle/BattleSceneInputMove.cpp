@@ -39,7 +39,7 @@
 void BattleScene::UpdateMovePath()
 {
     // カメラが自動で動いて、マウスの下のマスが変わっただけ（マウスは止まっている）なら、経路は変えない
-    POINT mpNow = m_input.GetMousePos();
+    Point mpNow = m_input.GetMousePos();
     bool mouseMoved = (mpNow.x != m_prevPathMouse.x || mpNow.y != m_prevPathMouse.y);
     m_prevPathMouse = mpNow;
     bool cameraDriven = m_camera.AutoMoving() && !mouseMoved;

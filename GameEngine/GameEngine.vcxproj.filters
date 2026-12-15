@@ -900,6 +900,9 @@
     <ClInclude Include="Src\Input\input.h">
       <Filter>ソース ファイル\05-Input</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Input\Point.h">
+      <Filter>ソース ファイル\05-Input</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Game\GridMap.h">
       <Filter>ソース ファイル\04-Game内関連\20-GridMap</Filter>
     </ClInclude>

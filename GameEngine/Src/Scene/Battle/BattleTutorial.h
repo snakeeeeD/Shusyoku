@@ -3,7 +3,7 @@
 // ここは手順の表と「このカードをこのマスに使っていいか」だけ。進み方・OK・スキップ・描き方は ActionGuide（合成のチュートリアルと共通）
 // 盤面や手札の位置は知らない（照らす場所は BattleScene が毎フレーム計算して Draw に渡す）
 #include <vector>
-#include <Windows.h>
+#include "Point.h"   // 画面の上の点
 #include <DirectXMath.h>
 #include "CardData.h"
 #include "URect.h"
@@ -37,7 +37,7 @@ public:
     void OnCardPlayed(CardType t);
     void OnTurnEnded();
 
-    bool SkipClicked(POINT p, float screenW) { return m_guide.SkipClicked(p, screenW); }
+    bool SkipClicked(Point p, float screenW) { return m_guide.SkipClicked(p, screenW); }
     void Update(float dt) { m_guide.Update(dt); }
     // spots＝照らす場所、dim＝暗幕を敷くか、from→to＝手本の手の動き（demo の時だけ）
     void Draw(UiContext& ui, const std::vector<URect>& spots, bool dim,

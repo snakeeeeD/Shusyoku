@@ -1,5 +1,5 @@
 #pragma once
-#include <Windows.h>   // POINT・HWND（段階2c で自分の型に替える）
+#include "Point.h"   // 画面の上の点
 
 // キーの名前。ゲームで使うキーだけを並べる（増やす時は、ここと input.cpp の KEY_CODES に1行ずつ）
 // 中身（SDL3 のキーの番号）は input.cpp だけが知っている。ゲーム側は SDL も Windows も知らない
@@ -41,7 +41,7 @@ public:
 	static bool IsKeyDown(Key key);      // 今押しているか（Input を持たない所用。前回との比べは呼ぶ側で）
 
 	//マウス
-	POINT GetMousePos() const;   // 1280x720 基準。窓の外は (-1, -1)
+	Point GetMousePos() const;   // 1280x720 基準。窓の外は (-1, -1)
 	void SetAway(bool away) { m_away = away; }   // true の間、マウスはどこにも乗っていない扱い（後ろの窓を反応させない）
 	bool GetMouseButtonPress(int button);
 	bool GetMouseButtonTrigger(int button);	//クリックした瞬間
@@ -55,5 +55,4 @@ public:
 	int GetMouseWheelDelta() const { return m_currentWheelDelta; }
 	int m_currentWheelDelta = 0;
 
-	void SetWindowHandle(HWND) {}   // もう使わない（段階2c で、場面の Init から HWND ごと外す）
 };
