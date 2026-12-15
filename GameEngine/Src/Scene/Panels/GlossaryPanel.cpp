@@ -129,8 +129,8 @@ void GlossaryPanel::HandleInput(UiContext& ui)
 		Audio::PlaySE("Assets/Sound/se/click.mp3");
 		return true;
 	};
-	if (ui.input->GetKeyTrigger(VK_ESCAPE)) { Dismiss(); return; }
-	if (ui.input->GetKeyTrigger(VK_BACK) && goBack()) return;
+	if (ui.input->GetKeyTrigger(Key::Escape)) { Dismiss(); return; }
+	if (ui.input->GetKeyTrigger(Key::Backspace) && goBack()) return;
 	if (!click) return;
 	if (g.back.has(m) && goBack()) return;
 

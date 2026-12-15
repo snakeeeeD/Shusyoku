@@ -31,6 +31,7 @@ Write-Host 'フォルダを作成中...'
 $play = Join-Path $out '遊ぶ'
 New-Item -ItemType Directory -Force (Join-Path $play 'GameData') | Out-Null
 Copy-Item (Join-Path $work 'bin\ThinkOrSink.exe') $play
+Copy-Item (Join-Path $proj 'External\SDL3\lib\x64\SDL3.dll') $play   # 窓・入力の部品（exe の隣に要る）
 Copy-Tree (Join-Path $proj 'Assets')  (Join-Path $play 'GameData\Assets')
 Copy-Tree (Join-Path $proj 'Shaders') (Join-Path $play 'GameData\Shaders')
 
@@ -38,7 +39,7 @@ Copy-Tree (Join-Path $proj 'Shaders') (Join-Path $play 'GameData\Shaders')
 $src = Join-Path $out 'ソース'
 New-Item -ItemType Directory -Force $src | Out-Null
 Copy-Item (Join-Path $root 'GameEngine.sln') $src
-Copy-Tree $proj (Join-Path $src 'GameEngine') @('/XD', 'x64', '.vs', 'Recordings', 'logs', '/XF', '*.user', 'imgui.ini')
+Copy-Tree $proj (Join-Path $src 'GameEngine') @('/XD', (Join-Path $proj 'x64'), '.vs', 'Recordings', 'logs', '/XF', '*.user', 'imgui.ini', '*.pdb')
 
 # 5) はじめに.txt
 @"

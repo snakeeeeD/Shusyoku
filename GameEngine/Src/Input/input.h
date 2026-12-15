@@ -1,134 +1,59 @@
 #pragma once
-#include <d3d11.h>
-#include <DirectXMath.h>
-#include <Windows.h>
-#include <Xinput.h>
-#pragma comment (lib, "xinput.lib")
+#include <Windows.h>   // POINT・HWND（段階2c で自分の型に替える）
 
-#define XINPUT_A              0x1000
-#define XINPUT_B              0x2000
-#define XINPUT_X              0x4000
-#define XINPUT_Y              0x8000
-#define XINPUT_UP             0x0001
-#define XINPUT_DOWN           0x0002
-#define XINPUT_LEFT           0x0004
-#define XINPUT_RIGHT          0x0008
-#define XINPUT_START          0x0010
-#define XINPUT_BACK           0x0020
-#define XINPUT_LEFT_THUMB     0x0040 //左スティック押し込み
-#define XINPUT_RIGHT_THUMB    0x0080 //右スティック押し込み
-#define XINPUT_LEFT_SHOULDER  0x0100 //L
-#define XINPUT_RIGHT_SHOULDER 0x0200 //R
+// キーの名前。ゲームで使うキーだけを並べる（増やす時は、ここと input.cpp の KEY_CODES に1行ずつ）
+// 中身（SDL3 のキーの番号）は input.cpp だけが知っている。ゲーム側は SDL も Windows も知らない
+enum class Key
+{
+	Escape,      // 用語集を閉じる
+	Backspace,   // 用語集で1つ前に戻る
+	F3,          // 重さの計測を出す
+	F4,          // 文字の描き方を切り替える（見比べ）
+	F8,          // その場フィードバックのマーカー
+	Count
+};
 
-#define VK_0 0x30
-#define VK_1 0x31
-#define VK_2 0x32
-#define VK_3 0x33
-#define VK_4 0x34
-#define VK_5 0x35
-#define VK_6 0x36
-#define VK_7 0x37
-#define VK_8 0x38
-#define VK_9 0x39
-#define VK_A 0x41
-#define VK_B 0x42
-#define VK_C 0x43
-#define VK_D 0x44
-#define VK_E 0x45
-#define VK_F 0x46
-#define VK_G 0x47
-#define VK_H 0x48
-#define VK_I 0x49
-#define VK_J 0x4A
-#define VK_K 0x4B
-#define VK_L 0x4C
-#define VK_M 0x4D
-#define VK_N 0x4E
-#define VK_O 0x4F
-#define VK_P 0x50
-#define VK_Q 0x51
-#define VK_R 0x52
-#define VK_S 0x53
-#define VK_T 0x54
-#define VK_U 0x55
-#define VK_V 0x56
-#define VK_W 0x57
-#define VK_X 0x58
-#define VK_Y 0x59
-#define VK_Z 0x5A
-
+// キーとマウスの状態。毎フレーム Update で読み直す（中身は SDL3）
+// 場面ごとに1つずつ持つ。押し始め・離した瞬間は、この Input の前回の Update と比べる
 class Input {
 private:
-	//キー入力情報を保存する変数
-	BYTE keyState[256] = {};
-	BYTE keyState_old[256] = {};
+	bool m_key[(int)Key::Count] = {};
+	bool m_keyOld[(int)Key::Count] = {};
 
-	//コントローラー入力情報を保存する変数
-	XINPUT_STATE controllerState = {};
-	XINPUT_STATE controllerState_old = {};
+	static int s_wheelDelta;   // main.cpp が SDL3 のホイールの知らせから書き込む
 
-	static int s_wheelDelta;   // WndProcから書き込まれる
-
-	int VibrationTime; //振動継続時間をカウントする変数
-
-	int m_padIndex = -1;
-
-	bool mouseState[3] = {};
+	bool mouseState[3] = {};       // 0＝左, 1＝右, 2＝真ん中
 	bool mouseState_old[3] = {};
 
-	HWND m_hWnd = nullptr;
 	bool m_away = false;
 
-	bool CursorInside() const;   // カーソルが自窓のクライアント内＆フォーカス時のみ true
-	
+	bool CursorInside() const;   // カーソルが自窓の中＆自窓がフォーカスされている時だけ true
+
 	float m_moveRemX = 0.0f, m_moveRemY = 0.0f;   // MoveMouseBy の、1px 未満の端数（実ピクセル）
 
 public:
-
-	Input(); //コンストラクタ
-	~Input(); //デストラクタ
 	void Update(); //更新
 
-	bool IsPadConnected() const { return m_padIndex != -1; }
-
 	//キー入力
-	bool GetKeyPress(int key);   //プレス(押している間ずっと)
-	bool GetKeyTrigger(int key); //トリガー(押し始めた時)
-	bool GetKeyRelease(int key); //リリース(押し終わった時)
-
-	//アナログスティック(コントローラー)
-	DirectX::XMFLOAT2 GetLeftAnalogStick(void);
-	DirectX::XMFLOAT2 GetRightAnalogStick(void);
-
-	//トリガー(コントローラー)
-	float GetLeftTrigger(void);
-	float GetRightTrigger(void);
-
-	//ボタン入力(コントローラー)
-	bool GetButtonPress(WORD btn);   //プレス(押している間ずっと)
-	bool GetButtonTrigger(WORD btn); //トリガー(押し始めた時)
-	bool GetButtonRelease(WORD btn); //リリース(押し終わった時)
-
-	//振動(コントローラー)
-	//flame：振動を継続する時間(単位：フレーム)
-	//powoe：振動の強さ(0～1)
-	void SetVibration(int frame = 1, float powor = 1);
+	bool GetKeyPress(Key key) const;     //プレス(押している間ずっと)
+	bool GetKeyTrigger(Key key) const;   //トリガー(押し始めた時)
+	bool GetKeyRelease(Key key) const;   //リリース(押し終わった時)
+	static bool IsKeyDown(Key key);      // 今押しているか（Input を持たない所用。前回との比べは呼ぶ側で）
 
 	//マウス
-	POINT GetMousePos() const;
+	POINT GetMousePos() const;   // 1280x720 基準。窓の外は (-1, -1)
 	void SetAway(bool away) { m_away = away; }   // true の間、マウスはどこにも乗っていない扱い（後ろの窓を反応させない）
 	bool GetMouseButtonPress(int button);
 	bool GetMouseButtonTrigger(int button);	//クリックした瞬間
 	bool GetMouseButtonRelease(int button); //離した瞬間
-	void MoveMouseBy(float dx, float dy);   // 1280x720 基準の量だけカーソルをずらす（端数は貯めて次に回す）
+	void MoveMouseBy(float dx, float dy);   // 1280x720 基準の量だけカーソルをずらす（端数は貯めて次に回す。ブラウザでは動かせない＝段階6で考える）
 
 	// マウスホイール
 	static void SetWheelDelta(int delta) { s_wheelDelta += delta; }
 	static int  GetPendingWheel() { return s_wheelDelta; }
-	static void ClearWheel() { s_wheelDelta = 0; } 
+	static void ClearWheel() { s_wheelDelta = 0; }
 	int GetMouseWheelDelta() const { return m_currentWheelDelta; }
 	int m_currentWheelDelta = 0;
 
-	void SetWindowHandle(HWND hWnd) { m_hWnd = hWnd; }
+	void SetWindowHandle(HWND) {}   // もう使わない（段階2c で、場面の Init から HWND ごと外す）
 };
-

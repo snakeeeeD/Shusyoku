@@ -36,6 +36,7 @@
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
 #include "PerfStats.h"
+#include "App.h"
 
 #include <algorithm>
 #include <cmath>
@@ -219,7 +220,7 @@ void SceneManager::DoChangeScene(SceneType type)
 			m_currentScene = scene;
 			scene->onChangeSceneNow = [this](SceneType t, std::function<void()> fn) { ChangeScene(t, std::move(fn)); m_fadeAlpha = 1.0f; };   // もう真っ黒：暗くする所を飛ばす
 			scene->onOpenSettings = [this](const URect& from) { m_settings.Open(false, from, true); };   // タイトル画面では「タイトルに戻る」なし
-			scene->onQuit = []() { PostQuitMessage(0); };
+			scene->onQuit = []() { App::RequestQuit(); };
 			break;
 		}
 		case SceneType::Battle:
@@ -564,8 +565,8 @@ void SceneManager::DrawImGui()
 void SceneManager::HandleInput()
 {
 	m_uiInput.Update();
-	if (m_uiInput.GetKeyTrigger(VK_F3)) PerfStats::Toggle();   // 重さの計測（どの画面でも）
-	if (m_uiInput.GetKeyTrigger(VK_F4)) m_textRenderer->ToggleSdf();   // 文字の描き方を切り替え（新旧の見比べ）
+	if (m_uiInput.GetKeyTrigger(Key::F3)) PerfStats::Toggle();   // 重さの計測（どの画面でも）
+	if (m_uiInput.GetKeyTrigger(Key::F4)) m_textRenderer->ToggleSdf();   // 文字の描き方を切り替え（新旧の見比べ）
 	if (HandleConfirmAndTooltip()) return;   // 強化・削除の確認／閉じたクリックの「離す」／説明の上のクリック
 	if (m_fadeState != Fade::None) return;   // フェード中は入力無効
 	HandleScrollDrag();                      // デッキ・持ち物のホイールとドラッグ（ドラッグしたらクリック扱いしない）
@@ -688,7 +689,7 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 		{
 		case SettingsPanel::Action::OpenGlossary:  m_glossary.OpenFrom("", glossFrom); break;
 		case SettingsPanel::Action::ReturnToTitle: ChangeScene(SceneType::Title); break;
-		case SettingsPanel::Action::Quit:          PostQuitMessage(0); break;
+		case SettingsPanel::Action::Quit:          App::RequestQuit(); break;
 		default: break;
 		}
 		return true;

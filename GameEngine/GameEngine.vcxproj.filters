@@ -1098,7 +1098,7 @@
     <ClInclude Include="External\imgui\backends\imgui_impl_dx11.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="External\imgui\backends\imgui_impl_win32.h">
+    <ClInclude Include="External\imgui\backends\imgui_impl_sdl3.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Card\Buff\BuffInfo.h">
@@ -1421,6 +1421,9 @@
     <ClCompile Include="Src\Main\main.cpp">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Render\Cursor.cpp">
+      <Filter>ソース ファイル\01-描画関連</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Main\FramePacer.cpp">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
@@ -1431,6 +1434,9 @@
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
     <ClInclude Include="Src\Main\PerfStats.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Main\App.h">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
     <ClCompile Include="Src\Game\GridMap.cpp">
@@ -1748,7 +1754,7 @@
     <ClCompile Include="External\imgui\backends\imgui_impl_dx11.cpp">
       <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="External\imgui\backends\imgui_impl_win32.cpp">
+    <ClCompile Include="External\imgui\backends\imgui_impl_sdl3.cpp">
       <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Battle\TerrainDataBase.cpp">

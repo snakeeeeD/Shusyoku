@@ -12,9 +12,12 @@
 #include "PerfStats.h"
 #include "ShaderCache.h"
 #include "Resource.h"
+#include "App.h"
+#include <SDL3/SDL.h>
+#include <cmath>
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
-#include "External/imgui/backends/imgui_impl_win32.h"
+#include "External/imgui/backends/imgui_impl_sdl3.h"
 #include "External/imgui/backends/imgui_impl_dx11.h"
 #endif
 
@@ -31,7 +34,8 @@ extern "C"
 }
 
 // グローバル変数
-HWND g_hWnd = nullptr;
+SDL_Window* g_window = nullptr;   // 窓（SDL3 が作る）
+HWND g_hWnd = nullptr;            // 同じ窓の Windows の番号（D3D11 と録画が使う。段階4で要らなくなる）
 ID3D11Device* g_pd3dDevice = nullptr;
 ID3D11DeviceContext* g_pImmediateContext = nullptr;
 IDXGISwapChain* g_pSwapChain = nullptr;
@@ -46,8 +50,7 @@ const int SCREEN_WIDTH = 1280;
 const int SCREEN_HEIGHT = 720;
 
 // 前方宣言
-LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
-bool InitWindow(HINSTANCE hInstance, int nCmdShow);
+bool InitWindow();
 bool InitD3D();
 void CleanupDevice();
 void Render();
@@ -70,15 +73,17 @@ static void UseGameDataFolder()
 int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
     _In_ LPSTR lpCmdLine, _In_ int nCmdShow)
 {
+    UNREFERENCED_PARAMETER(hInstance);
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
+    UNREFERENCED_PARAMETER(nCmdShow);
 
-    SetProcessDPIAware();
+    SetProcessDPIAware();   // 今まで通り（SDL3 より先に決めておく＝窓の大きさの数え方を変えない）
     UseGameDataFolder();   // 設定やアセットを読む前に
 
     Settings::Load();
 
-    if (!InitWindow(hInstance, nCmdShow))
+    if (!InitWindow())
         return 0;
     Cursor::Load();
 
@@ -90,106 +95,80 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
     }
 
     // メインループ
-    MSG msg = { 0 };
     LARGE_INTEGER freq, prev, now;
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&prev);
 
-    while (WM_QUIT != msg.message)
+    bool running = true;
+    while (running)
     {
-        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        // 窓への知らせ（閉じる・ホイールなど）を、たまっている分だけ全部受け取る
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
         {
-            TranslateMessage(&msg);
-            DispatchMessage(&msg);
-        }
-        else
-        {
-            PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
-            QueryPerformanceCounter(&now);
-            float deltaTime = (float)(now.QuadPart - prev.QuadPart) / freq.QuadPart;
-            prev = now;
-            if (deltaTime > 0.1f) deltaTime = 0.1f;   // ブレークポイントで飛ばないよう上限
-
-            Cursor::Begin();                // このフレームのカーソルは「通常」から
-            if (g_game)
-            {
-                g_game->HandleInput();
-                g_game->Update(deltaTime);
-            }
-            PerfStats::EndPhase(PerfStats::Phase::Update);
-            Render();                       // 描画中に決まるホバーもあるので、反映は描画の後
-            {
-                bool imguiMouse = false;
 #ifdef _DEBUG
-                imguiMouse = ImGui::GetIO().WantCaptureMouse;
+            ImGui_ImplSDL3_ProcessEvent(&e);
 #endif
-                if (!imguiMouse) Cursor::Apply(g_hWnd);
+            if (e.type == SDL_EVENT_QUIT) running = false;   // 閉じるボタン・Alt+F4・App::RequestQuit
+            else if (e.type == SDL_EVENT_MOUSE_WHEEL)
+            {
+                const float y = (e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -e.wheel.y : e.wheel.y;
+                Input::SetWheelDelta((int)std::lround(y * WHEEL_DELTA));   // 1目盛り＝120（今までの Windows の値にそろえる）
             }
+        }
+        if (!running) break;
+
+        PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
+        QueryPerformanceCounter(&now);
+        float deltaTime = (float)(now.QuadPart - prev.QuadPart) / freq.QuadPart;
+        prev = now;
+        if (deltaTime > 0.1f) deltaTime = 0.1f;   // ブレークポイントで飛ばないよう上限
+
+        Cursor::Begin();                // このフレームのカーソルは「通常」から
+        if (g_game)
+        {
+            g_game->HandleInput();
+            g_game->Update(deltaTime);
+        }
+        PerfStats::EndPhase(PerfStats::Phase::Update);
+        Render();                       // 描画中に決まるホバーもあるので、反映は描画の後
+        {
+            bool imguiMouse = false;
+#ifdef _DEBUG
+            imguiMouse = ImGui::GetIO().WantCaptureMouse;
+#endif
+            if (imguiMouse) Cursor::Reset();   // ImGui の窓の上は ImGui に任せる
+            else Cursor::Apply();
         }
     }
 
     CleanupDevice();
+    Cursor::Unload();
+    SDL_DestroyWindow(g_window);
+    SDL_Quit();
     CoUninitialize();
-    return (int)msg.wParam;
-}
-
-#ifdef _DEBUG
-extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-#endif
-
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    // カーソルの見た目はゲーム側で決める（デバッグ時、ImGuiの窓の上ではImGuiに任せる）
-    if (message == WM_SETCURSOR && LOWORD(lParam) == HTCLIENT)
-    {
-#ifdef _DEBUG
-        if (!(ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse))
-#endif
-        { SetCursor(Cursor::Handle()); return TRUE; }
-    }
-#ifdef _DEBUG
-    if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
-        return true;
-#endif
-
-    switch (message)
-    {
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        break;
-    case WM_MOUSEWHEEL:
-        Input::SetWheelDelta(GET_WHEEL_DELTA_WPARAM(wParam));
-        break;
-    default:
-        return DefWindowProc(hWnd, message, wParam, lParam);
-    }
     return 0;
 }
 
-static void ApplyDisplayMode(HWND hWnd, DisplayMode mode)
+// ゲームを終える：SDL3 に「閉じる」の知らせを送る（メインループが受け取って止まる）
+void App::RequestQuit()
+{
+    SDL_Event e{};
+    e.type = SDL_EVENT_QUIT;
+    SDL_PushEvent(&e);
+}
+
+static void ApplyDisplayMode(DisplayMode mode)
 {
     if (mode == DisplayMode::Borderless)
-    {
-        MONITORINFO mi = { sizeof(mi) };
-        GetMonitorInfo(MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST), &mi);
-        SetWindowLongPtr(hWnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowPos(hWnd, HWND_TOP,
-            mi.rcMonitor.left, mi.rcMonitor.top,
-            mi.rcMonitor.right - mi.rcMonitor.left,
-            mi.rcMonitor.bottom - mi.rcMonitor.top,
-            SWP_FRAMECHANGED | SWP_SHOWWINDOW);
-    }
+        SDL_SetWindowFullscreen(g_window, true);   // 画面いっぱいの枠なし窓（画面の解像度は変えない）
     else // Windowed（1280x720固定・中央）
     {
-        DWORD style = WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX;
-        RECT rc = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
-        AdjustWindowRect(&rc, style, FALSE);
-        int w = rc.right - rc.left, h = rc.bottom - rc.top;
-        int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-        SetWindowLongPtr(hWnd, GWL_STYLE, style | WS_VISIBLE);
-        SetWindowPos(hWnd, HWND_TOP, (sw - w) / 2, (sh - h) / 2, w, h,
-            SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        SDL_SetWindowFullscreen(g_window, false);
+        SDL_SetWindowSize(g_window, SCREEN_WIDTH, SCREEN_HEIGHT);
+        SDL_SetWindowPosition(g_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     }
+    SDL_SyncWindow(g_window);   // 切り替えが終わるまで待つ
 }
 
 // シーンから呼ぶ実行時切替（swapchainはそのまま＝再起動不要で切り替わる）
@@ -197,43 +176,30 @@ void SetDisplayMode(DisplayMode mode)
 {
     Settings::Get().displayMode = mode;
     Settings::Save();
-    ApplyDisplayMode(g_hWnd, mode);
+    ApplyDisplayMode(mode);
 }
 
-bool InitWindow(HINSTANCE hInstance, int nCmdShow)
+bool InitWindow()
 {
-    WNDCLASSEX wcex = { 0 };
-    wcex.cbSize = sizeof(WNDCLASSEX);
-    wcex.style = CS_HREDRAW | CS_VREDRAW;
-    wcex.lpfnWndProc = WndProc;
-    wcex.hInstance = hInstance;
-    wcex.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wcex.hIcon   = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_GAMEENGINE));   // タスクバー・Alt+Tab のアイコン（GameEngine.ico）
-    wcex.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_SMALL));        // タイトルバーの小さいアイコン（small.ico）
-    wcex.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
-    wcex.lpszClassName = L"GameEngineClass";
-
-    if (!RegisterClassEx(&wcex))
+    // タスクバー・Alt+Tab とタイトルバーのアイコン（GameEngine.rc の GameEngine.ico / small.ico）
+    SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, std::to_string(IDI_GAMEENGINE).c_str());
+    SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, std::to_string(IDI_SMALL).c_str());
+    SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");   // 窓を前に出すクリックも、そのままゲームのクリックにする（今まで通り）
+    if (!SDL_Init(SDL_INIT_VIDEO))
         return false;
 
-    RECT rc = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
-    AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
+    // 隠したまま作って、窓 or ボーダーレスに整えてから見せる（一瞬、違う位置に出ないように）
+    g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN);
+    if (!g_window)
+        return false;
 
-    g_hWnd = CreateWindow(
-        L"GameEngineClass",
-        L"Think or Sink",
-        WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
-        CW_USEDEFAULT, CW_USEDEFAULT,
-        rc.right - rc.left, rc.bottom - rc.top,
-        nullptr, nullptr, hInstance, nullptr
-    );
-
+    // D3D11 は Windows の窓の番号（HWND）に描く（段階4で GL に替えるまでは、ここから受け取る）
+    g_hWnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(g_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
     if (!g_hWnd)
         return false;
 
-    ApplyDisplayMode(g_hWnd, Settings::Get().displayMode);   // 窓 or ボーダーレス
-    UpdateWindow(g_hWnd);
-
+    ApplyDisplayMode(Settings::Get().displayMode);   // 窓 or ボーダーレス
+    SDL_ShowWindow(g_window);
     return true;
 }
 
@@ -320,7 +286,7 @@ bool InitD3D()
 #ifdef _DEBUG
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImGui_ImplWin32_Init(g_hWnd);
+    ImGui_ImplSDL3_InitForD3D(g_window);
     ImGui_ImplDX11_Init(g_pd3dDevice, g_pImmediateContext);
     ImGui::StyleColorsDark();
     // エディタで日本語（敵の説明文など）を表示するためのフォント
@@ -347,7 +313,7 @@ void Render()
 
 #ifdef _DEBUG
     ImGui_ImplDX11_NewFrame();
-    ImGui_ImplWin32_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
     if (g_game)
@@ -368,7 +334,7 @@ void CleanupDevice()
 {
 #ifdef _DEBUG
     ImGui_ImplDX11_Shutdown();
-    ImGui_ImplWin32_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
 #endif
 

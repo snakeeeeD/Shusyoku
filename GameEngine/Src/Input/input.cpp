@@ -1,22 +1,26 @@
 #include "input.h"
+#include <SDL3/SDL.h>
+#include <iterator>
 
 int Input::s_wheelDelta = 0;
 
-//コンストラクタ
-Input::Input()
-{
-	VibrationTime = 0;
-}
+// Key の並びと同じ順に、SDL3 のキーの番号（キーボードの物理的な位置）
+static const SDL_Scancode KEY_CODES[] = {
+	SDL_SCANCODE_ESCAPE,
+	SDL_SCANCODE_BACKSPACE,
+	SDL_SCANCODE_F3,
+	SDL_SCANCODE_F4,
+	SDL_SCANCODE_F8,
+};
+static_assert(std::size(KEY_CODES) == (size_t)Key::Count, "Key と KEY_CODES の数が違う");
 
-//デストラクタ
-Input::~Input()
+// マウスが乗っている窓の大きさ（マウスの座標と同じ数え方）。窓の外なら false
+static bool MouseWindow(SDL_Window*& w, int& ww, int& wh)
 {
-	//振動を終了させる
-	XINPUT_VIBRATION vibration;
-	ZeroMemory(&vibration, sizeof(XINPUT_VIBRATION));
-	vibration.wLeftMotorSpeed = 0;
-	vibration.wRightMotorSpeed = 0;
-	XInputSetState(0, &vibration);
+	w = SDL_GetMouseFocus();
+	if (!w) return false;
+	SDL_GetWindowSize(w, &ww, &wh);
+	return ww > 0 && wh > 0;   // 最小化中は 0（ゼロ割を避ける）
 }
 
 void Input::Update()
@@ -24,149 +28,55 @@ void Input::Update()
 	m_currentWheelDelta = s_wheelDelta;
 	s_wheelDelta = 0;
 
-	// 1フレーム前の入力保存
-	for (int i = 0; i < 256; i++) keyState_old[i] = keyState[i];
-	controllerState_old = controllerState;
-
-	// キーボード
-	GetKeyboardState(keyState);
-
-	// ---- Pad index 自動検出 ----
-	m_padIndex = -1;
-	ZeroMemory(&controllerState, sizeof(XINPUT_STATE));
-
-	for (int i = 0; i < 4; i++)
+	// キーボード（SDL3 が知らせを受けて覚えている状態を読む）
+	const bool* keys = SDL_GetKeyboardState(nullptr);
+	for (int i = 0; i < (int)Key::Count; i++)
 	{
-		XINPUT_STATE state{};
-		if (XInputGetState(i, &state) == ERROR_SUCCESS)
-		{
-			m_padIndex = i;
-			controllerState = state;
-			break;
-		}
+		m_keyOld[i] = m_key[i];
+		m_key[i] = keys[KEY_CODES[i]];
 	}
 
 	for (int i = 0; i < 3; i++)
 		mouseState_old[i] = mouseState[i];
 
-	mouseState[0] = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-	mouseState[1] = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
-	mouseState[2] = (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0;
+	const SDL_MouseButtonFlags buttons = SDL_GetMouseState(nullptr, nullptr);
+	mouseState[0] = (buttons & SDL_BUTTON_LMASK) != 0;
+	mouseState[1] = (buttons & SDL_BUTTON_RMASK) != 0;
+	mouseState[2] = (buttons & SDL_BUTTON_MMASK) != 0;
 	if (!CursorInside())                       // 窓外/非フォーカスは押されてない扱い
 		mouseState[0] = mouseState[1] = mouseState[2] = false;
-
-	// ---- 振動時間管理 ----
-	if (VibrationTime > 0)
-	{
-		VibrationTime--;
-		if (VibrationTime == 0 && m_padIndex != -1)
-		{
-			XINPUT_VIBRATION vibration{};
-			XInputSetState(m_padIndex, &vibration);
-		}
-	}
 }
 
 //キー入力
-bool Input::GetKeyPress(int key) //プレス
+bool Input::GetKeyPress(Key key) const //プレス
 {
-	return keyState[key] & 0x80;
+	return m_key[(int)key];
 }
-bool Input::GetKeyTrigger(int key) //トリガー
+bool Input::GetKeyTrigger(Key key) const //トリガー
 {
-	return (keyState[key] & 0x80) && !(keyState_old[key] & 0x80);
+	return m_key[(int)key] && !m_keyOld[(int)key];
 }
-bool Input::GetKeyRelease(int key) //リリース
+bool Input::GetKeyRelease(Key key) const //リリース
 {
-	return !(keyState[key] & 0x80) && (keyState_old[key] & 0x80);
+	return !m_key[(int)key] && m_keyOld[(int)key];
 }
-
-//左アナログスティック
-DirectX::XMFLOAT2 Input::GetLeftAnalogStick(void)
+bool Input::IsKeyDown(Key key)
 {
-	SHORT x = controllerState.Gamepad.sThumbLX; // -32768～32767
-	SHORT y = controllerState.Gamepad.sThumbLY; // -32768～32767
-
-	DirectX::XMFLOAT2 res;
-	res.x = x / 32767.0f; //-1～1
-	res.y = y / 32767.0f; //-1～1
-	return res;
-}
-//右アナログスティック
-DirectX::XMFLOAT2 Input::GetRightAnalogStick(void)
-{
-	SHORT x = controllerState.Gamepad.sThumbRX; // -32768～32767
-	SHORT y = controllerState.Gamepad.sThumbRY; // -32768～32767
-
-	DirectX::XMFLOAT2 res;
-	res.x = x / 32767.0f; //-1～1
-	res.y = y / 32767.0f; //-1～1
-	return res;
-}
-
-//左トリガー
-float Input::GetLeftTrigger(void)
-{
-	BYTE t = controllerState.Gamepad.bLeftTrigger; // 0～255
-	return t / 255.0f;
-}
-//右トリガー
-float Input::GetRightTrigger(void)
-{
-	BYTE t = controllerState.Gamepad.bRightTrigger; // 0～255
-	return t / 255.0f;
-}
-
-//ボタン入力
-bool Input::GetButtonPress(WORD btn) //プレス
-{
-	return (controllerState.Gamepad.wButtons & btn) != 0;
-}
-bool Input::GetButtonTrigger(WORD btn) //トリガー
-{
-	return (controllerState.Gamepad.wButtons & btn) != 0 && (controllerState_old.Gamepad.wButtons & btn) == 0;
-}
-bool Input::GetButtonRelease(WORD btn) //リリース
-{
-	return (controllerState.Gamepad.wButtons & btn) == 0 && (controllerState_old.Gamepad.wButtons & btn) != 0;
-}
-
-//振動
-void Input::SetVibration(int frame, float powor)
-{
-	// XINPUT_VIBRATION構造体のインスタンスを作成
-	XINPUT_VIBRATION vibration;
-	ZeroMemory(&vibration, sizeof(XINPUT_VIBRATION));
-
-	// モーターの強度を設定（0～65535）
-	vibration.wLeftMotorSpeed = (WORD)(powor * 65535.0f);
-	vibration.wRightMotorSpeed = (WORD)(powor * 65535.0f);
-	XInputSetState(m_padIndex, &vibration);
-
-	//振動継続時間を代入
-	VibrationTime = frame;
+	return SDL_GetKeyboardState(nullptr)[KEY_CODES[(int)key]];
 }
 
 POINT Input::GetMousePos() const
 {
 	if (m_away) return { -10000, -10000 };
-	POINT p;
-	GetCursorPos(&p);
-	ScreenToClient(m_hWnd, &p);
-
-	RECT rect;
-	GetClientRect(m_hWnd, &rect);
-	float windowW = (float)(rect.right - rect.left);
-	float windowH = (float)(rect.bottom - rect.top);
-
-	// クライアント矩形外は「どのUIにも当たらない」値に（窓外クリック無効・最小化時のゼロ割も回避）
-	if (p.x < 0 || p.y < 0 || p.x >= windowW || p.y >= windowH)
+	SDL_Window* w; int ww, wh;
+	if (!MouseWindow(w, ww, wh)) return { -1, -1 };   // 窓外（最小化中も）は「どのUIにも当たらない」値に
+	float x, y;
+	SDL_GetMouseState(&x, &y);   // 窓の左上からの位置
+	if (x < 0 || y < 0 || x >= ww || y >= wh)   // 押したまま窓の外へ出た時（SDL3 は窓の外の位置も返す）
 		return { -1, -1 };
 
 	// 1280x720 基準に変換
-	p.x = (LONG)(p.x * 1280.0f / windowW);
-	p.y = (LONG)(p.y * 720.0f / windowH);
-	return p;
+	return { (LONG)(x * 1280.0f / ww), (LONG)(y * 720.0f / wh) };
 }
 
 bool Input::GetMouseButtonPress(int button)
@@ -186,25 +96,28 @@ bool Input::GetMouseButtonRelease(int button)
 
 void Input::MoveMouseBy(float dx, float dy)
 {
-	RECT rect;
-	GetClientRect(m_hWnd, &rect);
+	SDL_Window* w; int ww, wh;
+	if (!MouseWindow(w, ww, wh)) return;
 	// 1280x720 基準の量を実ピクセルに直してから貯める（切り捨ての往復をしない）
-	m_moveRemX += dx * (rect.right - rect.left) / 1280.0f;
-	m_moveRemY += dy * (rect.bottom - rect.top) / 720.0f;
-	LONG mx = (LONG)m_moveRemX, my = (LONG)m_moveRemY;
+	m_moveRemX += dx * ww / 1280.0f;
+	m_moveRemY += dy * wh / 720.0f;
+	const int mx = (int)m_moveRemX, my = (int)m_moveRemY;
 	m_moveRemX -= mx;
 	m_moveRemY -= my;
 	if (mx == 0 && my == 0) return;
 
-	POINT p;
-	GetCursorPos(&p);              // 画面座標のまま足す
-	SetCursorPos(p.x + mx, p.y + my);
+	float x, y;
+	SDL_GetMouseState(&x, &y);
+	SDL_WarpMouseInWindow(w, x + mx, y + my);
 }
 
 bool Input::CursorInside() const
 {
-	if (GetForegroundWindow() != m_hWnd) return false;   // 非フォーカスは無視
-	POINT p; GetCursorPos(&p); ScreenToClient(m_hWnd, &p);
-	RECT rc; GetClientRect(m_hWnd, &rc);
-	return p.x >= 0 && p.y >= 0 && p.x < rc.right && p.y < rc.bottom;
+	SDL_Window* w = SDL_GetKeyboardFocus();
+	if (!w || SDL_GetMouseFocus() != w) return false;   // 非フォーカス・別の窓の上は無視
+	int ww, wh;
+	SDL_GetWindowSize(w, &ww, &wh);
+	float x, y;
+	SDL_GetMouseState(&x, &y);
+	return x >= 0 && y >= 0 && x < ww && y < wh;
 }
