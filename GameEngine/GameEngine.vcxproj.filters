@@ -981,7 +981,7 @@
     <ClInclude Include="Src\Scene\TitleScene.h">
       <Filter>ソース ファイル\02-Scene\10-TitleScene</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Scene\Scenetype.h">
+    <ClInclude Include="Src\Scene\SceneType.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Renderer3D.h">
@@ -996,7 +996,7 @@
     <ClInclude Include="Src\Object\Enemy\EnemyDataBase.h">
       <Filter>ソース ファイル\03-Object関連\20-Enemy\02-EnemyDataBase</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Enemy\Enemydata.h">
+    <ClInclude Include="Src\Object\Enemy\EnemyData.h">
       <Filter>ソース ファイル\03-Object関連\20-Enemy\01-EnemyData</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\TextRenderer.h">
@@ -1057,6 +1057,9 @@
       <Filter>ソース ファイル\03-Object関連\30-Card\04-CardVisual</Filter>
     </ClInclude>
     <ClInclude Include="Src\Game\GameUtils.h">
+      <Filter>ソース ファイル\04-Game内関連\02-GameUtils</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Game\Random.h">
       <Filter>ソース ファイル\04-Game内関連\02-GameUtils</Filter>
     </ClInclude>
     <ClInclude Include="Src\Card\CardEffect.h">
@@ -1137,7 +1140,7 @@
     <ClInclude Include="Src\Scene\Battle\ScreenShake.h">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\50-ScreenShake</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Scene\Battle\DamageFeedBack.h">
+    <ClInclude Include="Src\Scene\Battle\DamageFeedback.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\ShopScene.h">
@@ -1182,7 +1185,7 @@
     <ClInclude Include="Src\Scene\Battle\TurnBanner.h">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\70-TurnBanner</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Render\UIwindow.h">
+    <ClInclude Include="Src\Render\UiWindow.h">
       <Filter>ソース ファイル\01-描画関連\06-UIWindow</Filter>
     </ClInclude>
     <ClInclude Include="Src\Game\Settings.h">
@@ -1472,6 +1475,9 @@
     <ClCompile Include="Src\Main\Clock.cpp">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Main\SaveStore.cpp">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClCompile>
     <ClInclude Include="Src\Main\PerfStats.h">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
@@ -1479,6 +1485,9 @@
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
     <ClInclude Include="Src\Main\Clock.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Main\SaveStore.h">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
     <ClInclude Include="Src\Main\TextConv.h">
@@ -1715,7 +1724,7 @@
     <ClCompile Include="Src\Scene\Battle\BattleSceneHint.cpp">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\00-BattleScene\05-表示・補助\02-BattleSceneHint</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Scene\Battle\Battlehighlighter.cpp">
+    <ClCompile Include="Src\Scene\Battle\BattleHighlighter.cpp">
       <Filter>ソース ファイル\02-Scene\20-BattleScene\10-BattleHighlighter</Filter>
     </ClCompile>
     <ClCompile Include="Src\Card\CardExecutor.cpp">

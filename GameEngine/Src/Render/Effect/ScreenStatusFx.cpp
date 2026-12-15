@@ -1,4 +1,5 @@
 ﻿#include "ScreenStatusFx.h"
+#include "Random.h"
 #include "SpriteRenderer.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
@@ -52,7 +53,6 @@ namespace
     const float EMBER_SIZE_MIN = 3.6f, EMBER_SIZE_MAX = 6.0f;   // 芯の半径（ピクセル）
     const float EMBER_SWAY = 20.0f;      // 左右にゆれる幅（ピクセル）
 
-    float Rand(float lo, float hi) { return lo + (hi - lo) * (float)rand() / RAND_MAX; }
     float Approach(float v, float target, float step) { return v + (std::max)(-step, (std::min)(step, target - v)); }   // 目標へ一定の速さで近づける
 
     // 鼓動の強さ（0～約1）。1セットの中で、ドクン（強）・ドクン（弱）と2回ふくらむ。セットが進むほど弱くなる
@@ -107,9 +107,9 @@ void ScreenStatusFx::UpdateEmbers(float dt, bool spawn)
     m_emberTimer -= dt;
     while (m_emberTimer <= 0.0f)
     {
-        m_emberTimer += Rand(EMBER_GAP_MIN, EMBER_GAP_MAX);
-        m_embers.push_back({ Rand(0.03f, 0.97f), 0.0f, Rand(EMBER_LIFE_MIN, EMBER_LIFE_MAX),
-            Rand(EMBER_SPEED_MIN, EMBER_SPEED_MAX), Rand(EMBER_SIZE_MIN, EMBER_SIZE_MAX), Rand(0.0f, 6.2832f) });
+        m_emberTimer += Random::Range(EMBER_GAP_MIN, EMBER_GAP_MAX);
+        m_embers.push_back({ Random::Range(0.03f, 0.97f), 0.0f, Random::Range(EMBER_LIFE_MIN, EMBER_LIFE_MAX),
+            Random::Range(EMBER_SPEED_MIN, EMBER_SPEED_MAX), Random::Range(EMBER_SIZE_MIN, EMBER_SIZE_MAX), Random::Range(0.0f, 6.2832f) });
     }
 }
 
@@ -121,8 +121,8 @@ void ScreenStatusFx::UpdateDrips(float dt, bool spawn)
     if (!spawn) { m_dripTimer = 0.0f; return; }   // 毒が治ったら新しいしずくは出さない（落ちている途中のものは最後まで）
     m_dripTimer -= dt;
     if (m_dripTimer > 0.0f) return;
-    m_dripTimer = Rand(DRIP_GAP_MIN, DRIP_GAP_MAX);
-    m_drips.push_back({ Rand(0.06f, 0.94f), 0.0f, Rand(DRIP_GROW_MIN, DRIP_GROW_MAX), Rand(0.8f, 1.1f) });
+    m_dripTimer = Random::Range(DRIP_GAP_MIN, DRIP_GAP_MAX);
+    m_drips.push_back({ Random::Range(0.06f, 0.94f), 0.0f, Random::Range(DRIP_GROW_MIN, DRIP_GROW_MAX), Random::Range(0.8f, 1.1f) });
 }
 
 void ScreenStatusFx::Draw(Renderer3D* r, SpriteRenderer* sr, float screenW, float screenH) const

@@ -1,4 +1,5 @@
 ﻿#include "CardDataBase.h"
+#include "Random.h"
 #include "DebugLog.h"
 #include "MaterialDataBase.h" 
 #include "GameUtils.h"
@@ -537,7 +538,7 @@ std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
         float total = 0.0f;
         for (const auto& p : pool) total += p.w;
 
-        float roll = (float)rand() / (float)RAND_MAX * total;
+        float roll = Random::Unit() * total;
         int picked = 0;
         for (int i = 0; i < (int)pool.size(); ++i)
         {

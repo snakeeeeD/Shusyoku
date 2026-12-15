@@ -100,6 +100,7 @@ constexpr GLenum GL_PIXEL_UNPACK_BUFFER       = 0x88EC;
 constexpr GLenum GL_PIXEL_UNPACK_BUFFER_BINDING = 0x88EF;
 constexpr GLenum GL_SAMPLER_BINDING           = 0x8919;
 constexpr GLenum GL_UNIFORM_BUFFER            = 0x8A11;
+constexpr GLenum GL_UNIFORM_BLOCK_DATA_SIZE   = 0x8A40;
 constexpr GLenum GL_FRAGMENT_SHADER           = 0x8B30;
 constexpr GLenum GL_VERTEX_SHADER             = 0x8B31;
 constexpr GLenum GL_SAMPLER_2D                = 0x8B5E;
@@ -195,6 +196,7 @@ constexpr GLuint GL_INVALID_INDEX             = 0xFFFFFFFFu;
     X(GLint,          glGetAttribLocation,      (GLuint program, const GLchar* name)) \
     X(GLuint,         glGetUniformBlockIndex,   (GLuint program, const GLchar* name)) \
     X(void,           glUniformBlockBinding,    (GLuint program, GLuint blockIndex, GLuint binding)) \
+    X(void,           glGetActiveUniformBlockiv, (GLuint program, GLuint blockIndex, GLenum pname, GLint* params)) \
     X(void,           glGetActiveUniform,       (GLuint program, GLuint index, GLsizei bufSize, GLsizei* length, GLint* size, GLenum* type, GLchar* name)) \
     X(GLint,          glGetUniformLocation,     (GLuint program, const GLchar* name)) \
     X(void,           glUniform1i,              (GLint location, GLint value)) \

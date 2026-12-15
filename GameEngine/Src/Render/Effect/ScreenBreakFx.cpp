@@ -1,4 +1,5 @@
 ﻿#include "ScreenBreakFx.h"
+#include "Random.h"
 #include "SpriteRenderer.h"
 #include "Renderer3D.h"
 #include "EffectDataBase.h"    // 溶ける見た目の材質（fx_dissolve。廃棄・敵を倒したときと同じ）
@@ -27,7 +28,6 @@ namespace
 
     float Clamp01(float v) { return (std::max)(0.0f, (std::min)(1.0f, v)); }
     float Smooth(float v) { v = Clamp01(v); return v * v * (3.0f - 2.0f * v); }
-    float Rnd(float a, float b) { return a + (b - a) * (float)rand() / (float)RAND_MAX; }
     float Duration(ScreenBreakFx::Kind k)
     {
         switch (k)
@@ -125,8 +125,8 @@ void ScreenBreakFx::DrawSlash(SpriteRenderer* sr, float sw, float sh)
         m_split = true;
         for (int i = 0; i < 110; i++)
         {
-            float k = Rnd(-720.0f, 720.0f), a = Rnd(0.0f, 6.28f), v = Rnd(60.0f, 420.0f);
-            m_sparks.push_back({ sw / 2 + ux * k, sh / 2 + uy * k, cosf(a) * v, sinf(a) * v - 60.0f, Rnd(1.5f, 4.5f), Rnd(0.3f, 0.8f) });
+            float k = Random::Range(-720.0f, 720.0f), a = Random::Range(0.0f, 6.28f), v = Random::Range(60.0f, 420.0f);
+            m_sparks.push_back({ sw / 2 + ux * k, sh / 2 + uy * k, cosf(a) * v, sinf(a) * v - 60.0f, Random::Range(1.5f, 4.5f), Random::Range(0.3f, 0.8f) });
         }
     }
     sr->Begin();
@@ -163,8 +163,8 @@ void ScreenBreakFx::MakeCuts()
     for (int i = 0; i < CUTS; i++)
     {
         // 向きは、前の線と大きく変える（同じ向きが続くと、切っている感じが出ない）
-        const float ang = XM_PI * fmodf(i * 0.382f + Rnd(-0.05f, 0.05f), 1.0f);
-        const XMFLOAT2 p(W / 2 + Rnd(-0.32f, 0.32f) * W, H / 2 + Rnd(-0.34f, 0.34f) * H), d(cosf(ang), sinf(ang));
+        const float ang = XM_PI * fmodf(i * 0.382f + Random::Range(-0.05f, 0.05f), 1.0f);
+        const XMFLOAT2 p(W / 2 + Random::Range(-0.32f, 0.32f) * W, H / 2 + Random::Range(-0.34f, 0.34f) * H), d(cosf(ang), sinf(ang));
         Cut c{ { p.x - d.x * 1600.0f, p.y - d.y * 1600.0f }, { p.x + d.x * 1600.0f, p.y + d.y * 1600.0f } };
         if (i % 2) std::swap(c.a, c.b);                          // 左右から交互に走る
         m_cuts.push_back(c);
@@ -195,9 +195,9 @@ void ScreenBreakFx::MakeCuts()
         Piece q; q.pts = poly; q.c = { 0, 0 };
         for (auto& v : poly) { q.c.x += v.x / poly.size(); q.c.y += v.y / poly.size(); }
         const float dx = (q.c.x - W / 2) / (W / 2), dy = (q.c.y - H / 2) / (H / 2);
-        q.v = { dx * Rnd(260.0f, 620.0f) + Rnd(-90.0f, 90.0f), dy * Rnd(160.0f, 420.0f) + Rnd(-160.0f, 60.0f) };   // 真ん中から外へ
-        q.spin = Rnd(-2.2f, 2.2f);
-        q.delay = Rnd(0.0f, 0.10f);
+        q.v = { dx * Random::Range(260.0f, 620.0f) + Random::Range(-90.0f, 90.0f), dy * Random::Range(160.0f, 420.0f) + Random::Range(-160.0f, 60.0f) };   // 真ん中から外へ
+        q.spin = Random::Range(-2.2f, 2.2f);
+        q.delay = Random::Range(0.0f, 0.10f);
         m_pieces.push_back(q);
     }
 }
@@ -240,8 +240,8 @@ void ScreenBreakFx::DrawFlurry(SpriteRenderer* sr, float sw, float sh)
         for (auto& q : m_cuts)
             for (int i = 0; i < 14; i++)
             {
-                float k = Rnd(0.3f, 0.7f), a = Rnd(0.0f, 6.28f), v = Rnd(60.0f, 420.0f);
-                m_sparks.push_back({ q.a.x + (q.b.x - q.a.x) * k, q.a.y + (q.b.y - q.a.y) * k, cosf(a) * v, sinf(a) * v - 60.0f, Rnd(1.5f, 4.0f), Rnd(0.25f, 0.7f) });
+                float k = Random::Range(0.3f, 0.7f), a = Random::Range(0.0f, 6.28f), v = Random::Range(60.0f, 420.0f);
+                m_sparks.push_back({ q.a.x + (q.b.x - q.a.x) * k, q.a.y + (q.b.y - q.a.y) * k, cosf(a) * v, sinf(a) * v - 60.0f, Random::Range(1.5f, 4.0f), Random::Range(0.25f, 0.7f) });
             }
     }
     Black(sr, sw, sh);
@@ -270,11 +270,11 @@ void ScreenBreakFx::DrawBurn(SpriteRenderer* sr, Renderer3D* r3d, float sw, floa
         dp.radial = XMFLOAT4(0.62f, m_center.x / sw, m_center.y / sh, sw / sh);
         r3d->DrawDissolveScreen(m_shot.Texture(), TextureManager::Get(mat->noise), TextureManager::Get(mat->ramp), dp, 0, 0, sw, sh, XMFLOAT4(1, 1, 1, 1));
     }
-    if (m_t < B_BURN && Rnd(0, 1) < 0.75f)   // 火の粉：燃えている輪のあたりから上へ
+    if (m_t < B_BURN && Random::Range(0, 1) < 0.75f)   // 火の粉：燃えている輪のあたりから上へ
         for (int i = 0; i < 3; i++)
         {
-            float a = Rnd(0.0f, 6.28f), d = Rnd(0.1f, 1.0f) * 760.0f * Smooth(m_t / B_BURN);
-            m_sparks.push_back({ m_center.x + cosf(a) * d, m_center.y + sinf(a) * d * 0.7f, Rnd(-40, 40), Rnd(-330, -160), Rnd(1.5f, 4.0f), Rnd(0.5f, 1.1f) });
+            float a = Random::Range(0.0f, 6.28f), d = Random::Range(0.1f, 1.0f) * 760.0f * Smooth(m_t / B_BURN);
+            m_sparks.push_back({ m_center.x + cosf(a) * d, m_center.y + sinf(a) * d * 0.7f, Random::Range(-40, 40), Random::Range(-330, -160), Random::Range(1.5f, 4.0f), Random::Range(0.5f, 1.1f) });
         }
     sr->Begin(); DrawSparks(sr); sr->End();
 }

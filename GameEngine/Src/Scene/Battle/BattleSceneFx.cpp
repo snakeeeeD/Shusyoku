@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "Random.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
@@ -199,9 +200,9 @@ void BattleScene::SpawnAmbientParticles(float deltaTime)
             int f = m_gridMap->GetCell(c, r).faith;
             if (f <= 0) continue;
             float chance = deltaTime * (0.4f + 0.12f * f);            // 1秒あたり 信仰1→約0.5回、10→約1.6回
-            if ((float)rand() / RAND_MAX >= chance) continue;
-            float ox = ((float)rand() / RAND_MAX - 0.5f) * 0.8f;      // マスの中のどこか
-            float oz = ((float)rand() / RAND_MAX - 0.5f) * 0.8f;
+            if (Random::Unit() >= chance) continue;
+            float ox = (Random::Unit() - 0.5f) * 0.8f;      // マスの中のどこか
+            float oz = (Random::Unit() - 0.5f) * 0.8f;
             EffectManager::Play("faith_mote",
                 (c - m_gridMap->GetCols() / 2.0f) * 1.1f + ox, 0.05f,
                 (r - m_gridMap->GetRows() / 2.0f) * 1.1f + oz);
@@ -209,11 +210,11 @@ void BattleScene::SpawnAmbientParticles(float deltaTime)
     // 背景テーマの空気に舞う粒（ドラゴンのステージの火の粉など）。盤面より少し広い範囲の地面から、1秒に ambientRate 個くらい
     {
         const BattleTheme th = CurrentTheme();
-        if (th.ambientFx && (float)rand() / RAND_MAX < deltaTime * th.ambientRate)
+        if (th.ambientFx && Random::Unit() < deltaTime * th.ambientRate)
         {
             float hx = m_gridMap->GetCols() * 1.1f * 0.5f + 1.5f, hz = m_gridMap->GetRows() * 1.1f * 0.5f + 1.0f;
-            float x = ((float)rand() / RAND_MAX * 2.0f - 1.0f) * hx;
-            float z = ((float)rand() / RAND_MAX * 2.0f - 1.0f) * hz;
+            float x = (Random::Unit() * 2.0f - 1.0f) * hx;
+            float z = (Random::Unit() * 2.0f - 1.0f) * hz;
             EffectManager::Play(th.ambientFx, x, 0.05f, z);
         }
     }

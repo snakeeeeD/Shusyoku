@@ -1,4 +1,5 @@
 ﻿#include "ScreenOverlay.h"
+#include "Random.h"
 #include "DebugLog.h"
 #include "EffectDataBase.h"   // FxMaterial・GetMaterial
 #include "Renderer3D.h"
@@ -39,7 +40,7 @@ ScreenOverlay::ScreenOverlay(const ScreenOverlayDef& def, const SpawnAt& at) : m
     m_noise = TextureManager::Get(m_mat->noise);
     m_ramp = TextureManager::Get(m_mat->ramp);
     m_color = XMFLOAT4(def.color.x * at.tint.x, def.color.y * at.tint.y, def.color.z * at.tint.z, def.color.w * at.tint.w);
-    m_seed = (float)rand() / RAND_MAX * 10.0f;
+    m_seed = Random::Unit() * 10.0f;
 }
 
 // ---------- 描く ----------

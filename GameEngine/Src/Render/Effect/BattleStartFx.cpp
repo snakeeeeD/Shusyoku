@@ -1,4 +1,5 @@
 ﻿#include "BattleStartFx.h"
+#include "Random.h"
 #include "SpriteRenderer.h"
 #include "TextureManager.h"
 #include "ScreenShake.h"
@@ -39,7 +40,6 @@ namespace
 
     float Clamp01(float u) { return u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u); }
     float Out3(float u) { float v = 1.0f - Clamp01(u); return 1.0f - v * v * v; }   // だんだんゆっくり
-    float Rnd(float a, float b) { return a + (b - a) * (rand() / (float)RAND_MAX); }
     float Fade() { return Clamp01((BattleStartFx::DURATION - s_t) / FADE); }
 
     // 片方の剣の、今の位置（絵の真ん中）と回転。side＝-1 左から／+1 右から。t＝始めてからの秒
@@ -80,8 +80,8 @@ void BattleStartFx::Update(float dt)
     {
         for (int i = 0; i < SPARKS; i++)
         {
-            const float a = Rnd(0.0f, XM_2PI), sp = Rnd(300.0f, 650.0f), life = Rnd(0.35f, 0.55f);
-            s_sparks.push_back({ 0.0f, 0.0f, cosf(a) * sp, sinf(a) * sp - 120.0f, life, life, Rnd(3.0f, 6.0f) });
+            const float a = Random::Range(0.0f, XM_2PI), sp = Random::Range(300.0f, 650.0f), life = Random::Range(0.35f, 0.55f);
+            s_sparks.push_back({ 0.0f, 0.0f, cosf(a) * sp, sinf(a) * sp - 120.0f, life, life, Random::Range(3.0f, 6.0f) });
         }
         ScreenShake::Add(SHAKE);
         Se::Play(Se::BattleStart);

@@ -1,4 +1,5 @@
 ﻿#include "TitleFall.h"
+#include "Random.h"
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
 #include "TextureManager.h"
@@ -15,7 +16,6 @@ namespace
     const int   MAX_CARDS = 6;
     const float INTERVAL = 0.85f, FLY = 0.34f, EDGE = 150.0f;   // EDGE＝画面端から、この幅の中に降る
     const float FADE_FROM = 0.46f, FADE_TO = 0.62f;            // カードの真ん中が、画面の縦のこの割合の間で消えていく
-    float Rnd(float a, float b) { return a + (b - a) * (float)rand() / (float)RAND_MAX; }
 }
 
 void TitleFall::Init(float screenW, float screenH)
@@ -41,9 +41,9 @@ void TitleFall::Spawn()
     if (m_pool.empty()) return;
     Fall f; f.d = m_pool[rand() % m_pool.size()];
     m_side ^= 1;
-    f.x = m_side ? Rnd(10.0f, EDGE - 100.0f) : Rnd(m_w - EDGE, m_w - 110.0f);
-    f.y = -190.0f; f.vy = Rnd(75.0f, 100.0f); f.phase = Rnd(0.0f, 6.28f);
-    f.a.currentX = f.x; f.a.currentY = f.y; f.a.currentScale = 1.0f; f.a.currentRot = Rnd(-0.3f, 0.3f);
+    f.x = m_side ? Random::Range(10.0f, EDGE - 100.0f) : Random::Range(m_w - EDGE, m_w - 110.0f);
+    f.y = -190.0f; f.vy = Random::Range(75.0f, 100.0f); f.phase = Random::Range(0.0f, 6.28f);
+    f.a.currentX = f.x; f.a.currentY = f.y; f.a.currentScale = 1.0f; f.a.currentRot = Random::Range(-0.3f, 0.3f);
     m_cards.push_back(f);
 }
 

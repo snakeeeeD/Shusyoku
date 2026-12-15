@@ -425,9 +425,11 @@ void EventPanel::DrawChoices(UiContext& ui)
 			else if (g.kind == "hp" || g.kind == "maxHp")
 				ui.sprite->DrawSprite(TextureManager::Get("icon_hp"), ix, iy, is, is, 0.0f, XMFLOAT4(1.0f, 0.5f, 0.5f, 1));
 			else if (g.kind == "relic")
+			{
 				if (const RelicDef* rd = RelicManager::Get(g.id))
 					if (auto tex = TextureManager::Get(rd->icon))
 						ui.sprite->DrawSprite(tex, ix, iy, is, is, 0.0f, RelicManager::RarityColor(rd->rarity));
+			}
 			else if (g.kind == "card")
 				if (const CardData* d = CardDataBase::Get(g.id))
 				{

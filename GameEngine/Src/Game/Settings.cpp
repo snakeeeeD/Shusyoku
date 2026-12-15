@@ -1,4 +1,5 @@
 ﻿#include "Settings.h"
+#include "SaveStore.h"   // 書く場所（ブラウザでは IndexedDB）
 #include <fstream>
 #include <nlohmann/json.hpp>
 using json = nlohmann::json;
@@ -11,11 +12,10 @@ static const char* FPS_NAMES[] = { "60", "120", "unlimited" };
 static const char* LIGHT_NAMES[] = { "strong", "weak", "off" };
 
 SettingsData Settings::s_data;
-const char* Settings::PATH = "Assets/Data/settings.json";
 
 void Settings::Load()
 {
-    std::ifstream file(PATH);
+    std::ifstream file(SaveStore::Path("settings.json"));
     if (!file) { Save(); return; }        // 無ければ既定で作成
     try {
         json j; file >> j;
@@ -46,6 +46,9 @@ void Settings::Save()
     j["cameraTilt"] = TILT_NAMES[(int)s_data.cameraTilt];
     j["frameLimit"] = FPS_NAMES[(int)s_data.frameLimit];
     j["lightFx"] = LIGHT_NAMES[(int)s_data.lightFx];
-    std::ofstream file(PATH);
-    if (file) file << j.dump(2);
+    {
+        std::ofstream file(SaveStore::Path("settings.json"));
+        if (file) file << j.dump(2);
+    }   // 閉じてから写す
+    SaveStore::Flush();
 }

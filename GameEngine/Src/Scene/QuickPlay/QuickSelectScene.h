@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Scene.h"
-#include "Scenetype.h"
+#include "SceneType.h"
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
 #include "input.h"

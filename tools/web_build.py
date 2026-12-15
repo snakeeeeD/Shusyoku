@@ -44,7 +44,12 @@ LINK_FLAGS = [
     '-sGL_ENABLE_GET_PROC_ADDRESS=1',                   # GlApi が GL の関数を名前で探す（SDL_GL_GetProcAddress）
     '-sALLOW_MEMORY_GROWTH=1',                          # メモリが足りなくなったら広げる
     '-sSTACK_SIZE=1048576',                             # 関数の中の変数の置き場（既定の 64KB では足りないことがある）
+    '--shell-file', os.path.join(PROJ, 'Web', 'shell.html'),   # ページ（16:9 で窓に合わせる・読み込み中の％）
+    '-lidbfs.js', '--pre-js', os.path.join(PROJ, 'Web', 'save_fs.js'),   # セーブ・設定を IndexedDB に残す（SaveStore）
 ]
+
+# 素材に入れない物（開発中の自分のセーブ・設定。ブラウザ版は /save に、初めは無しから作る）
+PRELOAD_EXCLUDE = ['*playerdata.json', '*playerdata.json.*', '*settings.json']
 
 # 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く
 #   今は全部を最初に読む（約190MB）。分け方・保存（IndexedDB）は 5e で見直す
@@ -132,6 +137,7 @@ def main():
     out = os.path.join(OUT, 'index.html')
     cmd = [empp] + [obj_path(s) for s in srcs] + ['-o', out] + LINK_FLAGS
     for src, dst in PRELOAD: cmd += ['--preload-file', f'{src}@{dst}']
+    for pat in PRELOAD_EXCLUDE: cmd += ['--exclude-file', pat]
     t0 = time.time()
     r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
     if r.stderr.strip(): print(r.stderr.rstrip())

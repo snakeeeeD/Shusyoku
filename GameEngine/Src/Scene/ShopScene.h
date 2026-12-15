@@ -8,7 +8,7 @@
 #include "ScrollList.h"
 #include "PlayerDataManager.h"
 #include "input.h"
-#include "Scenetype.h"
+#include "SceneType.h"
 #include "URect.h"
 #include <vector>
 #include <string>

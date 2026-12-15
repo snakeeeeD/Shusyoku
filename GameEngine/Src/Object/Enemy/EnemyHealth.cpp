@@ -1,4 +1,5 @@
 ﻿#include "Enemy.h"
+#include "Random.h"
 #include "BuffPopup.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
@@ -140,7 +141,7 @@ void Enemy::StartDeath()
     m_dying = true;
     m_deathTimer = 0.0f;
     m_emberTimer = 0.0f;
-    m_deathSeed = (float)rand() / RAND_MAX * 10.0f;
+    m_deathSeed = Random::Unit() * 10.0f;
     HitStop::Add(0.1f);   // とどめは、ふつうの命中（0.05秒）より長く止める
     Se::Play(Se::EnemyDie, 0.1f);   // 倒れて焼け落ちる音（同時に何体倒れても1回）
 }
@@ -158,8 +159,8 @@ void Enemy::UpdateDeath(float deltaTime)
     while (m_emberTimer <= 0.0f)
     {
         m_emberTimer += EMBER_STEP;
-        float lx = ((float)rand() / RAND_MAX - 0.5f) * 0.7f;                  // 絵の横幅の真ん中7割
-        float ly = 1.0f - p - ((float)rand() / RAND_MAX - 0.3f) * 0.5f;       // 今溶けているあたりの高さ（1＝頭、0＝足）
+        float lx = (Random::Unit() - 0.5f) * 0.7f;                  // 絵の横幅の真ん中7割
+        float ly = 1.0f - p - (Random::Unit() - 0.3f) * 0.5f;       // 今溶けているあたりの高さ（1＝頭、0＝足）
         ly = (std::max)(0.0f, (std::min)(1.0f, ly));
         XMFLOAT3 p = SpritePoint(lx, ly);
         EffectManager::Play("death_ember", p.x, p.y, p.z);

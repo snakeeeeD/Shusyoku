@@ -30,7 +30,6 @@ public:
 
 private:
     static SettingsData s_data;
-    static const char* PATH;
 };
 
 // 実行時に表示モード切替（ウィンドウ適用＋保存）。定義は main.cpp

@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <string>
 #include <vector>
-#include "Scenetype.h"
+#include "SceneType.h"
 #include "EncounterData.h"
 #include "PlayerData.h"
 

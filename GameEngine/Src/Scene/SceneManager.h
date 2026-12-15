@@ -4,7 +4,7 @@
 #include <memory>
 #include <string> 
 #include <vector>
-#include "Scenetype.h"
+#include "SceneType.h"
 #include "TextRenderer.h"
 #include "SpriteRenderer.h"
 #include "input.h"

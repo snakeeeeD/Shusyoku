@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "GameObject.h"
 #include "GridMap.h"
-#include "Enemydata.h"
+#include "EnemyData.h"
 #include "EnemyDataBase.h"
 #include "EnemyAction.h"
 #include "BuffManager.h"

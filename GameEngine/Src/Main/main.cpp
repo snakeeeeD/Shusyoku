@@ -6,7 +6,9 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>   // WinMain（Windows）や main（ブラウザ）は SDL が用意して、上の4つを呼ぶ
 #include <string>
+#include <algorithm>
 #include <cmath>
+#include <clocale>
 #include <filesystem>
 #include "Game.h"
 #include "DebugLog.h"
@@ -97,6 +99,10 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
     (void)appstate; (void)argc; (void)argv;
 #ifdef _WIN32
     SetProcessDPIAware();   // 今まで通り（SDL3 より先に決めておく＝窓の大きさの数え方を変えない）
+#else
+    // ワイド文字の書式（swprintf）で、日本語や「×」を使えるように、文字の決まりを UTF-8 にする
+    //   （何もしないと C の決まり＝英数字だけ。日本語の入った書式は失敗して空になる。Windows は元から使える）
+    std::setlocale(LC_CTYPE, "C.UTF-8");
 #endif
     UseGameDataFolder();   // 設定やアセットを読む前に
 
@@ -182,6 +188,10 @@ void App::RequestQuit()
 
 static void ApplyDisplayMode(DisplayMode mode)
 {
+#ifdef __EMSCRIPTEN__
+    (void)mode;
+    return;   // ブラウザでは、窓（canvas）の大きさはページ（shell.html の CSS）が決める
+#endif
     if (mode == DisplayMode::Borderless)
         SDL_SetWindowFullscreen(g_window, true);   // 画面いっぱいの枠なし窓（画面の解像度は変えない）
     else // Windowed（1280x720固定・中央）
@@ -213,7 +223,12 @@ bool InitWindow()
         return false;
 
     // 隠したまま作って、窓 or ボーダーレスに整える。見せるのは最初の1コマを描いてから（SDL_AppIterate）
-    g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN | Gfx::PrepareWindow());   // GL 版は GL の印も
+    SDL_WindowFlags flags = SDL_WINDOW_HIDDEN | Gfx::PrepareWindow();   // GL 版は GL の印も
+#ifdef __EMSCRIPTEN__
+    // ブラウザ：ページの大きさが変わったら付いていく（RESIZABLE）、画面の細かさ（devicePixelRatio）の分だけ細かく描く（HIGH_PIXEL_DENSITY）
+    flags |= SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#endif
+    g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, flags);
     if (!g_window)
         return false;
 
@@ -235,8 +250,19 @@ bool InitGraphics()
     const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
     if (mode)
     {
+#ifdef __EMSCRIPTEN__
+        // ブラウザ：画面を横向きにした時に、16:9 で入るいちばん大きな大きさ（窓が一番大きくなった時に合わせておく。
+        //   ページの大きさが変わっても作り直さず、表示の時に引き伸ばす）。スマホは縦持ちでも横向きとして数える
+        float w = (float)(std::max)(mode->w, mode->h) * mode->pixel_density;
+        float h = (float)(std::min)(mode->w, mode->h) * mode->pixel_density;
+        if (w * 9.0f > h * 16.0f) w = h * 16.0f / 9.0f;
+        else h = w * 9.0f / 16.0f;
+        g_renderWidth = (int)(w + 0.5f);
+        g_renderHeight = (int)(h + 0.5f);
+#else
         g_renderWidth = (int)(mode->w * mode->pixel_density + 0.5f);
         g_renderHeight = (int)(mode->h * mode->pixel_density + 0.5f);
+#endif
     }
 
     if (!Gfx::Init(g_window, g_renderWidth, g_renderHeight))   // GPU と画面（描画の共通の窓口。ゲームより先に）

@@ -1,4 +1,5 @@
 ﻿#include "TitleLogo.h"
+#include "Random.h"
 #include "SpriteRenderer.h"
 #include "TextureManager.h"
 #include "HandMotion.h"
@@ -22,7 +23,6 @@ namespace
     const float Y = 104.0f, SCALE = 0.5f;
     const float THINK_X = -155.0f, SINK_X = 137.0f;      // くっついている時の、真ん中からのずれ
     const float GAP = 66.0f;                             // 断ち切られて離れる量（片側）
-    float Rnd(float a, float b) { return a + (b - a) * (float)rand() / (float)RAND_MAX; }
     float Smooth(float a, float b, float v) { v = (std::max)(0.0f, (std::min)(1.0f, (v - a) / (b - a))); return v * v * (3 - 2 * v); }
 }
 
@@ -46,8 +46,8 @@ void TitleLogo::Burst(float x, float y, int n, float speed, float up, bool dust)
 {
     for (int i = 0; i < n; i++)
     {
-        float a = Rnd(0.0f, 6.2832f), v = sqrtf(Rnd(0.0f, 1.0f)) * speed;
-        m_sparks.push_back({ x, y, cosf(a) * v, sinf(a) * v * 0.7f - up, Rnd(2.5f, dust ? 8.0f : 5.0f), Rnd(0.3f, 0.75f), dust });
+        float a = Random::Range(0.0f, 6.2832f), v = sqrtf(Random::Range(0.0f, 1.0f)) * speed;
+        m_sparks.push_back({ x, y, cosf(a) * v, sinf(a) * v * 0.7f - up, Random::Range(2.5f, dust ? 8.0f : 5.0f), Random::Range(0.3f, 0.75f), dust });
     }
 }
 

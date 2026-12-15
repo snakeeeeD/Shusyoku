@@ -211,7 +211,7 @@
     <ClInclude Include="Src\Card\CardDamage.h" />
     <ClInclude Include="Src\Debug\Editor\CraftEditor.h" />
     <ClInclude Include="Src\Debug\Editor\CraftEditorInternal.h" />
-    <ClInclude Include="Src\Scene\Battle\DamageFeedBack.h" />
+    <ClInclude Include="Src\Scene\Battle\DamageFeedback.h" />
     <ClInclude Include="Src\Card\Deck.h" />
     <ClInclude Include="Src\Debug\Editor\EditorCardOverlay.h" />
     <ClInclude Include="Src\Debug\Editor\EditorCommon.h" />
@@ -251,7 +251,7 @@
     <ClInclude Include="Src\Debug\Editor\EncounterEditorInternal.h" />
     <ClInclude Include="Src\Object\Enemy\Enemy.h" />
     <ClInclude Include="Src\Object\Enemy\EnemyAction.h" />
-    <ClInclude Include="Src\Object\Enemy\Enemydata.h" />
+    <ClInclude Include="Src\Object\Enemy\EnemyData.h" />
     <ClInclude Include="Src\Object\Enemy\EnemyDataBase.h" />
     <ClInclude Include="Src\Debug\Editor\EnemyEditor.h" />
     <ClInclude Include="Src\Debug\Editor\EnemyEditorInternal.h" />
@@ -277,6 +277,7 @@
     <ClInclude Include="Src\Game\Game.h" />
     <ClInclude Include="Src\Object\GameObject.h" />
     <ClInclude Include="Src\Game\GameUtils.h" />
+    <ClInclude Include="Src\Game\Random.h" />
     <ClInclude Include="Src\Game\GridMap.h" />
     <ClInclude Include="Src\Game\Faith.h" />
     <ClInclude Include="Src\Render\HoverLift.h" />
@@ -321,6 +322,7 @@
     <ClInclude Include="Src\Main\PerfStats.h" />
     <ClInclude Include="Src\Main\DebugLog.h" />
     <ClInclude Include="Src\Main\Clock.h" />
+    <ClInclude Include="Src\Main\SaveStore.h" />
     <ClInclude Include="Src\Main\TextConv.h" />
     <ClInclude Include="Src\Main\App.h" />
     <ClInclude Include="Src\Render\FontRole.h" />
@@ -355,7 +357,7 @@
     <ClInclude Include="Src\Scene\SceneManager.h" />
     <ClInclude Include="Src\Scene\Panels\SettingsPanel.h" />
     <ClInclude Include="Src\Scene\Panels\PanelPop.h" />
-    <ClInclude Include="Src\Scene\Scenetype.h" />
+    <ClInclude Include="Src\Scene\SceneType.h" />
     <ClInclude Include="Src\Scene\Battle\ScreenShake.h" />
     <ClInclude Include="Src\Game\Se.h" />
     <ClInclude Include="Src\Game\Settings.h" />
@@ -376,12 +378,12 @@
     <ClInclude Include="Src\Scene\Battle\TurnBanner.h" />
     <ClInclude Include="Src\Game\TurnManager.h" />
     <ClInclude Include="Src\Scene\Battle\UiNotice.h" />
-    <ClInclude Include="Src\Render\UIwindow.h" />
+    <ClInclude Include="Src\Render\UiWindow.h" />
     <ClInclude Include="Src\Render\URect.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Src\Game\Audio.cpp" />
-    <ClCompile Include="Src\Scene\Battle\Battlehighlighter.cpp" />
+    <ClCompile Include="Src\Scene\Battle\BattleHighlighter.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleCamera.cpp" />
     <ClCompile Include="Src\Scene\Battle\BattleTutorial.cpp" />
     <ClCompile Include="Src\Scene\Battle\CameraTutorial.cpp" />
@@ -548,6 +550,7 @@
     <ClCompile Include="Src\Main\PerfStats.cpp" />
     <ClCompile Include="Src\Main\DebugLog.cpp" />
     <ClCompile Include="Src\Main\Clock.cpp" />
+    <ClCompile Include="Src\Main\SaveStore.cpp" />
     <ClCompile Include="Src\Debug\Telemetry.cpp" />
     <ClCompile Include="Src\Render\GlyphAtlas.cpp" />
     <ClCompile Include="Src\Render\TextLayout.cpp" />

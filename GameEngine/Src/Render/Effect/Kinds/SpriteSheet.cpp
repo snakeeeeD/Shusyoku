@@ -1,4 +1,5 @@
 ﻿#include "SpriteSheet.h"
+#include "Random.h"
 #include "Renderer3D.h"
 #include "TextureManager.h"
 #include <cmath>
@@ -80,7 +81,7 @@ SpriteSheet::SpriteSheet(const SheetDef& s, const SpawnAt& at) : m_def(s)
     m_flipX = (s.flipX != mir);
     if (s.rollJitter > 0.0f && at.hasCam)   // 画面の中でランダムに傾ける（flash と同じく、カメラの右と上を回して描く）
     {
-        float a = XMConvertToRadians(s.rollJitter) * ((float)rand() / RAND_MAX * 2.0f - 1.0f);
+        float a = XMConvertToRadians(s.rollJitter) * (Random::Unit() * 2.0f - 1.0f);
         float c = cosf(a), sn = sinf(a);
         const XMFLOAT3& rt = at.camRight; const XMFLOAT3& up = at.camUp;
         m_right = XMFLOAT3(rt.x * c + up.x * sn, rt.y * c + up.y * sn, rt.z * c + up.z * sn);

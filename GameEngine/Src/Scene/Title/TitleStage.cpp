@@ -1,4 +1,5 @@
 ﻿#include "TitleStage.h"
+#include "Random.h"
 #include "Renderer3D.h"
 #include "BattleCamera.h"
 #include "EffectManager.h"
@@ -26,7 +27,6 @@ namespace
     const int   ROW_MIN = 2, ROW_MAX = 4;         // 主人公と敵が居てよい行（題名と手札に隠れない所）
     const int   COL_MIN = 2, COL_MAX = COLS - 3;  // 画面端はカードが降るので空ける
     const int   FOES = 3;
-    float Rnd(float a, float b) { return a + (b - a) * (float)rand() / (float)RAND_MAX; }
 }
 
 TitleStage::TitleStage() {}
@@ -62,7 +62,7 @@ bool TitleStage::Free(int c, int r) { return InBoard(c, r) && !(c == m_col && r 
 void TitleStage::AddFoe(int col, int row, float height)
 {
     static const char* IDS[] = { "slime", "slime", "goblin", "emberwalker" };
-    Foe f{ std::make_unique<Enemy>(), col, row, Rnd(1.2f, 3.0f), height, 0.0f };
+    Foe f{ std::make_unique<Enemy>(), col, row, Random::Range(1.2f, 3.0f), height, 0.0f };
     f.e->Init(IDS[rand() % 4]);
     f.e->worldX = CellX(col); f.e->worldZ = CellZ(row); f.e->worldY = 0.05f + height;
     f.e->FaceToward(m_hero->worldX);
@@ -115,7 +115,7 @@ void TitleStage::UpdateFoes(float dt)
         if (f.e->IsDying()) continue;
         f.e->FaceToward(m_hero->worldX);
         f.wait -= dt;
-        if (f.wait <= 0.0f && !f.e->IsMoving() && !Doomed(f) && !m_card && !m_leaving) { f.wait = Rnd(1.4f, 3.2f); HopFoe(f); }
+        if (f.wait <= 0.0f && !f.e->IsMoving() && !Doomed(f) && !m_card && !m_leaving) { f.wait = Random::Range(1.4f, 3.2f); HopFoe(f); }
     }
     m_foes.erase(std::remove_if(m_foes.begin(), m_foes.end(), [](const Foe& f) { return f.e->IsDeathFinished(); }), m_foes.end());
 
@@ -124,7 +124,7 @@ void TitleStage::UpdateFoes(float dt)
         m_spawn -= dt;
         if (m_spawn <= 0.0f)
         {
-            m_spawn = Rnd(0.9f, 1.8f);
+            m_spawn = Random::Range(0.9f, 1.8f);
             for (int k = 0; k < 20; k++)
             {
                 int c = COL_MIN + rand() % (COL_MAX - COL_MIN + 1), r = ROW_MIN + rand() % (ROW_MAX - ROW_MIN + 1);
@@ -168,7 +168,7 @@ std::vector<TitleStage::Cell> TitleStage::Path(Cell from, const CardData& d, Foe
     {
         Cell c = q.front(); q.pop();
         if (target) { if (InRange(d, c, { target->col, target->row }, { target->col, target->row })) { best = c; break; } }
-        else { float s = dist[c] + Rnd(0.0f, 0.9f); if (s > bestScore) { bestScore = s; best = c; } if (dist[c] >= maxSteps) continue; }
+        else { float s = dist[c] + Random::Range(0.0f, 0.9f); if (s > bestScore) { bestScore = s; best = c; } if (dist[c] >= maxSteps) continue; }
         const int D[4][2] = { { 1,0 },{ -1,0 },{ 0,1 },{ 0,-1 } };
         for (auto& k : D) { Cell n{ c.first + k[0], c.second + k[1] }; if (!Free(n.first, n.second) || dist.count(n)) continue; dist[n] = dist[c] + 1; prev[n] = c; q.push(n); }
     }
@@ -228,18 +228,18 @@ void TitleStage::Strike()
             if (fx.empty()) continue;
             if (fx == "slash_spin")
             {
-                EffectManager::PlayAround("sweep", hx, 0.5f, hz, d.range + 0.5f, Rnd(0, 6.28f), 0.0f, tint);
+                EffectManager::PlayAround("sweep", hx, 0.5f, hz, d.range + 0.5f, Random::Range(0, 6.28f), 0.0f, tint);
                 for (int i = 0; i < 6; i++) { float a = 6.2832f * i / 6; EffectManager::Play("slash", hx + cosf(a) * 0.7f, 0.6f, hz + sinf(a) * 0.7f, a, i * 0.05f, tint); }
             }
-            else if (fx == "slash_fan") { for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) if (InRange(d, { m_col, m_row }, { c, r }, m_aim)) EffectManager::Play("slash", CellX(c), 0.6f, CellZ(r), rot, Rnd(0, 0.25f), tint); }
-            else if (fx == "meteor_rain") { rain = true; for (int i = 0; i < 18; i++) EffectManager::Play("meteor_strike", Rnd(-4.5f, 4.5f), 0.5f, Rnd(-2.2f, 1.6f), 0, Rnd(0, 0.9f), tint); m_busy = 1.3f; }
-            else for (int i = 0; i < (std::max)(1, d.hits); i++) EffectManager::Play(fx, ax + (hx - ax) * 0.18f + (i ? Rnd(-0.2f, 0.2f) : 0), 0.5f, az + (hz - az) * 0.18f, rot, i * 0.09f, tint);   // 少し主人公寄り
+            else if (fx == "slash_fan") { for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) if (InRange(d, { m_col, m_row }, { c, r }, m_aim)) EffectManager::Play("slash", CellX(c), 0.6f, CellZ(r), rot, Random::Range(0, 0.25f), tint); }
+            else if (fx == "meteor_rain") { rain = true; for (int i = 0; i < 18; i++) EffectManager::Play("meteor_strike", Random::Range(-4.5f, 4.5f), 0.5f, Random::Range(-2.2f, 1.6f), 0, Random::Range(0, 0.9f), tint); m_busy = 1.3f; }
+            else for (int i = 0; i < (std::max)(1, d.hits); i++) EffectManager::Play(fx, ax + (hx - ax) * 0.18f + (i ? Random::Range(-0.2f, 0.2f) : 0), 0.5f, az + (hz - az) * 0.18f, rot, i * 0.09f, tint);   // 少し主人公寄り
         }
         for (auto& f : m_foes)
         {
             if (f.e->IsDying()) continue;
             bool hit = rain || (f.col == m_aim.first && f.row == m_aim.second) || (all && InRange(d, { m_col, m_row }, { f.col, f.row }, m_aim));
-            if (hit) Kill(f, rain ? Rnd(0.5f, 1.0f) : 0.03f + 0.09f * ((std::max)(1, d.hits) - 1));
+            if (hit) Kill(f, rain ? Random::Range(0.5f, 1.0f) : 0.03f + 0.09f * ((std::max)(1, d.hits) - 1));
         }
         m_busy += 0.09f * (d.hits - 1);
     }

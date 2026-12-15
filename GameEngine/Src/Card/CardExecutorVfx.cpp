@@ -1,4 +1,5 @@
 ﻿#include "CardExecutor.h"
+#include "Random.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
 #include "EffectManager.h"
@@ -29,7 +30,7 @@ void CardExecutor::Play::PlayCardVfx()
         {
             float px = (playerCol - gridMap->GetCols() / 2.0f) * 1.1f;
             float pz = (playerRow - gridMap->GetRows() / 2.0f) * 1.1f;
-            EffectManager::PlayAround("sweep", px, 0.5f, pz, data.range + 0.5f, (float)rand() / RAND_MAX * 6.2831853f, 0.0f, vcol);
+            EffectManager::PlayAround("sweep", px, 0.5f, pz, data.range + 0.5f, Random::Unit() * 6.2831853f, 0.0f, vcol);
             const int N = 6;
             for (int i = 0; i < N; i++)
             {
@@ -50,7 +51,7 @@ void CardExecutor::Play::PlayCardVfx()
                     if (!RangeShape::Contains(playerCol, playerRow, c, r, data.rangeType, data.range, 0, adx, ady)) continue;
                     float wx = (c - gridMap->GetCols() / 2.0f) * 1.1f;
                     float wz = (r - gridMap->GetRows() / 2.0f) * 1.1f;
-                    EffectManager::Play("slash", wx, 0.6f, wz, rot, (float)rand() / RAND_MAX * 0.30f, vcol);
+                    EffectManager::Play("slash", wx, 0.6f, wz, rot, Random::Unit() * 0.30f, vcol);
                 }
         }
         else if (fx == "explosion_all")
@@ -60,9 +61,9 @@ void CardExecutor::Play::PlayCardVfx()
             const int N = 24;                       // 爆発の数
             for (int i = 0; i < N; i++)
             {
-                float x = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfX;
-                float z = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfZ;
-                float delay = (float)rand() / RAND_MAX * 0.8f;
+                float x = (Random::Unit() - 0.5f) * 2.0f * halfX;
+                float z = (Random::Unit() - 0.5f) * 2.0f * halfZ;
+                float delay = Random::Unit() * 0.8f;
                 EffectManager::Play("explosion", x, 0.5f, z, 0.0f, delay, vcol);
             }
         }
@@ -73,9 +74,9 @@ void CardExecutor::Play::PlayCardVfx()
             const int N = 24;                       // 降らせる隕石の数
             for (int i = 0; i < N; i++)
             {
-                float x = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfX;
-                float z = ((float)rand() / RAND_MAX - 0.5f) * 2.0f * halfZ;
-                float delay = (float)rand() / RAND_MAX * 0.9f;   // バラけて降る
+                float x = (Random::Unit() - 0.5f) * 2.0f * halfX;
+                float z = (Random::Unit() - 0.5f) * 2.0f * halfZ;
+                float delay = Random::Unit() * 0.9f;   // バラけて降る
                 EffectManager::Play("meteor_strike", x, 0.5f, z, 0.0f, delay, vcol);
             }
         }
@@ -95,8 +96,8 @@ void CardExecutor::Play::PlayCardVfx()
             int hits = EffectiveHits(data, player); if (hits < 1) hits = 1;
             for (int i = 0; i < hits; i++)
             {
-                float ox = ((float)rand() / RAND_MAX - 0.5f) * 0.5f;
-                float oz = ((float)rand() / RAND_MAX - 0.5f) * 0.5f;
+                float ox = (Random::Unit() - 0.5f) * 0.5f;
+                float oz = (Random::Unit() - 0.5f) * 0.5f;
                 EffectManager::Play(fx, vx + ox, 0.5f, vz + oz, rot, i * 0.08f, vcol);
             }
         }

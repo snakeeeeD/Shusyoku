@@ -1,4 +1,5 @@
 ﻿#include "BattleUI.h"
+#include "Random.h"
 #include "BuffInfo.h"
 #include "BuffPopup.h"
 #include "Faith.h"
@@ -440,13 +441,13 @@ void BattleUI::SpawnExhaustEmbers(float cx, float cy, float w, float h)
     for (int i = 0; i < N; i++)
     {
         UiEmber p;
-        p.x = cx + ((float)rand() / RAND_MAX - 0.5f) * w;
-        p.y = cy + ((float)rand() / RAND_MAX - 0.5f) * h;
-        p.vx = ((float)rand() / RAND_MAX - 0.5f) * 50.0f;
-        p.vy = -40.0f - (float)rand() / RAND_MAX * 80.0f;    // 上へ舞う
-        p.maxLife = 0.45f + (float)rand() / RAND_MAX * 0.55f;
+        p.x = cx + (Random::Unit() - 0.5f) * w;
+        p.y = cy + (Random::Unit() - 0.5f) * h;
+        p.vx = (Random::Unit() - 0.5f) * 50.0f;
+        p.vy = -40.0f - Random::Unit() * 80.0f;    // 上へ舞う
+        p.maxLife = 0.45f + Random::Unit() * 0.55f;
         p.life = p.maxLife;
-        p.size = 3.0f + (float)rand() / RAND_MAX * 5.0f;
+        p.size = 3.0f + Random::Unit() * 5.0f;
         m_exhaustEmbers.push_back(p);
     }
 }

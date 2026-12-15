@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "Random.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
@@ -81,7 +82,7 @@ void BattleScene::PlayEnemyAreaFx(Enemy* enemy, const EnemyAction& a, int tC, in
         AroundCenter(enemy, a, tC, tR, preCol, preRow, cx, cz, body);
         if (!a.aroundVfx.empty())              // なぎ払いなど：衝撃波の代わりに、範囲の外の縁まで届く大きさで1つ（回り始めはランダム）
         {
-            EffectManager::PlayAround(a.aroundVfx, cx, 0.5f, cz, range + 0.5f + body, (float)rand() / RAND_MAX * XM_2PI);
+            EffectManager::PlayAround(a.aroundVfx, cx, 0.5f, cz, range + 0.5f + body, Random::Unit() * XM_2PI);
             if (a.waveTime > 0.0f && !a.areaVfx.empty())   // 広がる波：範囲のマスが、波の届いた順に（滅びの息吹の炎）
                 for (auto& [c, r] : preCells)
                     EffectManager::Play(a.areaVfx, CellWX(c), 0.15f, CellWZ(r), 0.0f,
@@ -208,7 +209,7 @@ float BattleScene::WaveArrival(Enemy* enemy, const EnemyAction& a, int tC, int t
 // 敵の攻撃が1発当たるたびの演出（hitVfx）。同じ所に重ならないよう、横の位置と傾きを少しずつ変える
 void BattleScene::PlayEnemyHitFx(const std::string& id)
 {
-    auto rnd = []() { return (float)rand() / RAND_MAX * 2.0f - 1.0f; };   // -1〜1
+    auto rnd = []() { return Random::Unit() * 2.0f - 1.0f; };   // -1〜1
     const float POS_JITTER = 0.15f;   // 横にずらす幅（ワールド）
     const float ROT_JITTER = 0.14f;   // 傾ける幅（ラジアン。約8度。flash の絵は rot の分だけ画面の中で回る）
     EffectManager::Play(id, m_player->worldX + rnd() * POS_JITTER, m_player->worldY + m_player->height * 0.5f,

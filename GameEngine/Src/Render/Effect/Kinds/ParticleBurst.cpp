@@ -1,4 +1,5 @@
 ﻿#include "ParticleBurst.h"
+#include "Random.h"
 #include "FramePacer.h"
 #include "EffectDataBase.h"   // FxMaterial・GetMaterial
 #include "Renderer3D.h"
@@ -13,7 +14,6 @@ namespace
     const float STREAK_MIN_LEN = 2.0f;   // 伸ばす粒は、止まりかけても幅のこの倍の長さを残す（欠片に見える）
     const float SWAY_FREQ = 7.0f;        // ゆれの速さ（ラジアン/秒）
     const float FLICKER_FREQ = 35.0f;    // ちらつきの速さ（ラジアン/秒）
-    float Rand01() { return (float)rand() / RAND_MAX; }
     XMFLOAT4 Lerp(const XMFLOAT4& a, const XMFLOAT4& b, float t)
     {
         return XMFLOAT4(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, a.w + (b.w - a.w) * t);
@@ -74,23 +74,23 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
     const XMFLOAT3& rt = at.camRight;
     const XMFLOAT3& up = at.camUp;
     const float golden = XM_PI * (3.0f - sqrtf(5.0f));
-    const float spin = Rand01() * XM_2PI;   // 毎回全体を回す（同じ向きに飛ぶのを避ける）
+    const float spin = Random::Unit() * XM_2PI;   // 毎回全体を回す（同じ向きに飛ぶのを避ける）
     m_particles.reserve(def.count);
     for (int i = 0; i < def.count; i++)
     {
-        float s = def.speed * (0.5f + Rand01() * 0.5f);
+        float s = def.speed * (0.5f + Random::Unit() * 0.5f);
         Particle p;
         p.pos = p.origin = XMFLOAT3(at.x, at.y, at.z);
         if (def.spread == Spread::Screen)
         {
-            float a = XM_2PI * (i + Rand01() * 0.8f) / def.count + spin;   // 均等に配って、少しずらす
+            float a = XM_2PI * (i + Random::Unit() * 0.8f) / def.count + spin;   // 均等に配って、少しずらす
             float ca = cosf(a) * s, sa = sinf(a) * s;
             p.vel = XMFLOAT3(rt.x * ca + up.x * sa, rt.y * ca + up.y * sa, rt.z * ca + up.z * sa);
         }
         else if (def.spread == Spread::Forward)
         {
-            float yaw = at.rot + XMConvertToRadians(def.cone) * (Rand01() * 2.0f - 1.0f);   // 左右にずらす
-            float el = XMConvertToRadians(def.coneUp >= 0.0f ? def.coneUp : def.cone) * Rand01();   // 上へ持ち上げる（coneUp があればその角度まで）
+            float yaw = at.rot + XMConvertToRadians(def.cone) * (Random::Unit() * 2.0f - 1.0f);   // 左右にずらす
+            float el = XMConvertToRadians(def.coneUp >= 0.0f ? def.coneUp : def.cone) * Random::Unit();   // 上へ持ち上げる（coneUp があればその角度まで）
             p.vel = XMFLOAT3(sinf(yaw) * cosf(el) * s, sinf(el) * s, cosf(yaw) * cosf(el) * s);
         }
         else
@@ -103,10 +103,10 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
                 cosf(phi) * s * 0.6f + def.speed * 0.5f,   // やや上向き
                 sp * sinf(theta) * s);
         }
-        p.lifeMax = def.life * (0.7f + Rand01() * 0.6f);
+        p.lifeMax = def.life * (0.7f + Random::Unit() * 0.6f);
         p.life = p.lifeMax;
-        p.seed = Rand01();
-        p.wait = def.emitTime * Rand01();   // 少しずつ出す：粒ごとに出る時刻をずらす
+        p.seed = Random::Unit();
+        p.wait = def.emitTime * Random::Unit();   // 少しずつ出す：粒ごとに出る時刻をずらす
         m_particles.push_back(p);
     }
 }

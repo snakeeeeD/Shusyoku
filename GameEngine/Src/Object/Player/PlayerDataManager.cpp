@@ -4,6 +4,7 @@
 #include "CardDataBase.h"
 #include "RelicManager.h"
 #include "Telemetry.h"
+#include "SaveStore.h"   // 書く場所（ブラウザでは IndexedDB）
 
 #include <nlohmann/json.hpp>
 #include <fstream>
@@ -14,11 +15,11 @@ using json = nlohmann::json;
 
 PlayerData PlayerDataManager::m_data;
 bool PlayerDataManager::s_runOver = false;
-const char* PlayerDataManager::SAVE_PATH = "Assets/Data/playerdata.json";
+static std::string SavePath() { return SaveStore::Path("playerdata.json"); }
 
 bool PlayerDataManager::HasSaveData()
 {
-	std::ifstream file(SAVE_PATH);
+	std::ifstream file(SavePath());
 	return file.is_open();
 }
 
@@ -94,7 +95,7 @@ void PlayerDataManager::Save()
 	j["relicCounters"] = m_data.relicCounters;
 
 	// ← 全部追加してからファイルに書き込む
-	std::ofstream file(SAVE_PATH);
+	std::ofstream file(SavePath());
 	if (file.is_open())
 	{
 		file << j.dump(2);
@@ -104,13 +105,15 @@ void PlayerDataManager::Save()
 	{
 		DebugLog(L"★ セーブ失敗\n");
 	}
+	file.close();   // 閉じてから写す
+	SaveStore::Flush();
 }
 
 
 
 void PlayerDataManager::Load()
 {
-	std::ifstream file(SAVE_PATH);
+	std::ifstream file(SavePath());
 	if (!file.is_open()) return;
 
 	s_runOver = false;
@@ -271,7 +274,8 @@ void PlayerDataManager::DeleteSave()
 	if (!s_saveEnabled) return;
 
 	std::error_code ec;
-	std::filesystem::remove(SAVE_PATH, ec);   // ワイドパスで確実に削除（日本語CWD対策）
+	std::filesystem::remove(SavePath(), ec);   // ワイドパスで確実に削除（日本語CWD対策）
+	SaveStore::Flush();
 	s_runOver = true;
 }
 

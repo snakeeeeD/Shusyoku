@@ -3,7 +3,7 @@
 #include "SpriteRenderer.h"
 #include "TextRenderer.h"
 #include "input.h"
-#include "Scenetype.h"
+#include "SceneType.h"
 #include "SceneManager.h"
 #include "URect.h"
 #include "TitleStage.h"

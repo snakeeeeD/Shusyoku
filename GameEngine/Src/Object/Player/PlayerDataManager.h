@@ -40,7 +40,6 @@ public:
 
 private:
     static PlayerData m_data;
-    static const char* SAVE_PATH;
 
     static bool s_runOver;
 

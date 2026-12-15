@@ -48,6 +48,10 @@ namespace Gfx
         std::vector<Attr> attrs;                       // 頂点の入口（使われていない物は入れない）
         struct Tex { int unit; int sampler; };        // 絵の番号（t）と読み方の番号（s）。GL の絵の差し込み口は t と同じ番号
         std::vector<Tex> textures;
+        struct Block { int slot; GLint bytes; };      // 使う定数の箱（CB<番号>）と、その大きさ
+        std::vector<Block> blocks;
+        std::wstring name;                            // "頂点|ピクセル" のパス（知らせに出す）
+        mutable unsigned warned = 0;                  // 知らせを出した箱の番号（ビット。1回だけ出す）
     };
 
     namespace
@@ -91,6 +95,9 @@ namespace Gfx
         GLuint s_attachedColor = 0, s_attachedDepth = 0;
         GLuint s_boundTex[MAX_SLOTS] = {}, s_boundSampler[MAX_SLOTS] = {};
         GLuint s_boundIndex = 0;
+        GLuint s_boundUbo[MAX_SLOTS] = {};            // 定数の箱
+        GLuint s_zeroUbo = 0;                         // 0 だけが入った箱（つないでいない番号に、代わりにつなぐ）
+        GLint s_zeroBytes = 0;
         GLuint s_enabledAttrs = 0;                    // 使っている頂点の入口（ビット）
         bool s_attrsDirty = true;                     // シェーダー・頂点バッファ・stride が変わった
         GLuint s_activeUnit = ~0u;
@@ -183,6 +190,21 @@ namespace Gfx
         }
 
         // ---- 描く直前に：頂点の入口・番号の並び・絵と読み方を、今のシェーダーが使う分だけつなぐ
+        // 0 だけが入った定数の箱（要る大きさまで広げる）
+        GLuint ZeroUniform(GLint bytes)
+        {
+            if (bytes > s_zeroBytes)
+            {
+                if (!s_zeroUbo) glGenBuffers(1, &s_zeroUbo);
+                const std::vector<char> zeros((size_t)bytes, 0);
+                glBindBuffer(GL_UNIFORM_BUFFER, s_zeroUbo);
+                glBufferData(GL_UNIFORM_BUFFER, bytes, zeros.data(), GL_STATIC_DRAW);
+                s_zeroBytes = bytes;
+                for (GLuint& b : s_boundUbo) if (b == s_zeroUbo) b = 0;   // 広げたので、つなぎ直す
+            }
+            return s_zeroUbo;
+        }
+
         void ApplyForDraw()
         {
             const Program* p = s_state.program;
@@ -212,6 +234,25 @@ namespace Gfx
                 s_boundIndex = ib;
             }
             if (!p) return;
+            // 定数の箱：D3D11 は、つないでいない箱を「全部 0」として読む。WebGL は、つないでいない箱があると描かない
+            //   → つないでいない番号には、0 の入った箱をつなぐ（D3D11 と同じ動きになる）
+            for (const Program::Block& b : p->blocks)
+            {
+                const Buffer* buf = s_state.uniforms[b.slot];
+                if (buf && (GLint)buf->bytes >= b.bytes) continue;   // つないである（SetUniform がつないだ）
+                if (buf && !(p->warned & (1u << b.slot)))
+                {
+                    p->warned |= 1u << b.slot;
+                    SDL_Log(u8"GL: 定数の箱 CB%d が小さい（%d < %d バイト）%ls", b.slot, (int)buf->bytes, (int)b.bytes, p->name.c_str());
+                }
+                if (buf) continue;   // 小さい箱は、そのまま（中身が要る。直すのは使う側）
+                const GLuint id = ZeroUniform(b.bytes);
+                if (s_boundUbo[b.slot] != id)
+                {
+                    glBindBufferBase(GL_UNIFORM_BUFFER, (GLuint)b.slot, id);
+                    s_boundUbo[b.slot] = id;
+                }
+            }
             for (const Program::Tex& t : p->textures)
             {
                 const TextureRef tex = s_state.textures[t.unit];
@@ -368,10 +409,14 @@ namespace Gfx
             const GLuint fbos[] = { s_drawFbo, s_readFbo, s_copyFbo };
             glDeleteFramebuffers(3, fbos);
             glDeleteVertexArrays(1, &s_vao);
+            if (s_zeroUbo) glDeleteBuffers(1, &s_zeroUbo);
             SDL_GL_DestroyContext(s_context);
         }
         s_programs.clear();
         s_drawFbo = s_readFbo = s_copyFbo = s_vao = 0;
+        s_zeroUbo = 0;
+        s_zeroBytes = 0;
+        for (GLuint& b : s_boundUbo) b = 0;
         s_context = nullptr;
         s_window = nullptr;
     }
@@ -702,11 +747,16 @@ namespace Gfx
             p->attrs.push_back({ (GLuint)loc, (GLint)a.format + 1, a.offset });   // Float1〜Float4 → 1〜4 個
         }
 
-        // 定数の箱：CB0 → b0
+        // 定数の箱：CB0 → b0（大きさも覚える。描く時に、つないでいない番号を埋めるため）
+        p->name = key;
         for (int i = 0; i < MAX_SLOTS; i++)
         {
             const GLuint block = glGetUniformBlockIndex(p->id, ("CB" + std::to_string(i)).c_str());
-            if (block != GL_INVALID_INDEX) glUniformBlockBinding(p->id, block, (GLuint)i);
+            if (block == GL_INVALID_INDEX) continue;
+            glUniformBlockBinding(p->id, block, (GLuint)i);
+            GLint bytes = 0;
+            glGetActiveUniformBlockiv(p->id, block, GL_UNIFORM_BLOCK_DATA_SIZE, &bytes);
+            p->blocks.push_back({ i, bytes });
         }
 
         // 絵と読み方：tex1_s1 → 差し込み口 1 に t1 の絵、読み方は s1
@@ -758,7 +808,8 @@ namespace Gfx
     {
         if (slot < 0 || slot >= MAX_SLOTS) return;
         s_state.uniforms[slot] = buffer;
-        glBindBufferBase(GL_UNIFORM_BUFFER, (GLuint)slot, buffer ? buffer->id : 0);
+        s_boundUbo[slot] = buffer ? buffer->id : 0;
+        glBindBufferBase(GL_UNIFORM_BUFFER, (GLuint)slot, s_boundUbo[slot]);
     }
 
     void SetTexture(int slot, TextureRef texture)
