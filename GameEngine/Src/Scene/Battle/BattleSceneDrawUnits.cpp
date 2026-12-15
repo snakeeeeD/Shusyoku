@@ -100,7 +100,7 @@ void BattleScene::DrawSnakes()
                 }
             }
 
-            m_renderer3D->SetWhiteMix(min(0.6f, 0.2f * enemy->ShedCount()));   // 脱皮するほど白く（1回20%、最大60%）
+            m_renderer3D->SetWhiteMix(std::min(0.6f, 0.2f * enemy->ShedCount()));   // 脱皮するほど白く（1回20%、最大60%）
             m_renderer3D->DrawTileEx(TextureManager::Get(tex), x, z, size, size, rot,
                 XMFLOAT4(1, 1, 1, 1), cyLift);
             m_renderer3D->SetWhiteMix(0.0f);

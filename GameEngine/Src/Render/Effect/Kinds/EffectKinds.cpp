@@ -11,7 +11,6 @@
 #include "Projectile.h"
 #include "Tether.h"
 #include <unordered_map>
-#include <Windows.h>
 
 std::unique_ptr<EffectPartDef> EffectKinds::Load(const std::string& type, const nlohmann::json& j)
 {

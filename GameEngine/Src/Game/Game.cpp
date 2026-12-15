@@ -1,5 +1,7 @@
 #include "Game.h"
 #include "input.h"
+#include <cstdlib>
+#include <random>
 
 Game::~Game()
 {
@@ -12,6 +14,9 @@ bool Game::Init(const Gpu& gpu,
 {
     m_sceneManager = new SceneManager();
     bool ok = m_sceneManager->Init(gpu, screenWidth, screenHeight);
+    // ゲーム全体の乱数（rand：山札・報酬・敵など）の種。起動ごとに変える
+    //   前は Telemetry::Init の中で GetTickCount から決めていた。決める時機（ここ）は変えていない
+    std::srand(std::random_device{}());
     Telemetry::Instance().Init("v0.1");
     return ok;
 }

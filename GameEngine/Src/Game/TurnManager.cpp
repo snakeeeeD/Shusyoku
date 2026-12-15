@@ -1,6 +1,5 @@
 #include "TurnManager.h"
 #include "DebugLog.h"
-#include <Windows.h>
 
 TurnManager::TurnManager()
 	:m_state(TurnState::PlayerTurn)

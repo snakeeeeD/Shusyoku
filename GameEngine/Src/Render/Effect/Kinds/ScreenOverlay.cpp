@@ -5,7 +5,6 @@
 #include "TextureManager.h"
 #include <algorithm>
 #include <cstdlib>
-#include <Windows.h>
 
 // ---------- データ：effects.json の "parts" の1つ（"type": "screen"）を読む ----------
 std::unique_ptr<EffectPartDef> ScreenOverlayDef::Load(const nlohmann::json& j)

@@ -184,10 +184,10 @@ void BattleScene::SyncUnitHeights()
         float maxY = safeY(enemy->gridCol, enemy->gridRow);
         if (enemy->IsSnake())
             for (auto& b : enemy->GetBodyCells())
-                maxY = max(maxY, safeY(b.first, b.second));
+                maxY = std::max(maxY, safeY(b.first, b.second));
         else
             for (auto& [dc, dr] : enemy->GetGridShape())
-                maxY = max(maxY, safeY(enemy->gridCol + dc, enemy->gridRow + dr));
+                maxY = std::max(maxY, safeY(enemy->gridCol + dc, enemy->gridRow + dr));
         enemy->worldY = 0.05f + maxY;
     }
 

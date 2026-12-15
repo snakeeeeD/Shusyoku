@@ -6,7 +6,6 @@
 
 #include <fstream>
 #include <algorithm>
-#include <windows.h>
 #include <vector>
 #include <cstdlib>
 

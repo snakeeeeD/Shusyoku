@@ -1218,6 +1218,9 @@
     <ClInclude Include="Src\Debug\Telemetry.h">
       <Filter>ソース ファイル\07-デバッグ用\01-Telemetry</Filter>
     </ClInclude>
+    <ClCompile Include="Src\Debug\Telemetry.cpp">
+      <Filter>ソース ファイル\07-デバッグ用\01-Telemetry</Filter>
+    </ClCompile>
     <ClInclude Include="Src\Debug\Editor\EnemyEditor.h">
       <Filter>ソース ファイル\07-デバッグ用\02-Editor\02-EnemyEditor</Filter>
     </ClInclude>

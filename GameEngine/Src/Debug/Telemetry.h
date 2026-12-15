@@ -1,16 +1,13 @@
 #pragma once
-#include <windows.h>
 #include <string>
 #include <vector>
 #include <utility>
 #include <fstream>
 #include <sstream>
 #include <ctime>
-#include <winhttp.h>
+#include <cstdio>
 #include <cstdlib>
-#include <thread>
 #include "TextConv.h"   // ToUtf8・ToWString
-#pragma comment(lib, "winhttp.lib")
 
 // テレメトリ値（int/double/bool/文字列を1つに包む）
 struct TVal {
@@ -30,6 +27,7 @@ struct TVal {
 using TFields = std::vector<std::pair<std::string, TVal>>;
 
 // ゲーム内データ収集ロガー。JSONL＋人間可読テキストを logs/ に同時出力
+//   OS ごとに違う所（ファイルの場所・時刻・送信）は Telemetry.cpp。送信は Windows だけ（WinHTTP）、ブラウザ版はまだ送らない
 class Telemetry {
 #ifdef _DEBUG
     static constexpr bool WRITE_FILES = true;    // 開発中だけ、手元にもログ（exe の隣の logs/）を書く
@@ -43,23 +41,10 @@ public:
         m_build = build;
 
         std::string ts = TimeStamp("%Y%m%d_%H%M%S");
-        std::srand((unsigned)GetTickCount());
-        char suf[8]; sprintf_s(suf, "_%04X", std::rand() & 0xFFFF);
+        char suf[8]; std::snprintf(suf, sizeof(suf), "_%04X", std::rand() & 0xFFFF);   // 乱数の種は Game::Init が決める
         m_sessionId = ts + suf;                       // 例 20260828_010203_9F3A
 
-        if (WRITE_FILES)
-        {
-            // exeのあるフォルダを基準にする（起動元に依存しない）
-            char exePath[MAX_PATH];
-            GetModuleFileNameA(nullptr, exePath, MAX_PATH);
-            std::string dir(exePath);
-            size_t slash = dir.find_last_of("\\/");
-            std::string logDir = (slash != std::string::npos ? dir.substr(0, slash + 1) : "") + "logs";
-            CreateDirectoryA(logDir.c_str(), nullptr);
-            std::string base = logDir + "/session_" + m_sessionId;
-            m_jsonl.open(base + ".jsonl", std::ios::app);
-            m_txt.open(base + ".txt", std::ios::app);
-        }
+        if (WRITE_FILES) OpenFiles();
         m_open = true;   // ファイルを書かなくても、送信用にはためる
         Log("session_start", { {"build", build} });
     }
@@ -110,21 +95,12 @@ public:
     }
 
     // async=true: 裏スレッドで送信（ゲームを止めない）／false: 同期（終了時に使う）
-    void Upload(bool async = false) {
-        if (!m_upload || m_payload.empty()) return;
-        std::string body = "{\"session_id\":\"" + Esc(m_sessionId)
-            + "\",\"payload\":\"" + Esc(m_payload) + "\"}";
-        if (async) std::thread(PostBody, body).detach();
-        else       PostBody(std::move(body));
-    }
+    void Upload(bool async = false);   // Telemetry.cpp
 
 private:
-    static std::string TimeStamp(const char* fmt) {
-        std::time_t now = std::time(nullptr);
-        std::tm tm; localtime_s(&tm, &now);
-        char buf[64]; std::strftime(buf, sizeof(buf), fmt, &tm);
-        return buf;
-    }
+    void OpenFiles();                                 // Telemetry.cpp：exe の隣の logs/ を開く
+    static std::string TimeStamp(const char* fmt);    // Telemetry.cpp：今の時刻（その土地の時刻）
+    static void PostBody(std::string body);           // Telemetry.cpp：送る（Windows は WinHTTP）
     static std::string Esc(const std::string& s) {
         std::string o; o.reserve(s.size());
         for (char c : s) {
@@ -152,35 +128,6 @@ private:
         }
     }
 
-    static void PostBody(std::string body) {
-        const wchar_t* host = L"rjshabmjcrshzwsctesi.supabase.co";
-        const wchar_t* path = L"/rest/v1/telemetry_sessions";
-        const std::string apikey = "sb_publishable_J2Zgib1bHLMOGH6v7yQwjA_hypILsD7";
-
-        HINTERNET hs = WinHttpOpen(L"SyusyokuTelemetry/1.0",
-            WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
-            WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
-        if (!hs) return;
-        WinHttpSetTimeouts(hs, 5000, 5000, 5000, 5000);
-        HINTERNET hc = WinHttpConnect(hs, host, INTERNET_DEFAULT_HTTPS_PORT, 0);
-        if (hc) {
-            HINTERNET hr = WinHttpOpenRequest(hc, L"POST", path, nullptr,
-                WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
-            if (hr) {
-                std::wstring headers =
-                    L"Content-Type: application/json\r\n"
-                    L"apikey: " + ToWString(apikey) + L"\r\n"
-                    L"Authorization: Bearer " + ToWString(apikey) + L"\r\n"
-                    L"Prefer: return=minimal\r\n";
-                WinHttpSendRequest(hr, headers.c_str(), (DWORD)-1,
-                    (LPVOID)body.data(), (DWORD)body.size(), (DWORD)body.size(), 0);
-                WinHttpReceiveResponse(hr, nullptr);
-                WinHttpCloseHandle(hr);
-            }
-            WinHttpCloseHandle(hc);
-        }
-        WinHttpCloseHandle(hs);
-    }
 
     bool m_open = false;
     std::ofstream m_jsonl, m_txt;

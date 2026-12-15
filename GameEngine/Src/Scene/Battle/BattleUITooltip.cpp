@@ -46,7 +46,7 @@ void BattleUI::DrawBuffTooltip(const BattleUIContext& ctx)
         if (!m_hoveredBuffNote.empty())
             for (auto& l : WrapLines(m_hoveredBuffNote + L"で切れる", 20, false)) lines.push_back(l);
         float tipW = TextWidth(m_textRenderer, info.name, 13.0f);               // 一番長い行に合わせる
-        for (auto& l : lines) tipW = max(tipW, TextWidth(m_textRenderer, l, 11.0f));
+        for (auto& l : lines) tipW = std::max(tipW, TextWidth(m_textRenderer, l, 11.0f));
         tipW += 12.0f;
         float tipH = 22.0f + lines.size() * 15.0f;
         float tipX = m_hoveredBuffX;
@@ -83,7 +83,7 @@ void BattleUI::DrawIntentTooltip(const BattleUIContext& ctx)
             s = n + 1;
         }
         float tw = TextWidth(m_textRenderer, m_intentTitle, 15.0f);             // 一番長い行に合わせる
-        for (auto& l : bodyLines) tw = max(tw, TextWidth(m_textRenderer, l, 12.0f));
+        for (auto& l : bodyLines) tw = std::max(tw, TextWidth(m_textRenderer, l, 12.0f));
         tw += 20.0f;
         float th = 30.0f + bodyLines.size() * 17.0f;
         float tx = m_intentX - tw * 0.5f;
@@ -142,7 +142,7 @@ void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
                 float tipX = (float)ctx.mousePos.x + 15.0f;
                 float tipY = (float)ctx.mousePos.y - 50.0f;
                 float tipW = TextWidth(m_textRenderer, def->name, 13.0f);       // 一番長い行に合わせる
-                for (auto& l : detail) tipW = max(tipW, TextWidth(m_textRenderer, l, 11.0f));
+                for (auto& l : detail) tipW = std::max(tipW, TextWidth(m_textRenderer, l, 11.0f));
                 tipW += 12.0f;
                 float tipH = 24.0f + detail.size() * 15.0f;
                 trapTipH = tipH + 16.0f;

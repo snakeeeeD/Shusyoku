@@ -48,7 +48,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
             int i = handSize - n + k;
             if (i < 0 || i >= handSize) continue;
             if (i < prevSize && m_cardAnims[i].holdTimer <= 0.0f) continue;   // 新しく入った分か、もう待っている分だけ（満杯で捨て札へ行った分は数えない）
-            m_cardAnims[i].holdTimer = max(m_cardAnims[i].holdTimer, m_pendingHolds[k]);
+            m_cardAnims[i].holdTimer = std::max(m_cardAnims[i].holdTimer, m_pendingHolds[k]);
             // 自分の空き場所の真下（画面外）から上がってくる。山札（左下）から横に滑らせると、手札の上を横切って入れ替わったように見える
             m_cardAnims[i].currentX = CardVisual::HandSlotX(i, handSize, (float)m_screenWidth);
             m_cardAnims[i].currentY = (float)m_screenHeight + 20.0f;
@@ -56,7 +56,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
         m_pendingHolds.clear();
     }
 
-    float dt = min(deltaTime, 0.03f);
+    float dt = std::min(deltaTime, 0.03f);
 
     if (hoveredIndex != m_prevHoverAnim && hoveredIndex >= 0 && hoveredIndex < handSize)
         HandMotion::Kick(m_cardAnims[hoveredIndex], g_animTune.battleSpring);   // ホバーした瞬間に軽く揺らす
@@ -77,7 +77,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
                 {
                     float cxT = m_screenWidth / 2.0f - CardVisual::CARD_W / 2.0f;
                     float cyT = m_screenHeight / 2.0f - CardVisual::CARD_H / 2.0f + g_animTune.playCenterY;
-                    float k = min(1.0f, 14.0f * dt);
+                    float k = std::min(1.0f, 14.0f * dt);
                     m_cardAnims[i].currentX += (cxT - m_cardAnims[i].currentX) * k;
                     m_cardAnims[i].currentY += (cyT - m_cardAnims[i].currentY) * k;
                     m_cardAnims[i].currentScale += (1.5f - m_cardAnims[i].currentScale) * k;

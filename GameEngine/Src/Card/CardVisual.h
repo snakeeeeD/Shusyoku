@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstdint>
 #include "CardData.h"
 #include "Player.h"
 #include "SpriteRenderer.h"
@@ -97,9 +98,9 @@ public:
         std::wstring num = std::to_wstring(shown);
         s.replace(p, phLen, num);
         int delta = (int)num.size() - (int)phLen;
-        for (auto& sp : spans) if (sp.start > p) sp.start = (UINT32)((int)sp.start + delta);   // 後ろの範囲は、ずれた分だけ動かす
+        for (auto& sp : spans) if (sp.start > p) sp.start = (uint32_t)((int)sp.start + delta);   // 後ろの範囲は、ずれた分だけ動かす
         if (shown != base)
-            spans.push_back({ (UINT32)p, (UINT32)num.size(), shown > base ? NUM_UP : NUM_DOWN });
+            spans.push_back({ (uint32_t)p, (uint32_t)num.size(), shown > base ? NUM_UP : NUM_DOWN });
     }
 
     // N文字ごとに改行を差し込む（既存の\nはそのまま尊重）。spans があれば、改行を入れてずれた分だけ範囲も動かす
@@ -107,23 +108,23 @@ public:
     {
         if (n <= 0) return s;
         std::wstring out;
-        std::vector<UINT32> at(s.size() + 1);   // 元の i 文字目が、折り返した後の何文字目になったか
+        std::vector<uint32_t> at(s.size() + 1);   // 元の i 文字目が、折り返した後の何文字目になったか
         int lineLen = 0;
         for (size_t i = 0; i < s.size(); i++)
         {
             wchar_t c = s[i];
-            if (c == L'\n') { at[i] = (UINT32)out.size(); out += c; lineLen = 0; continue; }
+            if (c == L'\n') { at[i] = (uint32_t)out.size(); out += c; lineLen = 0; continue; }
             bool noLineHead = (c == L'、' || c == L'。');   // 行頭に来させない文字（前の行にぶら下げる）
             if (lineLen >= n && !noLineHead) { out += L'\n'; lineLen = 0; }
-            at[i] = (UINT32)out.size();
+            at[i] = (uint32_t)out.size();
             out += c;
             lineLen++;
         }
-        at[s.size()] = (UINT32)out.size();
+        at[s.size()] = (uint32_t)out.size();
         if (spans)
             for (auto& sp : *spans)
             {
-                UINT32 e = (std::min)((UINT32)s.size(), sp.start + sp.length);
+                uint32_t e = (std::min)((uint32_t)s.size(), sp.start + sp.length);
                 sp.length = at[e] - at[sp.start]; sp.start = at[sp.start];
             }
         return out;

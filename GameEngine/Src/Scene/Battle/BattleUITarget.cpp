@@ -72,8 +72,8 @@ void BattleUI::DrawPlayerOffScreenIndicator(const BattleUIContext& ctx)
         return;
 
     // 画面端にクランプ
-    float edgeX = max(margin, min((float)m_screenWidth - margin, sx));
-    float edgeY = max(margin, min((float)m_screenHeight - margin, sy));
+    float edgeX = std::max(margin, std::min((float)m_screenWidth - margin, sx));
+    float edgeY = std::max(margin, std::min((float)m_screenHeight - margin, sy));
 
     // プレイヤーアイコン（縮小表示）
     float iconSize = 32.0f;

@@ -1,4 +1,5 @@
 ﻿#include "DeckPanel.h"
+#include <algorithm>
 #include "PlayerDataManager.h"
 #include "CardDataBase.h"
 #include "CardVisual.h"
@@ -129,7 +130,7 @@ void DeckPanel::Update(UiContext& ui, float deltaTime)
 		float maxS = DeckMaxScroll();
 		if (m_scrollTarget < 0.0f)      m_scrollTarget = 0.0f;
 		else if (m_scrollTarget > maxS) m_scrollTarget = maxS;
-		m_scroll += (m_scrollTarget - m_scroll) * min(1.0f, 15.0f * deltaTime);
+		m_scroll += (m_scrollTarget - m_scroll) * std::min(1.0f, 15.0f * deltaTime);
 	}
 }
 

@@ -1,4 +1,5 @@
 ﻿#include "TutorialPanel.h"
+#include <algorithm>
 #include "TextureManager.h"
 #include "UiWindow.h"
 #include "Audio.h"
@@ -74,7 +75,7 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 
 	// テキストボックス（対象が上なら下側、下なら上側に置く）
 	float bw = 560.0f, tw = bw - 50.0f, bx = sw / 2.0f - bw / 2.0f;
-	float bh = max(150.0f, 25.0f + ui.text->Measure(pg.text.c_str(), 22.0f, FontRole::Body, tw).height + 50.0f);   // 本文＋「クリックで次へ」
+	float bh = std::max(150.0f, 25.0f + ui.text->Measure(pg.text.c_str(), 22.0f, FontRole::Body, tw).height + 50.0f);   // 本文＋「クリックで次へ」
 	float by = (pg.hy + pg.hh * 0.5f < sh * 0.5f) ? sh - bh - 60.0f : 80.0f;
 	UiWindow::Draw(ui.sprite, white, bx - 6, by - 6, bw + 12, bh + 12);
 	ui.sprite->End();

@@ -279,7 +279,7 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
     float barHeight = (isBoss ? 15.0f : 10.0f) * scale;
     float barX = footX - barWidth / 2.0f;
     float barY = footY - 30.0f;
-    float fontSize = max(8.0f, (isBoss ? 10.0f : 8.0f) * scale);
+    float fontSize = std::max(8.0f, (isBoss ? 10.0f : 8.0f) * scale);
 
     // HP数値
     wchar_t hp[32]; swprintf_s(hp, L"%d/%d", bar.currentHP, bar.maxHP);
@@ -296,7 +296,7 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
         float iconX = barX - iconSize / 2.0f;
         float iconY = barY + (barHeight - iconSize) / 2.0f;   // 盾のアイコンと同じ位置
         wchar_t bt[16]; swprintf_s(bt, L"%d", bar.block);
-        float bFont = max(7.0f, fontSize * 0.9f);
+        float bFont = std::max(7.0f, fontSize * 0.9f);
         TextSize bs = m_textRenderer->Measure(bt, bFont, FontRole::Body);   // 盾の四角の中央に
         float bx = iconX + (iconSize - bs.width) / 2.0f, by = iconY + (iconSize - bs.height) / 2.0f;
         m_textRenderer->DrawString(bt, bx + 1.0f, by + 1.0f, bFont, Rgba(0, 0, 0, 1));
@@ -495,7 +495,7 @@ void BattleUI::DrawUnitStatuses(const BattleUIContext& ctx)
             float barHeight = (enemy->IsBoss() ? 15.0f : 10.0f) * scale;
             float barX = footX - barWidth / 2.0f;
             float barY = footY - 30.0f;
-            float fontSize = max(8.0f, (enemy->IsBoss() ? 10.0f : 8.0f) * scale);
+            float fontSize = std::max(8.0f, (enemy->IsBoss() ? 10.0f : 8.0f) * scale);
 
             HPBarInfo eBar;
             eBar.currentHP = enemy->GetHp(); eBar.maxHP = enemy->GetMaxHp();

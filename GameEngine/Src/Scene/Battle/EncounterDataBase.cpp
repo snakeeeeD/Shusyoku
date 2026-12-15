@@ -3,7 +3,6 @@
 #include <fstream>
 #include <algorithm>
 #include <random>
-#include <windows.h>
 
 using json = nlohmann::json;
 

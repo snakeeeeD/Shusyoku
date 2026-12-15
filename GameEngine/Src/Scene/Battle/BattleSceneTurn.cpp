@@ -55,7 +55,7 @@ void BattleScene::RunTurnCycle()
     }
 
     // n 枚を「選んで捨てる」既存UIを起動（8→7枚、選んだカードのonDiscardが発動）
-    m_discardSelectCount = min(n, (int)m_hand.GetCards().size());
+    m_discardSelectCount = std::min(n, (int)m_hand.GetCards().size());
 }
 
 void BattleScene::OnTutorialClosed()
@@ -141,7 +141,7 @@ void BattleScene::OnEnemyTurnStart()
     m_currentEnemyIdx = 0;
     m_poisonIdx = 0;         
     m_poisonSubTicks = 0;
-    m_enemyActionDelay = max(0.8f, burnEnd + 0.25f);   // 過負荷が全て終わるまで敵は動かない
+    m_enemyActionDelay = std::max(0.8f, burnEnd + 0.25f);   // 過負荷が全て終わるまで敵は動かない
 }
 
 // このターンの数を戻す（移動した数・廃棄した数・煤けた手袋・このターンだけのコスト・1ターン用のレリック）
@@ -158,16 +158,16 @@ void BattleScene::ResetTurnState()
 void BattleScene::CarryOverBlock()
 {
     int block = m_player->GetBlock();
-    int keep = block * min(100, RelicManager::SumValue("blockRetain")) / 100;   // 割合（鋼の意志）
+    int keep = block * std::min(100, RelicManager::SumValue("blockRetain")) / 100;   // 割合（鋼の意志）
     if (RelicManager::HasKind("blockCarry"))                                    // 一定量だけ減る（不落の城壁）
-        keep = max(keep, block - RelicManager::SumValue("blockCarry"));
+        keep = std::max(keep, block - RelicManager::SumValue("blockCarry"));
     const bool half = m_player->GetBuffManager().HasBuff(BuffType::HalfCarry) && block / 2 > keep;
     if (half) keep = block / 2;                                                  // 残心は半分
     const bool all = m_player->GetBuffManager().HasBuff(BuffType::Barricade) && block > keep;
     if (all) keep = block;                                                       // 土手・要塞は全部
     if (all)       BuffPopupManager::Fired(*m_player, BuffType::Barricade);      // 実際に残したほうだけ出す
     else if (half) BuffPopupManager::Fired(*m_player, BuffType::HalfCarry);
-    else if (keep > 0) RelicManager::NotifyKind(keep == block * min(100, RelicManager::SumValue("blockRetain")) / 100 ? "blockRetain" : "blockCarry");
+    else if (keep > 0) RelicManager::NotifyKind(keep == block * std::min(100, RelicManager::SumValue("blockRetain")) / 100 ? "blockRetain" : "blockCarry");
     m_player->SetBlock(keep);
 }
 

@@ -134,7 +134,7 @@ void Enemy::DecideNextAction(int playerCol, int playerRow, int turn)
     // 首を戻す・噛みつきは、他の条件より優先
     for (const char* must : { "lunged", "lungeReady" })
         for (auto* a : cond)
-            if (a->select.condition == must) { cond = { a }; totalC = max(1, a->select.chance); break; }
+            if (a->select.condition == must) { cond = { a }; totalC = std::max(1, a->select.chance); break; }
 
     auto& pool = !cond.empty() ? cond : uncond;
     int   total = !cond.empty() ? totalC : totalU;
@@ -146,7 +146,7 @@ void Enemy::DecideNextAction(int playerCol, int playerRow, int turn)
         const EnemyAction* picked = pool.empty() ? &data->actions[0] : pool.back();
         if (!pool.empty())
         {
-            int roll = rand() % max(1, total);
+            int roll = rand() % std::max(1, total);
             int cum = 0;
             for (auto* a : pool) { cum += a->select.chance; if (roll < cum) { picked = a; break; } }
         }
@@ -227,7 +227,7 @@ void Enemy::PickWeakCell(int playerCol, int playerRow)
         int d = abs(b.first - playerCol) + abs(b.second - playerRow);
         if (d < nearest) { nearest = d; fallback = b; }
         if (d > MAX_DIST) continue;
-        int ring = min(min(b.first, m_gridCols - 1 - b.first), min(b.second, m_gridRows - 1 - b.second));   // 外周=0、内側ほど大きい
+        int ring = std::min(std::min(b.first, m_gridCols - 1 - b.first), std::min(b.second, m_gridRows - 1 - b.second));   // 外周=0、内側ほど大きい
         if (ring > bestRing) { bestRing = ring; found = 0; }
         if (ring == bestRing && rand() % ++found == 0) m_weakCell = b;
     }

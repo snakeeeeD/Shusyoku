@@ -80,7 +80,7 @@ void BattleUI::UpdateDiscardEffects(float deltaTime)
         }
         e.timer += deltaTime;
         float dur = e.exhaust ? EXHAUST_BURN_DUR : DISCARD_EFFECT_DUR;
-        float t = min(1.0f, e.timer / dur);
+        float t = std::min(1.0f, e.timer / dur);
         e.alpha = 1.0f - t;
         if (t >= 1.0f) e.done = true;
     }
@@ -127,11 +127,11 @@ void BattleUI::DrawDiscardEffectsFull(const BattleUIContext& ctx)
         else if (e.exhaust)   // 廃棄：その場で文字ごと焼けて溶ける
         {
             DrawCardBurning(ctx, e.data, e.cardType, e.startX, e.startY, e.startScale, e.startRot,
-                min(1.0f, e.timer / EXHAUST_BURN_DUR));
+                std::min(1.0f, e.timer / EXHAUST_BURN_DUR));
             continue;
         }
         else {                                // 通常：捨て札へスライド
-            float t = min(1.0f, e.timer / EXHAUST_FADE_DUR);
+            float t = std::min(1.0f, e.timer / EXHAUST_FADE_DUR);
             XMFLOAT2 p = PileFx::PathAt({ e.startX, e.startY }, { targetX, targetY }, DISCARD_ARC, t);   // 光の帯と同じ道
             x = p.x; y = p.y;
             s = e.startScale * (1.0f - 0.6f * t);   // 小さくなりながら
@@ -153,7 +153,7 @@ void BattleUI::UpdatePlayCardEffects(float deltaTime)
         if (et < 0.0f) { e.alpha = 0.0f; continue; }   // 出番前は非表示
         if (e.isBurn)
         {
-            float t = min(1.0f, et / BURN_EFFECT_DUR);
+            float t = std::min(1.0f, et / BURN_EFFECT_DUR);
             e.alpha = (t < 0.58f) ? 1.0f : 1.0f - (t - 0.58f) / 0.42f;
             if (t >= 1.0f) e.done = true;
         }
@@ -172,7 +172,7 @@ void BattleUI::UpdatePlayCardEffects(float deltaTime)
                 e.alpha = 1.0f;
             else
             {
-                e.alpha = 1.0f - min(1.0f, (et - holdEnd) / EXHAUST_FADE_DUR);
+                e.alpha = 1.0f - std::min(1.0f, (et - holdEnd) / EXHAUST_FADE_DUR);
                 if (e.exhaust && !e.sparked)     // 廃棄：燃え始めに火の粉
                 {
                     SpawnExhaustEmbers(m_screenWidth / 2.0f,
@@ -305,7 +305,7 @@ void BattleUI::GetPlayEffectTransform(const PlayCardEffect& e, float& x, float& 
 
     if (e.isBurn)
     {
-        float t = min(1.0f, et / BURN_EFFECT_DUR);
+        float t = std::min(1.0f, et / BURN_EFFECT_DUR);
         float posT, scl, rt;
         if (t < 0.30f) {                                   // 接近：手札scale/rotから
             float u = t / 0.30f; float eo = 1.0f - (1.0f - u) * (1.0f - u);
@@ -347,7 +347,7 @@ void BattleUI::GetPlayEffectTransform(const PlayCardEffect& e, float& x, float& 
         else { bx = tx; by = ty; scl = g_animTune.playScale; }
     }
     else {
-        float u = min(1.0f, (et - holdEnd) / DISCARD_EFFECT_DUR);
+        float u = std::min(1.0f, (et - holdEnd) / DISCARD_EFFECT_DUR);
         if (e.exhaust) {          // 廃棄：中央に留まって溶ける）
             bx = tx; by = ty;
             scl = g_animTune.playScale;
@@ -394,7 +394,7 @@ void BattleUI::DrawPlayCardEffectsFull(const BattleUIContext& ctx)
         if (e.exhaust && et > holdEnd)                 // 廃棄：中央で文字ごと焼けて溶ける
         {
             DrawCardBurning(ctx, e.data, e.cardType, baseX, baseY, s, rot,
-                min(1.0f, (et - holdEnd) / EXHAUST_BURN_DUR));
+                std::min(1.0f, (et - holdEnd) / EXHAUST_BURN_DUR));
         }
         else
         {
@@ -512,7 +512,7 @@ void BattleUI::DrawDissolveCard(float baseX, float baseY, float scale,
         m_spriteRenderer->DrawSprite(m_whiteTexture, x, sy, w, sh, 0.0f, fc4);
 
         XMFLOAT4 bc = body;
-        bc.x = min(1.0f, bc.x + glow * 0.9f);
+        bc.x = std::min(1.0f, bc.x + glow * 0.9f);
         bc.y = bc.y * (1.0f - 0.4f * glow) + glow * 0.45f;
         bc.z = bc.z * (1.0f - 0.6f * glow);
         bc.w = a;

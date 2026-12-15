@@ -5,7 +5,6 @@
 #include "BuffType.h"
 #include "GridMap.h"
 #include <string>
-#include <windows.h>
 #include "TextConv.h"   // ToWString（UTF-8 → ワイド文字）
 
 // 文字列からRangeTypeに変換

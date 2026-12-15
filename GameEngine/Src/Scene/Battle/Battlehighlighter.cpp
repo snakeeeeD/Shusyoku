@@ -176,8 +176,8 @@ void BattleHighlighter::UpdatePlayerHighlight(
             }
             else
             {
-                float brightness = 0.7f - (float)(d - 1) / (float)max(1, actualRange) * 0.3f;
-                brightness = max(0.4f, min(0.7f, brightness));
+                float brightness = 0.7f - (float)(d - 1) / (float)std::max(1, actualRange) * 0.3f;
+                brightness = std::max(0.4f, std::min(0.7f, brightness));
                 cell.gameObject.color = HighlightPalette::Scale(HighlightPalette::MoveRange, brightness);
             }
         }
@@ -322,8 +322,8 @@ void BattleHighlighter::UpdatePlayerHighlight(
         {
             int dc = abs(col - centerCol);
             int dr = abs(row - centerRow);
-            float brightness = 0.7f - (float)(dc + dr - 1) / (float)max(1, data->range) * 0.3f;
-            brightness = max(0.4f, min(0.7f, brightness));
+            float brightness = 0.7f - (float)(dc + dr - 1) / (float)std::max(1, data->range) * 0.3f;
+            brightness = std::max(0.4f, std::min(0.7f, brightness));
 
             if (isHovered)
                 cell.gameObject.color = HighlightPalette::Scale(base, finalBrightness);

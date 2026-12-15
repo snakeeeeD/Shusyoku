@@ -45,7 +45,7 @@ void Enemy::InitSnake(GridMap* gridMap)
 // 蛇の1マスの時間：長い距離ほど速く（base より遅くはしない）
 static float SnakeStepDur(int cells, float base)
 {
-    return min(base, 0.03f + 0.2f / cells);
+    return std::min(base, 0.03f + 0.2f / cells);
 }
 
 void Enemy::GrowCoil(GridMap* gridMap, int steps, Player* player)

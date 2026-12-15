@@ -45,7 +45,7 @@ void Enemy::EffectHeal(ActionRun& r, const Effect& e)
     int heal = (e.value > 0) ? e.value : r.damage;   // value>0=固定回復 / 0=与ダメージ分を吸収
     if (heal > 0 && r.hitPlayer)                       // 命中時だけ吸血
     {
-        m_HP = min(m_maxHP, m_HP + heal);
+        m_HP = std::min(m_maxHP, m_HP + heal);
         EffectManager::Play("heal", worldX, worldY + 0.5f, worldZ);
         FloatingTextManager::Spawn(worldX, worldY + 0.9f, worldZ,
             L"+" + std::to_wstring(heal),

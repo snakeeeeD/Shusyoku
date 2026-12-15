@@ -58,7 +58,7 @@ void BattleUI::GetEnemyEntryRect(int i, const std::vector<Enemy*>& enemies, int 
     for (int k = 0; ; k++)   // 上の敵の窓の高さを積み上げて、i番目の位置を出す
     {
         float lines = (k < (int)enemies.size()) ? (float)IntentLines(enemies[k]).size() : 0.0f;
-        h = max(ENTRY_MIN_H, INTENT_TOP + lines * INTENT_LH + 8.0f);   // 予告の行数に合わせて伸びる
+        h = std::max(ENTRY_MIN_H, INTENT_TOP + lines * INTENT_LH + 8.0f);   // 予告の行数に合わせて伸びる
         if (k == i) return;
         y += h + 5.0f;
     }
@@ -111,7 +111,7 @@ std::vector<BattleUI::DetailRow> BattleUI::EnemyDetailRows(Enemy* e, float x, fl
             add(BuffInfo::GetDescription(buff.type, descNum), 12.0f, Rgba(0.8f, 0.8f, 0.8f), 16.0f, 16);
         }
     }
-    height = max(minH, y + 6.0f - topY);
+    height = std::max(minH, y + 6.0f - topY);
     return rows;
 }
 

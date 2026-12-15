@@ -1,7 +1,7 @@
 #include "EnemyDataBase.h"
+#include <filesystem>
 #include "DebugLog.h"
 #include "GameUtils.h"
-#include <windows.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include <string>
@@ -103,11 +103,7 @@ void EnemyDataBase::Init()
     std::ifstream file("Assets/Data/enemies.json");
 
     // カレントディレクトリを確認
-    char path[256];
-    GetCurrentDirectoryA(256, path);
-    char buf[512];
-    sprintf_s(buf, "★ カレントディレクトリ: %s\n", path);
-    DebugLog(buf);
+    DebugLog((L"★ カレントディレクトリ: " + std::filesystem::current_path().wstring() + L"\n").c_str());
 
    // std::ifstream file("Assets/Data/enemies.json");
     if (!file.is_open())

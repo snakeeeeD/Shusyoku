@@ -1,4 +1,5 @@
 ﻿#include "EventArt.h"
+#include <filesystem>
 #include "TextureManager.h"
 #include <algorithm>
 #include <cmath>
@@ -9,8 +10,9 @@ static std::wstring Find(const std::string& name)
 {
 	if (name.empty()) return L"";
 	const std::wstring base = L"Assets/Event/" + std::wstring(name.begin(), name.end());
+	std::error_code ec;
 	for (const wchar_t* ext : { L".jpg", L".png" })
-		if (GetFileAttributesW((base + ext).c_str()) != INVALID_FILE_ATTRIBUTES) return base + ext;
+		if (std::filesystem::exists(base + ext, ec)) return base + ext;
 	return L"";
 }
 

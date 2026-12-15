@@ -54,10 +54,10 @@ void BattleUI::HoldNewestDraws(int n, float t, float step)
     if ((int)m_pendingHolds.size() < n) m_pendingHolds.insert(m_pendingHolds.begin(), n - m_pendingHolds.size(), 0.0f);
     int base = (int)m_pendingHolds.size() - n;
     for (int k = 0; k < n; k++)
-        m_pendingHolds[base + k] = max(m_pendingHolds[base + k], t + k * step);
+        m_pendingHolds[base + k] = std::max(m_pendingHolds[base + k], t + k * step);
     int j = 0;   // 飛ぶ演出も同じだけ待つ（新しい順に後ろから）
     for (auto it = m_drawCardEffects.rbegin(); it != m_drawCardEffects.rend() && j < n; ++it, ++j)
-        it->delay = max(it->delay, t + (n - 1 - j) * step);
+        it->delay = std::max(it->delay, t + (n - 1 - j) * step);
 }
 
 void BattleUI::StartEffectDraws(const std::vector<std::string>& ids)
@@ -80,7 +80,7 @@ void BattleUI::UpdateDrawCardEffects(float deltaTime)
         }
 
         effect.timer += deltaTime;
-        float t = min(1.0f, effect.timer / DRAW_EFFECT_DURATION);
+        float t = std::min(1.0f, effect.timer / DRAW_EFFECT_DURATION);
 
         float ease = 1.0f - (1.0f - t) * (1.0f - t);
 
@@ -153,12 +153,12 @@ void BattleUI::DrawAddedCardEffectsFull(const BattleUIContext& ctx)
         float x = e.sx, y = e.sy, s = 1.0f, a = 1.0f;
         if (e.timer < ADD_HOLD)
         {
-            float u = min(1.0f, e.timer / 0.15f);
+            float u = std::min(1.0f, e.timer / 0.15f);
             s = 0.9f + 0.5f * u;
         }
         else
         {
-            float u = min(1.0f, (e.timer - ADD_HOLD) / ADD_FLY);
+            float u = std::min(1.0f, (e.timer - ADD_HOLD) / ADD_FLY);
             float ease = u * u;
             x = e.sx + (e.tx - e.sx) * ease;
             y = e.sy + (e.ty - e.sy) * ease - sinf(u * 3.14159f) * 40.0f;

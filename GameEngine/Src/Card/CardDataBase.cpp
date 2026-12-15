@@ -7,7 +7,6 @@
 
 #include <nlohmann/json.hpp>
 #include <fstream>
-#include <windows.h>
 
 using json = nlohmann::json;
 

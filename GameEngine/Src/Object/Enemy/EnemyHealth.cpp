@@ -62,7 +62,7 @@ void Enemy::TakeDamage(int damage, DamageFeel feel)
 
     if (feel == DamageFeel::Poison || feel == DamageFeel::Holy)
     {
-        if (m_isSnake && feel == DamageFeel::Poison) damage = max(1, damage / 2);   // 毒蛇に毒は効きにくい
+        if (m_isSnake && feel == DamageFeel::Poison) damage = std::max(1, damage / 2);   // 毒蛇に毒は効きにくい
         // 毒・聖地の焼きはブロック/弱体を無視して表示値通り与える
         m_HP -= damage;
         if (m_HP < 0) m_HP = 0;
@@ -73,7 +73,7 @@ void Enemy::TakeDamage(int damage, DamageFeel feel)
     Se::Play("hit.mp3", 0.03f);   // 同じ瞬間に何体に当たっても1回（同じ音が重なると、音量が足されて割れる）
 
     if (m_isSnake && m_hitPart == HitPart::Head) damage *= 2;                   // 頭は弱点（2倍）
-    if (m_isSnake && m_hitPart == HitPart::Body) damage = max(1, damage / 2);   // 体は硬い（カードの攻撃だけ半分）
+    if (m_isSnake && m_hitPart == HitPart::Body) damage = std::max(1, damage / 2);   // 体は硬い（カードの攻撃だけ半分）
     if (m_hitWeak && m_hitPart == HitPart::Head) m_weakCell = { -1, -1 };   // 光るウロコは1回で割れる
     m_hitWeak = false;
     if (m_isSnake && m_hitPart != HitPart::None)          // カードで殴られた分だけ数える（毒・罠は数えない）
@@ -97,7 +97,7 @@ void Enemy::TakeDamage(int damage, DamageFeel feel)
     int blocked = 0;
     if (m_block > 0)
     {
-        blocked = min(m_block, damage);
+        blocked = std::min(m_block, damage);
         m_block -= blocked;
         damage -= blocked;
     }

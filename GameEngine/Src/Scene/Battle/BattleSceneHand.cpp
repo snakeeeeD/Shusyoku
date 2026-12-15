@@ -42,7 +42,7 @@ void BattleScene::OpenDiscardSelect(int n)
     // とどめを刺した時は開かない（倒れる演出の後の勝利バナーと被るため）
     if (std::all_of(m_enemies.begin(), m_enemies.end(),
         [](const Enemy* e) { return !e || e->GetHp() <= 0; })) return;
-    m_discardSelectCount = min(n, (int)m_hand.GetCards().size());
+    m_discardSelectCount = std::min(n, (int)m_hand.GetCards().size());
     m_discardSelected.clear();
     m_discardViewMode = false;
 }

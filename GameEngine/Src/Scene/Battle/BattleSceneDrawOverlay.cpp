@@ -162,10 +162,10 @@ void BattleScene::DrawAwakenCinematic()
         }
     }
     float maxR = 0.0f;
-    maxR = max(maxR, hypotf(cx, cy));
-    maxR = max(maxR, hypotf(m_screenWidth - cx, cy));
-    maxR = max(maxR, hypotf(cx, m_screenHeight - cy));
-    maxR = max(maxR, hypotf(m_screenWidth - cx, m_screenHeight - cy));
+    maxR = std::max(maxR, hypotf(cx, cy));
+    maxR = std::max(maxR, hypotf(m_screenWidth - cx, cy));
+    maxR = std::max(maxR, hypotf(cx, m_screenHeight - cy));
+    maxR = std::max(maxR, hypotf(m_screenWidth - cx, m_screenHeight - cy));
     maxR *= 1.1f;
     float ph = m_awakenCinematic;
 
