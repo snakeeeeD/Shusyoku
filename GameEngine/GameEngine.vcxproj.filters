@@ -829,6 +829,9 @@
     <Filter Include="ソース ファイル\03-Object関連\30-Card\51-HandMotion">
       <UniqueIdentifier>{e4857c20-9dd1-40bb-b3d4-a067a43097b5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\02-Scene\10-TitleScene\05-Splash">
+      <UniqueIdentifier>{32865a99-d91f-42e4-a7ff-43fdd2109519}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\02-Scene\10-TitleScene\10-TitleStage">
       <UniqueIdentifier>{9630ab25-c452-4468-a7b2-6e350971e05d}</UniqueIdentifier>
     </Filter>
@@ -1397,6 +1400,9 @@
     </ClInclude>
     <ClInclude Include="Src\Scene\Title\TitleFall.h">
       <Filter>ソース ファイル\02-Scene\10-TitleScene\30-TitleFall</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\Title\Splash.h">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\05-Splash</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Title\TitleLogo.h">
       <Filter>ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo</Filter>
@@ -2050,6 +2056,9 @@
     </ClCompile>
     <ClCompile Include="Src\Scene\Title\TitleFall.cpp">
       <Filter>ソース ファイル\02-Scene\10-TitleScene\30-TitleFall</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Scene\Title\Splash.cpp">
+      <Filter>ソース ファイル\02-Scene\10-TitleScene\05-Splash</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Title\TitleLogo.cpp">
       <Filter>ソース ファイル\02-Scene\10-TitleScene\40-TitleLogo</Filter>

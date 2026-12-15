@@ -28,6 +28,7 @@
 #include "SettingsPanel.h"
 #include "Tutorials.h"     // TutorialPanel と、チュートリアルの中身の表
 #include "CraftTutorial.h"   // 合成のチュートリアル（行動で進む）
+#include "Splash.h"          // 起動ロゴ
 #include "EventPanel.h"
 #include "ItemPanel.h"
 #include "DeckPanel.h"
@@ -106,6 +107,14 @@ private:
 
     SpriteRenderer* m_uiSprite = nullptr;
     Input m_uiInput;
+
+    // 起動ロゴの間（ゲームの読み込みを1コマに1つずつ進める）
+    Splash m_splash;
+    bool m_booting = true;
+    std::vector<std::function<void()>> m_loadSteps;
+    size_t m_loadNext = 0;
+    std::vector<std::function<void()>> BootLoadSteps();
+    void UpdateBoot(float deltaTime);
 
     static constexpr float BAR_H = UiContext::BAR_H;   // 上の帯の高さ（窓と共通）
 

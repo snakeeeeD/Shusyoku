@@ -100,6 +100,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
     QueryPerformanceCounter(&prev);
 
     bool running = true;
+    bool shown = false;
     while (running)
     {
         // 窓への知らせ（閉じる・ホイールなど）を、たまっている分だけ全部受け取る
@@ -132,6 +133,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         }
         PerfStats::EndPhase(PerfStats::Phase::Update);
         Render();                       // 描画中に決まるホバーもあるので、反映は描画の後
+        if (!shown) { SDL_ShowWindow(g_window); shown = true; }   // 最初の1コマ（起動ロゴ）を描いてから見せる＝黒い窓を出さない
         {
             bool imguiMouse = false;
 #ifdef _DEBUG
@@ -188,7 +190,7 @@ bool InitWindow()
     if (!SDL_Init(SDL_INIT_VIDEO))
         return false;
 
-    // 隠したまま作って、窓 or ボーダーレスに整えてから見せる（一瞬、違う位置に出ないように）
+    // 隠したまま作って、窓 or ボーダーレスに整える。見せるのは最初の1コマを描いてから（メインループ）
     g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN);
     if (!g_window)
         return false;
@@ -199,7 +201,6 @@ bool InitWindow()
         return false;
 
     ApplyDisplayMode(Settings::Get().displayMode);   // 窓 or ボーダーレス
-    SDL_ShowWindow(g_window);
     return true;
 }
 

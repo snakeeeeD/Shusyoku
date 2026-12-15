@@ -341,6 +341,7 @@
     <ClInclude Include="Src\Scene\TitleScene.h" />
     <ClInclude Include="Src\Scene\Title\TitleHand.h" />
     <ClInclude Include="Src\Scene\Title\TitleLogo.h" />
+    <ClInclude Include="Src\Scene\Title\Splash.h" />
     <ClInclude Include="Src\Scene\Title\TitleFall.h" />
     <ClInclude Include="Src\Scene\Title\TitleStage.h" />
     <ClInclude Include="Src\Scene\Battle\TurnBanner.h" />
@@ -560,6 +561,7 @@
     <ClCompile Include="Src\Scene\TitleScene.cpp" />
     <ClCompile Include="Src\Scene\Title\TitleHand.cpp" />
     <ClCompile Include="Src\Scene\Title\TitleLogo.cpp" />
+    <ClCompile Include="Src\Scene\Title\Splash.cpp" />
     <ClCompile Include="Src\Scene\Title\TitleFall.cpp" />
     <ClCompile Include="Src\Scene\Title\TitleStage.cpp" />
     <ClCompile Include="Src\Game\TurnManager.cpp" />

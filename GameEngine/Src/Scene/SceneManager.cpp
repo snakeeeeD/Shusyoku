@@ -66,50 +66,82 @@ bool SceneManager::Init(const Gpu& gpu, int screenWidth, int screenHeight)
 	m_screenWidth = screenWidth;
 	m_screenHeight = screenHeight;
 
+	// 起動ロゴを出すのに要る物だけ、先に用意する（残りはロゴを出しながら、1コマに1つずつ読む＝BootLoadSteps）
 	TextureManager::Init(gpu);
-	Audio::Init();
-	srand((unsigned int)time(nullptr));   // 乱数の種（起動ごとに変える）
-	EnemyDataBase::Init();
-	EncounterDataBase::Init();
-	CardDataBase::Init();
-	TerrainDataBase::Load("Assets/Data/terrains.json");
-	Glossary::All();   // 用語集を読む（カードの説明の色付けにも使う）
-	EffectDataBase::Load("Assets/Data/effects.json");
-	MaterialDataBase::Load("Assets/Data/materials.json");
-	RelicManager::Load("Assets/Data/relics.json");
-	EventDataBase::Load("Assets/Data/events.json");
-	QuickPlay::Load("Assets/Data/quickplay.json");
-	PlayerDataManager::Init();
-
-	Audio::SetMasterVolume(1.0f);
-	Audio::SetBgmVolume(Settings::Get().bgmVolume);
-	Audio::SetSeMasterVolume(Settings::Get().seVolume);
-
-	Audio::SetBgmTrackVolume("Assets/Sound/bgm/Field1.mp3", 0.5f);
-	Audio::SetBgmTrackVolume("Assets/Sound/bgm/Field2.mp3", 0.5f);
-	Audio::SetBgmTrackVolume("Assets/Sound/bgm/Field3.mp3", 0.3f);
-	Audio::SetSeVolume("Assets/Sound/se/hover.mp3", 0.4f);   // ホバーは控えめ
-	Audio::SetSeVolume("Assets/Sound/se/click.mp3", 0.7f);
-	Audio::SetSeVolume("Assets/Sound/se/hit.mp3", 1.0f);
-	// 未設定は 1.0
-
-	// 画像（一覧は Assets/Data/textures.json。足す時はそこに1行）
-	TextureManager::LoadList("Assets/Data/textures.json");
-	RelicManager::LoadIcons();   // レリックのアイコン（relics.json の icon から）
-
 	m_textRenderer = new TextRenderer();
 	if (!m_textRenderer->Init(gpu))
 		return false;
 
 	m_uiSprite = new SpriteRenderer();
 	m_uiSprite->Init(gpu, screenWidth, screenHeight);
-	{ URect d = BarButtonRect(2); CardGainFx::SetDeckPos(d.x + d.w / 2.0f, d.y + d.h / 2.0f); }   // 手に入れたカードが飛ぶ先
-	RemoveFx::Init(gpu);
 
+	m_splash.Init();
+	m_loadSteps = BootLoadSteps();
+	return true;
+}
+
+// 起動の読み込み。起動ロゴを出しながら1コマに1つずつ進める（ブラウザ版では、1コマで長く止まると「応答なし」になるため分けてある）
+//   足す時は、使う物より後ろに1つ足す
+std::vector<std::function<void()>> SceneManager::BootLoadSteps()
+{
+	return {
+		[] {
+			Audio::Init();
+			srand((unsigned int)time(nullptr));   // 乱数の種（起動ごとに変える）
+		},
+		[] {
+			EnemyDataBase::Init();
+			EncounterDataBase::Init();
+		},
+		[] { CardDataBase::Init(); },
+		[] {
+			TerrainDataBase::Load("Assets/Data/terrains.json");
+			Glossary::All();   // 用語集を読む（カードの説明の色付けにも使う）
+			EffectDataBase::Load("Assets/Data/effects.json");
+			MaterialDataBase::Load("Assets/Data/materials.json");
+		},
+		[] {
+			RelicManager::Load("Assets/Data/relics.json");
+			EventDataBase::Load("Assets/Data/events.json");
+			QuickPlay::Load("Assets/Data/quickplay.json");
+			PlayerDataManager::Init();
+		},
+		[] {
+			Audio::SetMasterVolume(1.0f);
+			Audio::SetBgmVolume(Settings::Get().bgmVolume);
+			Audio::SetSeMasterVolume(Settings::Get().seVolume);
+
+			Audio::SetBgmTrackVolume("Assets/Sound/bgm/Field1.mp3", 0.5f);
+			Audio::SetBgmTrackVolume("Assets/Sound/bgm/Field2.mp3", 0.5f);
+			Audio::SetBgmTrackVolume("Assets/Sound/bgm/Field3.mp3", 0.3f);
+			Audio::SetSeVolume("Assets/Sound/se/hover.mp3", 0.4f);   // ホバーは控えめ
+			Audio::SetSeVolume("Assets/Sound/se/click.mp3", 0.7f);
+			Audio::SetSeVolume("Assets/Sound/se/hit.mp3", 1.0f);
+			// 未設定は 1.0
+		},
+		// 画像（一覧は Assets/Data/textures.json。足す時はそこに1行）
+		[] { TextureManager::LoadList("Assets/Data/textures.json"); },
+		[] { RelicManager::LoadIcons(); },   // レリックのアイコン（relics.json の icon から）
+		[this] {
+			{ URect d = BarButtonRect(2); CardGainFx::SetDeckPos(d.x + d.w / 2.0f, d.y + d.h / 2.0f); }   // 手に入れたカードが飛ぶ先
+			RemoveFx::Init(m_gpu);
+		},
+	};
+}
+
+// 起動ロゴの間：ロゴが出きったら読み込みを1つずつ進め、全部読めたら光らせて、暗転し終わったらタイトルへ
+void SceneManager::UpdateBoot(float deltaTime)
+{
+	const bool loaded = m_loadNext >= m_loadSteps.size();
+	if (!loaded && m_splash.ReadyToLoad()) m_loadSteps[m_loadNext++]();
+	m_splash.Update(deltaTime, loaded);
+	if (!m_splash.Finished()) return;
+
+	m_booting = false;
+	m_loadSteps.clear();
 	DoChangeScene(SceneType::Title);
 	m_fadeState = Fade::In;
 	m_fadeAlpha = 1.0f;   // 真っ黒から明転
-	return true;
 }
 
 void SceneManager::ChangeScene(SceneType type)
@@ -301,6 +333,12 @@ void SceneManager::DoChangeScene(SceneType type)
 
 void SceneManager::Draw()
 {
+	if (m_booting)   // 起動ロゴ
+	{
+		m_splash.Draw(m_uiSprite, m_textRenderer);
+		PerfStats::Draw(m_uiSprite, m_textRenderer);
+		return;
+	}
 	if (auto room = dynamic_cast<RoomScene*>(m_currentScene)) room->SetIdle(!AnyModalOpen());
 	UiContext ui = Ui();
 	if (m_currentScene) m_currentScene->Draw();
@@ -468,6 +506,7 @@ void SceneManager::DrawOverlay()
 
 void SceneManager::DrawImGui()
 {
+	if (m_booting) return;   // 起動ロゴの間は、まだ読み込んでいない物がある
 #ifdef _DEBUG
 
 	// イベントエディタの「Save & Open in Game」：今の画面の上に開く（報酬の窓などと重なる間は待つ）
@@ -565,6 +604,11 @@ void SceneManager::HandleInput()
 	m_uiInput.Update();
 	if (m_uiInput.GetKeyTrigger(Key::F3)) PerfStats::Toggle();   // 重さの計測（どの画面でも）
 	if (m_uiInput.GetKeyTrigger(Key::F4)) m_textRenderer->ToggleSdf();   // 文字の描き方を切り替え（新旧の見比べ）
+	if (m_booting)   // 起動ロゴ：クリックで飛ばす（読み込み中なら、終わりしだい暗転）
+	{
+		if (m_uiInput.GetMouseButtonTrigger(0)) m_splash.Skip();
+		return;
+	}
 	if (HandleConfirmAndTooltip()) return;   // 強化・削除の確認／閉じたクリックの「離す」／説明の上のクリック
 	if (m_fadeState != Fade::None) return;   // フェード中は入力無効
 	HandleScrollDrag();                      // デッキ・持ち物のホイールとドラッグ（ドラッグしたらクリック扱いしない）
@@ -1012,6 +1056,8 @@ void SceneManager::DrawBarTips()
 
 void SceneManager::Update(float deltaTime)
 {
+	if (m_booting) { UpdateBoot(deltaTime); return; }   // 起動ロゴ（読み込みもここで進む）
+
 	HoverLift::Tick(deltaTime);   // ホバーで浮く動きの時計
 	CardGainFx::Update(deltaTime);   // 暗転中も止めない（着いた所の輪と粒が固まらないように）
 	{   // 報酬のアイコンが飛ぶ先
