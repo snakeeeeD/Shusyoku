@@ -3,7 +3,6 @@
 #ifdef _DEBUG
 
 #include "TextureManager.h"
-#include <Windows.h>   // WideCharToMultiByte（前は d3d11.h から入っていた）
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -16,16 +15,6 @@
 
 namespace EditorCommon
 {
-    // ワイド文字 → UTF-8（ImGui に日本語を出す時。std::string(w.begin(), w.end()) だと日本語が壊れる）
-    std::string ToUtf8(const std::wstring& w)
-    {
-        if (w.empty()) return std::string();
-        int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), nullptr, 0, nullptr, nullptr);
-        std::string s(n, '\0');
-        WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), &s[0], n, nullptr, nullptr);
-        return s;
-    }
-
     // ==================================================================
     // JSON ファイル
     // ==================================================================

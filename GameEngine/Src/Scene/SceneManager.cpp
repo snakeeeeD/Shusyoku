@@ -1,4 +1,6 @@
 ﻿#include "SceneManager.h"
+#include "Clock.h"
+#include "DebugLog.h"
 #include <cstdlib>
 #include <ctime>
 #include "EffectDataBase.h"
@@ -689,7 +691,7 @@ void SceneManager::LogInputState()
 			sprintf_s(b, "[IN] type=%d fade=%d tutO=%d tutW=%d cfx=%.2f rest=%d craft=%d ev=%d map=%d inv=%d deck=%d set=%d\n",
 				(int)m_currentType, (int)m_fadeState, (int)m_tutorial.IsOpen(), (int)m_tutorial.Waiting(), m_craftFxTimer,
 				(int)m_rest.IsShown(), (int)m_items.IsCraft(), (int)m_event.IsOpen(), (int)m_map.IsOpen(), (int)m_items.IsInventory(), (int)m_deck.IsOpen(), (int)m_settings.IsOpen());
-			OutputDebugStringA(b);
+			DebugLog(b);
 		}
 	}
 }
@@ -1430,7 +1432,7 @@ void SceneManager::DrawRelicBar()
 	BattleScene* battle = (m_currentType == SceneType::Battle)
 		? dynamic_cast<BattleScene*>(m_currentScene) : nullptr;
 	auto& counters = PlayerDataManager::GetData().relicCounters;
-	float pulse = 0.5f + 0.5f * sinf((float)GetTickCount64() * 0.004f);
+	float pulse = 0.5f + 0.5f * sinf((float)Clock::NowMs() * 0.004f);
 
 	m_uiSprite->Begin();
 	for (int i = 0; i < (int)relics.size(); i++)

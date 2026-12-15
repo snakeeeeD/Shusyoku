@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "Clock.h"
 #include "BuffPopup.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
@@ -84,7 +85,7 @@ bool BattleScene::ReleaseMovePath(const std::vector<std::pair<int, int>>*& usePa
         else if (m_pathBuilding && !m_movePath.empty())
         {
             // 指すマスが変わった直後に離した＝通り過ぎる途中 → 使わずに選択したまま（もう一度押せば使える）
-            if (GetTickCount64() - m_aimSince >= AIM_SETTLE_MS) usePath = &m_movePath;
+            if (Clock::NowMs() - m_aimSince >= AIM_SETTLE_MS) usePath = &m_movePath;
             else moveCanceled = true;
         }
         else if (m_pathBuilding && m_movePath.empty())
@@ -125,7 +126,7 @@ bool BattleScene::FindReleaseTarget(const CardData& dataCopy, Point releasePos, 
         {
             // 離したマスに止まっていた時間が短い＝通り過ぎる途中で離した → 使わずに選択したまま（もう一度押せば使える）
             bool settled = (result.col == m_aimCell.first && result.row == m_aimCell.second)
-                && (GetTickCount64() - m_aimSince >= AIM_SETTLE_MS);
+                && (Clock::NowMs() - m_aimSince >= AIM_SETTLE_MS);
             if (settled)
             {
                 targetCol = result.col;

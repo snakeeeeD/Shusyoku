@@ -319,6 +319,9 @@
     <ClInclude Include="Src\Render\OwnedTexture.h" />
     <ClInclude Include="Src\Main\FramePacer.h" />
     <ClInclude Include="Src\Main\PerfStats.h" />
+    <ClInclude Include="Src\Main\DebugLog.h" />
+    <ClInclude Include="Src\Main\Clock.h" />
+    <ClInclude Include="Src\Main\TextConv.h" />
     <ClInclude Include="Src\Main\App.h" />
     <ClInclude Include="Src\Render\FontRole.h" />
     <ClInclude Include="Src\Render\Rgba.h" />
@@ -543,6 +546,8 @@
     <ClCompile Include="Src\Main\main.cpp" />
     <ClCompile Include="Src\Main\FramePacer.cpp" />
     <ClCompile Include="Src\Main\PerfStats.cpp" />
+    <ClCompile Include="Src\Main\DebugLog.cpp" />
+    <ClCompile Include="Src\Main\Clock.cpp" />
     <ClCompile Include="Src\Render\GlyphAtlas.cpp" />
     <ClCompile Include="Src\Render\TextLayout.cpp" />
     <ClCompile Include="Src\Render\SdfText.cpp" />

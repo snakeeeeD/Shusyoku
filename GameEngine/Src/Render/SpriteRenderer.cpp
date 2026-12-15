@@ -1,7 +1,7 @@
 #include "SpriteRenderer.h"
 #include <cstdio>
 #include <iterator>
-#include <Windows.h>   // OutputDebugString（段階5で、出力の窓口にまとめる）
+#include "DebugLog.h"
 
 
 
@@ -30,7 +30,7 @@ bool SpriteRenderer::Init(const Gpu&, int screenWidth, int screenHeight)
 
     wchar_t buffer[256];
     swprintf_s(buffer, L"Screen: %d x %d\n", screenWidth, screenHeight);
-    OutputDebugString(buffer);
+    DebugLog(buffer);
 
     // シェーダー（頂点の並び：位置 xyz・テクスチャ座標 uv）
     const Gfx::VertexAttr layout[] =
@@ -108,7 +108,7 @@ void SpriteRenderer::DrawSprite(TextureRef texture,
 {
     if (!texture)
     {
-        OutputDebugString(L"texture is null\n");
+        DebugLog(L"texture is null\n");
         return;
     }
 

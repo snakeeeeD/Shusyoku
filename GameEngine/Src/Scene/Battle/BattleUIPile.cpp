@@ -79,7 +79,7 @@ void BattleUI::DrawPileViewer(const BattleUIContext& ctx)
     const wchar_t* name = ctx.cardSelecting
         ? (ctx.showDrawPile ? L"山札から選ぶ" : ctx.showDiscardPile ? L"捨て札から選ぶ" : L"廃棄札から選ぶ")
         : (ctx.showDrawPile ? L"山札" : ctx.showDiscardPile ? L"捨て札" : L"廃棄");
-    wchar_t title[48]; swprintf_s(title, L"%s（%d枚）", name, n);
+    wchar_t title[48]; swprintf_s(title, L"%ls（%d枚）", name, n);
     const float bnW = 400.0f, bnH = 80.0f, bnX = v.x + v.w / 2.0f - bnW / 2.0f, bnY = v.y - 40.0f;
 
     // ---- スプライト ----

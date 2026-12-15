@@ -1,6 +1,7 @@
 ﻿#include <windows.h>
 #include <string>
 #include "Game.h"
+#include "DebugLog.h"
 #include "input.h"
 #include "Settings.h"
 #include "RenderConfig.h"
@@ -16,6 +17,8 @@
 #include "App.h"
 #include <SDL3/SDL.h>
 #include <cmath>
+#include <filesystem>
+#include "TextConv.h"   // ToWString（exe の場所は UTF-8 で来る）
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
 #include "External/imgui/backends/imgui_impl_sdl3.h"
@@ -60,14 +63,13 @@ void Render();
 // 無ければ（Visual Studio から起動したときなど）作業フォルダはそのまま
 static void UseGameDataFolder()
 {
-    wchar_t path[MAX_PATH];
-    DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);   // exe の場所
-    if (n == 0 || n >= MAX_PATH) return;
-    std::wstring dir(path, n);
-    dir = dir.substr(0, dir.find_last_of(L"\\/") + 1) + L"GameData";
-    DWORD attr = GetFileAttributesW((dir + L"\\Assets").c_str());
-    if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY))
-        SetCurrentDirectoryW(dir.c_str());
+    const char* base = SDL_GetBasePath();   // exe の場所（UTF-8。最後に区切りが付いている。SDL3 が持っているので解放しない）
+    if (!base) return;
+    // 日本語の入った場所でも開けるように、ワイド文字にしてから path にする（UTF-8 のまま渡すと、Windows では Shift_JIS として読まれる）
+    const std::filesystem::path dir = std::filesystem::path(ToWString(base)) / L"GameData";
+    std::error_code ec;   // 失敗しても止めない（例外を出さない形）
+    if (std::filesystem::is_directory(dir / L"Assets", ec))
+        std::filesystem::current_path(dir, ec);
 }
 
 int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
@@ -95,9 +97,8 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
     }
 
     // メインループ
-    LARGE_INTEGER freq, prev, now;
-    QueryPerformanceFrequency(&freq);
-    QueryPerformanceCounter(&prev);
+    const double freq = (double)SDL_GetPerformanceFrequency();   // 細かい時計の、1秒あたりの目盛り
+    Uint64 prev = SDL_GetPerformanceCounter();
 
     bool running = true;
     bool shown = false;
@@ -120,8 +121,8 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         if (!running) break;
 
         PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
-        QueryPerformanceCounter(&now);
-        float deltaTime = (float)(now.QuadPart - prev.QuadPart) / freq.QuadPart;
+        const Uint64 now = SDL_GetPerformanceCounter();
+        float deltaTime = (float)((now - prev) / freq);
         prev = now;
         if (deltaTime > 0.1f) deltaTime = 0.1f;   // ブレークポイントで飛ばないよう上限
 
@@ -207,8 +208,13 @@ bool InitWindow()
 bool InitGraphics()
 {
     // 描く解像度＝画面の解像度（論理座標 1280x720 は変えず、GPU が引き伸ばす）
-    g_renderWidth = GetSystemMetrics(SM_CXSCREEN);
-    g_renderHeight = GetSystemMetrics(SM_CYSCREEN);
+    //   pixel_density：画面の拡大率で、大きさが「点」で来る時の、点→ピクセルの倍率（Windows で SetProcessDPIAware 済みなら 1）
+    const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+    if (mode)
+    {
+        g_renderWidth = (int)(mode->w * mode->pixel_density + 0.5f);
+        g_renderHeight = (int)(mode->h * mode->pixel_density + 0.5f);
+    }
 
     if (!Gfx::Init(g_window, g_renderWidth, g_renderHeight))   // GPU と画面（描画の共通の窓口。ゲームより先に）
         return false;
@@ -217,7 +223,7 @@ bool InitGraphics()
     g_game = new Game();
     if (!g_game->Init(Gpu{}, SCREEN_WIDTH, SCREEN_HEIGHT))
     {
-        OutputDebugStringW(L"Game の初期化に失敗\n");
+        DebugLog(L"Game の初期化に失敗\n");
         return false;
     }
 

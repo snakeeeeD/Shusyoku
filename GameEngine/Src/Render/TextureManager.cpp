@@ -2,7 +2,7 @@
 #include "TextureLoader.h"
 #include "ImageFile.h"
 #include <fstream>
-#include <Windows.h>   // OutputDebugStringAi’iŠK5‚ÅAo—Í‚Ì‘‹Œû‚É‚Ü‚Æ‚ß‚éj
+#include "DebugLog.h"
 #include <unordered_set>
 #include <nlohmann/json.hpp>
 
@@ -27,7 +27,7 @@ bool TextureManager::Load(const std::string& name, const wchar_t* filepath)
     Gfx::TexturePtr texture = TextureLoader::LoadFromFile(filepath);
     if (!texture)
     {
-        OutputDebugStringA(("TextureManager: “Ç‚İ‚İ¸”s " + name + "\n").c_str());
+        DebugLog(("TextureManager: “Ç‚İ‚İ¸”s " + name + "\n").c_str());
         return false;
     }
 
@@ -40,7 +40,7 @@ TextureRef TextureManager::Get(const std::string& name)
     auto it = m_textures.find(name);
     if (it == m_textures.end())
     {
-        //OutputDebugStringA(("TextureManager: Œ©‚Â‚©‚è‚Ü‚¹‚ñ " + name + "\n").c_str());
+        //DebugLog(("TextureManager: Œ©‚Â‚©‚è‚Ü‚¹‚ñ " + name + "\n").c_str());
         return nullptr;
     }
     return it->second.get();
@@ -60,10 +60,10 @@ bool TextureManager::Size(TextureRef tex, float& w, float& h)
 int TextureManager::LoadList(const std::string& jsonPath)
 {
     std::ifstream f(jsonPath);
-    if (!f) { OutputDebugStringA(("TextureManager: list not found " + jsonPath + "\n").c_str()); return 0; }
+    if (!f) { DebugLog(("TextureManager: list not found " + jsonPath + "\n").c_str()); return 0; }
     nlohmann::json j;
     try { f >> j; }
-    catch (const std::exception& e) { OutputDebugStringA(("TextureManager: list parse error " + std::string(e.what()) + "\n").c_str()); return 0; }
+    catch (const std::exception& e) { DebugLog(("TextureManager: list parse error " + std::string(e.what()) + "\n").c_str()); return 0; }
     std::vector<TextureFile> files;
     for (auto& g : j.value("groups", nlohmann::json::array()))
         for (auto& tx : g.value("textures", nlohmann::json::array()))
@@ -94,7 +94,7 @@ int TextureManager::LoadMany(const std::vector<TextureFile>& files)
         const std::string& key = todo[i]->key;
         Gfx::TexturePtr texture = ok ? TextureLoader::CreateFromImage(img) : nullptr;
         if (texture) { m_textures[key] = std::move(texture); n++; }
-        else OutputDebugStringA(("TextureManager: “Ç‚İ‚İ¸”s " + key + "\n").c_str());
+        else DebugLog(("TextureManager: “Ç‚İ‚İ¸”s " + key + "\n").c_str());
     });
     return n;
 }

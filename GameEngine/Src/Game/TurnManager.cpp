@@ -1,4 +1,5 @@
 #include "TurnManager.h"
+#include "DebugLog.h"
 #include <Windows.h>
 
 TurnManager::TurnManager()
@@ -11,14 +12,14 @@ void TurnManager::StartPlayerTurn()
 {
 	m_state = TurnState::PlayerTurn;
     if (onPlayerTurnStart) onPlayerTurnStart();
-	OutputDebugStringW(L"プレイヤーターン開始\n");
+	DebugLog(L"プレイヤーターン開始\n");
 }
 
 void TurnManager::StartEnemyTurn()
 {
 	m_state = TurnState::EnemyTurn;
     if (onEnemyTurnStart) onEnemyTurnStart();
-	OutputDebugStringW(L"敵ターン開始\n");
+	DebugLog(L"敵ターン開始\n");
 }
 
 void TurnManager::EndTurn()

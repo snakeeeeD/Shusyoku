@@ -11,14 +11,13 @@
 #include "External/imgui/imgui.h"
 #include <nlohmann/json.hpp>
 #include "Gfx.h"   // TextureRef・NativeHandle（ImGui に画像を渡す）
+#include "TextConv.h"   // ToUtf8（ImGui に日本語を出す時。std::string(w.begin(), w.end()) だと日本語が壊れる）
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace EditorCommon
 {
-    std::string ToUtf8(const std::wstring& w);   // ワイド文字 → UTF-8（ImGui に日本語を出す時）
-
     // 項目の順番を保つ JSON（普通の json だとキーがアルファベット順に並び替わり、git の差分が全行になる）
     using ojson = nlohmann::ordered_json;
 

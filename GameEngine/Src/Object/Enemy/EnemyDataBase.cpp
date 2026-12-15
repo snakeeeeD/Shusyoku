@@ -1,4 +1,5 @@
 #include "EnemyDataBase.h"
+#include "DebugLog.h"
 #include "GameUtils.h"
 #include <windows.h>
 #include <nlohmann/json.hpp>
@@ -96,7 +97,7 @@ static EnemyAction ParseAction(const json& a)
 void EnemyDataBase::Init()
 {
 
-    OutputDebugStringW(L"★ EnemyDataBase初期化開始\n");
+    DebugLog(L"★ EnemyDataBase初期化開始\n");
 
     // JSONファイルから読み込み
     std::ifstream file("Assets/Data/enemies.json");
@@ -106,16 +107,16 @@ void EnemyDataBase::Init()
     GetCurrentDirectoryA(256, path);
     char buf[512];
     sprintf_s(buf, "★ カレントディレクトリ: %s\n", path);
-    OutputDebugStringA(buf);
+    DebugLog(buf);
 
    // std::ifstream file("Assets/Data/enemies.json");
     if (!file.is_open())
     {
-        OutputDebugStringW(L"★ enemies.json 読み込み失敗\n");
+        DebugLog(L"★ enemies.json 読み込み失敗\n");
         return;
     }
 
-    OutputDebugStringW(L"★ enemies.json 読み込み成功\n");
+    DebugLog(L"★ enemies.json 読み込み成功\n");
 
     try
     {
@@ -124,13 +125,13 @@ void EnemyDataBase::Init()
             std::istreambuf_iterator<char>());
 
         // デバッグ出力
-        OutputDebugStringA("★ JSONファイル内容:\n");
-        OutputDebugStringA(content.c_str());
-        OutputDebugStringA("\n");
+        DebugLog("★ JSONファイル内容:\n");
+        DebugLog(content.c_str());
+        DebugLog("\n");
 
         // パース
         json j = json::parse(content);
-        OutputDebugStringW(L"★ JSONパース成功\n");
+        DebugLog(L"★ JSONパース成功\n");
 
         // データ読み込み
         if (j.contains("enemies") && j["enemies"].is_array())
@@ -185,31 +186,31 @@ void EnemyDataBase::Init()
                 wchar_t buf[256];
                 swprintf_s(buf, L"★ 敵データ読み込み: %S (HP:%d, 行動数:%d)\n",
                     data.id.c_str(), data.hp, (int)data.actions.size());
-                OutputDebugStringW(buf);
+                DebugLog(buf);
             }
 
-            OutputDebugStringW(L"★ EnemyDataBase初期化完了（JSONから読み込み）\n");
+            DebugLog(L"★ EnemyDataBase初期化完了（JSONから読み込み）\n");
         }
         else
         {
-            OutputDebugStringW(L"★ JSON構造エラー\n");
+            DebugLog(L"★ JSON構造エラー\n");
         }
     }
     catch (const json::parse_error& e)
     {
         char buf[512];
         sprintf_s(buf, "★ JSONパースエラー: %s (位置: %d)\n", e.what(), (int)e.byte);
-        OutputDebugStringA(buf);
+        DebugLog(buf);
     }
     catch (const json::exception& e)
     {
         char buf[512];
         sprintf_s(buf, "★ JSONエラー: %s\n", e.what());
-        OutputDebugStringA(buf);
+        DebugLog(buf);
     }
     catch (...)
     {
-        OutputDebugStringW(L"★ 不明なエラー\n");
+        DebugLog(L"★ 不明なエラー\n");
     }
 }
 
@@ -220,7 +221,7 @@ const EnemyData* EnemyDataBase::Get(const std::string& id)
     {
         wchar_t buf[256];
         swprintf_s(buf, L"★ エラー: 敵データが見つかりません: %S\n", id.c_str());
-        OutputDebugStringW(buf);
+        DebugLog(buf);
         return nullptr;
     }
     return &it->second;

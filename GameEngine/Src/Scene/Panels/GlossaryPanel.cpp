@@ -1,4 +1,5 @@
 ﻿#include "GlossaryPanel.h"
+#include "Clock.h"
 #include "Glossary.h"
 #include "GlossaryLink.h"
 #include "TextureManager.h"
@@ -213,11 +214,11 @@ void GlossaryPanel::Draw(UiContext& ui)
 	{
 		m_video->Close();
 		if (!clipPath.empty() && ui.gpu) m_video->Open(*ui.gpu, clipPath);
-		m_videoTick = GetTickCount64();
+		m_videoTick = Clock::NowMs();
 	}
 	if (!clipPath.empty())
 	{
-		ULONGLONG now = GetTickCount64();
+		unsigned long long now = Clock::NowMs();
 		if (ui.gpu) m_video->Update(*ui.gpu, (now - m_videoTick) / 1000.0);
 		m_videoTick = now;
 		URect v = lay.video;

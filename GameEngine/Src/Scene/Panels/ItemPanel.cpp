@@ -414,7 +414,7 @@ void ItemPanel::DrawCraft(UiContext& ui)
 		ParseCraftId(PlayerDataManager::GetData().deck[eds[k]], core, ms);
 		const BaseDef* b = MaterialDataBase::GetBase(core);
 		int slots = (b ? b->modSlots : 2) + RelicManager::SumValue("modSlots");
-		wchar_t buf[64]; swprintf_s(buf, L"%s %d/%d", GetItemInfo(core).name.c_str(), (int)ms.size(), slots);
+		wchar_t buf[64]; swprintf_s(buf, L"%ls %d/%d", GetItemInfo(core).name.c_str(), (int)ms.size(), slots);
 		DrawItemName(ui, buf, x + 8.0f, x + w - 8.0f, y, h, Rgba(1, 0.9f, 1, a));
 	}
 	for (int i = 0; i < (int)mods.size(); i++)

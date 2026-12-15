@@ -40,5 +40,5 @@ private:
     struct Page { int cat, sel, scroll; };
     std::vector<Page> m_back;              // 戻る用：前に見ていたページ（閉じたら消す）
     std::unique_ptr<VideoClip> m_video;    // 選んでいる用語の動画
-    ULONGLONG m_videoTick = 0;
+    unsigned long long m_videoTick = 0;
 };

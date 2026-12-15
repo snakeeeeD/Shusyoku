@@ -1,4 +1,5 @@
 #include "ScreenOverlay.h"
+#include "DebugLog.h"
 #include "EffectDataBase.h"   // FxMaterialEGetMaterial
 #include "Renderer3D.h"
 #include "TextureManager.h"
@@ -32,7 +33,7 @@ ScreenOverlay::ScreenOverlay(const ScreenOverlayDef& def, const SpawnAt& at) : m
     m_mat = EffectDataBase::GetMaterial(def.material);
     if (!m_mat)
     {
-        OutputDebugStringA(("[effects.json] screen: unknown material: " + def.material + "\n").c_str());
+        DebugLog(("[effects.json] screen: unknown material: " + def.material + "\n").c_str());
         return;
     }
     m_shape = TextureManager::Get(m_mat->shape);

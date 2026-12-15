@@ -117,9 +117,9 @@ public:
             BuffType bt = StringToBuffType(t->buffType);
             const auto& info = BuffInfo::Get(bt);
             if (BuffInfo::IsDurationBased(bt))
-                swprintf_s(buf, L"%s: %dT", info.name.c_str(), value + extra);
+                swprintf_s(buf, L"%ls: %dT", info.name.c_str(), value + extra);
             else
-                swprintf_s(buf, L"%s: %d (%dT)", info.name.c_str(), value + extra, t->buffDuration + extra);
+                swprintf_s(buf, L"%ls: %d (%dT)", info.name.c_str(), value + extra, t->buffDuration + extra);
             out.push_back(buf);
         }
         out.push_back(t->persistent ? L"ì•ÇÒÇ≈Ç‡è¡Ç¶Ç»Ç¢" : L"ì•ÇﬁÇ∆è¡Ç¶ÇÈ");

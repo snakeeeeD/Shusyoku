@@ -1,4 +1,6 @@
 #include "RelicManager.h"
+#include "Clock.h"
+#include "DebugLog.h"
 #include "PlayerDataManager.h"
 #include "TextureManager.h"
 
@@ -17,7 +19,7 @@ std::unordered_map<std::string, unsigned long long> RelicManager::s_firedAt;
 
 void RelicManager::Load(const std::string& path) {
     std::ifstream f(path);
-    if (!f.is_open()) { OutputDebugStringA("[Relic] file not found\n"); return; }
+    if (!f.is_open()) { DebugLog("[Relic] file not found\n"); return; }
     try {
         json j; f >> j;
         for (auto& r : j["relics"]) {
@@ -37,10 +39,10 @@ void RelicManager::Load(const std::string& path) {
             s_defs[d.id] = d;
         }
         char buf[64]; sprintf_s(buf, "[Relic] loaded %d\n", (int)s_defs.size());
-        OutputDebugStringA(buf);
+        DebugLog(buf);
     }
     catch (const std::exception& e) {
-        OutputDebugStringA("[Relic] parse error: "); OutputDebugStringA(e.what()); OutputDebugStringA("\n");
+        DebugLog("[Relic] parse error: "); DebugLog(e.what()); DebugLog("\n");
     }
 }
 
@@ -167,7 +169,7 @@ static std::vector<RelicManager::Fired> s_firedList;
 
 void RelicManager::NotifyFired(const std::string& id, float delay, bool label)
 {
-    s_firedAt[id] = GetTickCount64() + (unsigned long long)(delay * 1000.0f);
+    s_firedAt[id] = Clock::NowMs() + (unsigned long long)(delay * 1000.0f);
     s_firedList.push_back({ id, delay, label });
 }
 
@@ -187,7 +189,7 @@ std::vector<RelicManager::Fired> RelicManager::TakeFired()
 float RelicManager::FiredAge(const std::string& id)
 {
     auto it = s_firedAt.find(id);
-    unsigned long long now = GetTickCount64();
+    unsigned long long now = Clock::NowMs();
     return (it == s_firedAt.end() || now < it->second) ? -1.0f : (now - it->second) / 1000.0f;
 }
 

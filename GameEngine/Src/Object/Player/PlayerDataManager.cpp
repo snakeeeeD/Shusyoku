@@ -1,4 +1,5 @@
 #include "Se.h"
+#include "DebugLog.h"
 #include "PlayerDataManager.h"
 #include "CardDataBase.h"
 #include "RelicManager.h"
@@ -98,11 +99,11 @@ void PlayerDataManager::Save()
 	if (file.is_open())
 	{
 		file << j.dump(2);
-		OutputDebugStringW(L"★ セーブ完了\n");
+		DebugLog(L"★ セーブ完了\n");
 	}
 	else
 	{
-		OutputDebugStringW(L"★ セーブ失敗\n");
+		DebugLog(L"★ セーブ失敗\n");
 	}
 }
 
@@ -184,7 +185,7 @@ void PlayerDataManager::Load()
 	{
 		char buf[512];
 		sprintf_s(buf, " セーブデータ読み込みエラー: %s\n", e.what());
-		OutputDebugStringA(buf);
+		DebugLog(buf);
 
 		// 失敗したら初期データ
 		m_data.hp = 50;

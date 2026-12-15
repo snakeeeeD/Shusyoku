@@ -1463,7 +1463,22 @@
     <ClCompile Include="Src\Main\PerfStats.cpp">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Main\DebugLog.cpp">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Main\Clock.cpp">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClCompile>
     <ClInclude Include="Src\Main\PerfStats.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Main\DebugLog.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Main\Clock.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Main\TextConv.h">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
     <ClInclude Include="Src\Main\App.h">

@@ -1,4 +1,5 @@
 #include "CardDataBase.h"
+#include "DebugLog.h"
 #include "MaterialDataBase.h" 
 #include "GameUtils.h"
 #include "RelicManager.h"
@@ -209,11 +210,11 @@ void CardDataBase::Init()
     std::ifstream file("Assets/Data/cards.json");
     if (!file.is_open())
     {
-        OutputDebugStringW(L"★ cards.json 読み込み失敗\n");
+        DebugLog(L"★ cards.json 読み込み失敗\n");
         return;
     }
 
-    OutputDebugStringW(L"★ cards.json 読み込み成功\n");
+    DebugLog(L"★ cards.json 読み込み成功\n");
 
     try
     {
@@ -230,17 +231,17 @@ void CardDataBase::Init()
 
 
             wchar_t buf[256];
-            swprintf_s(buf, L"★ カード読み込み: %s\n", data.name.c_str());
-            OutputDebugStringW(buf);
+            swprintf_s(buf, L"★ カード読み込み: %ls\n", data.name.c_str());
+            DebugLog(buf);
         }
 
-        OutputDebugStringW(L"★ CardDataBase 初期化完了\n");
+        DebugLog(L"★ CardDataBase 初期化完了\n");
     }
     catch (const json::exception& e)
     {
         char buf[512];
         sprintf_s(buf, "★ JSONエラー: %s\n", e.what());
-        OutputDebugStringA(buf);
+        DebugLog(buf);
     }
 }
 

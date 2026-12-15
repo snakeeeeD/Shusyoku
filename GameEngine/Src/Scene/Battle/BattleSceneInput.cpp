@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "Clock.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
 #include "TextureLoader.h"
@@ -155,7 +156,7 @@ void BattleScene::UpdateHoveredCell()
     if (m_hoveredCell != m_aimCell)
     {
         m_aimCell = m_hoveredCell;
-        m_aimSince = GetTickCount64();
+        m_aimSince = Clock::NowMs();
     }
 }
 

@@ -1,4 +1,5 @@
 ﻿#include "BattleUI.h"
+#include "Clock.h"
 #include "BuffInfo.h"
 #include "BuffPopup.h"
 #include "Faith.h"
@@ -112,10 +113,10 @@ void BattleUI::DrawIntentTooltip(const BattleUIContext& ctx)
 void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
 {
     // マスの説明（罠・聖地）は、カードを持っていない時に同じマスへ少し止めたら出す
-    if (ctx.hoveredCell != m_tipCell) { m_tipCell = ctx.hoveredCell; m_tipSince = GetTickCount64(); }
+    if (ctx.hoveredCell != m_tipCell) { m_tipCell = ctx.hoveredCell; m_tipSince = Clock::NowMs(); }
     bool showCellTip = ctx.selectedCardIndex < 0 && ctx.hoveredCardIndex < 0 && !CardTooltip::s_debugHide
         && !m_overUnitStatus && !m_intentHover
-        && GetTickCount64() - m_tipSince >= CELL_TIP_DELAY_MS;
+        && Clock::NowMs() - m_tipSince >= CELL_TIP_DELAY_MS;
     float trapTipH = 0.0f;   // 罠の説明の高さ（聖地の説明をその下に並べる）
 
     // 罠のホバー詳細

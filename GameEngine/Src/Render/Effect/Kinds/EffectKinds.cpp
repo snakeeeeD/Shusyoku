@@ -1,4 +1,5 @@
 #include "EffectKinds.h"
+#include "DebugLog.h"
 #include "ParticleBurst.h"
 #include "SpriteSheet.h"
 #include "GroundRing.h"
@@ -30,7 +31,7 @@ std::unique_ptr<EffectPartDef> EffectKinds::Load(const std::string& type, const 
     auto it = KINDS.find(type);
     if (it == KINDS.end())
     {
-        OutputDebugStringA(("[effects.json] unknown type: " + type + "\n").c_str());
+        DebugLog(("[effects.json] unknown type: " + type + "\n").c_str());
         return nullptr;
     }
     return it->second(j);   // ‚»‚Ìí—Ş‚Ìu“Ç‚İ•ûv‚ÌŠÖ”‚ğŒÄ‚Ô

@@ -9,6 +9,7 @@
 #include <winhttp.h>
 #include <cstdlib>
 #include <thread>
+#include "TextConv.h"   // ToUtf8・ToWString
 #pragma comment(lib, "winhttp.lib")
 
 // テレメトリ値（int/double/bool/文字列を1つに包む）
@@ -25,13 +26,6 @@ struct TVal {
     TVal(const std::string& v) : type(Str), s(v) {}
     TVal(const std::wstring& v) : type(Str), s(ToUtf8(v)) {}
 
-    static std::string ToUtf8(const std::wstring& w) {
-        if (w.empty()) return "";
-        int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), nullptr, 0, nullptr, nullptr);
-        std::string s(n, 0);
-        WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), &s[0], n, nullptr, nullptr);
-        return s;
-    }
 };
 using TFields = std::vector<std::pair<std::string, TVal>>;
 
@@ -158,14 +152,6 @@ private:
         }
     }
 
-    static std::wstring ToW(const std::string& s) {
-        if (s.empty()) return L"";
-        int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0);
-        std::wstring w(n, 0);
-        MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), &w[0], n);
-        return w;
-    }
-
     static void PostBody(std::string body) {
         const wchar_t* host = L"rjshabmjcrshzwsctesi.supabase.co";
         const wchar_t* path = L"/rest/v1/telemetry_sessions";
@@ -183,8 +169,8 @@ private:
             if (hr) {
                 std::wstring headers =
                     L"Content-Type: application/json\r\n"
-                    L"apikey: " + ToW(apikey) + L"\r\n"
-                    L"Authorization: Bearer " + ToW(apikey) + L"\r\n"
+                    L"apikey: " + ToWString(apikey) + L"\r\n"
+                    L"Authorization: Bearer " + ToWString(apikey) + L"\r\n"
                     L"Prefer: return=minimal\r\n";
                 WinHttpSendRequest(hr, headers.c_str(), (DWORD)-1,
                     (LPVOID)body.data(), (DWORD)body.size(), (DWORD)body.size(), 0);

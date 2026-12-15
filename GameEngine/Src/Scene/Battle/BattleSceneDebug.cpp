@@ -1,5 +1,6 @@
 #ifdef _DEBUG
 #include "BattleScene.h"
+#include "DebugLog.h"
 #include "Faith.h"
 #include "AnimTune.h"
 #include "External/imgui/imgui.h"
@@ -292,7 +293,7 @@ void BattleScene::DrawImGui()
         sprintf_s(b, "[AnimTune] centerY=%.1f approach=%.2f hold=%.2f scale=%.2f arc=%.1f\n",
             g_animTune.playCenterY, g_animTune.playApproach, g_animTune.playHold,
             g_animTune.playScale, g_animTune.playArc);
-        OutputDebugStringA(b);
+        DebugLog(b);
     }
 
     ImGui::Separator();

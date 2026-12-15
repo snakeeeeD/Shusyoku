@@ -6,6 +6,7 @@
 #include "GridMap.h"
 #include <string>
 #include <windows.h>
+#include "TextConv.h"   // ToWString（UTF-8 → ワイド文字）
 
 // 文字列からRangeTypeに変換
 inline RangeType StringToRangeType(const std::string& str)
@@ -36,16 +37,6 @@ inline CardType StringToCardType(const std::string& str)
     if (str == "Status") return CardType::Status;
     if (str == "Curse")  return CardType::Curse;
     return CardType::Attack;
-}
-
-// UTF-8文字列からwstringに変換
-inline std::wstring ToWString(const std::string& str)
-{
-    if (str.empty()) return L"";
-    int size = MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), NULL, 0);
-    std::wstring wstr(size, 0);
-    MultiByteToWideChar(CP_UTF8, 0, str.c_str(), (int)str.size(), &wstr[0], size);
-    return wstr;
 }
 
 inline CardEffectType StringToCardEffectType(const std::string& str)

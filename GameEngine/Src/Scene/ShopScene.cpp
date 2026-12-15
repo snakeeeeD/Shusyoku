@@ -679,7 +679,7 @@ void ShopScene::DrawSellMode()
         if (auto b = MaterialDataBase::GetBase(ids[i])) nm = ToWString(b->name);
         else if (auto m = MaterialDataBase::GetMaterial(ids[i])) nm = ToWString(m->name);
         wchar_t buf[96];
-        swprintf_s(buf, L"%s x%d  (%dG)", nm.c_str(), mats[ids[i]], SellPriceOf(ids[i]));
+        swprintf_s(buf, L"%ls x%d  (%dG)", nm.c_str(), mats[ids[i]], SellPriceOf(ids[i]));
         m_textRenderer->DrawString(buf, x + 6.0f, y + 10.0f, 14.0f, Rgba(1, 1, 1));
     }
     m_textRenderer->DrawString(L"クリックで1個売却 / 余白で戻る", m_screenWidth / 2.0f - 150.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
