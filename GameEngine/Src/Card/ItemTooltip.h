@@ -81,14 +81,14 @@ public:
         sr->End();
 
         tr->Begin();
-        tr->DrawText(name.c_str(), px + 12.0f, py + 8.0f, 17.0f, D2D1::ColorF(1.0f, 0.9f, 0.6f));
-        tr->DrawText(tag.c_str(), px + pw - 76.0f, py + 10.0f, 12.0f, D2D1::ColorF(0.7f, 0.8f, 1.0f));
-        tr->DrawText(wrapped.c_str(), px + 12.0f, py + 30.0f, 13.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+        tr->DrawString(name.c_str(), px + 12.0f, py + 8.0f, 17.0f, Rgba(1.0f, 0.9f, 0.6f));
+        tr->DrawString(tag.c_str(), px + pw - 76.0f, py + 10.0f, 12.0f, Rgba(0.7f, 0.8f, 1.0f));
+        tr->DrawString(wrapped.c_str(), px + 12.0f, py + 30.0f, 13.0f, Rgba(0.9f, 0.9f, 0.9f));
         float y = py + headH;
         for (auto& [n, d] : kw)
         {
-            tr->DrawText(n.c_str(), px + 12.0f, y, 15.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f));
-            tr->DrawText(d.c_str(), px + 12.0f, y + 18.0f, 12.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+            tr->DrawString(n.c_str(), px + 12.0f, y, 15.0f, Rgba(1.0f, 0.85f, 0.4f));
+            tr->DrawString(d.c_str(), px + 12.0f, y + 18.0f, 12.0f, Rgba(0.9f, 0.9f, 0.9f));
             y += rowH;
         }
         tr->End();

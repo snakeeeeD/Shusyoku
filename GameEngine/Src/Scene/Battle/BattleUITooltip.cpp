@@ -60,11 +60,11 @@ void BattleUI::DrawBuffTooltip(const BattleUIContext& ctx)
         m_spriteRenderer->End();
         m_textRenderer->Begin();
 
-        m_textRenderer->DrawText(info.name.c_str(), tipX + 5.0f, tipY + 2.0f, 13.0f,
-            D2D1::ColorF(1.0f, 1.0f, 0.5f));
+        m_textRenderer->DrawString(info.name.c_str(), tipX + 5.0f, tipY + 2.0f, 13.0f,
+            Rgba(1.0f, 1.0f, 0.5f));
         for (int i = 0; i < (int)lines.size(); i++)
-            m_textRenderer->DrawText(lines[i].c_str(), tipX + 5.0f, tipY + 18.0f + i * 15.0f, 11.0f,
-                (size_t)i >= noteLine ? D2D1::ColorF(1.0f, 0.7f, 0.3f) : D2D1::ColorF(0.8f, 0.8f, 0.8f));
+            m_textRenderer->DrawString(lines[i].c_str(), tipX + 5.0f, tipY + 18.0f + i * 15.0f, 11.0f,
+                (size_t)i >= noteLine ? Rgba(1.0f, 0.7f, 0.3f) : Rgba(0.8f, 0.8f, 0.8f));
     }
 }
 
@@ -97,13 +97,13 @@ void BattleUI::DrawIntentTooltip(const BattleUIContext& ctx)
         m_spriteRenderer->End();
         m_textRenderer->Begin();
 
-        m_textRenderer->DrawText(m_intentTitle.c_str(), tx + 10.0f, ty + 6.0f, 15.0f,
-            D2D1::ColorF(1.0f, 0.85f, 0.35f));
+        m_textRenderer->DrawString(m_intentTitle.c_str(), tx + 10.0f, ty + 6.0f, 15.0f,
+            Rgba(1.0f, 0.85f, 0.35f));
         for (int i = 0; i < (int)bodyLines.size(); i++)
         {
             bool rangeLine = bodyLines[i].rfind(L"範囲", 0) == 0;   // 範囲行は青系
-            m_textRenderer->DrawText(bodyLines[i].c_str(), tx + 10.0f, ty + 25.0f + i * 17.0f, 12.0f,
-                rangeLine ? D2D1::ColorF(0.75f, 0.85f, 1.0f) : D2D1::ColorF(0.9f, 0.9f, 0.9f));
+            m_textRenderer->DrawString(bodyLines[i].c_str(), tx + 10.0f, ty + 25.0f + i * 17.0f, 12.0f,
+                rangeLine ? Rgba(0.75f, 0.85f, 1.0f) : Rgba(0.9f, 0.9f, 0.9f));
         }
     }
 }
@@ -152,11 +152,11 @@ void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
                 m_spriteRenderer->End();
                 m_textRenderer->Begin();
 
-                m_textRenderer->DrawText(def->name.c_str(), tipX + 5.0f, tipY + 2.0f, 13.0f,
-                    D2D1::ColorF(def->color.x, def->color.y, def->color.z));
+                m_textRenderer->DrawString(def->name.c_str(), tipX + 5.0f, tipY + 2.0f, 13.0f,
+                    Rgba(def->color.x, def->color.y, def->color.z));
                 for (int i = 0; i < (int)detail.size(); i++)
-                    m_textRenderer->DrawText(detail[i].c_str(), tipX + 5.0f, tipY + 20.0f + i * 15.0f, 11.0f,
-                        D2D1::ColorF(D2D1::ColorF::LightGray));
+                    m_textRenderer->DrawString(detail[i].c_str(), tipX + 5.0f, tipY + 20.0f + i * 15.0f, 11.0f,
+                        Rgba(Rgba::LightGray));
             }
         }
     }
@@ -186,9 +186,9 @@ void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
             m_spriteRenderer->End();
             m_textRenderer->Begin();
 
-            m_textRenderer->DrawText(l1, tipX + 5.0f, tipY + 2.0f, 13.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f));
-            m_textRenderer->DrawText(l2, tipX + 5.0f, tipY + 20.0f, 11.0f, D2D1::ColorF(D2D1::ColorF::LightGray));
-            m_textRenderer->DrawText(l3, tipX + 5.0f, tipY + 36.0f, 11.0f, D2D1::ColorF(D2D1::ColorF::LightGray));
+            m_textRenderer->DrawString(l1, tipX + 5.0f, tipY + 2.0f, 13.0f, Rgba(1.0f, 0.85f, 0.4f));
+            m_textRenderer->DrawString(l2, tipX + 5.0f, tipY + 20.0f, 11.0f, Rgba(Rgba::LightGray));
+            m_textRenderer->DrawString(l3, tipX + 5.0f, tipY + 36.0f, 11.0f, Rgba(Rgba::LightGray));
         }
     }
 
@@ -204,9 +204,9 @@ void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
                 DrawWindow(tipX - 4.0f, tipY - 4.0f, tipW + 8.0f, tipH + 8.0f);
                 m_spriteRenderer->End();
                 m_textRenderer->Begin();
-                m_textRenderer->DrawText(L"光るウロコ", tipX + 5.0f, tipY + 2.0f, 13.0f, D2D1::ColorF(0.5f, 1.0f, 0.4f));
-                m_textRenderer->DrawText(L"殴ると2倍ダメージ（1回で割れる）", tipX + 5.0f, tipY + 20.0f, 11.0f,
-                    D2D1::ColorF(D2D1::ColorF::LightGray));
+                m_textRenderer->DrawString(L"光るウロコ", tipX + 5.0f, tipY + 2.0f, 13.0f, Rgba(0.5f, 1.0f, 0.4f));
+                m_textRenderer->DrawString(L"殴ると2倍ダメージ（1回で割れる）", tipX + 5.0f, tipY + 20.0f, 11.0f,
+                    Rgba(Rgba::LightGray));
                 break;
             }
 }

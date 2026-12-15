@@ -127,6 +127,6 @@ void PerfStats::Draw(SpriteRenderer* sprite, TextRenderer* text)
     sprite->DrawSprite(TextureManager::Get("white"), x, y, w, h, 0.0f, XMFLOAT4(0, 0, 0, 0.65f));
     sprite->End();
     text->Begin();
-    text->DrawText(buf, x + 10.0f, y + 8.0f, 16.0f);
+    text->DrawString(buf, x + 10.0f, y + 8.0f, 16.0f);
     text->End();
 }

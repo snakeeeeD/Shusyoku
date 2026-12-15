@@ -67,7 +67,7 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
         hasBlock ? XMFLOAT4(1, 1, 1, 1) : XMFLOAT4(0.4f, 0.4f, 0.45f, 0.8f));
     m_spriteRenderer->End();
 
-    const D2D1::ColorF white(1, 1, 1), black(0, 0, 0);
+    const Rgba white(1, 1, 1), black(0, 0, 0);
     wchar_t buf[32];
     m_textRenderer->Begin();
     swprintf_s(buf, L"%d", p->GetEnergy());
@@ -75,7 +75,7 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
         38.0f, white, black, 3.0f);
     swprintf_s(buf, L"/%d", p->GetMaxEnergy());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.orb.x + r.orb.w / 2.0f, r.orb.y + r.orb.h * 0.62f, r.orb.w, 20.0f,
-        15.0f, D2D1::ColorF(0.95f, 0.9f, 0.75f), black, 2.0f);
+        15.0f, Rgba(0.95f, 0.9f, 0.75f), black, 2.0f);
 
     swprintf_s(buf, L"%d / %d", p->GetHp(), p->GetMaxHp());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.hp.x + r.hp.w / 2.0f, r.hp.y, r.hp.w, r.hp.h,
@@ -83,9 +83,9 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
 
     swprintf_s(buf, L"%d", p->GetBlock());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.block.x + r.block.w / 2.0f, r.block.y, r.block.w, r.block.h,
-        16.0f, hasBlock ? white : D2D1::ColorF(0.6f, 0.6f, 0.6f), black, 2.0f);
-    m_textRenderer->DrawText(L"ブロック", r.block.x + r.block.w + 6.0f, r.block.y + 8.0f, 15.0f,
-        hasBlock ? D2D1::ColorF(0.7f, 0.85f, 1.0f) : D2D1::ColorF(0.5f, 0.5f, 0.55f));
+        16.0f, hasBlock ? white : Rgba(0.6f, 0.6f, 0.6f), black, 2.0f);
+    m_textRenderer->DrawString(L"ブロック", r.block.x + r.block.w + 6.0f, r.block.y + 8.0f, 15.0f,
+        hasBlock ? Rgba(0.7f, 0.85f, 1.0f) : Rgba(0.5f, 0.5f, 0.55f));
     m_textRenderer->End();
 }
 
@@ -159,14 +159,14 @@ void BattleUI::DrawPilesAndHud(const BattleUIContext& ctx)
         {
             wchar_t t[16]; swprintf_s(t, L"%d", ctx.deck->GetDrawPileCount());
             m_textRenderer->DrawOutlinedText(t, drawPileX + drawPileW - 18.0f, dpy + drawPileH - 20.0f, 17.0f,
-                D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 2.0f);
+                Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
         }
 
         // 捨て札枚数（バッジ上・アウトライン）
         {
             wchar_t t[16]; swprintf_s(t, L"%d", ctx.deck->GetDiscardPileCount());
             m_textRenderer->DrawOutlinedText(t, discardX + discardW - 18.0f, ddy + discardH - 20.0f, 17.0f,
-                D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 2.0f);
+                Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
         }
 
         if (ctx.deck->GetExhaustPileCount() > 0)
@@ -177,7 +177,7 @@ void BattleUI::DrawPilesAndHud(const BattleUIContext& ctx)
             float ty = he ? ey2 - 6.0f : ey2;                       // ホバーで浮く分
             wchar_t t[16]; swprintf_s(t, L"%d", ctx.deck->GetExhaustPileCount());   // ← 廃棄札の枚数
             m_textRenderer->DrawOutlinedText(t, ex2 + 50.0f - 18.0f, ty + 40.0f - 20.0f, 17.0f,
-                D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 2.0f);
+                Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
         }
 
         // パイルのホバー説明ウィンドウ
@@ -198,7 +198,7 @@ void BattleUI::DrawPilesAndHud(const BattleUIContext& ctx)
             DrawWindow(tx - 6, ty - 6, tw + 12, th + 12);   // 枠分だけ広げてパディング確保
             m_spriteRenderer->End();
             m_textRenderer->Begin();                                 // テキスト再開（以降の描画はこのバッチで続く）
-            m_textRenderer->DrawText(pileTip, tx + 10.0f, ty + 5.0f, 15.0f, D2D1::ColorF(1, 1, 1));
+            m_textRenderer->DrawString(pileTip, tx + 10.0f, ty + 5.0f, 15.0f, Rgba(1, 1, 1));
         }
         m_textRenderer->End();
 }
@@ -275,10 +275,10 @@ void BattleUI::DrawPlayerBuffList(const BattleUIContext& ctx)
         m_textRenderer->Begin();
         // 名前と値（上で作った文）
         const std::wstring& buffText = buffTexts[bi];
-        D2D1::ColorF textColor = buffHover
-            ? D2D1::ColorF(1.0f, 1.0f, 0.5f)
-            : D2D1::ColorF(0.6f, 1.0f, 0.6f);
-        m_textRenderer->DrawText(buffText.c_str(), 40.0f, buffY, 14.0f, textColor);
+        Rgba textColor = buffHover
+            ? Rgba(1.0f, 1.0f, 0.5f)
+            : Rgba(0.6f, 1.0f, 0.6f);
+        m_textRenderer->DrawString(buffText.c_str(), 40.0f, buffY, 14.0f, textColor);
         buffY += 20.0f;
         // ホバーで説明
         if (buffHover)
@@ -294,8 +294,8 @@ void BattleUI::DrawPlayerBuffList(const BattleUIContext& ctx)
             m_spriteRenderer->End();
             m_textRenderer->Begin();
 
-            m_textRenderer->DrawText(desc.c_str(), 44.0f, buffY + 3.0f, 12.0f,
-                D2D1::ColorF(0.85f, 0.85f, 0.85f));
+            m_textRenderer->DrawString(desc.c_str(), 44.0f, buffY + 3.0f, 12.0f,
+                Rgba(0.85f, 0.85f, 0.85f));
             buffY += 22.0f;
         }
     }
@@ -328,12 +328,12 @@ void BattleUI::DrawTurnEndButton(const BattleUIContext& ctx)
 
         if (hoverEnd) {
             const wchar_t* tip = L"ターンを終了して敵の番へ";
-            D2D1_SIZE_F ts = m_textRenderer->Measure(tip, 15.0f);   // 文字の実際の大きさで窓を作る
+            TextSize ts = m_textRenderer->Measure(tip, 15.0f);   // 文字の実際の大きさで窓を作る
             float tx = btnX - 40.0f, ty = btnY - 40.0f, tw = ts.width + 16.0f, th = ts.height + 8.0f;
             m_spriteRenderer->End();
             m_spriteRenderer->Begin();
             DrawWindow(tx - 4.0f, ty - 4.0f, tw + 8.0f, th + 8.0f);
-            m_textRenderer->DrawText(tip, tx + 8.0f, ty + 4.0f, 15.0f, D2D1::ColorF(1, 1, 1));
+            m_textRenderer->DrawString(tip, tx + 8.0f, ty + 4.0f, 15.0f, Rgba(1, 1, 1));
         }
     }
 }
@@ -388,10 +388,10 @@ void BattleUI::DrawTurnBanner()
     const TurnBannerType t = TurnBanner::GetType();
     const float e = TurnBanner::GetElapsed(), total = TurnBanner::GetTotal();
 
-    const wchar_t* txt; D2D1::ColorF col(1, 1, 1, 1); float chars; float spacing;
-    if (t == TurnBannerType::BattleStart) { txt = L"戦闘開始";         col = D2D1::ColorF(1.0f, 0.9f, 0.4f); chars = 4.0f; spacing = 14.0f; }
-    else if (t == TurnBannerType::Player) { txt = L"プレイヤーターン"; col = D2D1::ColorF(0.4f, 0.85f, 1.0f); chars = 8.0f; spacing = 18.0f; }
-    else { txt = L"敵のターン";       col = D2D1::ColorF(1.0f, 0.4f, 0.35f); chars = 5.0f; spacing = 18.0f; }
+    const wchar_t* txt; Rgba col(1, 1, 1, 1); float chars; float spacing;
+    if (t == TurnBannerType::BattleStart) { txt = L"戦闘開始";         col = Rgba(1.0f, 0.9f, 0.4f); chars = 4.0f; spacing = 14.0f; }
+    else if (t == TurnBannerType::Player) { txt = L"プレイヤーターン"; col = Rgba(0.4f, 0.85f, 1.0f); chars = 8.0f; spacing = 18.0f; }
+    else { txt = L"敵のターン";       col = Rgba(1.0f, 0.4f, 0.35f); chars = 5.0f; spacing = 18.0f; }
 
     const float midY = m_screenHeight * 0.28f + 64.0f * 0.55f;   // 文字の真ん中の高さ（剣がぶつかる所・帯の真ん中）
     float a = 1.0f, ox = 0.0f, fh = 64.0f;
@@ -437,7 +437,7 @@ void BattleUI::DrawTurnBanner()
         {
             wchar_t ch[2] = { txt[ci], L'\0' };
             float w = charWidth(txt[ci]);
-            m_textRenderer->DrawOutlinedText(ch, cx, y, fh, col, D2D1::ColorF(0, 0, 0, a), 2.5f);
+            m_textRenderer->DrawOutlinedText(ch, cx, y, fh, col, Rgba(0, 0, 0, a), 2.5f);
             cx += w + spacing;
         }
     }
@@ -446,8 +446,8 @@ void BattleUI::DrawTurnBanner()
         wchar_t sub[32];
         swprintf_s(sub, L"%dターン目", TurnBanner::GetTurnNumber());
         const float sfh = 20.0f;
-        const D2D1_SIZE_F ss = m_textRenderer->Measure(sub, sfh);
+        const TextSize ss = m_textRenderer->Measure(sub, sfh);
         m_textRenderer->DrawOutlinedText(sub, m_screenWidth / 2.0f - ss.width / 2.0f + ox * 0.6f, midY + SUB_Y - ss.height / 2.0f, sfh,
-            D2D1::ColorF(0.9f, 0.9f, 0.9f, a), D2D1::ColorF(0, 0, 0, a), 2.0f);
+            Rgba(0.9f, 0.9f, 0.9f, a), Rgba(0, 0, 0, a), 2.0f);
     }
 }

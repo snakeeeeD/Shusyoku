@@ -105,11 +105,11 @@ void MapPanel::Draw(UiContext& ui, bool canTravel, const wchar_t* note)
 	{
 		TextRenderer::RoleScope heading(*ui.text, FontRole::Heading);
 		ui.text->DrawOutlinedTextCentered((L"第" + std::to_wstring(layer) + L"層の地図").c_str(), sw / 2.0f, bannerY, BANNER_W, BANNER_H, 24.0f,
-			D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+			Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 	}
-	const D2D1::ColorF INK(0.20f, 0.12f, 0.07f);
+	const Rgba INK(0.20f, 0.12f, 0.07f);
 	for (int i = 0; i < KEY_N; i++)
-		ui.text->DrawText(NodeDisplayName(KEYS[i]), KEY_X + KEY_SIZE + 8.0f, KEY_Y + i * KEY_STEP + 3.0f, 16.0f, INK);
+		ui.text->DrawString(NodeDisplayName(KEYS[i]), KEY_X + KEY_SIZE + 8.0f, KEY_Y + i * KEY_STEP + 3.0f, 16.0f, INK);
 	if (noteW > 0.0f) ui.text->DrawTextInRect(note, noteRc.x, noteRc.y, noteRc.w, noteRc.h, 16.0f, INK);
 	if (!haveMap)
 		ui.text->DrawTextCentered(L"まだマップがない", sw / 2.0f, sheet.y + SHEET_H / 2.0f, 400.0f, 22.0f, INK);
@@ -125,8 +125,8 @@ void MapPanel::Draw(UiContext& ui, bool canTravel, const wchar_t* note)
 		UiWindow::Draw(ui.sprite, white, tx, ty, tw, th);
 		ui.sprite->End();
 		ui.text->Begin();
-		ui.text->DrawText(NodeDisplayName(hover), tx + 12.0f, ty + 8.0f, 18.0f, D2D1::ColorF(1, 0.9f, 0.6f));
-		ui.text->DrawText(NodeDesc(hover), tx + 12.0f, ty + 32.0f, 14.0f, D2D1::ColorF(0.95f, 0.95f, 0.95f));
+		ui.text->DrawString(NodeDisplayName(hover), tx + 12.0f, ty + 8.0f, 18.0f, Rgba(1, 0.9f, 0.6f));
+		ui.text->DrawString(NodeDesc(hover), tx + 12.0f, ty + 32.0f, 14.0f, Rgba(0.95f, 0.95f, 0.95f));
 		ui.text->End();
 	}
 }

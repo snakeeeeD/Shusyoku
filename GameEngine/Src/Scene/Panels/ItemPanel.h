@@ -101,6 +101,6 @@ private:
     void  DrawItemBadge(UiContext& ui, float x, float y, float w, float a);
     void  DrawItemBadgeText(UiContext& ui, int count, float x, float y, float w, float a);
     float DrawTile(UiContext& ui, float x, float y, float w, float h, XMFLOAT4 col, bool hov);   // マス1つ（ホバーで浮いて金の縁）。戻り値＝浮いた分
-    void  DrawItemName(UiContext& ui, const wchar_t* s, float left, float right, float y, float h, D2D1_COLOR_F c);
+    void  DrawItemName(UiContext& ui, const wchar_t* s, float left, float right, float y, float h, Rgba c);
     std::string m_lastHoverKey;     // ホバー音を重ねないためのキー
 };

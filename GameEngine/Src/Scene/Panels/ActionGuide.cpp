@@ -165,14 +165,14 @@ void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URe
     ui.sprite->End();
 
     ui.text->Begin();
-    ui.text->DrawTextCentered(text, sw / 2.0f + iconW / 2.0f, b.y + 10.0f, b.w - 40.0f - iconW, 24.0f, D2D1::ColorF(1, 1, 1));   // 窓の幅で中央に
-    if (note) ui.text->DrawTextCentered(note, sw / 2.0f + iconW / 2.0f, b.y + 44.0f, b.w - 40.0f - iconW, 17.0f, D2D1::ColorF(1.0f, 0.88f, 0.55f));   // 目的の一文
+    ui.text->DrawTextCentered(text, sw / 2.0f + iconW / 2.0f, b.y + 10.0f, b.w - 40.0f - iconW, 24.0f, Rgba(1, 1, 1));   // 窓の幅で中央に
+    if (note) ui.text->DrawTextCentered(note, sw / 2.0f + iconW / 2.0f, b.y + 44.0f, b.w - 40.0f - iconW, 17.0f, Rgba(1.0f, 0.88f, 0.55f));   // 目的の一文
     wchar_t sub[64]; swprintf_s(sub, L"手順 %d / %d　言われた操作をすると次へ進みます", m_step + 1, m_count);
-    ui.text->DrawText(sub, b.x + 18.0f + iconW, b.y + b.h - 28.0f, 15.0f, D2D1::ColorF(0.75f, 0.78f, 0.85f));
+    ui.text->DrawString(sub, b.x + 18.0f + iconW, b.y + b.h - 28.0f, 15.0f, Rgba(0.75f, 0.78f, 0.85f));
     const URect sk = SkipRect();
     const bool hov = sk.has(ui.input->GetMousePos());
-    ui.text->DrawText(L"スキップ ▶", sk.x + 8.0f, sk.y + 2.0f, 16.0f,
-        hov ? D2D1::ColorF(1.0f, 0.9f, 0.5f) : D2D1::ColorF(0.8f, 0.8f, 0.8f));
+    ui.text->DrawString(L"スキップ ▶", sk.x + 8.0f, sk.y + 2.0f, 16.0f,
+        hov ? Rgba(1.0f, 0.9f, 0.5f) : Rgba(0.8f, 0.8f, 0.8f));
 
     // OK：できた瞬間に大きく出て縮み、最後に消える
     if (m_okTimer > 0.0f)
@@ -182,9 +182,9 @@ void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URe
         const float a = Clamp01(m_okTimer / 0.25f);
         const float size = 72.0f * scale;
         TextRenderer::RoleScope heading(*ui.text, FontRole::Heading);
-        const D2D1_SIZE_F os = ui.text->Measure(L"OK", size, FontRole::Heading);
+        const TextSize os = ui.text->Measure(L"OK", size, FontRole::Heading);
         ui.text->DrawOutlinedText(L"OK", sw / 2.0f - os.width / 2.0f, sh * 0.47f - os.height / 2.0f, size,
-            D2D1::ColorF(GOLD.x, GOLD.y, GOLD.z, a), D2D1::ColorF(0, 0, 0, a), 3.0f);
+            Rgba(GOLD.x, GOLD.y, GOLD.z, a), Rgba(0, 0, 0, a), 3.0f);
     }
     ui.text->End();
 }

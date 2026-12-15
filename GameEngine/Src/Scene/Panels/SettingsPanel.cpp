@@ -171,7 +171,7 @@ void SettingsPanel::Draw(UiContext& ui)
 
 	ui.text->Begin();
 	// 文字はボタンの枠の中央に（手打ちのオフセットだと文字の幅でずれる）
-	auto inBtn = [&](const wchar_t* t, const URect& r, float size, D2D1_COLOR_F c) {
+	auto inBtn = [&](const wchar_t* t, const URect& r, float size, Rgba c) {
 		ui.text->DrawTextCentered(t, r.x + r.w / 2.0f, r.y, r.w, size, c, r.h);
 		};
 	// 左の項目名は左揃えのまま、その行の縦の中央に
@@ -180,11 +180,11 @@ void SettingsPanel::Draw(UiContext& ui)
 		float maxW = row.x - (u.panel.x + 40.0f) - 12.0f;            // ボタンの手前まで
 		float w = ui.text->Measure(t, size, FontRole::Body).width;
 		if (w > maxW) size *= maxW / w;                               // 入りきらない時だけ縮める
-		ui.text->DrawText(t, u.panel.x + 40.0f, cy - size * 0.62f, size, D2D1::ColorF(1, 1, 1));
+		ui.text->DrawString(t, u.panel.x + 40.0f, cy - size * 0.62f, size, Rgba(1, 1, 1));
 		};
-	const D2D1_COLOR_F W = D2D1::ColorF(1, 1, 1);
+	const Rgba W = Rgba(1, 1, 1);
 
-	inBtn(L"設定", { u.panel.x, u.panel.y + 10.0f, u.panel.w, 36.0f }, 26, D2D1::ColorF(1, 0.9f, 0.6f));
+	inBtn(L"設定", { u.panel.x, u.panel.y + 10.0f, u.panel.w, 36.0f }, 26, Rgba(1, 0.9f, 0.6f));
 
 	rowLabel(L"表示", u.disp, 20);
 	inBtn(s.displayMode == DisplayMode::Borderless ? L"全画面" : L"ウィンドウ", d.disp, 20, W);
@@ -202,14 +202,14 @@ void SettingsPanel::Draw(UiContext& ui)
 	inBtn(LIGHT_LABELS[(int)s.lightFx], d.light, 20, W);
 	inBtn(L"用語集", d.glossary, 20, W);
 	inBtn(L"タイトルに戻る", d.title, 20, W);
-	inBtn(L"ゲーム終了", d.gameEnd, 20, D2D1::ColorF(1, 0.9f, 0.9f));
+	inBtn(L"ゲーム終了", d.gameEnd, 20, Rgba(1, 0.9f, 0.9f));
 	inBtn(L"閉じる", d.close, 20, W);
 
 	// 音量の%（つまみの右、行の縦の中央）
 	wchar_t b[16];
 	auto pct = [&](float v, const URect& t) {
 		swprintf_s(b, L"%d%%", (int)(v * 100 + 0.5f));
-		ui.text->DrawText(b, t.x + t.w + 14.0f, t.y + t.h / 2.0f - 16 * 0.62f, 16, D2D1::ColorF(0.8f, 0.9f, 1));
+		ui.text->DrawString(b, t.x + t.w + 14.0f, t.y + t.h / 2.0f - 16 * 0.62f, 16, Rgba(0.8f, 0.9f, 1));
 		};
 	pct(s.bgmVolume, u.bgmTrack);
 	pct(s.seVolume, u.seTrack);
@@ -230,9 +230,9 @@ void SettingsPanel::Draw(UiContext& ui)
 
 		ui.text->Begin();
 		const wchar_t* msg = (m_confirm == 1) ? L"ゲームを終了しますか？" : L"タイトルに戻りますか？";
-		ui.text->DrawTextCentered(msg, u.cfmPanel.x + u.cfmPanel.w / 2.0f, u.cfmPanel.y + 30.0f, u.cfmPanel.w, 22, D2D1::ColorF(1, 1, 1), 50.0f);
-		ui.text->DrawTextCentered(L"はい", d.cfmYes.x + d.cfmYes.w / 2.0f, d.cfmYes.y, d.cfmYes.w, 20, D2D1::ColorF(1, 0.9f, 0.9f), d.cfmYes.h);
-		ui.text->DrawTextCentered(L"いいえ", d.cfmNo.x + d.cfmNo.w / 2.0f, d.cfmNo.y, d.cfmNo.w, 20, D2D1::ColorF(1, 1, 1), d.cfmNo.h);
+		ui.text->DrawTextCentered(msg, u.cfmPanel.x + u.cfmPanel.w / 2.0f, u.cfmPanel.y + 30.0f, u.cfmPanel.w, 22, Rgba(1, 1, 1), 50.0f);
+		ui.text->DrawTextCentered(L"はい", d.cfmYes.x + d.cfmYes.w / 2.0f, d.cfmYes.y, d.cfmYes.w, 20, Rgba(1, 0.9f, 0.9f), d.cfmYes.h);
+		ui.text->DrawTextCentered(L"いいえ", d.cfmNo.x + d.cfmNo.w / 2.0f, d.cfmNo.y, d.cfmNo.w, 20, Rgba(1, 1, 1), d.cfmNo.h);
 		ui.text->End();
 	}
 }
@@ -265,8 +265,8 @@ void SettingsPanel::DrawRowHelp(UiContext& ui, const Layout& u) const
 		UiWindow::Draw(ui.sprite, TextureManager::Get("white"), x, y, W, H);
 		ui.sprite->End();
 		ui.text->Begin();
-		ui.text->DrawText(h.title, x + PAD, y + PAD - 2.0f, TITLE, D2D1::ColorF(1.0f, 0.9f, 0.6f));
-		ui.text->DrawTextBox(h.desc.c_str(), x + PAD, y + PAD + TITLE + 10.0f, W - PAD * 2.0f, BODY, D2D1::ColorF(0.95f, 0.95f, 0.95f));
+		ui.text->DrawString(h.title, x + PAD, y + PAD - 2.0f, TITLE, Rgba(1.0f, 0.9f, 0.6f));
+		ui.text->DrawTextBox(h.desc.c_str(), x + PAD, y + PAD + TITLE + 10.0f, W - PAD * 2.0f, BODY, Rgba(0.95f, 0.95f, 0.95f));
 		ui.text->End();
 		return;
 	}

@@ -238,9 +238,9 @@ void GlossaryPanel::Draw(UiContext& ui)
 	ui.sprite->End();
 
 	ui.text->Begin();
-	const D2D1_COLOR_F W = D2D1::ColorF(1, 1, 1), GOLD = D2D1::ColorF(1.0f, 0.85f, 0.4f);
+	const Rgba W = Rgba(1, 1, 1), GOLD = Rgba(1.0f, 0.85f, 0.4f);
 	ui.text->DrawTextCentered(L"用語集", g.panel.x + g.panel.w / 2.0f, g.panel.y + 12.0f, g.panel.w, 26.0f,
-		D2D1::ColorF(1, 0.9f, 0.6f), 40.0f);
+		Rgba(1, 0.9f, 0.6f), 40.0f);
 	for (int c = 0; c < (int)cats.size(); c++)
 		ui.text->DrawTextCentered(cats[c].c_str(), g.cat0.x + g.cat0.w / 2.0f, g.cat0.y + c * g.catStep,
 			g.cat0.w, 18.0f, W, g.cat0.h);
@@ -249,21 +249,21 @@ void GlossaryPanel::Draw(UiContext& ui)
 		int i = m_scroll + row;
 		if (i >= (int)items.size()) break;
 		float y = g.list.y + row * g.rowH;
-		ui.text->DrawText(all[items[i]].name.c_str(), g.list.x + 12.0f, y + 5.0f, 17.0f, i == m_sel ? GOLD : W);
+		ui.text->DrawString(all[items[i]].name.c_str(), g.list.x + 12.0f, y + 5.0f, 17.0f, i == m_sel ? GOLD : W);
 	}
 	if ((int)items.size() > g.rows)   // まだ下（上）にある時の目印
 	{
 		if (m_scroll > 0)
-			ui.text->DrawText(L"▲", g.list.x + g.list.w - 22.0f, g.list.y - 2.0f, 14.0f, GOLD);
+			ui.text->DrawString(L"▲", g.list.x + g.list.w - 22.0f, g.list.y - 2.0f, 14.0f, GOLD);
 		if (m_scroll + g.rows < (int)items.size())
-			ui.text->DrawText(L"▼", g.list.x + g.list.w - 22.0f, g.list.y + g.list.h - 18.0f, 14.0f, GOLD);
+			ui.text->DrawString(L"▼", g.list.x + g.list.w - 22.0f, g.list.y + g.list.h - 18.0f, 14.0f, GOLD);
 	}
 	if (sel)
 	{
 		float tx = g.detail.x + ((sel->icon.empty() || !sel->clip.empty()) ? 14.0f : 90.0f);
 		{
 			TextRenderer::RoleScope heading(*ui.text, FontRole::Heading);
-			ui.text->DrawText(sel->name.c_str(), tx, g.detail.y + 18.0f, 26.0f, GOLD);
+			ui.text->DrawString(sel->name.c_str(), tx, g.detail.y + 18.0f, 26.0f, GOLD);
 		}
 		float top = lay.descTop;
 		auto hits = Glossary::FindTerms(sel->desc, sel->name);       // 用語は色付き、マウスが乗ると明るく
@@ -272,15 +272,15 @@ void GlossaryPanel::Draw(UiContext& ui)
 		ui.text->DrawTextSpans(sel->desc.c_str(), g.detail.x + 12.0f, top, g.detail.w - 24.0f, 17.0f, W,
 			GlossaryLink::Spans(hits, hov));
 		if (!related.empty())
-			ui.text->DrawText(L"関連", related[0].first.x, related[0].first.y - 22.0f, 14.0f,
-				D2D1::ColorF(0.7f, 0.75f, 0.85f));
+			ui.text->DrawString(L"関連", related[0].first.x, related[0].first.y - 22.0f, 14.0f,
+				Rgba(0.7f, 0.75f, 0.85f));
 		for (auto& [r, id] : related)
 			if (const GlossaryEntry* re = Glossary::Get(id))
 				ui.text->DrawTextCentered(re->name.c_str(), r.x + r.w / 2.0f, r.y, r.w, 16.0f, W, r.h);
 	}
 	ui.text->DrawTextCentered(L"閉じる", g.close.x + g.close.w / 2.0f, g.close.y, g.close.w, 20.0f, W, g.close.h);
 	ui.text->DrawTextCentered(L"◀ 戻る", g.back.x + g.back.w / 2.0f, g.back.y, g.back.w, 20.0f,
-		canBack ? W : D2D1::ColorF(0.5f, 0.5f, 0.5f), g.back.h);
+		canBack ? W : Rgba(0.5f, 0.5f, 0.5f), g.back.h);
 	ui.text->End();
 	m_pop.End(ui);
 }

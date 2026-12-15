@@ -82,7 +82,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 	// ---- 文字 ----
 	ui.text->Begin();
 	ui.text->DrawOutlinedTextCentered(L"ボスのレリックを1つ選ぶ", bnX + bnW / 2.0f, bnY, bnW, bnH, 28.0f,
-		D2D1::ColorF(1.0f, 0.95f, 0.8f, a), D2D1::ColorF(0.25f, 0.04f, 0.06f, a), 3.0f);
+		Rgba(1.0f, 0.95f, 0.8f, a), Rgba(0.25f, 0.04f, 0.06f, a), 3.0f);
 	for (int i = 0; i < n; i++)
 	{
 		const RelicDef* d = RelicManager::Get(choices[i]);
@@ -90,7 +90,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 		URect r = CardRect(i, n);
 		float y = r.has(mp) ? r.y - 6.0f : r.y;
 		ui.text->DrawTextCentered(ToWString(d->name).c_str(), r.x + r.w / 2.0f, y + 124.0f, r.w, 24.0f,
-			D2D1::ColorF(1.0f, 0.8f, 0.75f, a));
+			Rgba(1.0f, 0.8f, 0.75f, a));
 
 		// 説明：行ごとに折り返し、「代償」で始まる行は赤
 		std::wstring desc = ToWString(d->desc);
@@ -104,14 +104,14 @@ void BossRelicPanel::Draw(UiContext& ui)
 			std::wstring wrapped = CardVisual::WrapText(line, 15);
 			int lines = 1; for (wchar_t c : wrapped) if (c == L'\n') lines++;
 			ui.text->DrawTextCentered(wrapped.c_str(), r.x + r.w / 2.0f, ly, r.w - 30.0f, 16.0f,
-				cost ? D2D1::ColorF(1.0f, 0.45f, 0.45f, a) : D2D1::ColorF(0.92f, 0.92f, 0.92f, a), lines * 22.0f);
+				cost ? Rgba(1.0f, 0.45f, 0.45f, a) : Rgba(0.92f, 0.92f, 0.92f, a), lines * 22.0f);
 			ly += lines * 22.0f + 8.0f;
 			if (e == std::wstring::npos) break;
 			s0 = e + 1;
 		}
 	}
 	ui.text->DrawTextCentered(L"戻る", sk.x + sk.w / 2.0f, skHov ? sk.y - 3.0f : sk.y, sk.w, 18.0f,
-		D2D1::ColorF(1.0f, 1.0f, 1.0f, a), sk.h);
+		Rgba(1.0f, 1.0f, 1.0f, a), sk.h);
 	ui.text->End();
 
 	// ホバー中のレリックが代償でカードを加えるなら、その実物を窓の右に並べる
@@ -132,7 +132,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 			CardVisual::DrawTexts(ui.text, ac, nullptr, cx, cy, S, 0.0f, 1.0f);
 			float x, y, w, h; CardVisual::GetRect(cx, cy, S, x, y, w, h);
 			ui.text->DrawOutlinedTextCentered(L"代償で加わる", x + w / 2.0f, y - 30.0f, w + 40.0f, 24.0f, 16.0f,
-				D2D1::ColorF(1.0f, 0.45f, 0.45f), D2D1::ColorF(0, 0, 0), 1.5f);
+				Rgba(1.0f, 0.45f, 0.45f), Rgba(0, 0, 0), 1.5f);
 			ui.text->End();
 		}
 	}

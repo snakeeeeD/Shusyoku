@@ -59,11 +59,11 @@ public:
     }
 
     // カードの数字の色：元の値より上がった＝緑、下がった＝赤（バフ・デバフ・レリック、何で変わっても同じ）
-    static inline const D2D1_COLOR_F NUM_UP = { 0.4f, 1.0f, 0.4f, 1.0f };
-    static inline const D2D1_COLOR_F NUM_DOWN = { 1.0f, 0.4f, 0.3f, 1.0f };
-    static D2D1_COLOR_F NumColor(int shown, int base, const D2D1_COLOR_F& normal, float alpha)
+    static inline const Rgba NUM_UP = { 0.4f, 1.0f, 0.4f, 1.0f };
+    static inline const Rgba NUM_DOWN = { 1.0f, 0.4f, 0.3f, 1.0f };
+    static Rgba NumColor(int shown, int base, const Rgba& normal, float alpha)
     {
-        D2D1_COLOR_F c = (shown > base) ? NUM_UP : (shown < base) ? NUM_DOWN : normal;
+        Rgba c = (shown > base) ? NUM_UP : (shown < base) ? NUM_DOWN : normal;
         c.a = alpha;
         return c;
     }
@@ -466,13 +466,13 @@ public:
         float x, y, w, h; GetRect(baseX, baseY, scale, x, y, w, h);
         float px = x + w / 2.0f, py = y + h / 2.0f;
         float s = scale;
-        const D2D1_COLOR_F ol = D2D1::ColorF(0.0f, 0.0f, 0.0f, alpha * 0.85f);   // 縁取り（カードが消える時は一緒に薄く）
+        const Rgba ol = Rgba(0.0f, 0.0f, 0.0f, alpha * 0.85f);   // 縁取り（カードが消える時は一緒に薄く）
         const float olT = 1.0f * s;                                              // 縁取りの太さ（カードの拡大に合わせる）
 
         bool upgraded = !data->id.empty() && data->id.back() == '+';
-        D2D1_COLOR_F nameCol = upgraded
-            ? D2D1::ColorF(0.4f, 1.0f, 0.5f, alpha)     // 強化：緑
-            : D2D1::ColorF(1, 1, 1, alpha);
+        Rgba nameCol = upgraded
+            ? Rgba(0.4f, 1.0f, 0.5f, alpha)     // 強化：緑
+            : Rgba(1, 1, 1, alpha);
         // 名前はオーブの右へ
         // 名前（長いと自動縮小）。全角≒0.95 / 半角≒0.5 で概算し、カード幅に収める
         // 合成カードの名前「コア名【素材の略】」は2段に分ける（1段だとカードからはみ出すため）
@@ -505,12 +505,12 @@ public:
         float ocx = x + 4.0f * s + os / 2.0f;
         float ocy = y + 4.0f * s + os / 2.0f;
         float fh = 20.0f * s;
-        D2D1_SIZE_F cs = tr->Measure(cost, fh, FontRole::Body);          // 実際の数字の大きさで中央に
+        TextSize cs = tr->Measure(cost, fh, FontRole::Body);          // 実際の数字の大きさで中央に
         tr->DrawOutlinedText(cost, ocx - cs.width / 2.0f, ocy - cs.height / 2.0f, fh,
-            NumColor(data->cost, shownCost, D2D1::ColorF(1, 1, 1), alpha),   // コストは低い方が得：下がった＝緑・上がった＝赤（引数の順を逆にしている）
+            NumColor(data->cost, shownCost, Rgba(1, 1, 1), alpha),   // コストは低い方が得：下がった＝緑・上がった＝赤（引数の順を逆にしている）
             ol, olT, rot, px, py);
 
-        D2D1_COLOR_F dc = D2D1::ColorF(0.8f, 0.8f, 0.8f, alpha);   // 説明文はいつもの色。変わった数字だけ、下の範囲で緑・赤
+        Rgba dc = Rgba(0.8f, 0.8f, 0.8f, alpha);   // 説明文はいつもの色。変わった数字だけ、下の範囲で緑・赤
         // 説明文：説明欄（幅約80・高さ約49、カード1倍の単位）に収まるまで文字を小さくする。
         // 小さくするたびに1行の文字数も増やして折り返し直す（行数そのものを減らす）
         const float DESC_W = 80.0f, DESC_H = 49.0f, LINE = 1.25f, MIN_FONT = 7.0f;
@@ -545,7 +545,7 @@ public:
         if (perm)
         {
             tr->DrawOutlinedTextCenterH(L"削除不可", px, ty, w, df * DESC_SCALE * s,
-                D2D1::ColorF(1.0f, 0.45f, 0.4f, alpha), ol, olT, rot, px, py);   // 赤系で目立たせる
+                Rgba(1.0f, 0.45f, 0.4f, alpha), ol, olT, rot, px, py);   // 赤系で目立たせる
             ty += tr->Measure(L"削除不可", df * DESC_SCALE).height * s;
         }
         tr->DrawOutlinedTextCenterH(desc.c_str(),   // 各行をカードの真ん中にそろえる（折り返しは GetEffectText 済み。枠はカードの幅）
@@ -560,8 +560,8 @@ public:
                 if (badges[i].value < 0 && badges[i].hits <= 1) continue;   // 数字なし
                 float bh = rowH - BADGE_GAP, fs = bh * 0.8f * s;
                 float tx = x + (BADGE_X + bh) * s, ty = y + (BADGE_TOP + i * rowH) * s + (bh * s - fs * 1.45f) / 2.0f;   // 行の高さ≒文字の1.45倍
-                D2D1_COLOR_F nc = (badges[i].base == NO_BASE) ? D2D1::ColorF(1.0f, 0.96f, 0.8f, alpha)
-                    : NumColor(badges[i].value, badges[i].base, D2D1::ColorF(1.0f, 0.96f, 0.8f), alpha);   // 上がった＝緑・下がった＝赤
+                Rgba nc = (badges[i].base == NO_BASE) ? Rgba(1.0f, 0.96f, 0.8f, alpha)
+                    : NumColor(badges[i].value, badges[i].base, Rgba(1.0f, 0.96f, 0.8f), alpha);   // 上がった＝緑・下がった＝赤
                 if (badges[i].value < 0)   // 「×倍」だけ（触媒・審判など）
                 {
                     std::wstring hx = L"×" + std::to_wstring(badges[i].hits);

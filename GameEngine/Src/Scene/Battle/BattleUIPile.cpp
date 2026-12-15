@@ -104,7 +104,7 @@ void BattleUI::DrawPileViewer(const BattleUIContext& ctx)
     // ---- 文字 ----
     m_textRenderer->Begin();
     m_textRenderer->DrawOutlinedTextCentered(title, bnX + bnW / 2.0f, bnY, bnW, bnH, 24.0f,
-        D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+        Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
     for (int i = 0; i < n; i++)
     {
         const CardData* d = CardDataBase::Get(pile[i]);
@@ -114,10 +114,10 @@ void BattleUI::DrawPileViewer(const BattleUIContext& ctx)
     }
     if (n == 0)
         m_textRenderer->DrawTextCentered(L"カードがありません", v.x + v.w / 2.0f, v.y, v.w, 20.0f,
-            D2D1::ColorF(0.7f, 0.7f, 0.7f), v.h);
+            Rgba(0.7f, 0.7f, 0.7f), v.h);
     m_textRenderer->DrawTextCentered(
         ctx.cardSelecting ? L"カードをクリックして選ぶ（枠の外で取りやめ）" : L"枠の外をクリックで閉じる",
-        v.x + v.w / 2.0f, v.y + v.h - 34.0f, v.w, 15.0f, D2D1::ColorF(0.75f, 0.75f, 0.75f), 24.0f);
+        v.x + v.w / 2.0f, v.y + v.h - 34.0f, v.w, 15.0f, Rgba(0.75f, 0.75f, 0.75f), 24.0f);
     m_textRenderer->End();
 
     // ---- ホバー中のカードを拡大＋キーワード説明（最前面） ----

@@ -25,11 +25,11 @@ void GuideBox::Draw(UiContext& ui, const wchar_t* text, float a, const char* ico
 	ui.sprite->End();
 
 	ui.text->Begin();
-	ui.text->DrawTextBox(text, x + tx, y + (body - th) / 2.0f, tw, 18.0f, D2D1::ColorF(1, 1, 1, a));
+	ui.text->DrawTextBox(text, x + tx, y + (body - th) / 2.0f, tw, 18.0f, Rgba(1, 1, 1, a));
 	if (note)
 	{
 		float nw = ui.text->Measure(note, 12.0f).width;
-		ui.text->DrawText(note, x + w - 16.0f - nw, y + bh - NOTE_H - 6.0f, 12.0f, D2D1::ColorF(0.75f, 0.72f, 0.65f, a));
+		ui.text->DrawString(note, x + w - 16.0f - nw, y + bh - NOTE_H - 6.0f, 12.0f, Rgba(0.75f, 0.72f, 0.65f, a));
 	}
 	ui.text->End();
 }

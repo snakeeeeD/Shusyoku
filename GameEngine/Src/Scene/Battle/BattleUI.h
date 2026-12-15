@@ -239,7 +239,7 @@ private:
     void DrawEnemyHPBar(Enemy* enemy, Renderer3D* renderer3D);
     void DrawEnemyInfoPanel(const BattleUIContext& ctx);
     // 詳細の窓の1行（描画と高さ計算で同じものを使う）
-    struct DetailRow { std::wstring text; float size; D2D1_COLOR_F color; float y; };
+    struct DetailRow { std::wstring text; float size; Rgba color; float y; };
     std::vector<DetailRow> EnemyDetailRows(Enemy* e, float x, float topY, Point mp,
         float minH, float& height) const;
     void DrawPlayerHud(const BattleUIContext& ctx);

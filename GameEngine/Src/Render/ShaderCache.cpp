@@ -1,4 +1,5 @@
-﻿#include "ShaderCache.h"
+﻿#ifndef GFX_GL   // D3D11 版の構成だけ（HLSL を D3D11 で作る）
+#include "ShaderCache.h"
 #include <d3dcompiler.h>
 #include <string>
 #include <unordered_map>
@@ -67,3 +68,4 @@ void ShaderCache::Clear()
     s_entries.clear();
     s_device = nullptr;
 }
+#endif

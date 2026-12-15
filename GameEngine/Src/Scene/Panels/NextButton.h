@@ -18,7 +18,7 @@ namespace NextButton
         UiWindow::Button(ui.sprite, TextureManager::Get("white"), b.x, b.y, b.w, b.h, hov ? XMFLOAT4(0.37f, 0.53f, 0.37f, 1.0f) : XMFLOAT4(0.27f, 0.43f, 0.27f, 1.0f));
         ui.sprite->End();
         ui.text->Begin();
-        ui.text->DrawTextInRect(L"先に進む", b.x, b.y, b.w, b.h, 20.0f, D2D1::ColorF(1, 1, 1));
+        ui.text->DrawTextInRect(L"先に進む", b.x, b.y, b.w, b.h, 20.0f, Rgba(1, 1, 1));
         ui.text->End();
     }
 }

@@ -80,12 +80,12 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 	ui.sprite->End();
 
 	ui.text->Begin();
-	ui.text->DrawTextBox(pg.text.c_str(), bx + 25.0f, by + 25.0f, tw, 22.0f, D2D1::ColorF(1, 1, 1));
+	ui.text->DrawTextBox(pg.text.c_str(), bx + 25.0f, by + 25.0f, tw, 22.0f, Rgba(1, 1, 1));
 	wchar_t pgn[32]; swprintf_s(pgn, L"%d / %d", m_page + 1, (int)m_pages.size());
-	ui.text->DrawText(pgn, bx + bw - 80.0f, by + 10.0f, 16.0f, D2D1::ColorF(0.7f, 0.7f, 0.7f));
+	ui.text->DrawString(pgn, bx + bw - 80.0f, by + 10.0f, 16.0f, Rgba(0.7f, 0.7f, 0.7f));
 	bool last = (m_page == (int)m_pages.size() - 1);
-	ui.text->DrawText(last ? L"クリックで閉じる" : L"クリックで次へ",
-		bx + bw / 2.0f - 70.0f, by + bh - 34.0f, 18.0f, D2D1::ColorF(0.85f, 0.85f, 0.6f));
+	ui.text->DrawString(last ? L"クリックで閉じる" : L"クリックで次へ",
+		bx + bw / 2.0f - 70.0f, by + bh - 34.0f, 18.0f, Rgba(0.85f, 0.85f, 0.6f));
 	ui.text->End();
 
 	if (pg.stepsTip)
@@ -95,8 +95,8 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 		ui.sprite->DrawSprite(white, tx, ty, tw, th, 0.0f, XMFLOAT4(0.05f, 0.05f, 0.1f, 0.98f));
 		ui.sprite->End();
 		ui.text->Begin();
-		ui.text->DrawText(L"歩数", tx + 10.0f, ty + 6.0f, 16.0f, D2D1::ColorF(1, 0.9f, 0.6f));
-		ui.text->DrawText(L"0を超えて進むと敵が強くなる", tx + 10.0f, ty + 30.0f, 13.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+		ui.text->DrawString(L"歩数", tx + 10.0f, ty + 6.0f, 16.0f, Rgba(1, 0.9f, 0.6f));
+		ui.text->DrawString(L"0を超えて進むと敵が強くなる", tx + 10.0f, ty + 30.0f, 13.0f, Rgba(0.9f, 0.9f, 0.9f));
 		ui.text->End();
 	}
 }

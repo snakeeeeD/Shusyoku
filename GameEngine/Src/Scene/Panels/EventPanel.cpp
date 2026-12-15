@@ -451,12 +451,12 @@ void EventPanel::DrawChoices(UiContext& ui)
 	// ---- 文字 ----
 	ui.text->Begin();
 	ui.text->DrawOutlinedTextCentered(ToWString(e->title).c_str(), cx, bnY, bnW, bnH, 28.0f,
-		D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+		Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 
 	if (m_result < 0)
 	{
 		ui.text->DrawTextCentered(ToWString(e->desc).c_str(), cx, textY, p.w + 40.0f, 20.0f,
-			D2D1::ColorF(0.95f, 0.95f, 0.95f), 110.0f);
+			Rgba(0.95f, 0.95f, 0.95f), 110.0f);
 		for (int i = 0; i < n; i++)
 		{
 			float x, y, w, h; ChoiceRect(i, x, y, w, h);
@@ -465,42 +465,42 @@ void EventPanel::DrawChoices(UiContext& ui)
 			float yy = hov ? y - 4.0f : y;
 			std::wstring act, eff; splitLabel(ToWString(e->choices[i].label), act, eff);
 			if (eff.empty())   // 結果の書き無し＝1段で中央
-				ui.text->DrawText(act.c_str(), x + 18.0f, yy + 17.0f, 20.0f,
-					en ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.4f, 0.4f, 0.4f));
+				ui.text->DrawString(act.c_str(), x + 18.0f, yy + 17.0f, 20.0f,
+					en ? Rgba(1, 1, 1) : Rgba(0.4f, 0.4f, 0.4f));
 			else
 			{
-				ui.text->DrawText(act.c_str(), x + 18.0f, yy + 7.0f, 20.0f,
-					en ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.4f, 0.4f, 0.4f));
-				ui.text->DrawText(eff.c_str(), x + 22.0f, yy + 33.0f, 14.0f,
-					en ? D2D1::ColorF(1.0f, 0.85f, 0.45f) : D2D1::ColorF(0.4f, 0.4f, 0.4f));
+				ui.text->DrawString(act.c_str(), x + 18.0f, yy + 7.0f, 20.0f,
+					en ? Rgba(1, 1, 1) : Rgba(0.4f, 0.4f, 0.4f));
+				ui.text->DrawString(eff.c_str(), x + 22.0f, yy + 33.0f, 14.0f,
+					en ? Rgba(1.0f, 0.85f, 0.45f) : Rgba(0.4f, 0.4f, 0.4f));
 			}
 		}
 	}
 	else
 	{
 		ui.text->DrawTextCentered(ToWString(e->choices[m_result].result).c_str(), cx, textY,
-			p.w + 40.0f, 21.0f, D2D1::ColorF(0.8f, 1.0f, 0.8f), 110.0f);
+			p.w + 40.0f, 21.0f, Rgba(0.8f, 1.0f, 0.8f), 110.0f);
 		for (int i = 0; i < (int)m_gains.size(); i++)
 		{
 			const auto& g = m_gains[i];
 			URect r = GainRect(i, p);
 			std::wstring label, tag;
-			D2D1::ColorF col(1, 1, 1);
+			Rgba col(1, 1, 1);
 			std::wstring sign = (g.value >= 0) ? L"+" : L"";
-			if (g.kind == "gold") { label = sign + std::to_wstring(g.value) + L" ゴールド"; col = D2D1::ColorF(1.0f, 0.9f, 0.3f); }
-			else if (g.kind == "hp") { label = sign + std::to_wstring(g.value) + L" HP"; col = g.value >= 0 ? D2D1::ColorF(0.5f, 1.0f, 0.5f) : D2D1::ColorF(1.0f, 0.45f, 0.45f); }
-			else if (g.kind == "maxHp") { label = sign + std::to_wstring(g.value) + L" 最大HP"; col = D2D1::ColorF(1.0f, 0.6f, 0.6f); }
+			if (g.kind == "gold") { label = sign + std::to_wstring(g.value) + L" ゴールド"; col = Rgba(1.0f, 0.9f, 0.3f); }
+			else if (g.kind == "hp") { label = sign + std::to_wstring(g.value) + L" HP"; col = g.value >= 0 ? Rgba(0.5f, 1.0f, 0.5f) : Rgba(1.0f, 0.45f, 0.45f); }
+			else if (g.kind == "maxHp") { label = sign + std::to_wstring(g.value) + L" 最大HP"; col = Rgba(1.0f, 0.6f, 0.6f); }
 			else if (g.kind == "card") { const CardData* d = CardDataBase::Get(g.id); label = d ? d->name : ToWString(g.id); tag = L"カード"; }
 			else { std::wstring ds; ItemTooltip::Info(g.id, label, ds, tag); if (g.value > 1) label += L" ×" + std::to_wstring(g.value); }
-			ui.text->DrawText(label.c_str(), r.x + 54.0f, r.y + 11.0f, 18.0f, col);
+			ui.text->DrawString(label.c_str(), r.x + 54.0f, r.y + 11.0f, 18.0f, col);
 			if (!tag.empty())
-				ui.text->DrawText(tag.c_str(), r.x + r.w - 72.0f, r.y + 14.0f, 13.0f, D2D1::ColorF(0.7f, 0.8f, 1.0f));
+				ui.text->DrawString(tag.c_str(), r.x + r.w - 72.0f, r.y + 14.0f, 13.0f, Rgba(0.7f, 0.8f, 1.0f));
 			if (g.kind == "hp" && g.value < 0)   // バーの上に今のHP
 			{
 				const auto& pdh = PlayerDataManager::GetData();
 				wchar_t hb[32]; swprintf_s(hb, L"%d / %d", pdh.hp, pdh.maxHp);
 				ui.text->DrawOutlinedTextCentered(hb, r.x + 150.0f + (r.w - 164.0f) / 2.0f, r.y + 14.0f, r.w - 164.0f, 16.0f,
-					13.0f, D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 1.5f);
+					13.0f, Rgba(1, 1, 1), Rgba(0, 0, 0), 1.5f);
 			}
 		}
 	}
@@ -559,7 +559,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 			ui.text->Begin();
 			ui.text->DrawOutlinedTextCentered(curse ? L"呪いが加わる" : L"デッキに加わる",
 				tx + cw / 2.0f, ty - 30.0f, cw + 40.0f, 24.0f, 16.0f,
-				curse ? D2D1::ColorF(1.0f, 0.45f, 0.45f) : D2D1::ColorF(1.0f, 0.9f, 0.6f), D2D1::ColorF(0, 0, 0), 1.5f);
+				curse ? Rgba(1.0f, 0.45f, 0.45f) : Rgba(1.0f, 0.9f, 0.6f), Rgba(0, 0, 0), 1.5f);
 			ui.text->End();
 			break;
 		}
@@ -677,7 +677,7 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 		else if (m_pick == Pick::UpgradeCard) prompt = L"強化するカードを選択";
 		else if (m_pick == Pick::TransformCard) prompt = L"変化させるカードを選択";
 		ui.text->DrawOutlinedTextCentered(prompt.c_str(), m_sw / 2.0f, pn.y - 86.0f, 480.0f, 84.0f, 26.0f,
-			D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+			Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 	}
 	for (int i = 0; i < (int)deck.size(); i++)
 	{
@@ -747,7 +747,7 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 				ui.DrawCard(up, px, py, 1.0f, true);
 				ui.text->DrawOutlinedTextCentered(right ? L"▶" : L"◀", right ? rx + rw + 17.0f : rx - 17.0f,
 					ry + rh / 2.0f - 14.0f, 30.0f, 28.0f, 22.0f,
-					D2D1::ColorF(1.0f, 0.85f, 0.3f), D2D1::ColorF(0, 0, 0), 2.0f);
+					Rgba(1.0f, 0.85f, 0.3f), Rgba(0, 0, 0), 2.0f);
 				ui.text->End();
 			}
 	}
@@ -834,7 +834,7 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 	ui.text->Begin();
 	if (!anim)
 		ui.text->DrawOutlinedTextCentered(L"入れ替えるレリックを選ぶ", bnX + bnW / 2.0f, bnY, bnW, bnH, 26.0f,
-			D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+			Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 	for (int i = 0; i < n; i++)
 	{
 		URect r = RelicRect(i);
@@ -842,7 +842,7 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 		const RelicDef* d = RelicManager::Get(id);
 		float y = (i == hov) ? r.y - 6.0f : r.y;
 		ui.text->DrawTextCentered((d ? ToWString(d->name) : L"?").c_str(), r.x + r.w / 2.0f, y + 86.0f,
-			r.w - 12.0f, 15.0f, D2D1::ColorF(1, 1, 1), 24.0f);
+			r.w - 12.0f, 15.0f, Rgba(1, 1, 1), 24.0f);
 	}
 	ui.text->End();
 

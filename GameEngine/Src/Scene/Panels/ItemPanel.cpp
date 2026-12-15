@@ -221,7 +221,7 @@ void ItemPanel::DrawItemBadgeText(UiContext& ui, int count, float x, float y, fl
 {
 	float bx, by; ItemBadgePos(x, y, w, bx, by);
 	wchar_t c[16]; swprintf_s(c, L"×%d", count);
-	ui.text->DrawTextCentered(c, bx + ITEM_BADGE_W / 2.0f, by, ITEM_BADGE_W, 12.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f, a), ITEM_BADGE_H);
+	ui.text->DrawTextCentered(c, bx + ITEM_BADGE_W / 2.0f, by, ITEM_BADGE_W, 12.0f, Rgba(1.0f, 0.85f, 0.4f, a), ITEM_BADGE_H);
 }
 
 // マスを1つ描く（ホバーで浮いて金の縁。持ち物・合成で共通）。戻り値＝浮いた分
@@ -235,7 +235,7 @@ float ItemPanel::DrawTile(UiContext& ui, float x, float y, float w, float h, XMF
 }
 
 // 名前：入りきらない時だけ縮める（最小11px）。縦は中央
-void ItemPanel::DrawItemName(UiContext& ui, const wchar_t* s, float left, float right, float y, float h, D2D1_COLOR_F c)
+void ItemPanel::DrawItemName(UiContext& ui, const wchar_t* s, float left, float right, float y, float h, Rgba c)
 {
 	float sz = 15.0f, tw = ui.text->Measure(s, sz).width, room = right - left;
 	if (tw > room && tw > 0.0f) sz = (std::max)(11.0f, sz * room / tw);
@@ -335,21 +335,21 @@ void ItemPanel::DrawCraft(UiContext& ui)
 	{
 		TextRenderer::RoleScope heading(*ui.text, FontRole::Heading);
 		ui.text->DrawOutlinedTextInRect(L"合成", m_sw / 2.0f - bnW / 2.0f, bnY, bnW, bnH, 26.0f,
-			D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+			Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 	}
 	for (int i = 0; i < nSlots; i++)   // 枠に入っている物の名前（空きの枠は何も書かない）
 	{
 		float x, y, w, h; GetCraftSlotRect(i, x, y, w, h);
 		std::string id = (i == 0) ? m_base : ((int)m_mods.size() >= i ? m_mods[i - 1] : "");
 		if (id.empty()) continue;
-		DrawItemName(ui, GetItemInfo(id).name.c_str(), x + 10.0f, x + w - 8.0f, y, h, D2D1::ColorF(1, 1, 1));
+		DrawItemName(ui, GetItemInfo(id).name.c_str(), x + 10.0f, x + w - 8.0f, y, h, Rgba(1, 1, 1));
 	}
 	{
 		float x, y, w, h; GetCraftSlotRect(0, x, y, w, h);
-		ui.text->DrawTextInRect(L"＋", x + w, y, PLUS_W, h, 24.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f));
+		ui.text->DrawTextInRect(L"＋", x + w, y, PLUS_W, h, 24.0f, Rgba(1.0f, 0.85f, 0.4f));
 	}
 	if (prev) CardVisual::DrawTexts(ui.text, prev, nullptr, cardX, cardY, PREVIEW_SCALE, 0.0f, 1.0f);   // まだ空の時は枠だけ
-	ui.text->DrawTextInRect(L"合成する", bx, by + btnDy, bw, bh, 26.0f, ready ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.55f, 0.55f, 0.55f));
+	ui.text->DrawTextInRect(L"合成する", bx, by + btnDy, bw, bh, 26.0f, ready ? Rgba(1, 1, 1) : Rgba(0.55f, 0.55f, 0.55f));
 
 	// 素材の効果の説明
 	if (!descId.empty())
@@ -357,16 +357,16 @@ void ItemPanel::DrawCraft(UiContext& ui)
 		ItemInfo info = GetItemInfo(descId);
 		const BaseDef* db = MaterialDataBase::GetBase(descId);
 		float tx = desc.x + 16.0f, ty = desc.y + 10.0f;
-		ui.text->DrawText(info.name.c_str(), tx, ty, 18.0f, db ? D2D1::ColorF(1, 0.85f, 0.5f) : D2D1::ColorF(0.6f, 0.9f, 0.9f));
+		ui.text->DrawString(info.name.c_str(), tx, ty, 18.0f, db ? Rgba(1, 0.85f, 0.5f) : Rgba(0.6f, 0.9f, 0.9f));
 		std::wstring note;   // 名前の右の補足
 		if (db) note = L"コア（素材の枠 " + std::to_wstring(db->modSlots + RelicManager::SumValue("modSlots")) + L"）";
 		else if (!fits(descId)) note = m_base.empty() ? L"先にコアを選ぶ" : L"今のコアには付けられない";
 		if (!note.empty())
-			ui.text->DrawText(note.c_str(), tx + ui.text->Measure(info.name.c_str(), 18.0f).width + 14.0f, ty + 3.0f, 14.0f,
-				db ? D2D1::ColorF(0.75f, 0.7f, 0.6f) : D2D1::ColorF(1.0f, 0.5f, 0.45f));
+			ui.text->DrawString(note.c_str(), tx + ui.text->Measure(info.name.c_str(), 18.0f).width + 14.0f, ty + 3.0f, 14.0f,
+				db ? Rgba(0.75f, 0.7f, 0.6f) : Rgba(1.0f, 0.5f, 0.45f));
 		std::wstring body = info.desc;   // 「攻撃:… / スキル:…」は1行ずつに
 		for (size_t p; (p = body.find(L" / ")) != std::wstring::npos; ) body.replace(p, 3, L"\n");
-		ui.text->DrawText(body.c_str(), tx, ty + 30.0f, 14.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+		ui.text->DrawString(body.c_str(), tx, ty + 30.0f, 14.0f, Rgba(0.9f, 0.9f, 0.9f));
 	}
 	{	// コストを変えているレリック（例：錬成の触媒：コスト-1）は「合成する」の下
 		float ny = by + bh + 12.0f;
@@ -375,8 +375,8 @@ void ItemPanel::DrawCraft(UiContext& ui)
 				if (int v = r->ValueOf("craftCostDown"))
 				{
 					std::wstring s = ToWString(r->name) + (v > 0 ? L"：コスト-" : L"：コスト+") + std::to_wstring(v > 0 ? v : -v);
-					ui.text->DrawText(s.c_str(), bx, ny, 13.0f,
-						v > 0 ? D2D1::ColorF(0.6f, 0.95f, 0.6f) : D2D1::ColorF(1.0f, 0.6f, 0.5f));
+					ui.text->DrawString(s.c_str(), bx, ny, 13.0f,
+						v > 0 ? Rgba(0.6f, 0.95f, 0.6f) : Rgba(1.0f, 0.6f, 0.5f));
 					ny += 18.0f;
 				}
 	}
@@ -387,22 +387,22 @@ void ItemPanel::DrawCraft(UiContext& ui)
 	const float coreHead = CoreTop() - HEAD_H, matHead = MatTop() - HEAD_H;
 	if (float a = headAlpha(coreHead); a > 0.0f)
 	{
-		ui.text->DrawText(L"コア", colL, coreHead, 16.0f, D2D1::ColorF(1, 0.85f, 0.5f, a));
-		ui.text->DrawText(L"空き枠のある合成カード", colEd, coreHead, 16.0f, D2D1::ColorF(0.85f, 0.65f, 1.0f, a));
-		if (bases.empty()) ui.text->DrawText(L"まだ持っていない", colL + 8.0f, CoreTop() + 10.0f, 14.0f, D2D1::ColorF(0.5f, 0.5f, 0.5f, a));
-		if (eds.empty())   ui.text->DrawText(L"なし", colEd + 8.0f, CoreTop() + 10.0f, 14.0f, D2D1::ColorF(0.5f, 0.5f, 0.5f, a));
+		ui.text->DrawString(L"コア", colL, coreHead, 16.0f, Rgba(1, 0.85f, 0.5f, a));
+		ui.text->DrawString(L"空き枠のある合成カード", colEd, coreHead, 16.0f, Rgba(0.85f, 0.65f, 1.0f, a));
+		if (bases.empty()) ui.text->DrawString(L"まだ持っていない", colL + 8.0f, CoreTop() + 10.0f, 14.0f, Rgba(0.5f, 0.5f, 0.5f, a));
+		if (eds.empty())   ui.text->DrawString(L"なし", colEd + 8.0f, CoreTop() + 10.0f, 14.0f, Rgba(0.5f, 0.5f, 0.5f, a));
 	}
 	if (float a = headAlpha(matHead); a > 0.0f)
 	{
-		ui.text->DrawText(L"素材", colL, matHead, 16.0f, D2D1::ColorF(0.6f, 0.9f, 0.9f, a));
-		if (mods.empty()) ui.text->DrawText(L"まだ持っていない", colL + 8.0f, MatTop() + 10.0f, 14.0f, D2D1::ColorF(0.5f, 0.5f, 0.5f, a));
+		ui.text->DrawString(L"素材", colL, matHead, 16.0f, Rgba(0.6f, 0.9f, 0.9f, a));
+		if (mods.empty()) ui.text->DrawString(L"まだ持っていない", colL + 8.0f, MatTop() + 10.0f, 14.0f, Rgba(0.5f, 0.5f, 0.5f, a));
 	}
 	for (int i = 0; i < (int)bases.size(); i++)
 	{
 		float x, y, w, h; GetCraftBaseRect(i, x, y, w, h);
 		float a = ListAlpha(y); if (a <= 0.0f) continue;
 		y -= baseLift[i];
-		DrawItemName(ui, GetItemInfo(bases[i].first).name.c_str(), ItemNameLeft(x, 1, 22.0f), x + w - 8.0f, y, h, D2D1::ColorF(1, 1, 1, a));
+		DrawItemName(ui, GetItemInfo(bases[i].first).name.c_str(), ItemNameLeft(x, 1, 22.0f), x + w - 8.0f, y, h, Rgba(1, 1, 1, a));
 		DrawItemBadgeText(ui, bases[i].second, x, y, w, a);
 	}
 	for (int k = 0; k < (int)eds.size(); k++)   // 「コア名 付いている数/枠」
@@ -415,7 +415,7 @@ void ItemPanel::DrawCraft(UiContext& ui)
 		const BaseDef* b = MaterialDataBase::GetBase(core);
 		int slots = (b ? b->modSlots : 2) + RelicManager::SumValue("modSlots");
 		wchar_t buf[64]; swprintf_s(buf, L"%s %d/%d", GetItemInfo(core).name.c_str(), (int)ms.size(), slots);
-		DrawItemName(ui, buf, x + 8.0f, x + w - 8.0f, y, h, D2D1::ColorF(1, 0.9f, 1, a));
+		DrawItemName(ui, buf, x + 8.0f, x + w - 8.0f, y, h, Rgba(1, 0.9f, 1, a));
 	}
 	for (int i = 0; i < (int)mods.size(); i++)
 	{
@@ -424,7 +424,7 @@ void ItemPanel::DrawCraft(UiContext& ui)
 		y -= modLift[i];
 		bool ok = fits(mods[i].first);
 		float nx = ItemNameLeft(x, (int)MatFitIcons(mods[i].first).size(), 16.0f);
-		DrawItemName(ui, GetItemInfo(mods[i].first).name.c_str(), nx, x + w - 8.0f, y, h, ok ? D2D1::ColorF(1, 1, 1, a) : D2D1::ColorF(0.55f, 0.55f, 0.58f, a));
+		DrawItemName(ui, GetItemInfo(mods[i].first).name.c_str(), nx, x + w - 8.0f, y, h, ok ? Rgba(1, 1, 1, a) : Rgba(0.55f, 0.55f, 0.58f, a));
 		DrawItemBadgeText(ui, mods[i].second, x, y, w, a);
 	}
 	ui.text->End();
@@ -717,21 +717,21 @@ void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 	{
 		TextRenderer::RoleScope heading(*ui.text, FontRole::Heading);
 		ui.text->DrawOutlinedTextCentered(L"アイテム", m_sw / 2.0f, bnY, bnW, bnH, 26.0f,
-			D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+			Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 	}
-	ui.text->DrawText(L"コア", px + 28.0f, CoreTop() - 50.0f, 18.0f, D2D1::ColorF(1, 0.85f, 0.5f));
-	ui.text->DrawText(L"カードの土台。合成に1つ使う", px + 76.0f, CoreTop() - 47.0f, 13.0f, D2D1::ColorF(0.7f, 0.68f, 0.62f));
-	ui.text->DrawText(L"素材", px + 28.0f, MatTop() - 36.0f, 18.0f, D2D1::ColorF(0.6f, 0.9f, 0.9f));
-	ui.text->DrawText(L"コアに足して効果を加える", px + 76.0f, MatTop() - 33.0f, 13.0f, D2D1::ColorF(0.62f, 0.7f, 0.7f));
+	ui.text->DrawString(L"コア", px + 28.0f, CoreTop() - 50.0f, 18.0f, Rgba(1, 0.85f, 0.5f));
+	ui.text->DrawString(L"カードの土台。合成に1つ使う", px + 76.0f, CoreTop() - 47.0f, 13.0f, Rgba(0.7f, 0.68f, 0.62f));
+	ui.text->DrawString(L"素材", px + 28.0f, MatTop() - 36.0f, 18.0f, Rgba(0.6f, 0.9f, 0.9f));
+	ui.text->DrawString(L"コアに足して効果を加える", px + 76.0f, MatTop() - 33.0f, 13.0f, Rgba(0.62f, 0.7f, 0.7f));
 	if (bases.empty())
 		ui.text->DrawTextCentered(L"まだ持っていない", m_sw / 2.0f, CoreTop() - 8.0f, 300.0f, 15.0f,
-			D2D1::ColorF(0.55f, 0.55f, 0.55f), 22.0f);
+			Rgba(0.55f, 0.55f, 0.55f), 22.0f);
 	if (mods.empty())
 		ui.text->DrawTextCentered(L"まだ持っていない", m_sw / 2.0f, MatTop() + 8.0f, 300.0f, 15.0f,
-			D2D1::ColorF(0.55f, 0.55f, 0.55f), 22.0f);
+			Rgba(0.55f, 0.55f, 0.55f), 22.0f);
 	for (int i = 0; i < (int)bases.size(); i++) {   // 名前（アイコンの右）と個数（右上のバッジ）
 		float x, y, w, h; GetCraftBaseRect(i, x, y, w, h); y -= baseLift[i];
-		DrawItemName(ui, GetItemInfo(bases[i].first).name.c_str(), ItemNameLeft(x, 1, 22.0f), x + w - 8.0f, y, h, D2D1::ColorF(1, 1, 1));
+		DrawItemName(ui, GetItemInfo(bases[i].first).name.c_str(), ItemNameLeft(x, 1, 22.0f), x + w - 8.0f, y, h, Rgba(1, 1, 1));
 		DrawItemBadgeText(ui, bases[i].second, x, y, w, 1.0f);
 	}
 	for (int i = 0; i < (int)mods.size(); i++) {
@@ -739,13 +739,13 @@ void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 		if (y + h <= MatTop() || y + h > MatBottom()) continue;   // 帯に潜る行は文字を描かない（D2D文字は帯で隠せないため）
 		y -= modLift[i];
 		float nx = ItemNameLeft(x, (int)MatFitIcons(mods[i].first).size(), 16.0f);
-		DrawItemName(ui, GetItemInfo(mods[i].first).name.c_str(), nx, x + w - 8.0f, y, h, D2D1::ColorF(1, 1, 1));
+		DrawItemName(ui, GetItemInfo(mods[i].first).name.c_str(), nx, x + w - 8.0f, y, h, Rgba(1, 1, 1));
 		DrawItemBadgeText(ui, mods[i].second, x, y, w, 1.0f);
 	}
 	ui.text->DrawTextCentered(L"合成する", bx + bw / 2.0f, by - (btnHov ? 4.0f : 0.0f), bw, 20.0f,
-		canCraft ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.55f, 0.55f, 0.55f), bh);
+		canCraft ? Rgba(1, 1, 1) : Rgba(0.55f, 0.55f, 0.55f), bh);
 	ui.text->DrawTextCentered(canCraft ? L"コア＋素材でカードを合成できる" : L"戦闘中は合成できない",
-		bx + bw / 2.0f, by + bh + 4.0f, 320.0f, 14.0f, D2D1::ColorF(0.75f, 0.75f, 0.75f), 20.0f);
+		bx + bw / 2.0f, by + bh + 4.0f, 320.0f, 14.0f, Rgba(0.75f, 0.75f, 0.75f), 20.0f);
 	ui.text->End();
 	m_pop.End(ui);
 

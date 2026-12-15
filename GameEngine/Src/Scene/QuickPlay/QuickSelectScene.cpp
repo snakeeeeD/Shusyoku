@@ -180,44 +180,44 @@ void QuickSelectScene::Draw()
     // ---- 文字 ----
     m_text->Begin();
     m_text->DrawOutlinedTextCentered(L"デッキを選ぶ", m_screenWidth / 2.0f, 18.0f, 480.0f, 96.0f, 30.0f,
-        D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+        Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 
     for (int i = 0; i < (int)decks.size(); i++)
     {
         URect b = DeckBtn(i);
         m_text->DrawTextCentered(decks[i].name.c_str(), b.x + b.w / 2.0f, b.y, b.w, 26.0f,
-            D2D1::ColorF(1, 1, 1), b.h);
+            Rgba(1, 1, 1), b.h);
     }
 
     // 説明（名前・どんなデッキか・レリック）
     if (m_selected >= 0)
     {
         const QuickDeck& q = decks[m_selected];
-        m_text->DrawText(q.name.c_str(), info.x + 20.0f, info.y + 16.0f, 24.0f, D2D1::ColorF(1.0f, 0.9f, 0.6f));
-        m_text->DrawText(q.desc.c_str(), info.x + 20.0f, info.y + 54.0f, 16.0f, D2D1::ColorF(0.95f, 0.95f, 0.95f));
-        m_text->DrawText(L"レリック（マウスを乗せると説明）", info.x + 20.0f, info.y + 120.0f, 16.0f, D2D1::ColorF(1.0f, 0.9f, 0.6f));
+        m_text->DrawString(q.name.c_str(), info.x + 20.0f, info.y + 16.0f, 24.0f, Rgba(1.0f, 0.9f, 0.6f));
+        m_text->DrawString(q.desc.c_str(), info.x + 20.0f, info.y + 54.0f, 16.0f, Rgba(0.95f, 0.95f, 0.95f));
+        m_text->DrawString(L"レリック（マウスを乗せると説明）", info.x + 20.0f, info.y + 120.0f, 16.0f, Rgba(1.0f, 0.9f, 0.6f));
         const auto& relics = PlayerDataManager::GetData().relics;
         for (int i = 0; i < (int)relics.size(); i++)
             if (auto r = RelicManager::Get(relics[i]))
             {
                 URect row = RelicRow(i);
-                m_text->DrawText(ToWString(r->name).c_str(), row.x + 26.0f, row.y, 15.0f,
-                    row.has(mp) ? D2D1::ColorF(1.0f, 1.0f, 0.5f) : D2D1::ColorF(0.9f, 0.9f, 0.9f));
+                m_text->DrawString(ToWString(r->name).c_str(), row.x + 26.0f, row.y, 15.0f,
+                    row.has(mp) ? Rgba(1.0f, 1.0f, 0.5f) : Rgba(0.9f, 0.9f, 0.9f));
             }
     }
     else
-        m_text->DrawText(L"上のボタンからデッキを選ぶ", info.x + 20.0f, info.y + 20.0f, 16.0f, D2D1::ColorF(0.8f, 0.8f, 0.8f));
+        m_text->DrawString(L"上のボタンからデッキを選ぶ", info.x + 20.0f, info.y + 20.0f, 16.0f, Rgba(0.8f, 0.8f, 0.8f));
 
     // 一覧の見出し
     if (m_selected >= 0)
     {
         wchar_t buf[64];
         swprintf_s(buf, L"デッキ（%d枚）　カードにマウスを乗せると詳細", (int)m_cards.size());
-        m_text->DrawText(buf, grid.x + 20.0f, grid.y + 16.0f, 18.0f, D2D1::ColorF(1.0f, 0.9f, 0.6f));
+        m_text->DrawString(buf, grid.x + 20.0f, grid.y + 16.0f, 18.0f, Rgba(1.0f, 0.9f, 0.6f));
     }
     else
         m_text->DrawTextCentered(L"デッキを選ぶと中身がここに表示されます",
-            grid.x + grid.w / 2.0f, grid.y, grid.w, 20.0f, D2D1::ColorF(0.8f, 0.8f, 0.8f), grid.h);
+            grid.x + grid.w / 2.0f, grid.y, grid.w, 20.0f, Rgba(0.8f, 0.8f, 0.8f), grid.h);
 
     for (int i = 0; i < (int)m_cards.size(); i++)
     {
@@ -227,9 +227,9 @@ void QuickSelectScene::Draw()
         CardVisual::DrawTexts(m_text, d, nullptr, bx, by, CARD_SCALE, 0.0f);
     }
 
-    m_text->DrawTextCentered(L"戻る", back.x + back.w / 2.0f, back.y, back.w, 22.0f, D2D1::ColorF(1, 1, 1), back.h);
+    m_text->DrawTextCentered(L"戻る", back.x + back.w / 2.0f, back.y, back.w, 22.0f, Rgba(1, 1, 1), back.h);
     m_text->DrawTextCentered(L"このデッキで始める", start.x + start.w / 2.0f, start.y, start.w, 24.0f,
-        canStart ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.5f, 0.5f, 0.5f), start.h);
+        canStart ? Rgba(1, 1, 1) : Rgba(0.5f, 0.5f, 0.5f), start.h);
     m_text->End();
 
     // ---- レリックの説明（ゲーム内のレリック説明と同じ窓） ----

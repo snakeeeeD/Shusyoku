@@ -24,7 +24,7 @@ struct GlossaryLink
         return find ? find(text, exclude) : std::vector<TermHit>();
     }
 
-    static constexpr D2D1_COLOR_F TermColor() { return D2D1_COLOR_F{ 1.0f, 0.85f, 0.4f, 1.0f }; }
+    static constexpr Rgba TermColor() { return Rgba{ 1.0f, 0.85f, 0.4f, 1.0f }; }
 
     // 見つかった用語を色の範囲に変える（hovered 番目だけ明るく）
     static std::vector<TextSpan> Spans(const std::vector<TermHit>& hits, int hovered = -1)
@@ -32,7 +32,7 @@ struct GlossaryLink
         std::vector<TextSpan> out;
         for (int i = 0; i < (int)hits.size(); i++)
             out.push_back({ hits[i].start, hits[i].length,
-                i == hovered ? D2D1_COLOR_F{ 1.0f, 1.0f, 0.75f, 1.0f } : TermColor() });
+                i == hovered ? Rgba{ 1.0f, 1.0f, 0.75f, 1.0f } : TermColor() });
         return out;
     }
 };

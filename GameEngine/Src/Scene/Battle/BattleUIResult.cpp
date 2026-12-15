@@ -38,14 +38,14 @@ void BattleUI::DrawLoseBanner()
         cx - 190.0f, m_screenHeight / 2.0f - 40.0f, 380.0f, 78.0f, 0.0f, XMFLOAT4(0.75f, 0.5f, 0.5f, 1));
     m_textRenderer->DrawOutlinedTextInRect(L"GAME OVER",
         cx - 190.0f, m_screenHeight / 2.0f - 40.0f, 380.0f, 78.0f, 44.0f,   // 布の見出しと同じ四角
-        D2D1::ColorF(1.0f, 0.42f, 0.42f), D2D1::ColorF(0.2f, 0.0f, 0.0f), 3.0f);
+        Rgba(1.0f, 0.42f, 0.42f), Rgba(0.2f, 0.0f, 0.0f), 3.0f);
     const wchar_t* t = L"クリックでタイトルへ";
     const float ph = 36.0f, pw = m_textRenderer->Measure(t, 20.0f, FontRole::Heading).width + 48.0f;
     const float px = cx - pw / 2.0f, py = m_screenHeight - 74.0f;
     m_spriteRenderer->End(); m_spriteRenderer->Begin();
     DrawWindow(px, py, pw, ph);
     m_textRenderer->DrawOutlinedTextInRect(t, px, py, pw, ph, 20.0f,
-        D2D1::ColorF(1, 1, 1), D2D1::ColorF(0.1f, 0.1f, 0.1f), 2.0f);
+        Rgba(1, 1, 1), Rgba(0.1f, 0.1f, 0.1f), 2.0f);
     m_spriteRenderer->End();
     m_textRenderer->End();     // 文字はここでまとめて描かれる（板の上に出る）
 }

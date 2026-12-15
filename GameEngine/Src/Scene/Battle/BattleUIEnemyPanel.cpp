@@ -81,14 +81,14 @@ std::vector<BattleUI::DetailRow> BattleUI::EnemyDetailRows(Enemy* e, float x, fl
 {
     std::vector<DetailRow> rows;
     float y = topY + 6.0f;
-    auto add = [&](const std::wstring& s, float size, D2D1_COLOR_F col, float lh, int ch) {
+    auto add = [&](const std::wstring& s, float size, Rgba col, float lh, int ch) {
         for (auto& l : WrapLines(s, ch, false)) { rows.push_back({ l, size, col, y }); y += lh; }
         };
 
     for (auto& act : e->GetPlannedActions())
-        add(EnemyIntentVisual::GetActionText(act, e->GetBuffManager()), 15.0f, D2D1::ColorF(1.0f, 0.8f, 0.3f), 20.0f, DETAIL_CH);
+        add(EnemyIntentVisual::GetActionText(act, e->GetBuffManager()), 15.0f, Rgba(1.0f, 0.8f, 0.3f), 20.0f, DETAIL_CH);
     if (e->GetBlock() > 0)
-        add(L"Block: " + std::to_wstring(e->GetBlock()), 15.0f, D2D1::ColorF(D2D1::ColorF::LightBlue), 18.0f, DETAIL_CH);
+        add(L"Block: " + std::to_wstring(e->GetBlock()), 15.0f, Rgba(Rgba::LightBlue), 18.0f, DETAIL_CH);
 
     for (auto& buff : e->GetBuffManager().GetBuffsSummed())
     {
@@ -104,11 +104,11 @@ std::vector<BattleUI::DetailRow> BattleUI::EnemyDetailRows(Enemy* e, float x, fl
                 + BuffInfo::TurnsSuffix(BuffInfo::TurnsNote(e->GetBuffManager(), buff.type));   // 永続なら何もつけない
         }
         bool hov = (mp.x >= x && mp.x <= x + DETAIL_W && mp.y >= y && mp.y <= y + 20.0f);
-        add(buffText, 14.0f, hov ? D2D1::ColorF(1.0f, 1.0f, 0.5f) : D2D1::ColorF(0.6f, 1.0f, 0.6f), 20.0f, DETAIL_CH + 1);
+        add(buffText, 14.0f, hov ? Rgba(1.0f, 1.0f, 0.5f) : Rgba(0.6f, 1.0f, 0.6f), 20.0f, DETAIL_CH + 1);
         if (hov)   // ホバー中のバフは説明も（この分も高さに入る）
         {
             int descNum = BuffInfo::IsDurationBased(buff.type) ? buff.duration : buff.value;
-            add(BuffInfo::GetDescription(buff.type, descNum), 12.0f, D2D1::ColorF(0.8f, 0.8f, 0.8f), 16.0f, 16);
+            add(BuffInfo::GetDescription(buff.type, descNum), 12.0f, Rgba(0.8f, 0.8f, 0.8f), 16.0f, 16);
         }
     }
     height = max(minH, y + 6.0f - topY);
@@ -222,7 +222,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
     m_textRenderer->Begin();
 
     // テキスト描画（全エネミーまとめて）
-    const D2D1_COLOR_F OL = D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.85f);   // 文字の縁取り
+    const Rgba OL = Rgba(0.0f, 0.0f, 0.0f, 0.85f);   // 文字の縁取り
     const float OLT = 1.0f;
     for (int i = 0; i < (int)enemies.size(); i++)
     {
@@ -235,7 +235,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
         swprintf_s(hpText, L"%d/%d", enemy->GetHp(), enemy->GetMaxHp());
         m_textRenderer->DrawOutlinedText(hpText,
             panelX + iconSize + 10.0f, entryY + 16.0f, 15.0f,
-            D2D1::ColorF(D2D1::ColorF::White), OL, OLT);
+            Rgba(Rgba::White), OL, OLT);
 
         if (enemy->GetBlock() > 0)
         {
@@ -252,7 +252,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
             m_textRenderer->DrawOutlinedText(blockText,
                 bIconX + (bIconSize - bTextW) / 2.0f,
                 bIconY + (bIconSize - bFont) / 2.0f,
-                bFont, D2D1::ColorF(D2D1::ColorF::White), OL, OLT);
+                bFont, Rgba(Rgba::White), OL, OLT);
         }
 
         // 次の行動（窓の高さと同じ行で描く）
@@ -260,7 +260,7 @@ void BattleUI::DrawEnemyInfoPanel(const BattleUIContext& ctx)
         for (auto& line : IntentLines(enemy))
         {
             m_textRenderer->DrawOutlinedText(line.c_str(), panelX + iconSize + 10.0f, ty, 13.0f,
-                D2D1::ColorF(D2D1::ColorF::Orange), OL, OLT);
+                Rgba(Rgba::Orange), OL, OLT);
             ty += INTENT_LH;
         }
 

@@ -9,18 +9,30 @@ Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
 		Debug|x86 = Debug|x86
+		DebugGL|x64 = DebugGL|x64
+		DebugGL|x86 = DebugGL|x86
 		Release|x64 = Release|x64
 		Release|x86 = Release|x86
+		ReleaseGL|x64 = ReleaseGL|x64
+		ReleaseGL|x86 = ReleaseGL|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Debug|x64.ActiveCfg = Debug|x64
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Debug|x64.Build.0 = Debug|x64
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Debug|x86.ActiveCfg = Debug|Win32
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Debug|x86.Build.0 = Debug|Win32
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.DebugGL|x64.ActiveCfg = DebugGL|x64
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.DebugGL|x64.Build.0 = DebugGL|x64
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.DebugGL|x86.ActiveCfg = DebugGL|x64
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.DebugGL|x86.Build.0 = DebugGL|x64
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Release|x64.ActiveCfg = Release|x64
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Release|x64.Build.0 = Release|x64
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Release|x86.ActiveCfg = Release|Win32
 		{1867A339-057B-4DF2-AB1F-6448CD622806}.Release|x86.Build.0 = Release|Win32
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.ReleaseGL|x64.ActiveCfg = ReleaseGL|x64
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.ReleaseGL|x64.Build.0 = ReleaseGL|x64
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.ReleaseGL|x86.ActiveCfg = ReleaseGL|x64
+		{1867A339-057B-4DF2-AB1F-6448CD622806}.ReleaseGL|x86.Build.0 = ReleaseGL|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

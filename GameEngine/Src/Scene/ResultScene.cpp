@@ -49,30 +49,30 @@ void ResultScene::Draw()
     if (!quick)
     {
         if (m_cleared)
-            m_textRenderer->DrawText(L"RUN CLEAR!", m_screenWidth / 2.0f - 160.0f, m_screenHeight / 2.0f - 120.0f, 60.0f, D2D1::ColorF(D2D1::ColorF::Gold));
+            m_textRenderer->DrawString(L"RUN CLEAR!", m_screenWidth / 2.0f - 160.0f, m_screenHeight / 2.0f - 120.0f, 60.0f, Rgba(Rgba::Gold));
         else
-            m_textRenderer->DrawText(L"GAME OVER", m_screenWidth / 2.0f - 150.0f, m_screenHeight / 2.0f - 120.0f, 60.0f, D2D1::ColorF(D2D1::ColorF::Red));
+            m_textRenderer->DrawString(L"GAME OVER", m_screenWidth / 2.0f - 150.0f, m_screenHeight / 2.0f - 120.0f, 60.0f, Rgba(Rgba::Red));
 
         wchar_t buf[64];
         swprintf_s(buf, L"Gold: %d", pd.gold);
-        m_textRenderer->DrawText(buf, m_screenWidth / 2.0f - 60.0f, m_screenHeight / 2.0f - 20.0f, 24.0f, D2D1::ColorF(D2D1::ColorF::White));
+        m_textRenderer->DrawString(buf, m_screenWidth / 2.0f - 60.0f, m_screenHeight / 2.0f - 20.0f, 24.0f, Rgba(Rgba::White));
         swprintf_s(buf, L"Deck: %d", (int)pd.deck.size());
-        m_textRenderer->DrawText(buf, m_screenWidth / 2.0f - 60.0f, m_screenHeight / 2.0f + 14.0f, 24.0f, D2D1::ColorF(D2D1::ColorF::White));
+        m_textRenderer->DrawString(buf, m_screenWidth / 2.0f - 60.0f, m_screenHeight / 2.0f + 14.0f, 24.0f, Rgba(Rgba::White));
 
-        m_textRenderer->DrawText(L"click to title", m_screenWidth / 2.0f - 70.0f, m_screenHeight / 2.0f + 90.0f, 22.0f, D2D1::ColorF(0.8f, 0.8f, 0.8f));
+        m_textRenderer->DrawString(L"click to title", m_screenWidth / 2.0f - 70.0f, m_screenHeight / 2.0f + 90.0f, 22.0f, Rgba(0.8f, 0.8f, 0.8f));
     }
     else
     {
         float cx = m_screenWidth / 2.0f;
         m_textRenderer->DrawTextCentered(m_cleared ? L"クイックプレイ クリア！" : L"GAME OVER",
             cx, m_screenHeight / 2.0f - 150.0f, 900.0f, 52.0f,
-            m_cleared ? D2D1::ColorF(D2D1::ColorF::Gold) : D2D1::ColorF(D2D1::ColorF::Red));
+            m_cleared ? Rgba(Rgba::Gold) : Rgba(Rgba::Red));
         m_textRenderer->DrawTextCentered(
             L"本編では マップを進んでカードを集め、合成で自分だけのカードも作れる",
-            cx, m_screenHeight / 2.0f - 50.0f, 1000.0f, 20.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+            cx, m_screenHeight / 2.0f - 50.0f, 1000.0f, 20.0f, Rgba(0.9f, 0.9f, 0.9f));
         URect a = MainBtn(), b = TitleBtn();
-        m_textRenderer->DrawTextCentered(L"本編を始める", a.x + a.w / 2.0f, a.y, a.w, 24.0f, D2D1::ColorF(1, 1, 1), a.h);
-        m_textRenderer->DrawTextCentered(L"タイトルへ", b.x + b.w / 2.0f, b.y, b.w, 24.0f, D2D1::ColorF(1, 1, 1), b.h);
+        m_textRenderer->DrawTextCentered(L"本編を始める", a.x + a.w / 2.0f, a.y, a.w, 24.0f, Rgba(1, 1, 1), a.h);
+        m_textRenderer->DrawTextCentered(L"タイトルへ", b.x + b.w / 2.0f, b.y, b.w, 24.0f, Rgba(1, 1, 1), b.h);
     }
     m_textRenderer->End();
 }

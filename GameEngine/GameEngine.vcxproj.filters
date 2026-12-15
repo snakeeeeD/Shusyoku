@@ -1107,6 +1107,9 @@
     <ClInclude Include="External\imgui\backends\imgui_impl_dx11.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="External\imgui\backends\imgui_impl_null.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="External\imgui\backends\imgui_impl_sdl3.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -1282,6 +1285,9 @@
       <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Gfx_D3D11.h">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\GlApi.h">
       <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\ShaderCache.h">
@@ -1562,7 +1568,16 @@
     <ClCompile Include="Src\Render\TextRenderer.cpp">
       <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Render\DWriteText.cpp">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClCompile>
     <ClInclude Include="Src\Render\FontRole.h">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Rgba.h">
+      <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\DWriteText.h">
       <Filter>ソース ファイル\01-描画関連\05-TextRenderer</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\GlyphAtlas.h">
@@ -1772,6 +1787,9 @@
     <ClCompile Include="External\imgui\backends\imgui_impl_dx11.cpp">
       <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
+    <ClCompile Include="External\imgui\backends\imgui_impl_null.cpp">
+      <Filter>ソース ファイル\06-ImGui</Filter>
+    </ClCompile>
     <ClCompile Include="External\imgui\backends\imgui_impl_sdl3.cpp">
       <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
@@ -1938,6 +1956,12 @@
       <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\Gfx_D3D11.cpp">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Gfx_GL.cpp">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\GlApi.cpp">
       <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\ShaderCache.cpp">

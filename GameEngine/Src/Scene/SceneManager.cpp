@@ -457,28 +457,28 @@ void SceneManager::DrawOverlay()
 	// === テキスト ===
 	m_textRenderer->Begin();
 	// 数値をアイコンの右側の中央に
-	auto statText = [&](int i, const wchar_t* s, D2D1::ColorF c) {
+	auto statText = [&](int i, const wchar_t* s, Rgba c) {
 		URect r = BarStatRect(i);
 		float left = r.x + 32.0f;
 		m_textRenderer->DrawOutlinedTextCentered(s, left + (r.x + r.w - left) / 2.0f, r.y, r.x + r.w - left, r.h,
-			16.0f, c, D2D1::ColorF(0, 0, 0), 1.5f);
+			16.0f, c, Rgba(0, 0, 0), 1.5f);
 		};
 	{
 		URect db2 = Lifted(BarButtonRect(2));
 		wchar_t t[16]; swprintf_s(t, L"%d", deckCount);
 		m_textRenderer->DrawOutlinedText(t, db2.x + db2.w - 18.0f, db2.y + db2.h - 20.0f, 17.0f,
-			D2D1::ColorF(1, 1, 1), D2D1::ColorF(0, 0, 0), 2.0f);
+			Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
 	}
 
 	{
 		URect g = Lifted(BarGearRect());
-		m_textRenderer->DrawTextCentered(L"設定", g.x + g.w / 2.0f, g.y, g.w, 16.0f, D2D1::ColorF(1, 1, 1), g.h);
+		m_textRenderer->DrawTextCentered(L"設定", g.x + g.w / 2.0f, g.y, g.w, 16.0f, Rgba(1, 1, 1), g.h);
 	}
 
 	
 	wchar_t gbuf[32];
 	swprintf_s(gbuf, L"%d", (std::max)(0, PlayerDataManager::GetData().gold - IconGainFx::PendingGold()));   // 飛んでいる間は増やさない
-	statText(3, gbuf, D2D1::ColorF(1, 0.9f, 0.3f));          // ゴールド
+	statText(3, gbuf, Rgba(1, 0.9f, 0.3f));          // ゴールド
 
 	auto& pd = PlayerDataManager::GetData();
 	int hp = pd.hp, mhp = pd.maxHp;
@@ -489,14 +489,14 @@ void SceneManager::DrawOverlay()
 
 	wchar_t hbuf[48];
 	swprintf_s(hbuf, L"%d/%d", hp, mhp);
-	statText(0, hbuf, D2D1::ColorF(1.0f, 0.5f, 0.5f));       // HP
+	statText(0, hbuf, Rgba(1.0f, 0.5f, 0.5f));       // HP
 
 	wchar_t sbuf[48];
 	swprintf_s(sbuf, L"%d", pd.fieldSteps);
-	statText(1, sbuf, D2D1::ColorF(0.6f, 0.9f, 0.6f));       // Steps
+	statText(1, sbuf, Rgba(0.6f, 0.9f, 0.6f));       // Steps
 
 	wchar_t lbuf[32]; swprintf_s(lbuf, L"%d/3", pd.layer);
-	statText(2, lbuf, D2D1::ColorF(0.75f, 0.8f, 1.0f));      // Layer
+	statText(2, lbuf, Rgba(0.75f, 0.8f, 1.0f));      // Layer
 
 	m_textRenderer->End();
 
@@ -1049,8 +1049,8 @@ void SceneManager::DrawBarTips()
 	UiWindow::Draw(m_uiSprite, white, x, ty, w, h);
 	m_uiSprite->End();
 	m_textRenderer->Begin();
-	m_textRenderer->DrawText(hit->title, x + 10.0f, ty + 6.0f, 16.0f, D2D1::ColorF(1.0f, 0.9f, 0.6f));
-	m_textRenderer->DrawText(hit->desc, x + 10.0f, ty + 30.0f, 14.0f, D2D1::ColorF(0.95f, 0.8f, 0.6f));
+	m_textRenderer->DrawString(hit->title, x + 10.0f, ty + 6.0f, 16.0f, Rgba(1.0f, 0.9f, 0.6f));
+	m_textRenderer->DrawString(hit->desc, x + 10.0f, ty + 30.0f, 14.0f, Rgba(0.95f, 0.8f, 0.6f));
 	m_textRenderer->End();
 }
 
@@ -1392,7 +1392,7 @@ void SceneManager::DrawBackButton()
 	UiWindow::Button(m_uiSprite, white, x, y + dy, w, h, XMFLOAT4(0.35f, 0.30f, 0.30f, 0.95f));
 	m_uiSprite->End();
 	m_textRenderer->Begin();
-	m_textRenderer->DrawTextCentered(L"戻る", x + w / 2.0f, y + dy, w, 22.0f, D2D1::ColorF(1, 1, 1), h);
+	m_textRenderer->DrawTextCentered(L"戻る", x + w / 2.0f, y + dy, w, 22.0f, Rgba(1, 1, 1), h);
 	m_textRenderer->End();
 }
 
@@ -1482,9 +1482,9 @@ void SceneManager::DrawRelicBar()
 		bool spentT = (m_currentType == SceneType::Battle)
 			&& dynamic_cast<BattleScene*>(m_currentScene)
 			&& dynamic_cast<BattleScene*>(m_currentScene)->IsRelicSpent(relics[i]);
-		D2D1::ColorF nameCol = spentT ? D2D1::ColorF(0.45f, 0.45f, 0.45f) : D2D1::ColorF(1, 1, 1);
+		Rgba nameCol = spentT ? Rgba(0.45f, 0.45f, 0.45f) : Rgba(1, 1, 1);
 		bool hasIcon = d && !d->icon.empty() && TextureManager::Get(d->icon);
-		if (!hasIcon) m_textRenderer->DrawText(lb.c_str(), x + 6.0f, y + 8.0f, 18.0f, nameCol);
+		if (!hasIcon) m_textRenderer->DrawString(lb.c_str(), x + 6.0f, y + 8.0f, 18.0f, nameCol);
 		if (d && d->count > 0)
 		{
 			auto& rc = PlayerDataManager::GetData().relicCounters;
@@ -1492,9 +1492,9 @@ void SceneManager::DrawRelicBar()
 			int cur = (it != rc.end()) ? it->second : 0;
 			wchar_t cnt[16]; swprintf_s(cnt, L"%d/%d", cur, d->count);
 			const float fs = 12.0f;   // 枠の中の右下に収める（枠の下に出すと、下の段のレリックや左上のバフ欄と重なる）
-			D2D1_SIZE_F sz = m_textRenderer->Measure(cnt, fs);
+			TextSize sz = m_textRenderer->Measure(cnt, fs);
 			m_textRenderer->DrawOutlinedText(cnt, x + w - sz.width - 3.0f, y + h - sz.height - 1.0f, fs,
-				D2D1::ColorF(1.0f, 0.9f, 0.4f), D2D1::ColorF(0, 0, 0), 1.0f);
+				Rgba(1.0f, 0.9f, 0.4f), Rgba(0, 0, 0), 1.0f);
 		}
 	}
 	m_textRenderer->End();

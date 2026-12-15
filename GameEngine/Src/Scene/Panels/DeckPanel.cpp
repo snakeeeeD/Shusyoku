@@ -152,8 +152,8 @@ void DeckPanel::DrawGrid(UiContext& ui)
 	ui.text->Begin();
 
 		DrawCards(ui, true);
-		ui.text->DrawText(m_showUpgrade ? L"強化後表示: ON" : L"強化後表示: OFF",
-			36.0f, m_sh - 38.0f, 18.0f, D2D1::ColorF(1, 1, 1));
+		ui.text->DrawString(m_showUpgrade ? L"強化後表示: ON" : L"強化後表示: OFF",
+			36.0f, m_sh - 38.0f, 18.0f, Rgba(1, 1, 1));
 
 	ui.text->End();
 	m_pop.End(ui);
@@ -261,12 +261,12 @@ void DeckPanel::DrawPreview(UiContext& ui)
 		ui.DrawCard(cur, x0, y0, PS, true); ui.DrawCard(upd, x0 + cw + gap, y0, PS, true);
 		ui.text->DrawOutlinedText(L"→",
 			x0 + cw + gap / 2.0f - 70.0f, y0 + chh / 2.0f - 100.0f, 56.0f,
-			D2D1::ColorF(1.0f, 0.9f, 0.4f), D2D1::ColorF(0, 0, 0), 3.0f);
+			Rgba(1.0f, 0.9f, 0.4f), Rgba(0, 0, 0), 3.0f);
 		ui.text->DrawOutlinedText(L"現在", x0, y0 - 100.0f, 30.0f,
-			D2D1::ColorF(0.85f, 0.85f, 0.85f), D2D1::ColorF(0, 0, 0), 2.5f);
+			Rgba(0.85f, 0.85f, 0.85f), Rgba(0, 0, 0), 2.5f);
 		ui.text->DrawOutlinedText(L"強化後", x0 + cw + gap, y0 - 100.0f, 30.0f,
-			D2D1::ColorF(1.0f, 0.9f, 0.4f), D2D1::ColorF(0, 0, 0), 2.5f);
-		ui.text->DrawTextInRect(L"強化する", bX, bY + bDy, bW, bH, 22.0f, D2D1::ColorF(1, 0.95f, 0.7f));
+			Rgba(1.0f, 0.9f, 0.4f), Rgba(0, 0, 0), 2.5f);
+		ui.text->DrawTextInRect(L"強化する", bX, bY + bDy, bW, bH, 22.0f, Rgba(1, 0.95f, 0.7f));
 		ui.text->End();
 		return;
 	}

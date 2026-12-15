@@ -4,24 +4,17 @@
 #include "RenderConfig.h"      // ŽÀÛ‚Ì‰ð‘œ“xig_renderWidth / g_renderHeightj
 #include "EffectDataBase.h"    // —n‚¯‚éŒ©‚½–Ú‚ÌÞŽ¿ifx_dissolveB“G‚ð“|‚µ‚½‚Æ‚«‚Æ“¯‚¶j
 #include "TextureManager.h"
-#include "Gfx_D3D11.h"       // ŠG‚Ì’†giDirect2D ‚Ì•¶Žš‚Ì•`‚«æ‚ðì‚éBD3D11 ”Å‚¾‚¯j
 
-bool CardBurn::EnsureTarget(TextRenderer* text)
+bool CardBurn::EnsureTarget()
 {
-    if (!m_target.Ensure(g_renderWidth, g_renderHeight)) return false;
-    if (m_textGen != m_target.Generation())   // ŠG‚ªì‚è’¼‚³‚ê‚½F•¶Žš‚Ì•`‚«æ‚àì‚è’¼‚·
-    {
-        m_textTarget = text->CreateTextureTarget(Gfx::NativeTexture(m_target.Texture()));
-        m_textGen = m_target.Generation();
-    }
-    return m_textTarget != nullptr;
+    return m_target.Ensure(g_renderWidth, g_renderHeight);
 }
 
 bool CardBurn::BeginCapture(TextRenderer* text)
 {
-    if (!EnsureTarget(text)) return false;
+    if (!EnsureTarget()) return false;
     m_target.Begin(true);   // “§–¾‚Å“h‚è‚Â‚Ô‚µ‚ÄA•`‚«æ‚É‚·‚é
-    text->SetTarget(m_textTarget.Get(), m_target.Texture());   // SDF ‚ÌŽš‚à“¯‚¶ŠG‚É•`‚­
+    text->SetTarget(m_target.Texture());   // •¶Žš‚à“¯‚¶ŠG‚É•`‚­
     m_capturing = true;
     return true;
 }

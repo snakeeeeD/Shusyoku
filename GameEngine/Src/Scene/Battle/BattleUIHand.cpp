@@ -198,8 +198,8 @@ void BattleUI::DrawCardKeywords(const BattleUIContext& ctx, int idx)
     float y = py + 10.0f;
     for (auto& [name, desc] : kws)
     {
-        m_textRenderer->DrawText(name.c_str(), px + 12.0f, y, 16.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f));
-        m_textRenderer->DrawText(desc.c_str(), px + 12.0f, y + 20.0f, 12.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+        m_textRenderer->DrawString(name.c_str(), px + 12.0f, y, 16.0f, Rgba(1.0f, 0.85f, 0.4f));
+        m_textRenderer->DrawString(desc.c_str(), px + 12.0f, y + 20.0f, 12.0f, Rgba(0.9f, 0.9f, 0.9f));
         y += rowH;
     }
 }
@@ -325,17 +325,17 @@ void BattleUI::DrawHandArea(const BattleUIContext& ctx)
             wchar_t msg[64];
             swprintf_s(msg, ctx.burnSelect ? L"廃棄するカードを選ぶ（%d/%d）" : L"捨てるカードを選ぶ（%d/%d）", sel, ctx.discardSelectCount);
             m_textRenderer->DrawOutlinedTextCentered(msg, m_screenWidth / 2.0f, m_screenHeight - 410.0f, 440.0f, 76.0f,
-                22.0f, D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
+                22.0f, Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
 
             float x, y, w, h;
             GetDiscardConfirmRect(x, y, w, h);
             float dy = (ready && IsOnDiscardConfirm(ctx.mousePos)) ? -3.0f : 0.0f;
             m_textRenderer->DrawTextCentered(L"確定", x + w / 2.0f, y + dy, w, 20.0f,
-                ready ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.5f, 0.5f, 0.5f), h);
+                ready ? Rgba(1, 1, 1) : Rgba(0.5f, 0.5f, 0.5f), h);
             GetDiscardViewRect(x, y, w, h);
             dy = IsOnDiscardView(ctx.mousePos) ? -3.0f : 0.0f;
             m_textRenderer->DrawTextCentered(ctx.discardViewMode ? L"戻る" : L"盤面を見る", x + w / 2.0f, y + dy, w, 20.0f,
-                D2D1::ColorF(1, 1, 1), h);
+                Rgba(1, 1, 1), h);
         }
 
         // 手札：本体→文字 を1枚ずつ交互に描く

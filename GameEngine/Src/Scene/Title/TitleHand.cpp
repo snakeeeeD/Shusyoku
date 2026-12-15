@@ -207,11 +207,11 @@ void TitleHand::DrawOne(SpriteRenderer* sr, TextRenderer* tr, const Item& it, fl
     sr->End();
 
     tr->Begin();
-    const D2D1_COLOR_F ol = D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.85f);
+    const Rgba ol = Rgba(0.0f, 0.0f, 0.0f, 0.85f);
     {
         TextRenderer::RoleScope heading(*tr, FontRole::Heading);
-        tr->DrawOutlinedText(it.name, x + 36.0f * s, y + 12.0f * s, 11.0f * s, D2D1::ColorF(1, 1, 1), ol, s, a.currentRot, px, py);
+        tr->DrawOutlinedText(it.name, x + 36.0f * s, y + 12.0f * s, 11.0f * s, Rgba(1, 1, 1), ol, s, a.currentRot, px, py);
     }
-    tr->DrawOutlinedText(it.desc, x + 14.0f * s, y + 86.0f * s, 11.0f * s, D2D1::ColorF(0.9f, 0.9f, 0.9f), ol, s, a.currentRot, px, py);
+    tr->DrawOutlinedText(it.desc, x + 14.0f * s, y + 86.0f * s, 11.0f * s, Rgba(0.9f, 0.9f, 0.9f), ol, s, a.currentRot, px, py);
     tr->End();
 }

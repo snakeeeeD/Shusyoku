@@ -240,12 +240,12 @@ void RewardListPanel::DrawRow(UiContext& ui, const Reward& r, float x, float y, 
         }
         return;
     }
-    D2D1_COLOR_F col = r.rare ? D2D1::ColorF(1.0f, 0.86f, 0.38f, a) : r.kind == "bossRelic" ? D2D1::ColorF(1.0f, 0.75f, 0.7f, a) : r.kind == "relic" ? D2D1::ColorF(0.95f, 0.8f, 1.0f, a)
-        : r.kind == "gold" ? D2D1::ColorF(1.0f, 0.92f, 0.6f, a) : D2D1::ColorF(0.96f, 0.96f, 0.96f, a);
+    Rgba col = r.rare ? Rgba(1.0f, 0.86f, 0.38f, a) : r.kind == "bossRelic" ? Rgba(1.0f, 0.75f, 0.7f, a) : r.kind == "relic" ? Rgba(0.95f, 0.8f, 1.0f, a)
+        : r.kind == "gold" ? Rgba(1.0f, 0.92f, 0.6f, a) : Rgba(0.96f, 0.96f, 0.96f, a);
     std::wstring t = TextOf(r);
     float th = ui.text->Measure(t.c_str(), 20.0f).height;
-    ui.text->DrawOutlinedText(t.c_str(), x + 60.0f, y + (ROW_H - th) / 2.0f, 20.0f, col, D2D1::ColorF(0.10f, 0.06f, 0.02f, a), 2.5f);
-    if (r.rare) ui.text->DrawOutlinedText(L"RARE!", x + ROW_W - 70.0f, y + 14.0f, 15.0f, D2D1::ColorF(1.0f, 0.95f, 0.5f, a), D2D1::ColorF(0.35f, 0.16f, 0.0f, a), 2.0f);
+    ui.text->DrawOutlinedText(t.c_str(), x + 60.0f, y + (ROW_H - th) / 2.0f, 20.0f, col, Rgba(0.10f, 0.06f, 0.02f, a), 2.5f);
+    if (r.rare) ui.text->DrawOutlinedText(L"RARE!", x + ROW_W - 70.0f, y + 14.0f, 15.0f, Rgba(1.0f, 0.95f, 0.5f, a), Rgba(0.35f, 0.16f, 0.0f, a), 2.0f);
 }
 
 void RewardListPanel::Draw(UiContext& ui)
@@ -304,9 +304,9 @@ void RewardListPanel::Draw(UiContext& ui)
 
     ui.text->Begin();
     ui.text->DrawOutlinedTextInRect(m_victory ? L"VICTORY!" : L"報酬", bx, by, bw, bh, 44.0f,
-        D2D1::ColorF(1.0f, 0.92f, 0.45f, ba), D2D1::ColorF(0.35f, 0.16f, 0.0f, ba), 3.0f);
+        Rgba(1.0f, 0.92f, 0.45f, ba), Rgba(0.35f, 0.16f, 0.0f, ba), 3.0f);
     rows(true);
-    if (na > 0.0f) ui.text->DrawTextInRect(nextLabel.c_str(), nl.x, nl.y, nl.w, nl.h, 18.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, na));
+    if (na > 0.0f) ui.text->DrawTextInRect(nextLabel.c_str(), nl.x, nl.y, nl.w, nl.h, 18.0f, Rgba(1.0f, 1.0f, 1.0f, na));
     ui.text->End();
 
     if (hov >= 0 && (rs[hov].kind == "material" || rs[hov].kind == "relic"))   // 説明

@@ -73,15 +73,15 @@ public:
         sr->End();
 
         tr->Begin();
-        const D2D1_COLOR_F W = D2D1::ColorF(1, 1, 1), GOLD = D2D1::ColorF(1.0f, 0.85f, 0.4f);
+        const Rgba W = Rgba(1, 1, 1), GOLD = Rgba(1.0f, 0.85f, 0.4f);
         tr->DrawTextCentered(removing ? L"このカードを削除しますか？" : L"このカードを強化しますか？",
-            cx, panel.y + 14.0f, panel.w, 24.0f, D2D1::ColorF(1, 0.9f, 0.6f), 40.0f);
+            cx, panel.y + 14.0f, panel.w, 24.0f, Rgba(1, 0.9f, 0.6f), 40.0f);
         if (before) { base(x1, bx, by); CardVisual::DrawTexts(tr, before, nullptr, bx, by, SCALE, 0.0f, 1.0f); }
         if (after)
         {
             base(x2, bx, by); CardVisual::DrawTexts(tr, after, nullptr, bx, by, SCALE, 0.0f, 1.0f);
             tr->DrawTextCentered(L"▶", cx, cy + ch / 2.0f - 24.0f, GAP, 34.0f, GOLD, 48.0f);
-            tr->DrawTextCentered(L"強化前", x1 + cw / 2.0f, cy + ch + 6.0f, cw, 15.0f, D2D1::ColorF(0.75f, 0.75f, 0.8f));
+            tr->DrawTextCentered(L"強化前", x1 + cw / 2.0f, cy + ch + 6.0f, cw, 15.0f, Rgba(0.75f, 0.75f, 0.8f));
             tr->DrawTextCentered(L"強化後", x2 + cw / 2.0f, cy + ch + 6.0f, cw, 15.0f, GOLD);
         }
         tr->DrawTextCentered(removing ? L"削除する" : L"強化する", yes.x + yes.w / 2.0f, yes.y, yes.w, 20.0f, W, yes.h);

@@ -215,9 +215,9 @@ void CardRewardPanel::Draw(UiContext& ui)
     if (a > 0.0f)
     {
         ui.text->DrawOutlinedTextInRect(L"カードを1枚選んでください", bnX, bnY, bnW, bnH, 28.0f,
-            D2D1::ColorF(1.0f, 0.95f, 0.8f, a), D2D1::ColorF(0.25f, 0.04f, 0.06f, a), 3.0f);
-        ui.text->DrawTextInRect(m_canReturn ? L"戻る" : L"スキップ", skl.x, skl.y, skl.w, skl.h, 20.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, a));
-        if (m_rerolls > 0) ui.text->DrawTextInRect(L"引き直す", rrl.x, rrl.y, rrl.w, rrl.h, 20.0f, D2D1::ColorF(1.0f, 1.0f, 1.0f, a));
+            Rgba(1.0f, 0.95f, 0.8f, a), Rgba(0.25f, 0.04f, 0.06f, a), 3.0f);
+        ui.text->DrawTextInRect(m_canReturn ? L"戻る" : L"スキップ", skl.x, skl.y, skl.w, skl.h, 20.0f, Rgba(1.0f, 1.0f, 1.0f, a));
+        if (m_rerolls > 0) ui.text->DrawTextInRect(L"引き直す", rrl.x, rrl.y, rrl.w, rrl.h, 20.0f, Rgba(1.0f, 1.0f, 1.0f, a));
     }
     eachCard([&](const CardData* d, const Pose& p, float bx, float by) {
         CardVisual::DrawTexts(ui.text, d, nullptr, bx, by, p.scale, p.rot, p.alpha);

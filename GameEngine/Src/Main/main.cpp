@@ -4,12 +4,13 @@
 #include "input.h"
 #include "Settings.h"
 #include "RenderConfig.h"
-#include "ClipRecorder.h"
 #include "Cursor.h"
 #include "FramePacer.h"
 #include "PerfStats.h"
 #include "Gfx.h"
+#ifndef GFX_GL
 #include "Gfx_D3D11.h"   // ImGui（D3D11 版）と録画に、デバイスを渡す（Debug）
+#endif
 #include "Resource.h"
 #include "App.h"
 #include <SDL3/SDL.h>
@@ -17,7 +18,12 @@
 #ifdef _DEBUG
 #include "External/imgui/imgui.h"
 #include "External/imgui/backends/imgui_impl_sdl3.h"
+#ifdef GFX_GL
+#include "External/imgui/backends/imgui_impl_null.h"   // GL 版：ImGui の絵はまだ出さない（中身は動く。段階4c で GL 版に）
+#else
 #include "External/imgui/backends/imgui_impl_dx11.h"
+#include "ClipRecorder.h"   // 録画（D3D11 版だけ）
+#endif
 #endif
 
 #pragma comment(lib, "ole32.lib")
@@ -184,7 +190,7 @@ bool InitWindow()
         return false;
 
     // 隠したまま作って、窓 or ボーダーレスに整える。見せるのは最初の1コマを描いてから（メインループ）
-    g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN);
+    g_window = SDL_CreateWindow("Think or Sink", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN | Gfx::PrepareWindow());   // GL 版は GL の印も
     if (!g_window)
         return false;
 
@@ -217,8 +223,13 @@ bool InitGraphics()
 #ifdef _DEBUG
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
+#ifdef GFX_GL
+    ImGui_ImplSDL3_InitForOther(g_window);
+    ImGui_ImplNullRender_Init();
+#else
     ImGui_ImplSDL3_InitForD3D(g_window);
     ImGui_ImplDX11_Init(Gfx::NativeDevice(), Gfx::NativeContext());
+#endif
     ImGui::StyleColorsDark();
     // エディタで日本語（敵の説明文など）を表示するためのフォント
     if (GetFileAttributesA("C:\\Windows\\Fonts\\meiryo.ttc") != INVALID_FILE_ATTRIBUTES)
@@ -238,12 +249,16 @@ void Render()
     {
         g_game->Draw();
     }
-#ifdef _DEBUG
+#if defined(_DEBUG) && !defined(GFX_GL)
     ClipRecorder::Frame(Gfx::NativeDevice(), Gfx::NativeContext(), Gfx::NativeSwapChain(), g_hWnd);   // F9 で録画（用語集の動画の素材）
 #endif
 
 #ifdef _DEBUG
+#ifdef GFX_GL
+    ImGui_ImplNullRender_NewFrame();
+#else
     ImGui_ImplDX11_NewFrame();
+#endif
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
@@ -251,7 +266,11 @@ void Render()
         g_game->DrawImGui();
 
     ImGui::Render();
+#ifdef GFX_GL
+    ImGui_ImplNullRender_RenderDrawData(ImGui::GetDrawData());
+#else
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+#endif
 #endif
 
     PerfStats::EndPhase(PerfStats::Phase::Draw);
@@ -264,7 +283,11 @@ void Render()
 void CleanupDevice()
 {
 #ifdef _DEBUG
+#ifdef GFX_GL
+    ImGui_ImplNullRender_Shutdown();
+#else
     ImGui_ImplDX11_Shutdown();
+#endif
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
 #endif

@@ -1,14 +1,11 @@
 #pragma once
-#include <d2d1.h>
-#include <wrl/client.h>
 #include "RenderTarget.h"   // 描ける絵（TextureRef もここから）
 
-using Microsoft::WRL::ComPtr;
 class TextRenderer;
 class Renderer3D;
 
 // カードを焼いて消す（廃棄）。
-// カードの枠・絵（スプライト）と文字（Direct2D）は別々に描いているので、そのままでは文字だけ溶かせない。
+// カードの枠・絵（スプライト）と文字は別々に描いているので、そのままでは文字だけ溶かせない。
 // そこで、いったん画面と同じ大きさの別の絵（オフスクリーン）にカードを丸ごと描いて1枚の絵にまとめ、
 // その1枚を溶けるシェーダー（Dissolve_PS）で画面に描く。文字も絵の一部なので、同じ境目で一緒に溶ける。
 class CardBurn
@@ -23,10 +20,8 @@ public:
     TextureRef Captured() const { return m_target.Texture(); }   // まとめた絵（削除で2つに切る時も使う）
 
 private:
-    bool EnsureTarget(TextRenderer* text);   // 別の絵を（まだ無い・大きさが違えば）作る
+    bool EnsureTarget();   // 別の絵を（まだ無い・大きさが違えば）作る
 
     RenderTarget m_target;                    // 画面と同じ大きさの別の絵
-    ComPtr<ID2D1RenderTarget> m_textTarget;   // 文字の描き先（Direct2D。段階4で消える）
-    int m_textGen = -1;                       // m_textTarget を作った時の m_target.Generation()
     bool m_capturing = false;
 };

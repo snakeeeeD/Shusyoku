@@ -169,7 +169,7 @@ void Splash::Draw(SpriteRenderer* sprite, TextRenderer* text) const
 		for (const wchar_t* c = NAME; *c; c++)
 		{
 			const wchar_t ch[2] = { *c, 0 };
-			const D2D1_SIZE_F m = text->Measure(ch, NAME_SIZE);
+			const TextSize m = text->Measure(ch, NAME_SIZE);
 			const float mid = d + m.width / 2.0f;
 			d += m.width + NAME_GAP;
 			const float a = Clamp01((t - PassTime(mid / total)) / LETTER_FADE);
@@ -177,11 +177,11 @@ void Splash::Draw(SpriteRenderer* sprite, TextRenderer* text) const
 			float x, y, ang;
 			At(m_name, mid, x, y, ang);
 			const float hot = 1.0f - a;
-			const D2D1_COLOR_F col = D2D1::ColorF(
+			const Rgba col = Rgba(
 				NAME_COLOR.x + (NAME_HOT.x - NAME_COLOR.x) * hot,
 				NAME_COLOR.y + (NAME_HOT.y - NAME_COLOR.y) * hot,
 				NAME_COLOR.z + (NAME_HOT.z - NAME_COLOR.z) * hot, a);
-			text->DrawText(ch, x - m.width / 2.0f, y - m.height / 2.0f, NAME_SIZE, col, ang, x, y);
+			text->DrawString(ch, x - m.width / 2.0f, y - m.height / 2.0f, NAME_SIZE, col, ang, x, y);
 		}
 		text->End();
 	}

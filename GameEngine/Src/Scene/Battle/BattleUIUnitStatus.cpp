@@ -165,10 +165,10 @@ void BattleUI::DrawFloatingTexts(const BattleUIContext& ctx)
         float o = size * 0.06f;                        // 文字サイズに比例させる
         const float dir[4][2] = { {-1,0},{1,0},{0,-1},{0,1} };
         for (auto& d : dir)
-            m_textRenderer->DrawText(t.text.c_str(), sx + d[0] * o, sy + d[1] * o, size,
-                D2D1::ColorF(0, 0, 0, alpha));
-        m_textRenderer->DrawText(t.text.c_str(), sx, sy, size,
-            D2D1::ColorF(t.color.x, t.color.y, t.color.z, alpha));
+            m_textRenderer->DrawString(t.text.c_str(), sx + d[0] * o, sy + d[1] * o, size,
+                Rgba(0, 0, 0, alpha));
+        m_textRenderer->DrawString(t.text.c_str(), sx, sy, size,
+            Rgba(t.color.x, t.color.y, t.color.z, alpha));
     }
 }
 
@@ -215,7 +215,7 @@ void BattleUI::DrawBuffPopups(const BattleUIContext& ctx)
         if (!place(p, x, y, icon, size, a)) continue;
         XMFLOAT4 c = BuffPopupManager::TextColor(p.type);
         m_textRenderer->DrawOutlinedText(p.text.c_str(), x + icon + 4.0f, y - m_textRenderer->Measure(p.text.c_str(), size).height / 2.0f, size,
-            D2D1::ColorF(c.x, c.y, c.z, a), D2D1::ColorF(0.04f, 0.02f, 0.06f, a), 2.0f);
+            Rgba(c.x, c.y, c.z, a), Rgba(0.04f, 0.02f, 0.06f, a), 2.0f);
     }
 }
 
@@ -283,11 +283,11 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
 
     // HP数値
     wchar_t hp[32]; swprintf_s(hp, L"%d/%d", bar.currentHP, bar.maxHP);
-    D2D1_SIZE_F hs = m_textRenderer->Measure(hp, fontSize, FontRole::Body);   // 実際の文字の大きさでバーの中央に
+    TextSize hs = m_textRenderer->Measure(hp, fontSize, FontRole::Body);   // 実際の文字の大きさでバーの中央に
     float tx = barX + (barWidth - hs.width) / 2.0f;
     float ty = barY + (barHeight - hs.height) / 2.0f;
-    m_textRenderer->DrawText(hp, tx + 1, ty + 1, fontSize, D2D1::ColorF(0, 0, 0, 1));
-    m_textRenderer->DrawText(hp, tx, ty, fontSize, D2D1::ColorF(D2D1::ColorF::White));
+    m_textRenderer->DrawString(hp, tx + 1, ty + 1, fontSize, Rgba(0, 0, 0, 1));
+    m_textRenderer->DrawString(hp, tx, ty, fontSize, Rgba(Rgba::White));
 
     // ブロック数値
     if (bar.block > 0)
@@ -297,10 +297,10 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
         float iconY = barY + (barHeight - iconSize) / 2.0f;   // 盾のアイコンと同じ位置
         wchar_t bt[16]; swprintf_s(bt, L"%d", bar.block);
         float bFont = max(7.0f, fontSize * 0.9f);
-        D2D1_SIZE_F bs = m_textRenderer->Measure(bt, bFont, FontRole::Body);   // 盾の四角の中央に
+        TextSize bs = m_textRenderer->Measure(bt, bFont, FontRole::Body);   // 盾の四角の中央に
         float bx = iconX + (iconSize - bs.width) / 2.0f, by = iconY + (iconSize - bs.height) / 2.0f;
-        m_textRenderer->DrawText(bt, bx + 1.0f, by + 1.0f, bFont, D2D1::ColorF(0, 0, 0, 1));
-        m_textRenderer->DrawText(bt, bx, by, bFont, D2D1::ColorF(D2D1::ColorF::White));
+        m_textRenderer->DrawString(bt, bx + 1.0f, by + 1.0f, bFont, Rgba(0, 0, 0, 1));
+        m_textRenderer->DrawString(bt, bx, by, bFont, Rgba(Rgba::White));
     }
 
     // バフ/デバフ数値
@@ -313,13 +313,13 @@ void BattleUI::DrawUnitStatusText(float footX, float footY, float scale, bool is
         if (BuffInfo::IsDurationBased(buff.type)) swprintf_s(bv, L"%dT", buff.duration);
         else swprintf_s(bv, L"%d", buff.value);
         if (!BuffInfo::HidesValue(buff.type))
-            m_textRenderer->DrawText(bv, vX + iconSize + 2.0f, vY + 1.0f, 11.0f, D2D1::ColorF(D2D1::ColorF::White));
+            m_textRenderer->DrawString(bv, vX + iconSize + 2.0f, vY + 1.0f, 11.0f, Rgba(Rgba::White));
         // 期限つきの分があれば、アイコンの右下に一番早く切れる分の残りターン（橙）
         if (!BuffInfo::TurnsNote(bm, buff.type).empty())
         {
             int soon = bm.TimedParts(buff.type).front().turns;
             m_textRenderer->DrawOutlinedText(std::to_wstring(soon).c_str(), vX + iconSize - 6.0f, vY + iconSize - 10.0f, 9.0f,
-                D2D1::ColorF(1.0f, 0.65f, 0.2f), D2D1::ColorF(0, 0, 0), 2.0f);
+                Rgba(1.0f, 0.65f, 0.2f), Rgba(0, 0, 0), 2.0f);
         }
         vX += iconSize + 20.0f;
     }
@@ -520,10 +520,10 @@ void BattleUI::DrawUnitStatuses(const BattleUIContext& ctx)
                         {
                             std::wstring shown = EnemyIntentVisual::GetDisplayText(e, enemy->GetBuffManager());
 
-                            m_textRenderer->DrawText(shown.c_str(), ix + iconSize + 4.0f, iy + 2.0f, 14.0f,
-                                D2D1::ColorF(0.0f, 0.0f, 0.0f, 1.0f));
-                            m_textRenderer->DrawText(shown.c_str(), ix + iconSize + 3.0f, iy + 1.0f, 14.0f,
-                                D2D1::ColorF(D2D1::ColorF::White));
+                            m_textRenderer->DrawString(shown.c_str(), ix + iconSize + 4.0f, iy + 2.0f, 14.0f,
+                                Rgba(0.0f, 0.0f, 0.0f, 1.0f));
+                            m_textRenderer->DrawString(shown.c_str(), ix + iconSize + 3.0f, iy + 1.0f, 14.0f,
+                                Rgba(Rgba::White));
                         }
 
                         ix += EnemyIntentVisual::STEP;

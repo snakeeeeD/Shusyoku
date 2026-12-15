@@ -1,4 +1,5 @@
 ﻿// 描画の共通の窓口（Gfx.h）の D3D11 版。D3D11 の呼び出しは、ここに集める
+#ifndef GFX_GL   // D3D11 版の構成だけ（GL 版は Gfx_GL.cpp）
 #include "Gfx.h"
 #include "Gfx_D3D11.h"     // D3D11 版だけにある出入り口（Direct2D の文字・ImGui・録画用）
 #include "ShaderCache.h"   // シェーダーは一度だけ作って使い回す
@@ -199,6 +200,8 @@ namespace Gfx
             }
         }
     }
+
+    std::uint64_t PrepareWindow() { return 0; }   // D3D11 は、ふつうの窓に描ける
 
     bool Init(SDL_Window* window, int width, int height)
     {
@@ -571,3 +574,4 @@ namespace Gfx
         PerfStats::CountDraw();
     }
 }
+#endif

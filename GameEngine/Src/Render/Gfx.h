@@ -1,6 +1,6 @@
 ﻿#pragma once
 // 描画の共通の窓口（段階4）。描画の部品（SpriteRenderer・SdfText・Renderer3D）は、ここだけを通して GPU に頼む
-//   中身は今は D3D11（Gfx_D3D11.cpp）。段階4b で GLES3 版（Gfx_GL.cpp）を作り、ビルドで切り替える
+//   中身は D3D11 版（Gfx_D3D11.cpp）と GL 版（Gfx_GL.cpp）。構成で切り替える（Debug・Release ／ DebugGL・ReleaseGL）
 //   ここには D3D の型も GL の型も出さない（部品の側は、どちらで動いているかを知らない）
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +15,8 @@ namespace Gfx
     bool Init(SDL_Window* window, int width, int height);
     void Shutdown();   // main（終わる時。ゲームを消した後）
     void Present();    // 描き終わった画面を窓に出す（main。1コマに1回）
+    // 窓を作る前に（main）。窓に付ける印を返す（GL 版は SDL_WINDOW_OPENGL。作業机の種類も SDL に伝える。D3D11 版は 0）
+    std::uint64_t PrepareWindow();
 
     // ---- バッファ（GPU に置く数字の並び） ----
     enum class BufferKind
@@ -23,7 +25,7 @@ namespace Gfx
         Index16,   // 頂点を使う順番（16bit）
         Uniform,   // シェーダーに渡す数字（D3D の定数バッファ／GL の uniform buffer）
     };
-    struct Buffer;   // 中身は Gfx_D3D11.cpp だけが知っている
+    struct Buffer;   // 中身は Gfx_D3D11.cpp / Gfx_GL.cpp だけが知っている
     struct BufferDeleter { void operator()(Buffer* b) const; };
     using BufferPtr = std::unique_ptr<Buffer, BufferDeleter>;   // 持ち主が消えると GPU からも消える
 

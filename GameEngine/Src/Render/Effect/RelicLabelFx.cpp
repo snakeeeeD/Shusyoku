@@ -71,7 +71,7 @@ void RelicLabelFx::Draw(SpriteRenderer* sr, TextRenderer* tr, float top)
         XMFLOAT4 c = RelicManager::RarityColor(d->rarity);
         std::wstring name = ToWString(d->name);
         tr->DrawOutlinedText(name.c_str(), l.x + ICON + 15.0f, Y(l, top) + (H - tr->Measure(name.c_str(), TEXT_SIZE).height) / 2.0f, TEXT_SIZE,
-            D2D1::ColorF(c.x, c.y, c.z, a), D2D1::ColorF(0.03f, 0.02f, 0.05f, a), 2.0f);
+            Rgba(c.x, c.y, c.z, a), Rgba(0.03f, 0.02f, 0.05f, a), 2.0f);
     }
     tr->End();
 }

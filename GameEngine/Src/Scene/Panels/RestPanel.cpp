@@ -87,15 +87,15 @@ void RestPanel::Draw(UiContext& ui)
 	ui.sprite->End();
 
 	ui.text->Begin();
-	ui.text->DrawOutlinedTextCentered(L"休憩", cx, bnY, bnW, bnH, 28.0f, D2D1::ColorF(1.0f, 0.95f, 0.8f), D2D1::ColorF(0.25f, 0.04f, 0.06f), 3.0f);
-	ui.text->DrawTextCentered(m_note.c_str(), cx, 188.0f, 580.0f, 20.0f, Used() ? D2D1::ColorF(0.8f, 1.0f, 0.8f) : D2D1::ColorF(0.95f, 0.95f, 0.95f), 110.0f);
+	ui.text->DrawOutlinedTextCentered(L"休憩", cx, bnY, bnW, bnH, 28.0f, Rgba(1.0f, 0.95f, 0.8f), Rgba(0.25f, 0.04f, 0.06f), 3.0f);
+	ui.text->DrawTextCentered(m_note.c_str(), cx, 188.0f, 580.0f, 20.0f, Used() ? Rgba(0.8f, 1.0f, 0.8f) : Rgba(0.95f, 0.95f, 0.95f), 110.0f);
 	for (int i = 0; i < 2; i++)
 	{
 		const URect r = BtnRect(i);
 		const bool can = CanUse(i);
 		const float y = (can && r.has(mp)) ? r.y - 4.0f : r.y;
-		ui.text->DrawText((m_used[i] ? labels[i] + L"（済み）" : labels[i]).c_str(), r.x + 18.0f, y + 7.0f, 20.0f, can ? D2D1::ColorF(1, 1, 1) : D2D1::ColorF(0.4f, 0.4f, 0.4f));
-		ui.text->DrawText(effs[i].c_str(), r.x + 22.0f, y + 33.0f, 14.0f, can ? D2D1::ColorF(1.0f, 0.85f, 0.45f) : D2D1::ColorF(0.4f, 0.4f, 0.4f));
+		ui.text->DrawString((m_used[i] ? labels[i] + L"（済み）" : labels[i]).c_str(), r.x + 18.0f, y + 7.0f, 20.0f, can ? Rgba(1, 1, 1) : Rgba(0.4f, 0.4f, 0.4f));
+		ui.text->DrawString(effs[i].c_str(), r.x + 22.0f, y + 33.0f, 14.0f, can ? Rgba(1.0f, 0.85f, 0.45f) : Rgba(0.4f, 0.4f, 0.4f));
 	}
 	ui.text->End();
 	NextButton::Draw(ui, m_lastHoverKey);

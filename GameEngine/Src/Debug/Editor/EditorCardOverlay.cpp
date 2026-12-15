@@ -49,8 +49,8 @@ void EditorCardOverlay::Draw(SpriteRenderer* sprite, TextRenderer* text, const I
         if (items[i].card)
             CardVisual::DrawTexts(text, items[i].card, nullptr, baseX(l), by, SCALE, 0.0f, 1.0f);
         if (items[i].label)
-            text->DrawText(items[i].label, l, y0 - 40.0f, 20.0f,
-                items[i].highlight ? D2D1::ColorF(0.4f, 1.0f, 0.5f) : D2D1::ColorF(1, 1, 1));
+            text->DrawString(items[i].label, l, y0 - 40.0f, 20.0f,
+                items[i].highlight ? Rgba(0.4f, 1.0f, 0.5f) : Rgba(1, 1, 1));
     }
     text->End();
 }

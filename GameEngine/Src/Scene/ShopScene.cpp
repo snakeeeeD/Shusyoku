@@ -261,28 +261,28 @@ void ShopScene::Draw()
         }
         else
         {
-            std::wstring nm, desc; const wchar_t* tag; D2D1_COLOR_F tagCol;
+            std::wstring nm, desc; const wchar_t* tag; Rgba tagCol;
             if (m_items[i].kind == ShopKind::Core)
             {
                 const BaseDef* b = MaterialDataBase::GetBase(m_items[i].id);
                 if (b) { nm = ToWString(b->name); desc = ToWString(b->desc); }
-                tag = L"CORE"; tagCol = D2D1::ColorF(1.0f, 0.85f, 0.5f);
+                tag = L"CORE"; tagCol = Rgba(1.0f, 0.85f, 0.5f);
             }
             else if (m_items[i].kind == ShopKind::Material)
             {
                 const MaterialDef* mm = MaterialDataBase::GetMaterial(m_items[i].id);
                 if (mm) { nm = ToWString(mm->name); desc = ToWString(mm->desc); }
-                tag = L"MATERIAL"; tagCol = D2D1::ColorF(0.6f, 0.9f, 0.9f);
+                tag = L"MATERIAL"; tagCol = Rgba(0.6f, 0.9f, 0.9f);
             }
             else   // Relic
             {
                 const RelicDef* r = RelicManager::Get(m_items[i].id);
                 if (r) { nm = ToWString(r->name); desc = ToWString(r->desc); }
-                tag = L"RELIC"; tagCol = D2D1::ColorF(0.85f, 0.7f, 1.0f);
+                tag = L"RELIC"; tagCol = Rgba(0.85f, 0.7f, 1.0f);
             }
-            m_textRenderer->DrawText(nm.c_str(), x + 46, y + 17, 15.0f, D2D1::ColorF(D2D1::ColorF::White));   // アイコンの右
-            m_textRenderer->DrawText(tag, x + 12, y + 44, 12.0f, tagCol);
-            m_textRenderer->DrawText(CardVisual::WrapText(desc, 9).c_str(), x + 12, y + 62, 12.0f, D2D1::ColorF(D2D1::ColorF::LightGray));
+            m_textRenderer->DrawString(nm.c_str(), x + 46, y + 17, 15.0f, Rgba(Rgba::White));   // アイコンの右
+            m_textRenderer->DrawString(tag, x + 12, y + 44, 12.0f, tagCol);
+            m_textRenderer->DrawString(CardVisual::WrapText(desc, 9).c_str(), x + 12, y + 62, 12.0f, Rgba(Rgba::LightGray));
         }
 
         // 値札の文字（金額はコインの右。所持金が足りない時は赤）
@@ -291,14 +291,14 @@ void ShopScene::Draw()
         {
             URect st = SaleTagRect(cardX, drawY);
             const wchar_t* off = L"-60%";
-            D2D1_SIZE_F os = m_textRenderer->Measure(off, 17.0f);
+            TextSize os = m_textRenderer->Measure(off, 17.0f);
             float cx = st.x + st.w / 2.0f, cy = st.y + st.h / 2.0f;
             m_textRenderer->DrawOutlinedText(off, cx - os.width / 2.0f, cy - os.height / 2.0f, 17.0f,
-                D2D1::ColorF(1, 1, 1), D2D1::ColorF(0.3f, 0.02f, 0.02f), 2.0f, SALE_TILT, cx, cy);
+                Rgba(1, 1, 1), Rgba(0.3f, 0.02f, 0.02f), 2.0f, SALE_TILT, cx, cy);
         }
         if (m_items[i].bought)
             m_textRenderer->DrawTextCentered(L"SOLD", tag.x + tag.w / 2.0f, tag.y, tag.w, 18.0f,
-                D2D1::ColorF(1.0f, 0.4f, 0.4f), tag.h);
+                Rgba(1.0f, 0.4f, 0.4f), tag.h);
         else
         {
             wchar_t priceText[32]; swprintf_s(priceText, L"%d", PriceOf(m_items[i]));
@@ -306,21 +306,21 @@ void ShopScene::Draw()
             float left = tag.x + 30.0f;   // コインの右側
             m_textRenderer->DrawTextCentered(priceText, left + (tag.x + tag.w - left) / 2.0f, tag.y,
                 tag.x + tag.w - left, 18.0f,
-                !canBuy ? D2D1::ColorF(1.0f, 0.35f, 0.3f)                                  // 足りない：赤
-                : m_items[i].sale || PriceOf(m_items[i]) < m_items[i].price ? D2D1::ColorF(0.45f, 1.0f, 0.5f)                          // 特価：緑（お得）
-                : D2D1::ColorF(1.0f, 0.9f, 0.3f), tag.h);
+                !canBuy ? Rgba(1.0f, 0.35f, 0.3f)                                  // 足りない：赤
+                : m_items[i].sale || PriceOf(m_items[i]) < m_items[i].price ? Rgba(0.45f, 1.0f, 0.5f)                          // 特価：緑（お得）
+                : Rgba(1.0f, 0.9f, 0.3f), tag.h);
         }
     }
 
     if (m_removedThisShop)
-        m_textRenderer->DrawTextInRect(L"削除済み", rmX, rmYY, rmW, rmH, 20.0f, D2D1::ColorF(0.6f, 0.6f, 0.6f));
+        m_textRenderer->DrawTextInRect(L"削除済み", rmX, rmYY, rmW, rmH, 20.0f, Rgba(0.6f, 0.6f, 0.6f));
     else
     {
         wchar_t rmT[48]; swprintf_s(rmT, L"カード削除 %dG", RemovePrice());
-        m_textRenderer->DrawTextInRect(rmT, rmX, rmYY, rmW, rmH, 20.0f, D2D1::ColorF(1, 1, 1));
+        m_textRenderer->DrawTextInRect(rmT, rmX, rmYY, rmW, rmH, 20.0f, Rgba(1, 1, 1));
     }
-    m_textRenderer->DrawTextInRect(L"売却", slX, slYY, slW, slH, 20.0f, D2D1::ColorF(1, 1, 1));
-    m_textRenderer->DrawTextInRect(L"先に進む", leaveX, lvYY, leaveW, leaveH, 20.0f, D2D1::ColorF(1, 1, 1));
+    m_textRenderer->DrawTextInRect(L"売却", slX, slYY, slW, slH, 20.0f, Rgba(1, 1, 1));
+    m_textRenderer->DrawTextInRect(L"先に進む", leaveX, lvYY, leaveW, leaveH, 20.0f, Rgba(1, 1, 1));
     m_textRenderer->End();
 
     // カード削除/売却ボタンの説明
@@ -337,8 +337,8 @@ void ShopScene::Draw()
             UiWindow::Draw(m_spriteRenderer, m_whiteTexture, tx, ty, tw, th);
             m_spriteRenderer->End();
             m_textRenderer->Begin();
-            m_textRenderer->DrawText(bt, tx + 12.0f, ty + 8.0f, 16.0f, D2D1::ColorF(1.0f, 0.9f, 0.6f));
-            m_textRenderer->DrawText(bd, tx + 12.0f, ty + 30.0f, 12.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+            m_textRenderer->DrawString(bt, tx + 12.0f, ty + 8.0f, 16.0f, Rgba(1.0f, 0.9f, 0.6f));
+            m_textRenderer->DrawString(bd, tx + 12.0f, ty + 30.0f, 12.0f, Rgba(0.9f, 0.9f, 0.9f));
             m_textRenderer->End();
         }
     }
@@ -592,7 +592,7 @@ void ShopScene::DrawDeckRemoval()
     if (!m_removing)   // 演出中は出さない（削除した後は次の値段に変わるため）
     {
         wchar_t t[64]; swprintf_s(t, L"削除するカードを選択 (%dG)", RemovePrice());
-        m_textRenderer->DrawText(t, m_screenWidth / 2.0f - 150.0f, 88.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, D2D1::ColorF(1.0f, 0.6f, 0.6f));
+        m_textRenderer->DrawString(t, m_screenWidth / 2.0f - 150.0f, 88.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.6f, 0.6f));
     }
     for (int i = 0; i < (int)deck.size(); i++)
     {
@@ -603,12 +603,12 @@ void ShopScene::DrawDeckRemoval()
         by -= HoverLift::Get(bx, by, i == hov, 12.0f);   // 手札と同じ補間で浮く
         CardVisual::DrawTexts(m_textRenderer, d, nullptr, bx, by, 0.9f, 0.0f, a);
     }
-    m_textRenderer->DrawText(L"カードをクリックで削除 / 余白で戻る", m_screenWidth / 2.0f - 170.0f, m_screenHeight - 55.0f, 20.0f, D2D1::ColorF(0.8f, 0.8f, 0.8f));
+    m_textRenderer->DrawString(L"カードをクリックで削除 / 余白で戻る", m_screenWidth / 2.0f - 170.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
     if (m_removeMsgTimer > 0.0f)   // 削除不可のカードを押した時の案内（最後の0.3秒でフェード）
     {
         float a = (m_removeMsgTimer < 0.3f) ? m_removeMsgTimer / 0.3f : 1.0f;
         m_textRenderer->DrawTextCentered(L"このカードは削除できない", m_screenWidth / 2.0f, m_screenHeight - 95.0f, 500.0f,
-            24.0f, D2D1::ColorF(1.0f, 0.4f, 0.35f, a));
+            24.0f, Rgba(1.0f, 0.4f, 0.35f, a));
     }
     m_textRenderer->End();
 
@@ -671,7 +671,7 @@ void ShopScene::DrawSellMode()
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    m_textRenderer->DrawText(L"売却するアイテムを選択", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, D2D1::ColorF(1.0f, 0.9f, 0.4f));
+    m_textRenderer->DrawString(L"売却するアイテムを選択", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.9f, 0.4f));
     for (int i = 0; i < (int)ids.size(); i++)
     {
         float x, y; GetSellSlot(i, x, y);
@@ -680,8 +680,8 @@ void ShopScene::DrawSellMode()
         else if (auto m = MaterialDataBase::GetMaterial(ids[i])) nm = ToWString(m->name);
         wchar_t buf[96];
         swprintf_s(buf, L"%s x%d  (%dG)", nm.c_str(), mats[ids[i]], SellPriceOf(ids[i]));
-        m_textRenderer->DrawText(buf, x + 6.0f, y + 10.0f, 14.0f, D2D1::ColorF(1, 1, 1));
+        m_textRenderer->DrawString(buf, x + 6.0f, y + 10.0f, 14.0f, Rgba(1, 1, 1));
     }
-    m_textRenderer->DrawText(L"クリックで1個売却 / 余白で戻る", m_screenWidth / 2.0f - 150.0f, m_screenHeight - 55.0f, 20.0f, D2D1::ColorF(0.8f, 0.8f, 0.8f));
+    m_textRenderer->DrawString(L"クリックで1個売却 / 余白で戻る", m_screenWidth / 2.0f - 150.0f, m_screenHeight - 55.0f, 20.0f, Rgba(0.8f, 0.8f, 0.8f));
     m_textRenderer->End();
 }

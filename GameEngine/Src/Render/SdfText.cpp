@@ -1,7 +1,6 @@
 ﻿#include "SdfText.h"
 #include "PerfStats.h"
 #include "RenderConfig.h"
-#include "ShaderCache.h"   // シェーダーは一度だけ作って使い回す
 #include <algorithm>
 #include <cmath>
 #include <cstddef>

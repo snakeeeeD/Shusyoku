@@ -219,7 +219,7 @@ public:
         for (int row = 0; row < (int)es.size(); row++)
         {
             auto& [n, ds] = es[row];
-            tr->DrawText(n.c_str(), px + 12.0f, y, 16.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f));
+            tr->DrawString(n.c_str(), px + 12.0f, y, 16.0f, Rgba(1.0f, 0.85f, 0.4f));
             auto hits = GlossaryLink::Find(ds, n);                    // —pŒê‚ÍF•t‚«
             int hov = inPanel ? tr->HitTestSpans(ds.c_str(), px + 12.0f, y + 20.0f, textW, 12.0f,
                 GlossaryLink::Spans(hits), s_mx, s_my) : -1;
@@ -228,16 +228,16 @@ public:
                 GlossaryLink::open(hits[hov].id);
                 s_click = false;
             }
-            tr->DrawTextSpans(ds.c_str(), px + 12.0f, y + 20.0f, textW, 12.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f),
+            tr->DrawTextSpans(ds.c_str(), px + 12.0f, y + 20.0f, textW, 12.0f, Rgba(0.9f, 0.9f, 0.9f),
                 GlossaryLink::Spans(hits, hov));
             y += rowH[row];
         }
         if (gen) CardVisual::DrawTexts(tr, gen, nullptr, gx, gy, gs, 0.0f, 1.0f);
         if (trap)
         {
-            tr->DrawText(trap->name.c_str(), tx + 14.0f, ty + 10.0f, 16.0f, D2D1::ColorF(1.0f, 0.85f, 0.4f));
+            tr->DrawString(trap->name.c_str(), tx + 14.0f, ty + 10.0f, 16.0f, Rgba(1.0f, 0.85f, 0.4f));
             for (int i = 0; i < (int)trapLines.size(); i++)
-                tr->DrawText(trapLines[i].c_str(), tx + 14.0f, ty + 140.0f + i * 16.0f, 12.0f, D2D1::ColorF(0.9f, 0.9f, 0.9f));
+                tr->DrawString(trapLines[i].c_str(), tx + 14.0f, ty + 140.0f + i * 16.0f, 12.0f, Rgba(0.9f, 0.9f, 0.9f));
         }
         tr->End();
 
