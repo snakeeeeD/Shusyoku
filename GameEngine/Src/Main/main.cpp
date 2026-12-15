@@ -7,6 +7,7 @@
 #include "Cursor.h"
 #include "FramePacer.h"
 #include "PerfStats.h"
+#include "ScreenCapture.h"
 #include "Gfx.h"
 #ifndef GFX_GL
 #include "Gfx_D3D11.h"   // ImGui（D3D11 版）と録画に、デバイスを渡す（Debug）
@@ -19,7 +20,7 @@
 #include "External/imgui/imgui.h"
 #include "External/imgui/backends/imgui_impl_sdl3.h"
 #ifdef GFX_GL
-#include "External/imgui/backends/imgui_impl_null.h"   // GL 版：ImGui の絵はまだ出さない（中身は動く。段階4c で GL 版に）
+#include "External/imgui/backends/imgui_impl_opengl3.h"   // GL 版（中身は ImGuiGL.cpp。自前のローダーで動かす）
 #else
 #include "External/imgui/backends/imgui_impl_dx11.h"
 #include "ClipRecorder.h"   // 録画（D3D11 版だけ）
@@ -224,8 +225,8 @@ bool InitGraphics()
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
 #ifdef GFX_GL
-    ImGui_ImplSDL3_InitForOther(g_window);
-    ImGui_ImplNullRender_Init();
+    ImGui_ImplSDL3_InitForOpenGL(g_window, SDL_GL_GetCurrentContext());
+    ImGui_ImplOpenGL3_Init("#version 300 es");   // GLES 3.0（WebGL2 と同じ）
 #else
     ImGui_ImplSDL3_InitForD3D(g_window);
     ImGui_ImplDX11_Init(Gfx::NativeDevice(), Gfx::NativeContext());
@@ -249,13 +250,16 @@ void Render()
     {
         g_game->Draw();
     }
+#ifdef _DEBUG
+    ScreenCapture::SaveIfRequested();   // F7：画面の絵を書き出す（ImGui が乗る前。D3D11 版と GL 版の見比べ）
+#endif
 #if defined(_DEBUG) && !defined(GFX_GL)
     ClipRecorder::Frame(Gfx::NativeDevice(), Gfx::NativeContext(), Gfx::NativeSwapChain(), g_hWnd);   // F9 で録画（用語集の動画の素材）
 #endif
 
 #ifdef _DEBUG
 #ifdef GFX_GL
-    ImGui_ImplNullRender_NewFrame();
+    ImGui_ImplOpenGL3_NewFrame();
 #else
     ImGui_ImplDX11_NewFrame();
 #endif
@@ -266,8 +270,9 @@ void Render()
         g_game->DrawImGui();
 
     ImGui::Render();
+    Gfx::BeginOverlay();   // GL 版：画面を窓に写して、窓に直接描く（D3D11 版は何もしない）
 #ifdef GFX_GL
-    ImGui_ImplNullRender_RenderDrawData(ImGui::GetDrawData());
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 #else
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 #endif
@@ -284,7 +289,7 @@ void CleanupDevice()
 {
 #ifdef _DEBUG
 #ifdef GFX_GL
-    ImGui_ImplNullRender_Shutdown();
+    ImGui_ImplOpenGL3_Shutdown();
 #else
     ImGui_ImplDX11_Shutdown();
 #endif

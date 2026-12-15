@@ -390,16 +390,15 @@ void Renderer3D::EndOffscreenBlur(float radius)
 bool Renderer3D::InitShadowMap(int size)
 {
     m_shadowSize = size;
-    // 光から見た深さを書く絵（細かく残すため、8bit×4 ではなく 32bit の R だけ）と、影のパスの深度
-    m_shadowTex = Gfx::CreateTexture(size, size, Gfx::TexFormat::R32F, nullptr, true);
+    // 光から見た深さを書く絵（奥行きの絵。32bit の小数なので細かく残る。色の絵は使わない）
     m_shadowDepth = Gfx::CreateTexture(size, size, Gfx::TexFormat::Depth);
     // 深さを読む時は「比べてから」混ぜる（Gfx::Sampler::ShadowCompare）
     m_shadowWriteProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Shadow_WriteDepth_PS.hlsl");
     m_shadowRecvProg  = Program3D(L"Shaders/Shadow_Receive_VS.hlsl", L"Shaders/Shadow_Receive_PS.hlsl");
     m_shadowCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(ShadowCB));
-    if (!m_shadowTex || !m_shadowDepth || !m_shadowWriteProg || !m_shadowRecvProg || !m_shadowCB)
+    if (!m_shadowDepth || !m_shadowWriteProg || !m_shadowRecvProg || !m_shadowCB)
     {
-        m_shadowTex.reset();   // 1つでも作れなければ、落ち影は使わない（HasShadowMap が false）
+        m_shadowDepth.reset();   // 1つでも作れなければ、落ち影は使わない（HasShadowMap が false）
         return false;
     }
     m_shadowParams.z = 1.0f / size;
@@ -408,7 +407,7 @@ bool Renderer3D::InitShadowMap(int size)
 
 void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize)
 {
-    if (!m_shadowTex) return;
+    if (!m_shadowDepth) return;
     // 光のカメラ：太陽＝平行光源なので平行投影。center を真ん中に、viewSize 四方を写す
     XMVECTOR dir = XMVector3Normalize(XMLoadFloat3(&lightDir));
     XMStoreFloat3(&m_lightDir, dir);
@@ -420,10 +419,9 @@ void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& cente
     // 元に戻すために覚えておく（描き先・奥行き・ビューポートは Gfx が覚える）
     m_shadowSavedView = m_viewMatrix; m_shadowSavedProj = m_projectionMatrix;
 
-    // 影用の絵へ。影にならない所は一番奥（1.0）で消しておく
+    // 影用の奥行きの絵へ（色は描かない）。影にならない所は一番奥（1.0）で消しておく
     Gfx::SetTexture(1, nullptr);   // 読む側から外す（書く絵と同じなので）
-    Gfx::PushRenderTarget(m_shadowTex.get(), m_shadowDepth.get());
-    Gfx::ClearColor(1, 1, 1, 1);
+    Gfx::PushDepthTarget(m_shadowDepth.get());
     Gfx::ClearDepth(m_shadowDepth.get());
     Gfx::SetViewport(0.0f, 0.0f, (float)m_shadowSize, (float)m_shadowSize);
 
@@ -436,7 +434,7 @@ void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& cente
 
 void Renderer3D::EndShadowPass()
 {
-    if (!m_shadowTex) return;
+    if (!m_shadowDepth) return;
     Gfx::PopRenderTarget();   // 元の描き先・奥行き・ビューポートへ
     m_viewMatrix = m_shadowSavedView; m_projectionMatrix = m_shadowSavedProj;
     Gfx::SetProgram(m_prog);
@@ -462,7 +460,7 @@ void Renderer3D::DrawShadowCaster(TextureRef texture, float x, float y, float z,
 
 void Renderer3D::SetShadowReceive(bool on)
 {
-    if (!m_shadowTex) return;
+    if (!m_shadowDepth) return;
     if (on)
     {
         ShadowCB cb;
@@ -471,7 +469,7 @@ void Renderer3D::SetShadowReceive(bool on)
         cb.Params = m_shadowParams;
         Gfx::UpdateBuffer(m_shadowCB.get(), &cb, sizeof(cb));
         Gfx::SetUniform(Gfx::VS | Gfx::PS, 1, m_shadowCB.get());
-        Gfx::SetTexture(1, m_shadowTex.get());              // t1＝光から見た深さ
+        Gfx::SetTexture(1, m_shadowDepth.get());            // t1＝光から見た深さ（奥行きの絵）
         Gfx::SetSampler(1, Gfx::Sampler::ShadowCompare);   // s1
         Gfx::SetProgram(m_shadowRecvProg);
     }

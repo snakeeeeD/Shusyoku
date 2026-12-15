@@ -36,6 +36,7 @@
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
 #include "PerfStats.h"
+#include "ScreenCapture.h"
 #include "App.h"
 
 #include <algorithm>
@@ -604,6 +605,9 @@ void SceneManager::HandleInput()
 	m_uiInput.Update();
 	if (m_uiInput.GetKeyTrigger(Key::F3)) PerfStats::Toggle();   // 重さの計測（どの画面でも）
 	if (m_uiInput.GetKeyTrigger(Key::F4)) m_textRenderer->ToggleSdf();   // 文字の描き方を切り替え（新旧の見比べ）
+#ifdef _DEBUG
+	if (m_uiInput.GetKeyTrigger(Key::F7)) ScreenCapture::Request();   // 画面の絵を書き出す（D3D11 版と GL 版の見比べ）
+#endif
 	if (m_booting)   // 起動ロゴ：クリックで飛ばす（読み込み中なら、終わりしだい暗転）
 	{
 		if (m_uiInput.GetMouseButtonTrigger(0)) m_splash.Skip();

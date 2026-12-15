@@ -31,7 +31,7 @@ namespace Gfx
         ComPtr<ID3D11Texture2D> tex;
         ComPtr<ID3D11ShaderResourceView> srv;   // 絵として読むとき
         ComPtr<ID3D11RenderTargetView> rtv;     // 描くとき（描き先にもできる絵だけ）
-        ComPtr<ID3D11DepthStencilView> dsv;     // 奥行き（TexFormat::Depth だけ。srv は無い）
+        ComPtr<ID3D11DepthStencilView> dsv;     // 奥行き（TexFormat::Depth だけ。srv でも読める＝落ち影）
         int w = 0, h = 0;
         DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
     };
@@ -78,9 +78,8 @@ namespace Gfx
             {
             case TexFormat::R8:    return DXGI_FORMAT_R8_UNORM;
             case TexFormat::BGRA8: return DXGI_FORMAT_B8G8R8A8_UNORM;
-            case TexFormat::R32F:  return DXGI_FORMAT_R32_FLOAT;
             case TexFormat::R11G11B10F: return DXGI_FORMAT_R11G11B10_FLOAT;
-            case TexFormat::Depth: return DXGI_FORMAT_D24_UNORM_S8_UINT;
+            case TexFormat::Depth: return DXGI_FORMAT_D32_FLOAT;
             default:               return DXGI_FORMAT_R8G8B8A8_UNORM;
             }
         }
@@ -99,11 +98,20 @@ namespace Gfx
             sd.SysMemPitch = (UINT)rowBytes;
 
             TexturePtr t(new Texture());
-            if (format == DXGI_FORMAT_D24_UNORM_S8_UINT)   // 奥行き：描き先の奥行きにだけ使う（絵としては読まない）
+            if (format == DXGI_FORMAT_D32_FLOAT)   // 奥行き：描き先の奥行き。絵としても読めるよう、中身は「型を決めない 32bit」で持つ
             {
-                td.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+                td.Format = DXGI_FORMAT_R32_TYPELESS;
+                td.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
+                D3D11_DEPTH_STENCIL_VIEW_DESC dd = {};   // 描く時は奥行きとして
+                dd.Format = DXGI_FORMAT_D32_FLOAT;
+                dd.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+                D3D11_SHADER_RESOURCE_VIEW_DESC sd2 = {};   // 読む時は 32bit の小数1つとして（落ち影で比べて読む）
+                sd2.Format = DXGI_FORMAT_R32_FLOAT;
+                sd2.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+                sd2.Texture2D.MipLevels = 1;
                 if (FAILED(s_device->CreateTexture2D(&td, nullptr, t->tex.GetAddressOf())) ||
-                    FAILED(s_device->CreateDepthStencilView(t->tex.Get(), nullptr, t->dsv.GetAddressOf())))
+                    FAILED(s_device->CreateDepthStencilView(t->tex.Get(), &dd, t->dsv.GetAddressOf())) ||
+                    FAILED(s_device->CreateShaderResourceView(t->tex.Get(), &sd2, t->srv.GetAddressOf())))
                     return nullptr;
                 t->w = w; t->h = h; t->format = format;
                 return t;
@@ -202,6 +210,7 @@ namespace Gfx
     }
 
     std::uint64_t PrepareWindow() { return 0; }   // D3D11 は、ふつうの窓に描ける
+    void BeginOverlay() {}                         // D3D11 は、今の描き先（画面）にそのまま描く
 
     bool Init(SDL_Window* window, int width, int height)
     {
@@ -366,6 +375,15 @@ namespace Gfx
         s_context->OMSetRenderTargets(1, &rtv, depth ? depth->dsv.Get() : nullptr);   // ビューポートは変えない（変える時は SetViewport）
     }
 
+    void PushDepthTarget(TextureRef depth)
+    {
+        SavedTarget s;
+        s_context->OMGetRenderTargets(1, s.rtv.GetAddressOf(), s.dsv.GetAddressOf());
+        s_context->RSGetViewports(&s.vpCount, &s.vp);
+        s_targetStack.push_back(std::move(s));
+        s_context->OMSetRenderTargets(0, nullptr, depth ? depth->dsv.Get() : nullptr);   // 色の描き先は無し
+    }
+
     void PopRenderTarget()
     {
         if (s_targetStack.empty()) return;
@@ -415,6 +433,36 @@ namespace Gfx
             if (remade) *remade = true;
         }
         s_context->CopyResource(dst->tex.Get(), src.Get());
+        return true;
+    }
+
+    bool ReadScreen(std::vector<std::uint8_t>& rgba, int& w, int& h)
+    {
+        ComPtr<ID3D11Texture2D> back;
+        if (FAILED(s_swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)back.GetAddressOf()))) return false;
+        D3D11_TEXTURE2D_DESC td;
+        back->GetDesc(&td);
+        td.Usage = D3D11_USAGE_STAGING;   // CPU から読める写しを作って、そこへ写す
+        td.BindFlags = 0;
+        td.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        td.MiscFlags = 0;
+        ComPtr<ID3D11Texture2D> staging;
+        if (FAILED(s_device->CreateTexture2D(&td, nullptr, staging.GetAddressOf()))) return false;
+        s_context->CopyResource(staging.Get(), back.Get());
+        D3D11_MAPPED_SUBRESOURCE ms;
+        if (FAILED(s_context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &ms))) return false;
+        w = (int)td.Width; h = (int)td.Height;
+        rgba.resize((size_t)w * h * 4);
+        for (int y = 0; y < h; y++)
+        {
+            const std::uint8_t* src = static_cast<const std::uint8_t*>(ms.pData) + (size_t)y * ms.RowPitch;
+            std::uint8_t* dst = &rgba[(size_t)y * w * 4];
+            for (int x = 0; x < w; x++, src += 4, dst += 4)
+            {
+                dst[0] = src[2]; dst[1] = src[1]; dst[2] = src[0]; dst[3] = src[3];   // 画面は B, G, R, A の並び
+            }
+        }
+        s_context->Unmap(staging.Get(), 0);
         return true;
     }
 

@@ -264,7 +264,7 @@
     <ClInclude Include="External\imgui\imgui.h" />
     <ClInclude Include="External\imgui\backends\imgui_impl_dx11.h" />
     <ClInclude Include="External\imgui\backends\imgui_impl_sdl3.h" />
-    <ClInclude Include="External\imgui\backends\imgui_impl_null.h" />
+    <ClInclude Include="External\imgui\backends\imgui_impl_opengl3.h" />
     <ClInclude Include="External\nlohmann\json.hpp" />
     <ClInclude Include="Src\Scene\Field\FieldMapConfig.h" />
     <ClInclude Include="Src\Scene\Field\FieldNode.h" />
@@ -311,6 +311,8 @@
     <ClInclude Include="Src\Render\Gfx.h" />
     <ClInclude Include="Src\Render\Gfx_D3D11.h" />
     <ClInclude Include="Src\Render\GlApi.h" />
+    <ClInclude Include="Src\Render\ScreenCapture.h" />
+    <ClInclude Include="Src\Render\GLES3\gl3.h" />
     <ClInclude Include="Src\Render\ImageFile.h" />
     <ClInclude Include="Src\Render\GpuTypes.h" />
     <ClInclude Include="Src\Render\Gpu.h" />
@@ -500,7 +502,6 @@
     <ClCompile Include="External\imgui\imgui_widgets.cpp" />
     <ClCompile Include="External\imgui\backends\imgui_impl_dx11.cpp" />
     <ClCompile Include="External\imgui\backends\imgui_impl_sdl3.cpp" />
-    <ClCompile Include="External\imgui\backends\imgui_impl_null.cpp" />
     <ClCompile Include="Src\Object\Enemy\Enemy.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyHealth.cpp" />
     <ClCompile Include="Src\Object\Enemy\EnemyAI.cpp" />
@@ -531,6 +532,8 @@
     <ClCompile Include="Src\Render\Gfx_D3D11.cpp" />
     <ClCompile Include="Src\Render\Gfx_GL.cpp" />
     <ClCompile Include="Src\Render\GlApi.cpp" />
+    <ClCompile Include="Src\Render\ScreenCapture.cpp" />
+    <ClCompile Include="Src\Render\ImGuiGL.cpp" />
     <ClCompile Include="Src\Render\Cursor.cpp" />
     <ClCompile Include="Src\Render\ImageFile.cpp">
       <Optimization Condition="'$(BaseConfiguration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>

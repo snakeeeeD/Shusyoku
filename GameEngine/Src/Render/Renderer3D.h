@@ -175,7 +175,7 @@ public:
         float width, float height, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));   // 影を落とす板（光の方へ立てて描く）
     void SetShadowReceive(bool on);        // on の間の DrawTile / DrawTileEx は影を受ける
     void SetShadowStrength(float s) { m_shadowParams.x = s; }
-    bool HasShadowMap() const { return m_shadowTex != nullptr; }
+    bool HasShadowMap() const { return m_shadowDepth != nullptr; }
 
 private:
     static inline float s_billboardPitch = DEFAULT_BILLBOARD_PITCH;   // 今の板の傾き
@@ -226,8 +226,7 @@ private:
     bool m_hdrActive = false;
 
     // 落ち影
-    Gfx::TexturePtr m_shadowTex;                     // 光から見た深さ（R32F）
-    Gfx::TexturePtr m_shadowDepth;                   // 影のパスの深度（板が重なったら光に近い方が残る）
+    Gfx::TexturePtr m_shadowDepth;                   // 光から見た深さ（奥行きの絵。板が重なったら光に近い方が残る。地面を描く時に比べて読む）
     const Gfx::Program* m_shadowWriteProg = nullptr; // 深さを書く（3D_VS + Shadow_WriteDepth_PS）
     const Gfx::Program* m_shadowRecvProg = nullptr;  // 影を受ける（Shadow_Receive_VS + Shadow_Receive_PS）
     Gfx::BufferPtr m_shadowCB;

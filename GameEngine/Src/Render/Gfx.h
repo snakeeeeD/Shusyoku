@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <vector>
 #include "GpuTypes.h"   // TextureRef（画像の持ち手）
 
 struct SDL_Window;   // 窓（SDL3）。D3D11 版も GL 版も、この窓に描く
@@ -15,6 +16,8 @@ namespace Gfx
     bool Init(SDL_Window* window, int width, int height);
     void Shutdown();   // main（終わる時。ゲームを消した後）
     void Present();    // 描き終わった画面を窓に出す（main。1コマに1回）
+    // 画面の上に、窓の大きさで直接描く（ImGui。main で Present の前に）。GL 版は、ここで画面を窓に写して、窓を描き先にする
+    void BeginOverlay();
     // 窓を作る前に（main）。窓に付ける印を返す（GL 版は SDL_WINDOW_OPENGL。作業机の種類も SDL に伝える。D3D11 版は 0）
     std::uint64_t PrepareWindow();
 
@@ -39,9 +42,8 @@ namespace Gfx
         RGBA8,   // 1画素 4byte（色＋透明度）。ふつうの画像
         R8,      // 1画素 1byte（白黒）。字の一覧表
         BGRA8,   // 画面と同じ並び（Direct2D の文字も描ける）。描き先にする絵
-        R32F,    // 1画素 32bit の小数1つ。光から見た深さ（落ち影）
         R11G11B10F, // 明るさ1以上も持てる色（透明度なし。HDR の後処理）
-        Depth,   // 奥行き（描き先の奥行きにだけ使う。絵としては読めない）
+        Depth,   // 奥行き（32bit の小数）。描き先の奥行き。落ち影では、絵として「比べて読む」（Sampler::ShadowCompare）
     };
     struct TextureDeleter { void operator()(Texture* t) const; };
     using TexturePtr = std::unique_ptr<Texture, TextureDeleter>;   // 持ち主が消えると GPU からも消える
@@ -57,12 +59,16 @@ namespace Gfx
     void SetRenderTarget(TextureRef target);       // target＝描き先にできる絵（nullptr なら画面）。奥行きは使わない
     // 今の描き先・奥行き・ビューポートを覚えてから、target（奥行きは depth。nullptr なら使わない）にする
     void PushRenderTarget(TextureRef target, TextureRef depth = nullptr);
+    // 今の描き先・奥行き・ビューポートを覚えてから、色は描かずに奥行き（depth）だけに描く（落ち影：光から見た深さ）
+    void PushDepthTarget(TextureRef depth);
     void PopRenderTarget();                        // 覚えておいた描き先・奥行き・ビューポートに戻す
     void SetDepthTarget(TextureRef depth);         // 今の描き先はそのまま、奥行きだけ付け替える（nullptr なら外す）
     void ClearColor(float r, float g, float b, float a);   // 今の描き先を、この色で塗りつぶす
     void ClearDepth(TextureRef depth);             // 奥行きを一番奥（1.0）で消す
     // 今の描き先を dst に写す。dst が無い・大きさや並びが違えば、今の描き先に合わせて作り直す（remade に true）
     bool CopyCurrentTarget(TexturePtr& dst, bool* remade = nullptr);
+    // 画面の絵（描く解像度。窓に出す前）を読み出す。rgba＝1画素 4byte（R, G, B, A）、0行目＝上。Debug の見比べ用（遅い）
+    bool ReadScreen(std::vector<std::uint8_t>& rgba, int& w, int& h);
     void SetViewport(float x, float y, float w, float h);
 
     // 作った時の設定（描き先・シェーダー・バッファ・画像・描き方）を覚えておき、消える時に戻す

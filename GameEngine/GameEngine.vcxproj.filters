@@ -1107,7 +1107,7 @@
     <ClInclude Include="External\imgui\backends\imgui_impl_dx11.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="External\imgui\backends\imgui_impl_null.h">
+    <ClInclude Include="External\imgui\backends\imgui_impl_opengl3.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="External\imgui\backends\imgui_impl_sdl3.h">
@@ -1288,6 +1288,12 @@
       <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\GlApi.h">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\ScreenCapture.h">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\GLES3\gl3.h">
       <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\ShaderCache.h">
@@ -1787,9 +1793,6 @@
     <ClCompile Include="External\imgui\backends\imgui_impl_dx11.cpp">
       <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="External\imgui\backends\imgui_impl_null.cpp">
-      <Filter>ソース ファイル\06-ImGui</Filter>
-    </ClCompile>
     <ClCompile Include="External\imgui\backends\imgui_impl_sdl3.cpp">
       <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
@@ -1963,6 +1966,12 @@
     </ClCompile>
     <ClCompile Include="Src\Render\GlApi.cpp">
       <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\ScreenCapture.cpp">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\ImGuiGL.cpp">
+      <Filter>ソース ファイル\06-ImGui</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\ShaderCache.cpp">
       <Filter>ソース ファイル\01-描画関連\15-ShaderCache</Filter>

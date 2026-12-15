@@ -10,6 +10,7 @@ static const SDL_Scancode KEY_CODES[] = {
 	SDL_SCANCODE_BACKSPACE,
 	SDL_SCANCODE_F3,
 	SDL_SCANCODE_F4,
+	SDL_SCANCODE_F7,
 	SDL_SCANCODE_F8,
 };
 static_assert(std::size(KEY_CODES) == (size_t)Key::Count, "Key Ç∆ KEY_CODES ÇÃêîÇ™à·Ç§");
