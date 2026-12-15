@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include <d3d11.h>
 #include <nlohmann/json.hpp>
 #include "EffectPart.h"
 #include "GpuTypes.h"   // TextureRefi‰æ‘œ‚Ì‚¿èj

@@ -2,26 +2,20 @@
 #include "TextureLoader.h"
 #include "ImageFile.h"
 #include <fstream>
+#include <Windows.h>   // OutputDebugStringA（段階5で、出力の窓口にまとめる）
 #include <unordered_set>
 #include <nlohmann/json.hpp>
 
-ID3D11Device* TextureManager::m_device = nullptr;
-std::unordered_map<std::string, ID3D11ShaderResourceView*> TextureManager::m_textures;
+std::unordered_map<std::string, Gfx::TexturePtr> TextureManager::m_textures;
 
-bool TextureManager::Init(const Gpu& gpu)
+bool TextureManager::Init(const Gpu&)
 {
-    m_device = gpu.device;
-    return true;
+    return true;   // 画像は Gfx が作る（ここで覚えておく物は無い）
 }
 
 void TextureManager::Shutdown()
 {
-    for (auto& pair : m_textures)
-    {
-        if (pair.second)
-            pair.second->Release();
-    }
-    m_textures.clear();
+    m_textures.clear();   // 持ち主（TexturePtr）が消えると、GPU からも消える
 }
 
 bool TextureManager::Load(const std::string& name, const wchar_t* filepath)
@@ -30,18 +24,18 @@ bool TextureManager::Load(const std::string& name, const wchar_t* filepath)
     if (m_textures.count(name) > 0)
         return true;
 
-    ID3D11ShaderResourceView* texture = nullptr;
-    if (!TextureLoader::LoadFromFile(m_device, filepath, &texture))
+    Gfx::TexturePtr texture = TextureLoader::LoadFromFile(filepath);
+    if (!texture)
     {
         OutputDebugStringA(("TextureManager: 読み込み失敗 " + name + "\n").c_str());
         return false;
     }
 
-    m_textures[name] = texture;
+    m_textures[name] = std::move(texture);
     return true;
 }
 
-ID3D11ShaderResourceView* TextureManager::Get(const std::string& name)
+TextureRef TextureManager::Get(const std::string& name)
 {
     auto it = m_textures.find(name);
     if (it == m_textures.end())
@@ -49,16 +43,16 @@ ID3D11ShaderResourceView* TextureManager::Get(const std::string& name)
         //OutputDebugStringA(("TextureManager: 見つかりません " + name + "\n").c_str());
         return nullptr;
     }
-    return it->second;
+    return it->second.get();
 }
 
 bool TextureManager::Size(TextureRef tex, float& w, float& h)
 {
     w = h = 0.0f;
     if (!tex) return false;
-    ID3D11Resource* res = nullptr; tex->GetResource(&res);
-    D3D11_TEXTURE2D_DESC td{}; static_cast<ID3D11Texture2D*>(res)->GetDesc(&td); res->Release();
-    w = (float)td.Width; h = (float)td.Height;
+    int iw = 0, ih = 0;
+    if (!Gfx::TextureSize(tex, iw, ih)) return false;
+    w = (float)iw; h = (float)ih;
     return true;
 }
 // 画像の一覧をまとめて読む。{ "groups": [ { "name": ..., "textures": [ { "key": ..., "path": ... } ] } ] }
@@ -98,8 +92,8 @@ int TextureManager::LoadMany(const std::vector<TextureFile>& files)
 
     ImageFile::LoadMany(paths, [&](size_t i, ImageRGBA& img, bool ok) {
         const std::string& key = todo[i]->key;
-        ID3D11ShaderResourceView* texture = nullptr;
-        if (ok && TextureLoader::CreateFromImage(m_device, img, &texture)) { m_textures[key] = texture; n++; }
+        Gfx::TexturePtr texture = ok ? TextureLoader::CreateFromImage(img) : nullptr;
+        if (texture) { m_textures[key] = std::move(texture); n++; }
         else OutputDebugStringA(("TextureManager: 読み込み失敗 " + key + "\n").c_str());
     });
     return n;

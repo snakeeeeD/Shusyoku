@@ -1,8 +1,6 @@
 ﻿#pragma once
 #include "Gpu.h"   // GPU の窓口
 #include <string>
-struct ID3D11Device;
-struct ID3D11DeviceContext;
 class SpriteRenderer;
 class TextRenderer;
 

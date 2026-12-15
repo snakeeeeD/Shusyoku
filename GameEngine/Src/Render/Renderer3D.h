@@ -1,12 +1,10 @@
 #pragma once
 #include "Gpu.h"   // GPU の窓口
-#include<d3d11.h>
 #include<DirectXMath.h>
-#include<wrl/client.h>
 #include "GpuTypes.h"   // TextureRef（画像の持ち手）
+#include "Gfx.h"        // 描画の共通の窓口
 
 using namespace DirectX;
-using Microsoft::WRL::ComPtr;
 
 struct Vertex3D
 {
@@ -177,7 +175,7 @@ public:
         float width, float height, const XMFLOAT4& uvRect = XMFLOAT4(0, 0, 1, 1));   // 影を落とす板（光の方へ立てて描く）
     void SetShadowReceive(bool on);        // on の間の DrawTile / DrawTileEx は影を受ける
     void SetShadowStrength(float s) { m_shadowParams.x = s; }
-    bool HasShadowMap() const { return m_shadowSRV != nullptr; }
+    bool HasShadowMap() const { return m_shadowTex != nullptr; }
 
 private:
     static inline float s_billboardPitch = DEFAULT_BILLBOARD_PITCH;   // 今の板の傾き
@@ -185,85 +183,59 @@ private:
     bool CreateBuffers();
     bool InitFx();   // エフェクト用シェーダー・定数バッファ・くり返しのサンプラー
 
-    ID3D11Device* m_device;
-    ID3D11DeviceContext* m_context;
+    void DrawWith(const Gfx::Buffer* vb, const ConstantBuffer3D& cb, TextureRef texture);   // 板を1枚描く（数字 b0・絵 t0）
+    void WriteQuad(const Vertex3D* v);   // DrawQuad 用の板の四隅（4つ）を書き換える
 
-    ComPtr<ID3D11VertexShader> m_vertexShader;
-    ComPtr<ID3D11PixelShader> m_pixelShader;
-    ComPtr<ID3D11InputLayout> m_inputLayout;
-    ComPtr<ID3D11Buffer> m_vertexBuffer;
-    ComPtr<ID3D11Buffer> m_indexBuffer;
-    ComPtr<ID3D11Buffer> m_constantBuffer;
-    ComPtr<ID3D11SamplerState> m_samplerState;
-    ComPtr<ID3D11BlendState> m_blendState;
-    ComPtr<ID3D11BlendState> m_blendAdd;   // 加算合成
+    const Gfx::Program* m_prog = nullptr;             // いつもの板（3D_VS + 3D_PS）
+    const Gfx::Program* m_fxProg = nullptr;           // エフェクト用（Fx_PS.hlsl）
+    const Gfx::Program* m_dissolveProg = nullptr;     // 溶ける（Dissolve_PS.hlsl）
+    const Gfx::Program* m_motionBlurProg = nullptr;   // 動きのブラー（MotionBlur_PS.hlsl）
+    Gfx::BufferPtr m_vertexBuffer;
+    Gfx::BufferPtr m_indexBuffer;
+    Gfx::BufferPtr m_constantBuffer;
     float m_whiteMix = 0.0f;               // 白を混ぜる量
-    ComPtr<ID3D11PixelShader>  m_fxPS;     // エフェクト用のピクセルシェーダー（Fx_PS.hlsl）
-    ComPtr<ID3D11Buffer>       m_fxCB;     // その数字（FxParams）
-    ComPtr<ID3D11PixelShader>  m_dissolvePS;   // 溶けるシェーダー（Dissolve_PS.hlsl）
-    ComPtr<ID3D11Buffer>       m_dissolveCB;   // その数字（DissolveParams）
-    ComPtr<ID3D11PixelShader>  m_motionBlurPS; // 動きのブラー（MotionBlur_PS.hlsl）
-    ComPtr<ID3D11Buffer>       m_motionBlurCB; // その数字（MotionBlurParams）
-    ComPtr<ID3D11SamplerState> m_samplerWrap;   // 端でくり返す読み方（ノイズを流す用）
-    ComPtr<ID3D11RasterizerState> m_rasterState;
-    ComPtr<ID3D11DepthStencilState> m_depthStencilState;
-    ComPtr<ID3D11DepthStencilView> m_depthStencilView;
-    ComPtr<ID3D11DepthStencilState> m_depthNoWriteState;
-    ComPtr<ID3D11DepthStencilState> m_depthDisabledState;
+    Gfx::BufferPtr m_fxCB;                 // エフェクト用の数字（FxParams）
+    Gfx::BufferPtr m_dissolveCB;           // 溶けるシェーダーの数字（DissolveParams）
+    Gfx::BufferPtr m_motionBlurCB;         // 動きのブラーの数字（MotionBlurParams）
+    Gfx::TexturePtr m_depth;               // 深度（奥行き）
 
-    ComPtr<ID3D11Buffer> m_billboardVertexBuffer;
-    ComPtr<ID3D11Buffer> m_quadVertexBuffer;   // DrawQuad 用（描くたびに四隅を書き換える）
+    Gfx::BufferPtr m_billboardVertexBuffer;
+    Gfx::BufferPtr m_quadVertexBuffer;     // DrawQuad 用（描くたびに四隅を書き換える）
 
     // ポストプロセス（ブラー）
-    ComPtr<ID3D11Texture2D>          m_ppTex;
-    ComPtr<ID3D11RenderTargetView>   m_ppRTV;
-    ComPtr<ID3D11ShaderResourceView> m_ppSRV;
-    ComPtr<ID3D11VertexShader>       m_blurVS;
-    ComPtr<ID3D11PixelShader>        m_blurPS;
-    ComPtr<ID3D11Buffer>             m_blurCB;
-    ComPtr<ID3D11SamplerState>       m_ppSampler;
-    ID3D11RenderTargetView* m_savedRTV = nullptr;
-    ComPtr<ID3D11Buffer>       m_blurVB;
-    ComPtr<ID3D11InputLayout>  m_blurLayout;
-    D3D11_VIEWPORT m_savedVP = {};
+    Gfx::TexturePtr m_ppTex;                         // ぼかす前の場面
+    const Gfx::Program* m_blurProg = nullptr;        // Blur_VS + Blur_PS
+    Gfx::BufferPtr m_blurCB;
+    Gfx::BufferPtr m_blurVB;                         // 画面いっぱいの三角形2枚（後処理で共通）
+    bool m_offscreenActive = false;                  // BeginOffscreen から EndOffscreenBlur まで
     // 後処理（HDR）
-    struct RT { ComPtr<ID3D11Texture2D> tex; ComPtr<ID3D11RenderTargetView> rtv; ComPtr<ID3D11ShaderResourceView> srv; int w = 0, h = 0; };
     void SetColor(ConstantBuffer3D& cb, const XMFLOAT4& color) const;   // 色＋光る物の倍率＋点光源の受け方を cb に入れる（描く関数は全部これを通す）
     float m_emissive = 1.0f;                 // 光る物の倍率
     float m_litAmbient = 0.0f, m_litAdd = 0.0f;
     bool m_lightsOn = false;
-    ComPtr<ID3D11Buffer> m_lightCB;          // 点光源（b2）
-    bool MakeRT(RT& rt, int w, int h);   // 大きさが変わった時だけ作り直す
-    void PostPass(ID3D11PixelShader* ps, RT& dst, ID3D11ShaderResourceView* src, const PostParams& p);
-    RT m_hdr, m_bloomA, m_bloomB, m_bloomC, m_bloomD;   // 元の大きさ／ブルーム 1/4 ×2／広いブルーム 1/8 ×2
-    RT m_bandH, m_bandA, m_bandB;                       // 画面の上下の帯のぼかし：ぼかした場面（1/2 → 1/4 ×2）
-    ComPtr<ID3D11PixelShader> m_postBrightPS, m_postBlurPS, m_postFinalPS;
-    ComPtr<ID3D11Buffer> m_postCB;
+    Gfx::BufferPtr m_lightCB;                // 点光源（b2）
+    bool MakeRT(Gfx::TexturePtr& rt, int w, int h);   // 大きさが変わった時だけ作り直す
+    void PostPass(const Gfx::Program* prog, TextureRef dst, TextureRef src, const PostParams& p);   // src を読んで dst へ1回描く（ブルームの各段）
+    Gfx::TexturePtr m_hdr, m_bloomA, m_bloomB, m_bloomC, m_bloomD;   // 元の大きさ／ブルーム 1/4 ×2／広いブルーム 1/8 ×2
+    Gfx::TexturePtr m_bandH, m_bandA, m_bandB;                       // 画面の上下の帯のぼかし：ぼかした場面（1/2 → 1/4 ×2）
+    const Gfx::Program* m_postBrightProg = nullptr;   // 明るい所を抜き出す（PostBright_PS）
+    const Gfx::Program* m_postBlurProg = nullptr;     // ぼかす（PostBlur_PS）
+    const Gfx::Program* m_postFinalProg = nullptr;    // 仕上げ（PostFinal_PS）
+    Gfx::BufferPtr m_postCB;
     bool m_postFailed = false;           // シェーダーが作れなかった（毎フレーム作り直さない）
     bool m_hdrActive = false;
-    ID3D11RenderTargetView* m_hdrSavedRTV = nullptr;
-    ID3D11DepthStencilView* m_hdrSavedDSV = nullptr;
-    D3D11_VIEWPORT m_hdrSavedVP = {};
 
     // 落ち影
-    ComPtr<ID3D11Texture2D>          m_shadowTex;       // 光から見た深さ（R32_FLOAT）
-    ComPtr<ID3D11RenderTargetView>   m_shadowRTV;
-    ComPtr<ID3D11ShaderResourceView> m_shadowSRV;
-    ComPtr<ID3D11Texture2D>          m_shadowDepthTex;  // 影のパスの深度（板が重なったら光に近い方が残る）
-    ComPtr<ID3D11DepthStencilView>   m_shadowDSV;
-    ComPtr<ID3D11SamplerState>       m_shadowSampler;   // 点で読む・絵の外は 1.0（＝影なし）
-    ComPtr<ID3D11PixelShader>        m_shadowWritePS;   // Shaders/Shadow_WriteDepth_PS.hlsl
-    ComPtr<ID3D11VertexShader>       m_shadowRecvVS;    // Shaders/Shadow_Receive_VS.hlsl
-    ComPtr<ID3D11PixelShader>        m_shadowRecvPS;    // Shaders/Shadow_Receive_PS.hlsl
-    ComPtr<ID3D11Buffer>             m_shadowCB;
+    Gfx::TexturePtr m_shadowTex;                     // 光から見た深さ（R32F）
+    Gfx::TexturePtr m_shadowDepth;                   // 影のパスの深度（板が重なったら光に近い方が残る）
+    const Gfx::Program* m_shadowWriteProg = nullptr; // 深さを書く（3D_VS + Shadow_WriteDepth_PS）
+    const Gfx::Program* m_shadowRecvProg = nullptr;  // 影を受ける（Shadow_Receive_VS + Shadow_Receive_PS）
+    Gfx::BufferPtr m_shadowCB;
     int      m_shadowSize = 0;
     XMFLOAT4 m_shadowParams = { 0.45f, 0.001f, 0.0f, 0.0f };
     XMMATRIX m_lightView = XMMatrixIdentity(), m_lightProj = XMMatrixIdentity();
     XMFLOAT3 m_lightDir = { 0.0f, -1.0f, 0.0f };
-    ID3D11RenderTargetView* m_shadowSavedRTV = nullptr;   // 影のパスの間、元に戻すために覚えておく
-    ID3D11DepthStencilView* m_shadowSavedDSV = nullptr;
-    D3D11_VIEWPORT m_shadowSavedVP = {};
-    XMMATRIX m_shadowSavedView = XMMatrixIdentity(), m_shadowSavedProj = XMMatrixIdentity();
+    XMMATRIX m_shadowSavedView = XMMatrixIdentity(), m_shadowSavedProj = XMMatrixIdentity();   // 影のパスの間、元に戻すカメラ
 
     XMMATRIX m_viewMatrix;
     XMMATRIX m_projectionMatrix;

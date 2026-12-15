@@ -20,7 +20,7 @@ void EditorCardOverlay::Draw(SpriteRenderer* sprite, TextRenderer* text, const I
 {
     if (!sprite || !text || count <= 0) return;
 
-    ID3D11ShaderResourceView* white = TextureManager::Get("white");
+    TextureRef white = TextureManager::Get("white");
     float cw = CardVisual::CARD_W * SCALE, ch = CardVisual::CARD_H * SCALE;
     float totalW = cw * count + GAP * (count - 1);
     float x0 = left ? 30.0f : SCREEN_W - totalW - 30.0f;

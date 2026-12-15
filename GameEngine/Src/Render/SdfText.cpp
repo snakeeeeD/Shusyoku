@@ -6,106 +6,29 @@
 #include <cmath>
 #include <cstddef>
 #include <cstring>
+#include <iterator>
 
 using namespace DirectX;
-using Microsoft::WRL::ComPtr;
 
-extern ID3D11RenderTargetView* g_pRenderTargetView;   // 画面（バックバッファ）。main.cpp
-
-namespace
+bool SdfText::Init()
 {
-    // 他の描き方が使っている設定を覚えておき、描き終わったら戻す（文字を描いても周りの描画を壊さない）
-    struct StateBackup
-    {
-        ID3D11DeviceContext* c;
-        ComPtr<ID3D11InputLayout> layout;
-        D3D11_PRIMITIVE_TOPOLOGY topo = D3D11_PRIMITIVE_TOPOLOGY_UNDEFINED;
-        ComPtr<ID3D11Buffer> vb, ib, vcb, pcb;
-        UINT stride = 0, offset = 0, ibOffset = 0;
-        DXGI_FORMAT ibFormat = DXGI_FORMAT_UNKNOWN;
-        ComPtr<ID3D11VertexShader> vs;
-        ComPtr<ID3D11PixelShader> ps;
-        ComPtr<ID3D11ShaderResourceView> srv;
-        ComPtr<ID3D11SamplerState> sampler;
-        ComPtr<ID3D11BlendState> blend;
-        float blendFactor[4] = {};
-        UINT sampleMask = 0;
-        ComPtr<ID3D11DepthStencilState> depth;
-        UINT stencilRef = 0;
-        ComPtr<ID3D11RasterizerState> raster;
-        ComPtr<ID3D11RenderTargetView> rtv;
-        ComPtr<ID3D11DepthStencilView> dsv;
-        D3D11_VIEWPORT viewport = {};
-        UINT viewportCount = 1;
-
-        explicit StateBackup(ID3D11DeviceContext* ctx) : c(ctx)
-        {
-            c->IAGetInputLayout(layout.GetAddressOf());
-            c->IAGetPrimitiveTopology(&topo);
-            c->IAGetVertexBuffers(0, 1, vb.GetAddressOf(), &stride, &offset);
-            c->IAGetIndexBuffer(ib.GetAddressOf(), &ibFormat, &ibOffset);
-            c->VSGetShader(vs.GetAddressOf(), nullptr, nullptr);
-            c->PSGetShader(ps.GetAddressOf(), nullptr, nullptr);
-            c->VSGetConstantBuffers(0, 1, vcb.GetAddressOf());
-            c->PSGetConstantBuffers(0, 1, pcb.GetAddressOf());
-            c->PSGetShaderResources(0, 1, srv.GetAddressOf());
-            c->PSGetSamplers(0, 1, sampler.GetAddressOf());
-            c->OMGetBlendState(blend.GetAddressOf(), blendFactor, &sampleMask);
-            c->OMGetDepthStencilState(depth.GetAddressOf(), &stencilRef);
-            c->RSGetState(raster.GetAddressOf());
-            c->OMGetRenderTargets(1, rtv.GetAddressOf(), dsv.GetAddressOf());
-            c->RSGetViewports(&viewportCount, &viewport);
-        }
-        ~StateBackup()
-        {
-            c->IASetInputLayout(layout.Get());
-            c->IASetPrimitiveTopology(topo);
-            c->IASetVertexBuffers(0, 1, vb.GetAddressOf(), &stride, &offset);
-            c->IASetIndexBuffer(ib.Get(), ibFormat, ibOffset);
-            c->VSSetShader(vs.Get(), nullptr, 0);
-            c->PSSetShader(ps.Get(), nullptr, 0);
-            c->VSSetConstantBuffers(0, 1, vcb.GetAddressOf());
-            c->PSSetConstantBuffers(0, 1, pcb.GetAddressOf());
-            c->PSSetShaderResources(0, 1, srv.GetAddressOf());
-            c->PSSetSamplers(0, 1, sampler.GetAddressOf());
-            c->OMSetBlendState(blend.Get(), blendFactor, sampleMask);
-            c->OMSetDepthStencilState(depth.Get(), stencilRef);
-            c->RSSetState(raster.Get());
-            c->OMSetRenderTargets(1, rtv.GetAddressOf(), dsv.Get());
-            if (viewportCount) c->RSSetViewports(viewportCount, &viewport);
-        }
-    };
-}
-
-bool SdfText::Init(ID3D11Device* device, ID3D11DeviceContext* context)
-{
-    m_device = device;
-    m_context = context;
     if (!m_atlas.Init()) return false;
     m_atlas.Prewarm(FontRole::Body, "Assets");   // json に出てくる字（約1000字、0.1秒ほど）を先に作る → 初めて出る字で引っかからない
 
-    // シェーダー
-    m_vs = ShaderCache::VS(device, L"Shaders/SdfText_VS.hlsl");
-    m_ps = ShaderCache::PS(device, L"Shaders/SdfText_PS.hlsl");
-    if (!m_vs || !m_ps) return false;
-    const D3D11_INPUT_ELEMENT_DESC layout[] =
+    // シェーダー（頂点の並び：位置・アトラスの位置・本体の色・縁取りの色・縁取りの太さ）
+    const Gfx::VertexAttr layout[] =
     {
-        { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(Vertex, pos),       D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, offsetof(Vertex, uv),        D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(Vertex, fill),      D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "COLOR",    1, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(Vertex, outline),   D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD", 1, DXGI_FORMAT_R32_FLOAT,          0, offsetof(Vertex, outlinePx), D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "POSITION", 0, Gfx::Format::Float2, (int)offsetof(Vertex, pos) },
+        { "TEXCOORD", 0, Gfx::Format::Float2, (int)offsetof(Vertex, uv) },
+        { "COLOR",    0, Gfx::Format::Float4, (int)offsetof(Vertex, fill) },
+        { "COLOR",    1, Gfx::Format::Float4, (int)offsetof(Vertex, outline) },
+        { "TEXCOORD", 1, Gfx::Format::Float1, (int)offsetof(Vertex, outlinePx) },
     };
-    m_layoutIA = ShaderCache::Layout(device, L"Shaders/SdfText_VS.hlsl", layout, _countof(layout));
-    if (!m_layoutIA) return false;
+    m_program = Gfx::GetProgram(L"Shaders/SdfText_VS.hlsl", L"Shaders/SdfText_PS.hlsl", layout, (int)std::size(layout));
+    if (!m_program) return false;
 
     // 頂点（毎回書き換える）と、並び順（四角1つ＝三角形2つ。字の数ぶん先に作っておく）
-    D3D11_BUFFER_DESC bd = {};
-    bd.ByteWidth = sizeof(Vertex) * 4 * MAX_QUADS;
-    bd.Usage = D3D11_USAGE_DYNAMIC;
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-    if (FAILED(device->CreateBuffer(&bd, nullptr, m_vb.GetAddressOf()))) return false;
+    m_vb = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(Vertex) * 4 * MAX_QUADS, nullptr, true);
 
     std::vector<uint16_t> idx((size_t)MAX_QUADS * 6);
     for (int q = 0; q < MAX_QUADS; ++q)
@@ -114,48 +37,19 @@ bool SdfText::Init(ID3D11Device* device, ID3D11DeviceContext* context)
         const uint16_t quad[6] = { b, (uint16_t)(b + 1), (uint16_t)(b + 2), (uint16_t)(b + 2), (uint16_t)(b + 1), (uint16_t)(b + 3) };
         memcpy(&idx[(size_t)q * 6], quad, sizeof(quad));
     }
-    bd = {};
-    bd.ByteWidth = (UINT)(idx.size() * sizeof(uint16_t));
-    bd.Usage = D3D11_USAGE_IMMUTABLE;
-    bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
-    D3D11_SUBRESOURCE_DATA init = { idx.data(), 0, 0 };
-    if (FAILED(device->CreateBuffer(&bd, &init, m_ib.GetAddressOf()))) return false;
+    m_ib = Gfx::CreateBuffer(Gfx::BufferKind::Index16, idx.size() * sizeof(uint16_t), idx.data());
 
     // 論理座標（1280x720）→ 画面。ビューポートを実解像度にしておけば、GPU が引き伸ばす（SpriteRenderer と同じ）
     XMMATRIX proj = XMMatrixTranspose(XMMatrixOrthographicOffCenterLH(0.0f, (float)LOGICAL_WIDTH, (float)LOGICAL_HEIGHT, 0.0f, 0.0f, 1.0f));
-    bd = {};
-    bd.ByteWidth = sizeof(XMMATRIX);
-    bd.Usage = D3D11_USAGE_IMMUTABLE;
-    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    init = { &proj, 0, 0 };
-    if (FAILED(device->CreateBuffer(&bd, &init, m_cb.GetAddressOf()))) return false;
+    m_cb = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(XMMATRIX), &proj);
+    if (!m_vb || !m_ib || !m_cb) return false;
 
     // アトラス（1byte の白黒画像。値＝ふちからの距離）
-    if (!m_atlasTex.Create(device, GlyphAtlas::SIZE, GlyphAtlas::SIZE, DynamicTexture::Format::R8)) return false;
+    if (!m_atlasTex.Create(GlyphAtlas::SIZE, GlyphAtlas::SIZE, DynamicTexture::Format::R8)) return false;
 
-    D3D11_SAMPLER_DESC sd = {};
-    sd.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;   // 距離はなめらかに補間できる（SDF が拡大に強い理由）
-    sd.AddressU = sd.AddressV = sd.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sd.MaxLOD = D3D11_FLOAT32_MAX;
-    if (FAILED(device->CreateSamplerState(&sd, m_sampler.GetAddressOf()))) return false;
-
-    D3D11_BLEND_DESC blend = {};   // SpriteRenderer と同じ半透明の重ね方
-    auto& rt = blend.RenderTarget[0];
-    rt.BlendEnable = TRUE;
-    rt.SrcBlend = D3D11_BLEND_SRC_ALPHA;  rt.DestBlend = D3D11_BLEND_INV_SRC_ALPHA;  rt.BlendOp = D3D11_BLEND_OP_ADD;
-    rt.SrcBlendAlpha = D3D11_BLEND_ONE;   rt.DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA; rt.BlendOpAlpha = D3D11_BLEND_OP_ADD;
-    rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-    if (FAILED(device->CreateBlendState(&blend, m_blend.GetAddressOf()))) return false;
-
-    D3D11_DEPTH_STENCIL_DESC dd = {};   // 奥行きは見ない
-    dd.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-    if (FAILED(device->CreateDepthStencilState(&dd, m_depth.GetAddressOf()))) return false;
-
-    D3D11_RASTERIZER_DESC rd = {};      // 裏返し（伸び縮みで反転）でも消えないように
-    rd.FillMode = D3D11_FILL_SOLID;
-    rd.CullMode = D3D11_CULL_NONE;
-    rd.DepthClipEnable = TRUE;
-    if (FAILED(device->CreateRasterizerState(&rd, m_raster.GetAddressOf()))) return false;
+    // 読み方・重ね方・奥行き・裏返しは、Draw で Gfx に名前で頼む
+    //   読み方はなめらかに（距離はなめらかに補間できる＝SDF が拡大に強い理由）、重ね方は SpriteRenderer と同じ半透明、
+    //   奥行きは見ない、裏返し（伸び縮みで反転）でも消えないように
 
     m_verts.reserve((size_t)MAX_QUADS * 4);
     m_ready = true;
@@ -254,52 +148,41 @@ void SdfText::PushQuad(const Glyph& g, float penX, float baseline, float k, cons
 void SdfText::UploadAtlas()
 {
     if (!m_atlas.Dirty()) return;
-    m_atlasTex.Upload(m_context, m_atlas.Pixels(), GlyphAtlas::SIZE, m_atlas.DirtyY0(), m_atlas.DirtyY1());
+    m_atlasTex.Upload(m_atlas.Pixels(), GlyphAtlas::SIZE, m_atlas.DirtyY0(), m_atlas.DirtyY1());
     m_atlas.ClearDirty();
 }
 
-void SdfText::Flush(ID3D11RenderTargetView* target)
+void SdfText::Flush(TextureRef target)
 {
     if (!m_ready) return;
-    if (!m_verts.empty()) Draw(target ? target : g_pRenderTargetView);
+    if (!m_verts.empty()) Draw(target);
     // 満杯になっていたら、描き終わった今のうちに空にする（次のコマから、使う字だけ作り直す）
     if (m_atlas.Full()) m_atlas.Reset();
 }
 
-void SdfText::Draw(ID3D11RenderTargetView* target)
+void SdfText::Draw(TextureRef target)
 {
-    StateBackup backup(m_context);   // ここを抜ける時に元の設定へ戻る
+    Gfx::StateGuard guard;   // ここを抜ける時に元の設定へ戻る（文字を描いても周りの描画を壊さない）
     UploadAtlas();
 
-    const UINT stride = sizeof(Vertex), offset = 0;
-    m_context->IASetInputLayout(m_layoutIA.Get());
-    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    m_context->IASetVertexBuffers(0, 1, m_vb.GetAddressOf(), &stride, &offset);
-    m_context->IASetIndexBuffer(m_ib.Get(), DXGI_FORMAT_R16_UINT, 0);
-    m_context->VSSetShader(m_vs.Get(), nullptr, 0);
-    m_context->PSSetShader(m_ps.Get(), nullptr, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_cb.GetAddressOf());
-    TextureRef atlas = m_atlasTex.Texture();
-    m_context->PSSetShaderResources(0, 1, &atlas);
-    m_context->PSSetSamplers(0, 1, m_sampler.GetAddressOf());
-    const float factor[4] = {};
-    m_context->OMSetBlendState(m_blend.Get(), factor, 0xffffffff);
-    m_context->OMSetDepthStencilState(m_depth.Get(), 0);
-    m_context->RSSetState(m_raster.Get());
-    m_context->OMSetRenderTargets(1, &target, nullptr);   // ふだんは画面（カードを絵にまとめる時はその絵）
-    D3D11_VIEWPORT vp = { 0.0f, 0.0f, (float)g_renderWidth, (float)g_renderHeight, 0.0f, 1.0f };
-    m_context->RSSetViewports(1, &vp);
+    Gfx::SetProgram(m_program);
+    Gfx::SetVertexBuffer(m_vb.get(), sizeof(Vertex));
+    Gfx::SetIndexBuffer(m_ib.get());
+    Gfx::SetUniform(Gfx::VS, 0, m_cb.get());
+    Gfx::SetTexture(0, m_atlasTex.Texture());
+    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);
+    Gfx::SetBlend(Gfx::Blend::Alpha);
+    Gfx::SetDepth(Gfx::Depth::Off);
+    Gfx::SetCull(Gfx::Cull::None);
+    Gfx::SetRenderTarget(target);   // ふだんは画面（カードを絵にまとめる時はその絵）
+    Gfx::SetViewport(0.0f, 0.0f, (float)g_renderWidth, (float)g_renderHeight);
 
     const size_t quads = m_verts.size() / 4;
     for (size_t first = 0; first < quads; first += MAX_QUADS)   // 多すぎる時だけ分ける（ふだんは1回）
     {
         const size_t n = (std::min)(quads - first, (size_t)MAX_QUADS);
-        D3D11_MAPPED_SUBRESOURCE mapped;
-        if (FAILED(m_context->Map(m_vb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) break;
-        memcpy(mapped.pData, &m_verts[first * 4], n * 4 * sizeof(Vertex));
-        m_context->Unmap(m_vb.Get(), 0);
-        m_context->DrawIndexed((UINT)(n * 6), 0, 0);
-        PerfStats::CountDraw();
+        Gfx::UpdateBuffer(m_vb.get(), &m_verts[first * 4], n * 4 * sizeof(Vertex));
+        Gfx::DrawIndexed((int)(n * 6));
     }
     m_verts.clear();
 }

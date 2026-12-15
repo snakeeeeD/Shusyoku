@@ -1,13 +1,12 @@
 ﻿#pragma once
-#include <d3d11.h>
 #include <DirectXMath.h>
-#include <wrl/client.h>
 #include <vector>
 #include "GlyphAtlas.h"
 #include "TextLayout.h"
 #include "DynamicTexture.h"
+#include "Gfx.h"   // 描画の共通の窓口（GPU への頼み方は全部ここを通す）
 
-// SDF の文字をまとめて描く（D3D11 の部分）
+// SDF の文字をまとめて描く
 //   ・Begin〜End の間に足した文字を、Flush で1回の描画呼び出しで描く
 //   ・形はシェーダーで決める：ふちからの距離で、本体・縁取り・太さ補正を1回で塗る
 //     （今の DirectWrite は縁取りのために同じ文字を9回描いている）
@@ -37,9 +36,9 @@ public:
         DirectX::XMFLOAT4 stretch = { 0, 0, 1, 1 };             // 伸び縮み（中心x, 中心y, 横, 縦）
     };
 
-    bool Init(ID3D11Device* device, ID3D11DeviceContext* context);
+    bool Init();
     void AddText(const wchar_t* text, float x, float y, float size, const Style& style);   // 並べてためる（まだ描かない）
-    void Flush(ID3D11RenderTargetView* target = nullptr);   // ためた文字を描く（nullptr なら画面へ）
+    void Flush(TextureRef target = nullptr);   // ためた文字を描く（target＝描き先にできる絵。nullptr なら画面へ）
 
     // 描いた時の大きさ（幅は行末の空白も含む。DirectWrite の Measure と同じ）
     DirectX::XMFLOAT2 Measure(const wchar_t* text, float size, FontRole role, float maxWidth);
@@ -60,22 +59,14 @@ private:
     void PushQuad(const Glyph& g, float penX, float baseline, float k, const Style& s,
         const DirectX::XMFLOAT4& fill, float outlinePx);
     void UploadAtlas();
-    void Draw(ID3D11RenderTargetView* target);
+    void Draw(TextureRef target);
 
-    ID3D11Device* m_device = nullptr;
-    ID3D11DeviceContext* m_context = nullptr;
     GlyphAtlas m_atlas;
     TextLayout m_layout;                     // 並べ方（使い回して、毎回の確保を減らす）
     std::vector<Vertex> m_verts;
     bool m_ready = false;
 
-    Microsoft::WRL::ComPtr<ID3D11VertexShader> m_vs;
-    Microsoft::WRL::ComPtr<ID3D11PixelShader> m_ps;
-    Microsoft::WRL::ComPtr<ID3D11InputLayout> m_layoutIA;
-    Microsoft::WRL::ComPtr<ID3D11Buffer> m_vb, m_ib, m_cb;
+    const Gfx::Program* m_program = nullptr;
+    Gfx::BufferPtr m_vb, m_ib, m_cb;
     DynamicTexture m_atlasTex;               // 字の一覧表（新しく作った字の行だけ送る）
-    Microsoft::WRL::ComPtr<ID3D11SamplerState> m_sampler;
-    Microsoft::WRL::ComPtr<ID3D11BlendState> m_blend;
-    Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depth;
-    Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_raster;
 };

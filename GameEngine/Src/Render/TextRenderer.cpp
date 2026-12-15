@@ -1,5 +1,6 @@
 #include "TextRenderer.h"
 #include "RenderConfig.h"
+#include "Gfx_D3D11.h"   // 画面（スワップチェーン）。Direct2D の描き先を作る（D3D11 版だけ）
 #include "PerfStats.h"
 
 TextRenderer::TextRenderer() {}
@@ -7,12 +8,12 @@ TextRenderer::TextRenderer() {}
 // SDF の描き手（アトラス・シェーダー）は1つだけ作り、全部の TextRenderer で使い回す
 //   TextRenderer は場面ごとに作り直されるので、各自で持つと、場面が変わるたびに
 //   フォントの読み込み・シェーダーのコンパイル・字の形づくりをやり直してしまう
-static std::shared_ptr<SdfText> SharedSdf(ID3D11Device* device, ID3D11DeviceContext* context)
+static std::shared_ptr<SdfText> SharedSdf()
 {
     static std::weak_ptr<SdfText> s_shared;   // 誰も使わなくなったら消える（終了時に D3D より先に片付く）
     if (auto p = s_shared.lock()) return p;
     auto p = std::make_shared<SdfText>();
-    if (!p->Init(device, context)) return nullptr;
+    if (!p->Init()) return nullptr;
     s_shared = p;
     return p;
 }
@@ -28,7 +29,7 @@ bool TextRenderer::Init(const Gpu& gpu)
 
 
     ComPtr<IDXGISurface> dxgiSurface;
-    hr = gpu.swapChain->GetBuffer(0, IID_PPV_ARGS(dxgiSurface.GetAddressOf()));
+    hr = Gfx::NativeSwapChain()->GetBuffer(0, IID_PPV_ARGS(dxgiSurface.GetAddressOf()));
     if (FAILED(hr)) return false; 
 
 
@@ -71,7 +72,7 @@ bool TextRenderer::Init(const Gpu& gpu)
     );
     if (FAILED(hr)) return false;
 
-    m_sdf = SharedSdf(gpu.device, gpu.context);   // 失敗しても DirectWrite で描ける
+    m_sdf = SharedSdf();   // 失敗しても DirectWrite で描ける
     m_sdfReady = (m_sdf != nullptr);
 
     return true;
@@ -105,7 +106,7 @@ void TextRenderer::End()
         PerfStats::TextEndDrawEnd();   // EndDraw（Direct2D が GPU へ送り出して待つ）だけの時間
         m_d2dBegun = false;
     }
-    if (m_sdf) m_sdf->Flush(m_sdfTarget.Get());   // ためた SDF の文字を1回で描く
+    if (m_sdf) m_sdf->Flush(m_sdfTarget);   // ためた SDF の文字を1回で描く
     PerfStats::TextEnd();
 }
 
@@ -121,12 +122,12 @@ ComPtr<ID2D1RenderTarget> TextRenderer::CreateTextureTarget(ID3D11Texture2D* tex
     return rt;
 }
 
-void TextRenderer::SetTarget(ID2D1RenderTarget* target, ID3D11RenderTargetView* rtv)
+void TextRenderer::SetTarget(ID2D1RenderTarget* target, TextureRef sdfTarget)
 {
     if (m_d2dBegun) { m_d2dRenderTarget->EndDraw(); m_d2dBegun = false; }   // 描いている途中で切り替えたら、前の描き先を閉じる
-    if (m_sdf) m_sdf->Flush(m_sdfTarget.Get());                             // ためた SDF の字も、前の描き先へ
+    if (m_sdf) m_sdf->Flush(m_sdfTarget);                             // ためた SDF の字も、前の描き先へ
     m_d2dRenderTarget = target ? target : m_screenTarget.Get();
-    m_sdfTarget = target ? rtv : nullptr;
+    m_sdfTarget = target ? sdfTarget : nullptr;
     m_brush.Reset(); m_outlineBrush.Reset();   // ブラシは描き先で作ったものを使う
     m_d2dRenderTarget->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::White), m_brush.GetAddressOf());
     m_d2dRenderTarget->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::Black), m_outlineBrush.GetAddressOf());

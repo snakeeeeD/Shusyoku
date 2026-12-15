@@ -8,8 +8,8 @@ namespace EnemyEditorDetail
 {
     // ---- 演出のプレビュー：effects.json の粒とコマを、盤面の上に2Dで動かす ----
     constexpr float FX_PX = CELL / 1.1f;       // ワールド1単位のピクセル数
-    struct FxParticle { ImVec2 pos, vel; XMFLOAT4 c0, c1; float delay, life, lifeMax, size, gravity, drag; ID3D11ShaderResourceView* tex; };
-    struct FxSheet { ImVec2 pos; const SheetDef* a; float t; ID3D11ShaderResourceView* tex; };
+    struct FxParticle { ImVec2 pos, vel; XMFLOAT4 c0, c1; float delay, life, lifeMax, size, gravity, drag; TextureRef tex; };
+    struct FxSheet { ImVec2 pos; const SheetDef* a; float t; TextureRef tex; };
     std::vector<FxParticle> g_fxParticles;
     std::vector<FxSheet> g_fxSheets;
 
@@ -49,7 +49,7 @@ namespace EnemyEditorDetail
             auto mix = [t](float a, float b) { return a + (b - a) * t; };
             ImU32 col = ImColor(mix(p.c0.x, p.c1.x), mix(p.c0.y, p.c1.y), mix(p.c0.z, p.c1.z), mix(p.c0.w, p.c1.w));
             float h = p.size / 2.0f;
-            dl->AddImage(ImTextureRef((ImTextureID)(intptr_t)p.tex), ImVec2(p.pos.x - h, p.pos.y - h), ImVec2(p.pos.x + h, p.pos.y + h),
+            dl->AddImage(ImTextureRef((ImTextureID)Gfx::NativeHandle(p.tex)), ImVec2(p.pos.x - h, p.pos.y - h), ImVec2(p.pos.x + h, p.pos.y + h),
                 ImVec2(0, 0), ImVec2(1, 1), col);
         }
         g_fxParticles.erase(std::remove_if(g_fxParticles.begin(), g_fxParticles.end(),
@@ -65,7 +65,7 @@ namespace EnemyEditorDetail
             int idx = s.a->startFrame + f, col = idx % s.a->cols, row = idx / s.a->cols;
             float h = s.a->scale * FX_PX / 2.0f;
             ImVec2 uv0((float)col / s.a->cols, (float)row / s.a->rows), uv1((col + 1.0f) / s.a->cols, (row + 1.0f) / s.a->rows);
-            dl->AddImage(ImTextureRef((ImTextureID)(intptr_t)s.tex), ImVec2(s.pos.x - h, s.pos.y - h), ImVec2(s.pos.x + h, s.pos.y + h), uv0, uv1,
+            dl->AddImage(ImTextureRef((ImTextureID)Gfx::NativeHandle(s.tex)), ImVec2(s.pos.x - h, s.pos.y - h), ImVec2(s.pos.x + h, s.pos.y + h), uv0, uv1,
                 ImColor(s.a->color.x, s.a->color.y, s.a->color.z, s.a->color.w));
         }
         g_fxSheets.erase(std::remove_if(g_fxSheets.begin(), g_fxSheets.end(), [](const FxSheet& s) {

@@ -652,6 +652,9 @@
     <Filter Include="ソース ファイル\01-描画関連\14-DynamicTexture">
       <UniqueIdentifier>{3b8e6f21-9c4d-4a57-b0e2-7d1f5a9c2e63}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\16-Gfx">
+      <UniqueIdentifier>{7c1f4e2a-5b3d-4a8e-9f61-2d0c8b7a4e15}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\01-描画関連\15-ShaderCache">
       <UniqueIdentifier>{394ac62a-6976-42b5-8ca1-1b173be65c39}</UniqueIdentifier>
     </Filter>
@@ -1274,6 +1277,12 @@
     </ClInclude>
     <ClInclude Include="Src\Render\DynamicTexture.h">
       <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Gfx.h">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Gfx_D3D11.h">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\ShaderCache.h">
       <Filter>ソース ファイル\01-描画関連\15-ShaderCache</Filter>
@@ -1927,6 +1936,9 @@
     </ClCompile>
     <ClCompile Include="Src\Render\DynamicTexture.cpp">
       <Filter>ソース ファイル\01-描画関連\14-DynamicTexture</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Render\Gfx_D3D11.cpp">
+      <Filter>ソース ファイル\01-描画関連\16-Gfx</Filter>
     </ClCompile>
     <ClCompile Include="Src\Render\ShaderCache.cpp">
       <Filter>ソース ファイル\01-描画関連\15-ShaderCache</Filter>

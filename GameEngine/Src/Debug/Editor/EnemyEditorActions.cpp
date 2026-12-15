@@ -116,9 +116,9 @@ namespace EnemyEditorDetail
         {
             Effect e = ToEffect(j);
             if (!EnemyIntentVisual::ShouldShow(e)) continue;
-            ID3D11ShaderResourceView* tex = TextureManager::Get(EnemyIntentVisual::GetIconTexture(e));
+            TextureRef tex = TextureManager::Get(EnemyIntentVisual::GetIconTexture(e));
             ImGui::SameLine();
-            if (tex) ImGui::Image(ImTextureRef((ImTextureID)(intptr_t)tex), ImVec2(18, 18));
+            if (tex) ImGui::Image(ImTextureRef((ImTextureID)Gfx::NativeHandle(tex)), ImVec2(18, 18));
             if (EnemyIntentVisual::HasValue(e))
             {
                 BuffManager none;

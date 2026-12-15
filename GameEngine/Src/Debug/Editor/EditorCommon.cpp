@@ -3,6 +3,7 @@
 #ifdef _DEBUG
 
 #include "TextureManager.h"
+#include <Windows.h>   // WideCharToMultiByte（前は d3d11.h から入っていた）
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -325,40 +326,25 @@ namespace EditorCommon
 
     namespace
     {
-        ImVec2 TextureSize(ID3D11ShaderResourceView* srv)
+        ImVec2 TextureSize(TextureRef tex)
         {
-            static std::unordered_map<ID3D11ShaderResourceView*, ImVec2> cache;
-            auto it = cache.find(srv);
-            if (it != cache.end()) return it->second;
-
-            ImVec2 size(1, 1);
-            ID3D11Resource* res = nullptr;
-            srv->GetResource(&res);
-            ID3D11Texture2D* tex = nullptr;
-            if (res && SUCCEEDED(res->QueryInterface(__uuidof(ID3D11Texture2D), (void**)&tex)))
-            {
-                D3D11_TEXTURE2D_DESC desc;
-                tex->GetDesc(&desc);
-                size = ImVec2((float)desc.Width, (float)desc.Height);
-                tex->Release();
-            }
-            if (res) res->Release();
-            cache[srv] = size;
-            return size;
+            int w = 0, h = 0;
+            if (!Gfx::TextureSize(tex, w, h)) return ImVec2(1, 1);
+            return ImVec2((float)w, (float)h);
         }
     }
 
-    void DrawTextureFit(ImDrawList* dl, ID3D11ShaderResourceView* srv, ImVec2 p0, ImVec2 p1,
+    void DrawTextureFit(ImDrawList* dl, TextureRef tex, ImVec2 p0, ImVec2 p1,
         ImU32 tint, const char* fallbackText)
     {
-        if (srv)
+        if (tex)
         {
-            ImVec2 ts = TextureSize(srv);
+            ImVec2 ts = TextureSize(tex);
             float bw = p1.x - p0.x, bh = p1.y - p0.y;
             float k = (std::min)(bw / ts.x, bh / ts.y);
             ImVec2 sz(ts.x * k, ts.y * k);
             ImVec2 a(p0.x + (bw - sz.x) * 0.5f, p1.y - sz.y);   // 下揃え（足元をマスに合わせる）
-            dl->AddImage(ImTextureRef((ImTextureID)(intptr_t)srv), a, ImVec2(a.x + sz.x, a.y + sz.y),
+            dl->AddImage(ImTextureRef((ImTextureID)Gfx::NativeHandle(tex)), a, ImVec2(a.x + sz.x, a.y + sz.y),
                 ImVec2(0, 0), ImVec2(1, 1), tint);
         }
         else if (fallbackText)

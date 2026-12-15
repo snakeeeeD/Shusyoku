@@ -8,6 +8,7 @@
 #include "HitStop.h"
 #include "RelicManager.h"
 #include "Audio.h"
+#include <algorithm>
 
 // シートは 4列 × (ANIM_FRAMES/4)行。コマの表示時間（各 ANIM_FRAMES コマ）
 static const int   ANIM_FRAMES = 16;
@@ -195,7 +196,7 @@ void Player::TakeDamage(int damage, DamageFeel feel, const XMFLOAT3* from)
     int blocked = 0;
     if (m_block > 0)
     {
-        blocked = min(m_block, damage);
+        blocked = (std::min)(m_block, damage);
         m_block -= blocked;
         damage -= blocked;
     }
@@ -232,7 +233,7 @@ void Player::PlayBlockFx(bool broken, const XMFLOAT3* from)
 void Player::Heal(int amount)
 {
     int before = m_hp;
-    m_hp = min(m_hp + amount, m_maxHp);
+    m_hp = (std::min)(m_hp + amount, m_maxHp);
     int healed = m_hp - before;                 // 実際に回復した量（オーバーヒール除外）
     if (healed > 0)
     {

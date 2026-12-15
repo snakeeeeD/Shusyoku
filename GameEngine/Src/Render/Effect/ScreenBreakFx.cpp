@@ -66,11 +66,10 @@ bool ScreenBreakFx::Capture(SpriteRenderer* sr, float sw, float sh)
     // 画面の透明度はまちまちなので、写した絵は全部不透明にする（色はそのまま）
     m_shot.Begin(false);
     sr->Begin();
-    const bool ok = m_shot.SetAlphaOnlyBlend();
-    if (ok) sr->DrawSprite(TextureManager::Get("white"), 0, 0, sw, sh);
+    Gfx::SetBlend(Gfx::Blend::AlphaOnly);   // この後に描くものは、透明度だけ書く
+    sr->DrawSprite(TextureManager::Get("white"), 0, 0, sw, sh);
     sr->End();
     m_shot.End();
-    if (!ok) return false;
     m_captured = true;
     return true;
 }

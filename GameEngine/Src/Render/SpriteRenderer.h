@@ -1,14 +1,12 @@
 #pragma once
 #include "Gpu.h"   // GPU の窓口
-#include <d3d11.h>
 #include <DirectXMath.h>
 #include <string>
 #include <vector>
-#include <wrl/client.h>
 #include "GpuTypes.h"   // TextureRef（画像の持ち手）
+#include "Gfx.h"        // 描画の共通の窓口（GPU への頼み方は全部ここを通す）
 
 using namespace DirectX;
-using Microsoft::WRL::ComPtr;
 
 // 頂点構造体
 struct SpriteVertex
@@ -26,9 +24,6 @@ public:
 
     bool Init(const Gpu& gpu, int screenWidth, int screenHeight);
     void Shutdown();
-
-    // テクスチャ読み込み
-    bool LoadTexture(const wchar_t* filename, TextureRef* texture);
 
     // スプライト描画
     void DrawSprite(TextureRef texture,
@@ -53,28 +48,18 @@ public:
     void End();
 
 private:
-    bool CreateShaders();
     bool CreateBuffers();
-    void UpdateConstantBuffer(const XMMATRIX& world);
+    void SetConstants(const XMMATRIX& world, const XMFLOAT4& color, const XMFLOAT4& uvRect);   // 定数を送って、両方のシェーダーに渡す
 
-    ID3D11Device* m_device;
-    ID3D11DeviceContext* m_context;
-
-    ComPtr<ID3D11VertexShader> m_vertexShader;
-    ComPtr<ID3D11PixelShader> m_pixelShader;
-    ComPtr<ID3D11InputLayout> m_inputLayout;
-    ComPtr<ID3D11Buffer> m_vertexBuffer;
-    ComPtr<ID3D11Buffer> m_indexBuffer;
-    ComPtr<ID3D11Buffer> m_polyBuffer;   // DrawPolygon 用（描くたびに書き換える）
-    ComPtr<ID3D11Buffer> m_constantBuffer;
-    ComPtr<ID3D11SamplerState> m_samplerState;
-    ComPtr<ID3D11BlendState> m_blendState;
+    const Gfx::Program* m_program = nullptr;
+    Gfx::BufferPtr m_vertexBuffer;
+    Gfx::BufferPtr m_indexBuffer;
+    Gfx::BufferPtr m_polyBuffer;   // DrawPolygon 用（描くたびに書き換える）
+    Gfx::BufferPtr m_constantBuffer;
 
     XMMATRIX m_projectionMatrix;
     int m_screenWidth;
     int m_screenHeight;
-
-    ComPtr<ID3D11DepthStencilState> m_depthStencilState;
 
     XMFLOAT4 m_fade = XMFLOAT4(0, 0, 0, 0);
     XMFLOAT4 m_stretch = XMFLOAT4(0, 0, 1, 1);   // 伸び縮み（中心x, 中心y, 横, 縦）

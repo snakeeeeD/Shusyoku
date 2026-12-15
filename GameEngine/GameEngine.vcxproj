@@ -289,6 +289,8 @@
     <ClInclude Include="Src\Render\RenderTarget.h" />
     <ClInclude Include="Src\Render\DynamicTexture.h" />
     <ClInclude Include="Src\Render\ShaderCache.h" />
+    <ClInclude Include="Src\Render\Gfx.h" />
+    <ClInclude Include="Src\Render\Gfx_D3D11.h" />
     <ClInclude Include="Src\Render\ImageFile.h" />
     <ClInclude Include="Src\Render\GpuTypes.h" />
     <ClInclude Include="Src\Render\Gpu.h" />
@@ -503,6 +505,7 @@
     <ClCompile Include="Src\Render\RenderTarget.cpp" />
     <ClCompile Include="Src\Render\DynamicTexture.cpp" />
     <ClCompile Include="Src\Render\ShaderCache.cpp" />
+    <ClCompile Include="Src\Render\Gfx_D3D11.cpp" />
     <ClCompile Include="Src\Render\Cursor.cpp" />
     <ClCompile Include="Src\Render\ImageFile.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>

@@ -88,7 +88,7 @@ namespace RelicEditorDetail
         dl->AddRectFilled(p, ImVec2(p.x + 48, p.y + 34), frame, 4.0f);
         dl->AddRectFilled(ImVec2(p.x + 3, p.y + 3), ImVec2(p.x + 45, p.y + 31), IM_COL32(20, 20, 28, 255), 3.0f);
         if (auto tex = TextureManager::Get(r.value("icon", std::string())))   // アイコン（レア度の色で染める＝ゲームと同じ）
-            dl->AddImage((ImTextureID)(intptr_t)tex, ImVec2(p.x + 10, p.y + 3), ImVec2(p.x + 38, p.y + 31),
+            dl->AddImage((ImTextureID)Gfx::NativeHandle(tex), ImVec2(p.x + 10, p.y + 3), ImVec2(p.x + 38, p.y + 31),
                 ImVec2(0, 0), ImVec2(1, 1), frame);
         ImGui::Dummy(ImVec2(52, 34));
         ImGui::SameLine();

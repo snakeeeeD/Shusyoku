@@ -1,10 +1,10 @@
 #pragma once
 #include "Gpu.h"   // GPU の窓口
-#include <d3d11.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
 #include "GpuTypes.h"   // TextureRef（画像の持ち手）
+#include "Gfx.h"        // Gfx::TexturePtr（画像の持ち主）
 
 class TextureManager
 {
@@ -24,6 +24,5 @@ public:
     static bool Size(TextureRef tex, float& w, float& h);   // 画像の大きさ（ピクセル）。tex が空なら false
 
 private:
-    static ID3D11Device* m_device;
-    static std::unordered_map<std::string, ID3D11ShaderResourceView*> m_textures;
+    static std::unordered_map<std::string, Gfx::TexturePtr> m_textures;   // 持ち主はここ（消すと GPU からも消える）
 };

@@ -1,18 +1,14 @@
-#include <d3d11.h>
-#include "PerfStats.h"
-#include "ShaderCache.h"   // シェーダーは一度だけ作って使い回す
 #include <DirectXMath.h>
 #include <algorithm>
+#include <iterator>
 #include "Renderer3D.h"
+#include "Gfx.h"          // 描画の共通の窓口
 #include "RenderConfig.h"   // 論理座標の大きさ（DrawDissolveScreen）
-
-#pragma comment(lib, "d3dcompiler.lib")
 
 using namespace DirectX;
 
 Renderer3D::Renderer3D()
-    : m_device(nullptr), m_context(nullptr)
-    , m_screenWidth(0), m_screenHeight(0)
+    : m_screenWidth(0), m_screenHeight(0)
 {
 }
 
@@ -21,13 +17,40 @@ Renderer3D::~Renderer3D() {}
 namespace {
     struct BlurCB { XMFLOAT2 texel; float radius; float pad; };
     struct BlurVtx { XMFLOAT2 pos; XMFLOAT2 uv; };
+
+    // 3D の板の頂点の並び（位置 xyz・テクスチャ座標 uv）。3D の板のシェーダーは全部これ
+    const Gfx::VertexAttr LAYOUT_3D[] =
+    {
+        { "POSITION", 0, Gfx::Format::Float3, 0 },
+        { "TEXCOORD", 0, Gfx::Format::Float2, 12 },
+    };
+    const Gfx::Program* Program3D(const wchar_t* vs, const wchar_t* ps)
+    {
+        return Gfx::GetProgram(vs, ps, LAYOUT_3D, (int)std::size(LAYOUT_3D));
+    }
+
+    // 後処理の頂点の並び（画面の位置 xy・uv）。頂点シェーダーは全部 Blur_VS
+    const Gfx::VertexAttr LAYOUT_POST[] =
+    {
+        { "POSITION", 0, Gfx::Format::Float2, 0 },
+        { "TEXCOORD", 0, Gfx::Format::Float2, 8 },
+    };
+    const Gfx::Program* ProgramPost(const wchar_t* ps)
+    {
+        return Gfx::GetProgram(L"Shaders/Blur_VS.hlsl", ps, LAYOUT_POST, (int)std::size(LAYOUT_POST));
+    }
+
+    XMFLOAT2 SizeOf(TextureRef t)   // 絵の大きさ（ピクセル）
+    {
+        int w = 0, h = 0;
+        Gfx::TextureSize(t, w, h);
+        return XMFLOAT2((float)w, (float)h);
+    }
 }
 
-bool Renderer3D::Init(const Gpu& gpu,
+bool Renderer3D::Init(const Gpu&,
     int screenWidth, int screenHeight)
 {
-    m_device = gpu.device;
-    m_context = gpu.context;
     m_screenWidth = screenWidth;
     m_screenHeight = screenHeight;
 
@@ -48,77 +71,11 @@ bool Renderer3D::Init(const Gpu& gpu,
     if (!CreateShaders()) return false;
     if (!CreateBuffers()) return false;
 
-    // サンプラー
-    D3D11_SAMPLER_DESC sampDesc = {};
-    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
-    if (FAILED(m_device->CreateSamplerState(&sampDesc, m_samplerState.GetAddressOf())))
-        return false;
+    // 読み方・重ね方・裏返し・奥行きの設定は、Begin で Gfx に名前で頼む（作るのは Gfx）
 
-    // ブレンドステート
-    D3D11_BLEND_DESC blendDesc = {};
-    blendDesc.RenderTarget[0].BlendEnable = TRUE;
-    blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
-    blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-    blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
-    blendDesc.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
-    blendDesc.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
-    blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
-    blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-    if (FAILED(m_device->CreateBlendState(&blendDesc, m_blendState.GetAddressOf())))
-        return false;
-    // 加算合成：下の色に光を足す（重ねても下を隠さない）
-    blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
-    if (FAILED(m_device->CreateBlendState(&blendDesc, m_blendAdd.GetAddressOf())))
-        return false;
-
-    // ラスタライザー
-    D3D11_RASTERIZER_DESC rasterDesc = {};
-    rasterDesc.FillMode = D3D11_FILL_SOLID;
-    rasterDesc.CullMode = D3D11_CULL_NONE;
-    rasterDesc.DepthClipEnable = TRUE;
-    if (FAILED(m_device->CreateRasterizerState(&rasterDesc, m_rasterState.GetAddressOf())))
-        return false;
-
-    // 深度ステンシル
-    D3D11_TEXTURE2D_DESC depthDesc = {};
-    depthDesc.Width = g_renderWidth;
-    depthDesc.Height = g_renderHeight;
-    depthDesc.MipLevels = 1;
-    depthDesc.ArraySize = 1;
-    depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-    depthDesc.SampleDesc.Count = 1;
-    depthDesc.Usage = D3D11_USAGE_DEFAULT;
-    depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-
-    ComPtr<ID3D11Texture2D> depthTexture;
-    if (FAILED(m_device->CreateTexture2D(&depthDesc, nullptr, depthTexture.GetAddressOf())))
-        return false;
-    if (FAILED(m_device->CreateDepthStencilView(depthTexture.Get(), nullptr, m_depthStencilView.GetAddressOf())))
-        return false;
-    D3D11_DEPTH_STENCIL_DESC dsDesc = {};
-    dsDesc.DepthEnable = TRUE;
-    dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-    dsDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-    if (FAILED(m_device->CreateDepthStencilState(&dsDesc, m_depthStencilState.GetAddressOf())))
-        return false;
-
-    D3D11_DEPTH_STENCIL_DESC dsNoWrite = {};
-    dsNoWrite.DepthEnable = TRUE;
-    dsNoWrite.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-    dsNoWrite.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-    if (FAILED(m_device->CreateDepthStencilState(&dsNoWrite, m_depthNoWriteState.GetAddressOf())))
-        return false;
-
-    D3D11_DEPTH_STENCIL_DESC dsDisabled = {};
-    dsDisabled.DepthEnable = FALSE;
-    dsDisabled.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-    if (FAILED(m_device->CreateDepthStencilState(&dsDisabled, m_depthDisabledState.GetAddressOf())))
-        return false;
+    // 深度（奥行き）
+    m_depth = Gfx::CreateTexture(g_renderWidth, g_renderHeight, Gfx::TexFormat::Depth);
+    if (!m_depth) return false;
 
     if (!InitFx()) return false;
     return true;
@@ -143,15 +100,8 @@ void Renderer3D::SetCamera(XMFLOAT3 pos, XMFLOAT3 target, XMFLOAT3 up)
 
 bool Renderer3D::CreateShaders()
 {
-    const D3D11_INPUT_ELEMENT_DESC layout[] =
-    {
-        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-    };
-    m_vertexShader = ShaderCache::VS(m_device, L"Shaders/3D_VS.hlsl");
-    m_inputLayout  = ShaderCache::Layout(m_device, L"Shaders/3D_VS.hlsl", layout, 2);
-    m_pixelShader  = ShaderCache::PS(m_device, L"Shaders/3D_PS.hlsl");
-    return m_vertexShader && m_inputLayout && m_pixelShader;
+    m_prog = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/3D_PS.hlsl");
+    return m_prog != nullptr;
 }
 
 bool Renderer3D::CreateBuffers()
@@ -164,28 +114,12 @@ bool Renderer3D::CreateBuffers()
         { XMFLOAT3(-0.5f, 0.0f, -0.5f), XMFLOAT2(0.0f, 1.0f) },
         { XMFLOAT3(0.5f, 0.0f, -0.5f), XMFLOAT2(1.0f, 1.0f) },
     };
+    m_vertexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(vertices), vertices);
 
-    D3D11_BUFFER_DESC bd = {};
-    bd.Usage = D3D11_USAGE_DEFAULT;
-    bd.ByteWidth = sizeof(vertices);
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    D3D11_SUBRESOURCE_DATA initData = {};
-    initData.pSysMem = vertices;
-    if (FAILED(m_device->CreateBuffer(&bd, &initData, m_vertexBuffer.GetAddressOf())))
-        return false;
+    const uint16_t indices[] = { 0, 1, 2, 2, 1, 3 };
+    m_indexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Index16, sizeof(indices), indices);
 
-    WORD indices[] = { 0, 1, 2, 2, 1, 3 };
-    bd.ByteWidth = sizeof(indices);
-    bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
-    initData.pSysMem = indices;
-    if (FAILED(m_device->CreateBuffer(&bd, &initData, m_indexBuffer.GetAddressOf())))
-        return false;
-
-    bd.ByteWidth = sizeof(ConstantBuffer3D);
-    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_constantBuffer.GetAddressOf())))
-        return false;
-
+    m_constantBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(ConstantBuffer3D));
 
     // ビルボード用頂点（XY平面）
     Vertex3D billboardVertices[] =
@@ -195,85 +129,68 @@ bool Renderer3D::CreateBuffers()
         { XMFLOAT3(-0.5f,  0.0f, 0.0f), XMFLOAT2(0.0f, 1.0f) },
         { XMFLOAT3(0.5f,  0.0f, 0.0f), XMFLOAT2(1.0f, 1.0f) },
     };
-
-    bd.ByteWidth = sizeof(billboardVertices);
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    initData.pSysMem = billboardVertices;
-    if (FAILED(m_device->CreateBuffer(&bd, &initData, m_billboardVertexBuffer.GetAddressOf())))
-        return false;
+    m_billboardVertexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(billboardVertices), billboardVertices);
 
     // 四隅を自由に決める板用（DrawQuad が描くたびに書き換える）
-    bd.Usage = D3D11_USAGE_DYNAMIC;
-    bd.ByteWidth = sizeof(Vertex3D) * 4;
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_quadVertexBuffer.GetAddressOf())))
-        return false;
-    return true;
+    m_quadVertexBuffer = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(Vertex3D) * 4, nullptr, true);
+
+    return m_vertexBuffer && m_indexBuffer && m_constantBuffer && m_billboardVertexBuffer && m_quadVertexBuffer;
+}
+
+// 板を1枚描く：数字（b0）と絵（t0）を渡して、vb の四角を描く。vb がいつもの床の板でなければ、描いた後に戻す
+void Renderer3D::DrawWith(const Gfx::Buffer* vb, const ConstantBuffer3D& cb, TextureRef texture)
+{
+    Gfx::UpdateBuffer(m_constantBuffer.get(), &cb, sizeof(cb));
+    Gfx::SetUniform(Gfx::VS | Gfx::PS, 0, m_constantBuffer.get());
+    Gfx::SetTexture(0, texture);
+    const bool other = (vb != m_vertexBuffer.get());
+    if (other) Gfx::SetVertexBuffer(vb, sizeof(Vertex3D));
+    Gfx::DrawIndexed(6);
+    if (other) Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(Vertex3D));   // いつもの床の板に戻す
+}
+
+// DrawQuad 用の板の四隅（v[0]～v[3]）を書き換える
+void Renderer3D::WriteQuad(const Vertex3D* v)
+{
+    Gfx::UpdateBuffer(m_quadVertexBuffer.get(), v, sizeof(Vertex3D) * 4);
 }
 
 void Renderer3D::Begin()
 {
-    // 深度バッファクリア
-    m_context->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
+    // 深度バッファをクリアして、今の描き先に付ける
+    Gfx::ClearDepth(m_depth.get());
+    Gfx::SetDepthTarget(m_depth.get());
 
-    // 深度バッファをセット
-    ID3D11RenderTargetView* rtv = nullptr;
-    m_context->OMGetRenderTargets(1, &rtv, nullptr);
-    m_context->OMSetRenderTargets(1, &rtv, m_depthStencilView.Get());
-    if (rtv) rtv->Release();
-
-    m_context->IASetInputLayout(m_inputLayout.Get());
-    m_context->VSSetShader(m_vertexShader.Get(), nullptr, 0);
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);
-
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->IASetIndexBuffer(m_indexBuffer.Get(), DXGI_FORMAT_R16_UINT, 0);
-    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-    m_context->PSSetSamplers(0, 1, m_samplerState.GetAddressOf());
-
-    float blendFactor[4] = {};
-    m_context->OMSetBlendState(m_blendState.Get(), blendFactor, 0xffffffff);
-
-    m_context->RSSetState(m_rasterState.Get());
-    m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
+    Gfx::SetProgram(m_prog);
+    Gfx::SetVertexBuffer(m_vertexBuffer.get(), sizeof(Vertex3D));
+    Gfx::SetIndexBuffer(m_indexBuffer.get());
+    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);
+    Gfx::SetBlend(Gfx::Blend::AlphaSrcA);
+    Gfx::SetCull(Gfx::Cull::None);
+    Gfx::SetDepth(Gfx::Depth::Write);
 }
 
 void Renderer3D::End()
 {
-    // 深度バッファを外す
-    ID3D11RenderTargetView* rtv = nullptr;
-    m_context->OMGetRenderTargets(1, &rtv, nullptr);
-    m_context->OMSetRenderTargets(1, &rtv, nullptr);
-    if (rtv) rtv->Release();
+    Gfx::SetDepthTarget(nullptr);   // 深度バッファを外す
 }
 
 void Renderer3D::SetDepthWrite(bool enabled)
 {
-    if (enabled)
-        m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
-    else
-        m_context->OMSetDepthStencilState(m_depthNoWriteState.Get(), 0);
+    Gfx::SetDepth(enabled ? Gfx::Depth::Write : Gfx::Depth::ReadOnly);
 }
 
 void Renderer3D::SetAdditive(bool on)
 {
-    float bf[4] = {};
-    m_context->OMSetBlendState(on ? m_blendAdd.Get() : m_blendState.Get(), bf, 0xffffffff);
+    Gfx::SetBlend(on ? Gfx::Blend::Additive : Gfx::Blend::AlphaSrcA);
 }
 
 void Renderer3D::SetDepthEnabled(bool enabled)
 {
-    if (enabled)
-        m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
-    else
-        m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
+    Gfx::SetDepth(enabled ? Gfx::Depth::Write : Gfx::Depth::Off);
 }
 
-void Renderer3D::DrawTile(ID3D11ShaderResourceView* texture,
+void Renderer3D::DrawTile(TextureRef texture,
     float x, float z, float size, const XMFLOAT4& color, float y)
 {
     XMMATRIX world = XMMatrixScaling(size, 1.0f, size) *
@@ -285,15 +202,10 @@ void Renderer3D::DrawTile(ID3D11ShaderResourceView* texture,
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
     SetColor(cb, color);
 
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
+    DrawWith(m_vertexBuffer.get(), cb, texture);
 }
 
-void Renderer3D::DrawTileEx(ID3D11ShaderResourceView* texture,
+void Renderer3D::DrawTileEx(TextureRef texture,
     float x, float z, float width, float depth,
     float rotationY, const XMFLOAT4& color ,float y)
 {
@@ -308,15 +220,10 @@ void Renderer3D::DrawTileEx(ID3D11ShaderResourceView* texture,
     SetColor(cb, color);
     cb.Extra.x = m_whiteMix;
 
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
+    DrawWith(m_vertexBuffer.get(), cb, texture);
 }
 
-void Renderer3D::DrawBillboard(ID3D11ShaderResourceView* texture,
+void Renderer3D::DrawBillboard(TextureRef texture,
     float x, float y, float z,
     float width, float height,
     float rotation,
@@ -336,20 +243,10 @@ void Renderer3D::DrawBillboard(ID3D11ShaderResourceView* texture,
     SetColor(cb, color);
     cb.UvRect = uvRect;
 
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+    DrawWith(m_billboardVertexBuffer.get(), cb, texture);
 }
 
-void Renderer3D::DrawShadow(ID3D11ShaderResourceView* texture,
+void Renderer3D::DrawShadow(TextureRef texture,
     float baseX, float baseZ, float width, float lenX, float lenZ,
     const XMFLOAT4& color)
 {
@@ -372,20 +269,10 @@ void Renderer3D::DrawShadow(ID3D11ShaderResourceView* texture,
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
     SetColor(cb, color);
 
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+    DrawWith(m_billboardVertexBuffer.get(), cb, texture);
 }
 
-void Renderer3D::DrawStreak(ID3D11ShaderResourceView* texture, const XMFLOAT3& head, const XMFLOAT3& dir,
+void Renderer3D::DrawStreak(TextureRef texture, const XMFLOAT3& head, const XMFLOAT3& dir,
     float length, float width, const XMFLOAT4& color)
 {
     XMMATRIX invView = XMMatrixInverse(nullptr, m_viewMatrix);
@@ -409,31 +296,19 @@ void Renderer3D::DrawStreak(ID3D11ShaderResourceView* texture, const XMFLOAT3& h
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
     SetColor(cb, color);
 
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+    DrawWith(m_billboardVertexBuffer.get(), cb, texture);
 }
 
-void Renderer3D::DrawQuad(ID3D11ShaderResourceView* texture,
+void Renderer3D::DrawQuad(TextureRef texture,
     const XMFLOAT3& tl, const XMFLOAT3& tr, const XMFLOAT3& bl, const XMFLOAT3& br,
     const XMFLOAT4& uv, const XMFLOAT4& color)
 {
-    D3D11_MAPPED_SUBRESOURCE ms;
-    if (FAILED(m_context->Map(m_quadVertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms))) return;
-    Vertex3D* v = (Vertex3D*)ms.pData;   // 並びは床・板と同じ（左上・右上・左下・右下）
+    Vertex3D v[4];   // 並びは床・板と同じ（左上・右上・左下・右下）
     v[0] = { tl, XMFLOAT2(uv.x, uv.y) };
     v[1] = { tr, XMFLOAT2(uv.z, uv.y) };
     v[2] = { bl, XMFLOAT2(uv.x, uv.w) };
     v[3] = { br, XMFLOAT2(uv.z, uv.w) };
-    m_context->Unmap(m_quadVertexBuffer.Get(), 0);
+    WriteQuad(v);
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixIdentity();   // 頂点がもうワールドの位置なので、動かさない
@@ -441,21 +316,11 @@ void Renderer3D::DrawQuad(ID3D11ShaderResourceView* texture,
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
     SetColor(cb, color);
 
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+    DrawWith(m_quadVertexBuffer.get(), cb, texture);
 }
 
 // a→b の帯1枚（カメラの方を向く。太さは a 側 wa、b 側 wb）。つなぐ物・らせんで共通
-void Renderer3D::DrawBand(ID3D11ShaderResourceView* tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb,
+void Renderer3D::DrawBand(TextureRef tex, const XMFLOAT3& a, const XMFLOAT3& b, float wa, float wb,
     const XMFLOAT3& camFwd, const XMFLOAT4& color)
 {
     XMVECTOR d = XMVectorSubtract(XMLoadFloat3(&b), XMLoadFloat3(&a));
@@ -468,100 +333,52 @@ void Renderer3D::DrawBand(ID3D11ShaderResourceView* tex, const XMFLOAT3& a, cons
 
 bool Renderer3D::InitPostProcess()
 {
-    D3D11_TEXTURE2D_DESC td = {};
-    td.Width = m_screenWidth; td.Height = m_screenHeight;
-    td.MipLevels = 1; td.ArraySize = 1;
-    td.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    td.SampleDesc.Count = 1;
-    td.Usage = D3D11_USAGE_DEFAULT;
-    td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
-    if (FAILED(m_device->CreateTexture2D(&td, nullptr, m_ppTex.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateRenderTargetView(m_ppTex.Get(), nullptr, m_ppRTV.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateShaderResourceView(m_ppTex.Get(), nullptr, m_ppSRV.GetAddressOf()))) return false;
+    m_ppTex = Gfx::CreateTexture(m_screenWidth, m_screenHeight, Gfx::TexFormat::RGBA8, nullptr, true);
+    if (!m_ppTex) return false;
 
-    m_blurVS = ShaderCache::VS(m_device, L"Shaders/Blur_VS.hlsl");
-    m_blurPS = ShaderCache::PS(m_device, L"Shaders/Blur_PS.hlsl");
-    if (!m_blurVS || !m_blurPS) return false;
+    m_blurProg = ProgramPost(L"Shaders/Blur_PS.hlsl");
+    if (!m_blurProg) return false;
 
-    D3D11_BUFFER_DESC bd = {};
-    bd.ByteWidth = sizeof(BlurCB); bd.Usage = D3D11_USAGE_DEFAULT;
-    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_blurCB.GetAddressOf()))) return false;
-
-    D3D11_SAMPLER_DESC sd = {};
-    sd.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    sd.AddressU = sd.AddressV = sd.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sd.ComparisonFunc = D3D11_COMPARISON_NEVER;
-    sd.MaxLOD = D3D11_FLOAT32_MAX;
-    m_device->CreateSamplerState(&sd, m_ppSampler.GetAddressOf());
-
-    D3D11_INPUT_ELEMENT_DESC il[] = {
-    { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-    { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 8, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-    };
-    m_blurLayout = ShaderCache::Layout(m_device, L"Shaders/Blur_VS.hlsl", il, 2);
-    if (!m_blurLayout) return false;
-
+    // 画面いっぱいの三角形2枚（後処理で共通。読み方はなめらか・端は伸ばす＝Gfx::Sampler::LinearClamp）
     BlurVtx verts[6] = {
         {{-1.f,-1.f},{0.f,1.f}}, {{-1.f, 1.f},{0.f,0.f}}, {{ 1.f, 1.f},{1.f,0.f}},
         {{-1.f,-1.f},{0.f,1.f}}, {{ 1.f, 1.f},{1.f,0.f}}, {{ 1.f,-1.f},{1.f,1.f}},
     };
-    D3D11_BUFFER_DESC vbd = {};
-    vbd.ByteWidth = sizeof(verts); vbd.Usage = D3D11_USAGE_DEFAULT;
-    vbd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    D3D11_SUBRESOURCE_DATA vsd = {}; vsd.pSysMem = verts;
-    if (FAILED(m_device->CreateBuffer(&vbd, &vsd, m_blurVB.GetAddressOf()))) return false;
+    m_blurVB = Gfx::CreateBuffer(Gfx::BufferKind::Vertex, sizeof(verts), verts);
+    if (!m_blurVB) return false;
 
-    return true;
+    m_blurCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(BlurCB));   // 最後に作る（これがあれば、後処理の準備が全部済んでいる）
+    return m_blurCB != nullptr;
 }
 
 void Renderer3D::BeginOffscreen()
 {
     if (!m_blurCB) return;
-    m_context->OMGetRenderTargets(1, &m_savedRTV, nullptr);
-    UINT vpn = 1; m_context->RSGetViewports(&vpn, &m_savedVP);              // 現在のVPを保存
-    D3D11_VIEWPORT vp = { 0.0f, 0.0f, (float)m_screenWidth, (float)m_screenHeight, 0.0f, 1.0f };
-    m_context->RSSetViewports(1, &vp);                                     // オフスクリーンに合わせる
-    float clr[4] = { 0, 0, 0, 1 };
-    m_context->ClearRenderTargetView(m_ppRTV.Get(), clr);
-    m_context->OMSetRenderTargets(1, m_ppRTV.GetAddressOf(), nullptr);
+    Gfx::PushRenderTarget(m_ppTex.get());   // 今の描き先・ビューポートは Gfx が覚える
+    Gfx::SetViewport(0.0f, 0.0f, (float)m_screenWidth, (float)m_screenHeight);   // オフスクリーンに合わせる
+    Gfx::ClearColor(0, 0, 0, 1);
+    m_offscreenActive = true;
 }
 
 void Renderer3D::EndOffscreenBlur(float radius)
 {
-    if (!m_blurCB) return;
-    m_context->RSSetViewports(1, &m_savedVP);
-    m_context->OMSetRenderTargets(1, &m_savedRTV, nullptr);   // バックバッファへ戻す
+    if (!m_blurCB || !m_offscreenActive) return;
+    m_offscreenActive = false;
+    Gfx::PopRenderTarget();   // バックバッファとビューポートへ戻す
 
     BlurCB cb; cb.texel = XMFLOAT2(1.0f / m_screenWidth, 1.0f / m_screenHeight); cb.radius = radius; cb.pad = 0;
-    m_context->UpdateSubresource(m_blurCB.Get(), 0, nullptr, &cb, 0, 0);
+    Gfx::UpdateBuffer(m_blurCB.get(), &cb, sizeof(cb));
 
-    m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
-    m_context->IASetInputLayout(nullptr);
-    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    m_context->VSSetShader(m_blurVS.Get(), nullptr, 0);
-    m_context->PSSetShader(m_blurPS.Get(), nullptr, 0);
-    m_context->PSSetConstantBuffers(0, 1, m_blurCB.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, m_ppSRV.GetAddressOf());
-    m_context->PSSetSamplers(0, 1, m_ppSampler.GetAddressOf());
-    m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
-    m_context->IASetInputLayout(m_blurLayout.Get());
-    UINT stride = sizeof(BlurVtx), offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_blurVB.GetAddressOf(), &stride, &offset);
-    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    m_context->VSSetShader(m_blurVS.Get(), nullptr, 0);
-    m_context->PSSetShader(m_blurPS.Get(), nullptr, 0);
-    m_context->PSSetConstantBuffers(0, 1, m_blurCB.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, m_ppSRV.GetAddressOf());
-    m_context->PSSetSamplers(0, 1, m_ppSampler.GetAddressOf());
-    float bf[4] = {};
-    m_context->OMSetBlendState(nullptr, bf, 0xffffffff);
-    m_context->Draw(6, 0);
-    PerfStats::CountDraw();
+    Gfx::SetDepth(Gfx::Depth::Off);
+    Gfx::SetProgram(m_blurProg);
+    Gfx::SetVertexBuffer(m_blurVB.get(), sizeof(BlurVtx));
+    Gfx::SetUniform(Gfx::PS, 0, m_blurCB.get());
+    Gfx::SetTexture(0, m_ppTex.get());
+    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);
+    Gfx::SetBlend(Gfx::Blend::Opaque);
+    Gfx::Draw(6);
 
-    ID3D11ShaderResourceView* nullSRV = nullptr;   // 入力を外す
-    m_context->PSSetShaderResources(0, 1, &nullSRV);
-    if (m_savedRTV) { m_savedRTV->Release(); m_savedRTV = nullptr; }
+    Gfx::SetTexture(0, nullptr);   // 入力を外す
 }
 
 // ======================================================================
@@ -573,46 +390,25 @@ void Renderer3D::EndOffscreenBlur(float radius)
 bool Renderer3D::InitShadowMap(int size)
 {
     m_shadowSize = size;
-    // 光から見た深さを書く絵（細かく残すため、8bit×4 ではなく 32bit の R だけ）
-    D3D11_TEXTURE2D_DESC td = {};
-    td.Width = size; td.Height = size; td.MipLevels = 1; td.ArraySize = 1;
-    td.Format = DXGI_FORMAT_R32_FLOAT;
-    td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_DEFAULT;
-    td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
-    if (FAILED(m_device->CreateTexture2D(&td, nullptr, m_shadowTex.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateRenderTargetView(m_shadowTex.Get(), nullptr, m_shadowRTV.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateShaderResourceView(m_shadowTex.Get(), nullptr, m_shadowSRV.GetAddressOf()))) return false;
-
-    // 影のパスの深度
-    td.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-    td.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-    if (FAILED(m_device->CreateTexture2D(&td, nullptr, m_shadowDepthTex.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateDepthStencilView(m_shadowDepthTex.Get(), nullptr, m_shadowDSV.GetAddressOf()))) return false;
-
-    // 深さを「比べてから」混ぜる（深さそのものを混ぜると境目がおかしくなるので、比べた 0/1 を混ぜる）。絵の外は 1.0＝一番奥＝影なし
-    D3D11_SAMPLER_DESC sd = {};
-    sd.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
-    sd.AddressU = sd.AddressV = sd.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
-    sd.BorderColor[0] = sd.BorderColor[1] = sd.BorderColor[2] = sd.BorderColor[3] = 1.0f;
-    sd.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;   // この点の深さ <= 絵の深さ なら日なた
-    sd.MaxLOD = D3D11_FLOAT32_MAX;
-    if (FAILED(m_device->CreateSamplerState(&sd, m_shadowSampler.GetAddressOf()))) return false;
-
-    m_shadowWritePS = ShaderCache::PS(m_device, L"Shaders/Shadow_WriteDepth_PS.hlsl");
-    m_shadowRecvVS  = ShaderCache::VS(m_device, L"Shaders/Shadow_Receive_VS.hlsl");
-    m_shadowRecvPS  = ShaderCache::PS(m_device, L"Shaders/Shadow_Receive_PS.hlsl");
-    if (!m_shadowWritePS || !m_shadowRecvVS || !m_shadowRecvPS) return false;
-
-    D3D11_BUFFER_DESC bd = {};
-    bd.ByteWidth = sizeof(ShadowCB); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_shadowCB.GetAddressOf()))) return false;
+    // 光から見た深さを書く絵（細かく残すため、8bit×4 ではなく 32bit の R だけ）と、影のパスの深度
+    m_shadowTex = Gfx::CreateTexture(size, size, Gfx::TexFormat::R32F, nullptr, true);
+    m_shadowDepth = Gfx::CreateTexture(size, size, Gfx::TexFormat::Depth);
+    // 深さを読む時は「比べてから」混ぜる（Gfx::Sampler::ShadowCompare）
+    m_shadowWriteProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Shadow_WriteDepth_PS.hlsl");
+    m_shadowRecvProg  = Program3D(L"Shaders/Shadow_Receive_VS.hlsl", L"Shaders/Shadow_Receive_PS.hlsl");
+    m_shadowCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(ShadowCB));
+    if (!m_shadowTex || !m_shadowDepth || !m_shadowWriteProg || !m_shadowRecvProg || !m_shadowCB)
+    {
+        m_shadowTex.reset();   // 1つでも作れなければ、落ち影は使わない（HasShadowMap が false）
+        return false;
+    }
     m_shadowParams.z = 1.0f / size;
     return true;
 }
 
 void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& center, float viewSize)
 {
-    if (!m_shadowRTV) return;
+    if (!m_shadowTex) return;
     // 光のカメラ：太陽＝平行光源なので平行投影。center を真ん中に、viewSize 四方を写す
     XMVECTOR dir = XMVector3Normalize(XMLoadFloat3(&lightDir));
     XMStoreFloat3(&m_lightDir, dir);
@@ -621,46 +417,36 @@ void Renderer3D::BeginShadowPass(const XMFLOAT3& lightDir, const XMFLOAT3& cente
     m_lightView = XMMatrixLookAtLH(eye, at, XMVectorSet(0, 1, 0, 0));
     m_lightProj = XMMatrixOrthographicLH(viewSize, viewSize, 0.1f, 100.0f);
 
-    // 元に戻すために覚えておく
-    m_context->OMGetRenderTargets(1, &m_shadowSavedRTV, &m_shadowSavedDSV);
-    UINT n = 1; m_context->RSGetViewports(&n, &m_shadowSavedVP);
+    // 元に戻すために覚えておく（描き先・奥行き・ビューポートは Gfx が覚える）
     m_shadowSavedView = m_viewMatrix; m_shadowSavedProj = m_projectionMatrix;
 
     // 影用の絵へ。影にならない所は一番奥（1.0）で消しておく
-    ID3D11ShaderResourceView* nullSRV = nullptr;
-    m_context->PSSetShaderResources(1, 1, &nullSRV);   // 読む側から外す（書く絵と同じなので）
-    float clr[4] = { 1, 1, 1, 1 };
-    m_context->ClearRenderTargetView(m_shadowRTV.Get(), clr);
-    m_context->ClearDepthStencilView(m_shadowDSV.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
-    m_context->OMSetRenderTargets(1, m_shadowRTV.GetAddressOf(), m_shadowDSV.Get());
-    D3D11_VIEWPORT vp = { 0.0f, 0.0f, (float)m_shadowSize, (float)m_shadowSize, 0.0f, 1.0f };
-    m_context->RSSetViewports(1, &vp);
+    Gfx::SetTexture(1, nullptr);   // 読む側から外す（書く絵と同じなので）
+    Gfx::PushRenderTarget(m_shadowTex.get(), m_shadowDepth.get());
+    Gfx::ClearColor(1, 1, 1, 1);
+    Gfx::ClearDepth(m_shadowDepth.get());
+    Gfx::SetViewport(0.0f, 0.0f, (float)m_shadowSize, (float)m_shadowSize);
 
     // 以降の描画は光のカメラ＋深さを書くシェーダー。混ぜずに上書き、近い物が残る
     m_viewMatrix = m_lightView; m_projectionMatrix = m_lightProj;
-    m_context->PSSetShader(m_shadowWritePS.Get(), nullptr, 0);
-    float bf[4] = {};
-    m_context->OMSetBlendState(nullptr, bf, 0xffffffff);
-    m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
+    Gfx::SetProgram(m_shadowWriteProg);
+    Gfx::SetBlend(Gfx::Blend::Opaque);
+    Gfx::SetDepth(Gfx::Depth::Write);
 }
 
 void Renderer3D::EndShadowPass()
 {
-    if (!m_shadowRTV) return;
-    m_context->OMSetRenderTargets(1, &m_shadowSavedRTV, m_shadowSavedDSV);
-    m_context->RSSetViewports(1, &m_shadowSavedVP);
-    if (m_shadowSavedRTV) { m_shadowSavedRTV->Release(); m_shadowSavedRTV = nullptr; }
-    if (m_shadowSavedDSV) { m_shadowSavedDSV->Release(); m_shadowSavedDSV = nullptr; }
+    if (!m_shadowTex) return;
+    Gfx::PopRenderTarget();   // 元の描き先・奥行き・ビューポートへ
     m_viewMatrix = m_shadowSavedView; m_projectionMatrix = m_shadowSavedProj;
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);
-    float bf[4] = {};
-    m_context->OMSetBlendState(m_blendState.Get(), bf, 0xffffffff);
+    Gfx::SetProgram(m_prog);
+    Gfx::SetBlend(Gfx::Blend::AlphaSrcA);
 }
 
 // 影を落とす板。ふだんの板はカメラの方へ寝かせてあるが、影を描く時は地面にまっすぐ立てる
 // （寝かせたままだと、光から見て細く潰れて影も潰れる）。向きは正面のままなので、影の足元は横にまっすぐ・頭だけ光の向きへ倒れる
 // 足元（y）が基準なのは DrawBillboard と同じ
-void Renderer3D::DrawShadowCaster(ID3D11ShaderResourceView* texture, float x, float y, float z,
+void Renderer3D::DrawShadowCaster(TextureRef texture, float x, float y, float z,
     float width, float height, const XMFLOAT4& uvRect)
 {
     XMMATRIX world = XMMatrixScaling(width, height, 1.0f) * XMMatrixTranslation(x, y, z);
@@ -671,102 +457,74 @@ void Renderer3D::DrawShadowCaster(ID3D11ShaderResourceView* texture, float x, fl
     cb.Projection = XMMatrixTranspose(m_projectionMatrix);
     cb.Color = XMFLOAT4(1, 1, 1, 1);
     cb.UvRect = uvRect;
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-
-    UINT stride = sizeof(Vertex3D), offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_billboardVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+    DrawWith(m_billboardVertexBuffer.get(), cb, texture);
 }
 
 void Renderer3D::SetShadowReceive(bool on)
 {
-    if (!m_shadowSRV) return;
+    if (!m_shadowTex) return;
     if (on)
     {
         ShadowCB cb;
         cb.LightView = XMMatrixTranspose(m_lightView);
         cb.LightProj = XMMatrixTranspose(m_lightProj);
         cb.Params = m_shadowParams;
-        m_context->UpdateSubresource(m_shadowCB.Get(), 0, nullptr, &cb, 0, 0);
-        m_context->VSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
-        m_context->PSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
-        m_context->PSSetShaderResources(1, 1, m_shadowSRV.GetAddressOf());   // t1＝光から見た深さ
-        m_context->PSSetSamplers(1, 1, m_shadowSampler.GetAddressOf());      // s1
-        m_context->VSSetShader(m_shadowRecvVS.Get(), nullptr, 0);
-        m_context->PSSetShader(m_shadowRecvPS.Get(), nullptr, 0);
+        Gfx::UpdateBuffer(m_shadowCB.get(), &cb, sizeof(cb));
+        Gfx::SetUniform(Gfx::VS | Gfx::PS, 1, m_shadowCB.get());
+        Gfx::SetTexture(1, m_shadowTex.get());              // t1＝光から見た深さ
+        Gfx::SetSampler(1, Gfx::Sampler::ShadowCompare);   // s1
+        Gfx::SetProgram(m_shadowRecvProg);
     }
     else
     {
-        ID3D11ShaderResourceView* nullSRV = nullptr;
-        m_context->PSSetShaderResources(1, 1, &nullSRV);
-        m_context->VSSetShader(m_vertexShader.Get(), nullptr, 0);
-        m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);
+        Gfx::SetTexture(1, nullptr);
+        Gfx::SetProgram(m_prog);
     }
 }
 
 // エフェクト用シェーダー・その定数バッファ・くり返しのサンプラーを作る
 bool Renderer3D::InitFx()
 {
-    m_fxPS = ShaderCache::PS(m_device, L"Shaders/Fx_PS.hlsl");
-    if (!m_fxPS) return false;
-
-    D3D11_BUFFER_DESC bd = {};
-    bd.ByteWidth = sizeof(FxParams); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_fxCB.GetAddressOf()))) return false;
-
-    // 溶けるシェーダー（サンプラーと t1・t2 の使い方はエフェクト用シェーダーと同じ）
-    m_dissolvePS = ShaderCache::PS(m_device, L"Shaders/Dissolve_PS.hlsl");
-    if (!m_dissolvePS) return false;
-    bd.ByteWidth = sizeof(DissolveParams);
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_dissolveCB.GetAddressOf()))) return false;
-
-    // 動きのブラー（t0 の絵だけを使う）
-    m_motionBlurPS = ShaderCache::PS(m_device, L"Shaders/MotionBlur_PS.hlsl");
-    if (!m_motionBlurPS) return false;
-    bd.ByteWidth = sizeof(MotionBlurParams);
-    if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_motionBlurCB.GetAddressOf()))) return false;
-
-    D3D11_SAMPLER_DESC sd = {};
-    sd.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
-    sd.AddressU = sd.AddressV = sd.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;   // ノイズを流すため、端でくり返す
-    sd.ComparisonFunc = D3D11_COMPARISON_NEVER; sd.MaxLOD = D3D11_FLOAT32_MAX;
-    return SUCCEEDED(m_device->CreateSamplerState(&sd, m_samplerWrap.GetAddressOf()));
+    // エフェクト用・溶ける・動きのブラー：頂点シェーダーはいつもの板と同じで、ピクセルシェーダーだけ違う組
+    m_fxProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Fx_PS.hlsl");
+    m_dissolveProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/Dissolve_PS.hlsl");       // サンプラーと t1・t2 の使い方はエフェクト用と同じ
+    m_motionBlurProg = Program3D(L"Shaders/3D_VS.hlsl", L"Shaders/MotionBlur_PS.hlsl");   // t0 の絵だけを使う
+    m_fxCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(FxParams));
+    m_dissolveCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(DissolveParams));
+    m_motionBlurCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(MotionBlurParams));
+    // 端でくり返す読み方（ノイズを流す）は Gfx::Sampler::LinearWrap
+    return m_fxProg && m_dissolveProg && m_motionBlurProg && m_fxCB && m_dissolveCB && m_motionBlurCB;
 }
 
-void Renderer3D::DrawFxBillboard(ID3D11ShaderResourceView* shape, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+void Renderer3D::DrawFxBillboard(TextureRef shape, TextureRef noise, TextureRef ramp,
     const FxParams& fx, float x, float y, float z, float size, const XMFLOAT4& color)
 {
-    m_context->UpdateSubresource(m_fxCB.Get(), 0, nullptr, &fx, 0, 0);
-    m_context->PSSetConstantBuffers(1, 1, m_fxCB.GetAddressOf());
-    ID3D11ShaderResourceView* extra[2] = { noise, ramp };
-    m_context->PSSetShaderResources(1, 2, extra);
-    m_context->PSSetSamplers(1, 1, m_samplerWrap.GetAddressOf());
-    m_context->PSSetShader(m_fxPS.Get(), nullptr, 0);
+    Gfx::UpdateBuffer(m_fxCB.get(), &fx, sizeof(fx));
+    Gfx::SetUniform(Gfx::PS, 1, m_fxCB.get());
+    Gfx::SetTexture(1, noise);
+    Gfx::SetTexture(2, ramp);
+    Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
+    Gfx::SetProgram(m_fxProg);
     DrawBillboard(shape, x, y, z, size, size, 0.0f, color);    // 板・行列・形の画像（t0）はいつもの板と同じ
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);   // いつものシェーダーに戻す
+    Gfx::SetProgram(m_prog);   // いつものシェーダーに戻す
 }
 
-void Renderer3D::DrawDissolveBillboard(ID3D11ShaderResourceView* texture, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+void Renderer3D::DrawDissolveBillboard(TextureRef texture, TextureRef noise, TextureRef ramp,
     const DissolveParams& dp, float x, float y, float z, float width, float height, float rotation,
     const XMFLOAT4& color, const XMFLOAT4& uvRect)
 {
-    m_context->UpdateSubresource(m_dissolveCB.Get(), 0, nullptr, &dp, 0, 0);
-    m_context->PSSetConstantBuffers(1, 1, m_dissolveCB.GetAddressOf());
-    ID3D11ShaderResourceView* extra[2] = { noise, ramp };
-    m_context->PSSetShaderResources(1, 2, extra);
-    m_context->PSSetSamplers(1, 1, m_samplerWrap.GetAddressOf());
-    m_context->PSSetShader(m_dissolvePS.Get(), nullptr, 0);
+    Gfx::UpdateBuffer(m_dissolveCB.get(), &dp, sizeof(dp));
+    Gfx::SetUniform(Gfx::PS, 1, m_dissolveCB.get());
+    Gfx::SetTexture(1, noise);
+    Gfx::SetTexture(2, ramp);
+    Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
+    Gfx::SetProgram(m_dissolveProg);
     DrawBillboard(texture, x, y, z, width, height, rotation, color, uvRect);   // 板・行列・溶かす絵（t0）はいつもの板と同じ
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);   // いつものシェーダーに戻す
+    Gfx::SetProgram(m_prog);   // いつものシェーダーに戻す
 }
 
 // 動きのブラー：本来の絵と、後ろへ伸ばした先までを全部覆う大きい板を描く。uv も絵の外まで広げ、外はシェーダーで透明にする
-void Renderer3D::DrawMotionBlurBillboard(ID3D11ShaderResourceView* texture, float x, float y, float z, float width, float height,
+void Renderer3D::DrawMotionBlurBillboard(TextureRef texture, float x, float y, float z, float width, float height,
     float rotation, const XMFLOAT4& color, const XMFLOAT4& uvRect, float blurX, float blurZ, float strength)
 {
     // 板の右（ax）と上（ay）の向き（DrawBillboard と同じ回し方）
@@ -790,136 +548,100 @@ void Renderer3D::DrawMotionBlurBillboard(ID3D11ShaderResourceView* texture, floa
     mp.strength = strength;
     mp.rect = XMFLOAT4((std::min)(uvRect.x, uvRect.x + uvRect.z), (std::min)(uvRect.y, uvRect.y + uvRect.w),
                        (std::max)(uvRect.x, uvRect.x + uvRect.z), (std::max)(uvRect.y, uvRect.y + uvRect.w));
-    m_context->UpdateSubresource(m_motionBlurCB.Get(), 0, nullptr, &mp, 0, 0);
-    m_context->PSSetConstantBuffers(1, 1, m_motionBlurCB.GetAddressOf());
-    m_context->PSSetShader(m_motionBlurPS.Get(), nullptr, 0);
+    Gfx::UpdateBuffer(m_motionBlurCB.get(), &mp, sizeof(mp));
+    Gfx::SetUniform(Gfx::PS, 1, m_motionBlurCB.get());
+    Gfx::SetProgram(m_motionBlurProg);
     // 板の置き場所：真ん中を右へ (x0+x1)/2、足もとを上へ y0 だけずらす
     float cx = (x0 + x1) * 0.5f;
     DrawBillboard(texture, x + ax.x * cx + ay.x * y0, y + ax.y * cx + ay.y * y0, z + ax.z * cx + ay.z * y0,
         x1 - x0, y1 - y0, rotation, color, uvBig);
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);   // いつものシェーダーに戻す
+    Gfx::SetProgram(m_prog);   // いつものシェーダーに戻す
 }
 
-void Renderer3D::DrawDissolveScreen(ID3D11ShaderResourceView* texture, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+void Renderer3D::DrawDissolveScreen(TextureRef texture, TextureRef noise, TextureRef ramp,
     const DissolveParams& dp, float x, float y, float w, float h, const XMFLOAT4& color)
 {
     // 範囲の四隅を、画面の座標（左下 -1,-1 ～ 右上 1,1）にする
     float l = x / LOGICAL_WIDTH * 2.0f - 1.0f, r = (x + w) / LOGICAL_WIDTH * 2.0f - 1.0f;
     float t = 1.0f - y / LOGICAL_HEIGHT * 2.0f, b = 1.0f - (y + h) / LOGICAL_HEIGHT * 2.0f;
-    D3D11_MAPPED_SUBRESOURCE ms;
-    if (FAILED(m_context->Map(m_quadVertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms))) return;
-    Vertex3D* v = (Vertex3D*)ms.pData;   // 左上・右上・左下・右下
+    Vertex3D v[4];   // 左上・右上・左下・右下
     v[0] = { XMFLOAT3(l, t, 0.0f), XMFLOAT2(0.0f, 0.0f) };
     v[1] = { XMFLOAT3(r, t, 0.0f), XMFLOAT2(1.0f, 0.0f) };
     v[2] = { XMFLOAT3(l, b, 0.0f), XMFLOAT2(0.0f, 1.0f) };
     v[3] = { XMFLOAT3(r, b, 0.0f), XMFLOAT2(1.0f, 1.0f) };
-    m_context->Unmap(m_quadVertexBuffer.Get(), 0);
+    WriteQuad(v);
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixIdentity(); cb.View = XMMatrixIdentity(); cb.Projection = XMMatrixIdentity();
     SetColor(cb, color);
     cb.UvRect = XMFLOAT4(x / LOGICAL_WIDTH, y / LOGICAL_HEIGHT, w / LOGICAL_WIDTH, h / LOGICAL_HEIGHT);   // 同じ範囲を読む
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->UpdateSubresource(m_dissolveCB.Get(), 0, nullptr, &dp, 0, 0);
+    Gfx::UpdateBuffer(m_dissolveCB.get(), &dp, sizeof(dp));
 
     // UI を描いている途中でも描けるように、板を描く設定を全部ここでする
-    UINT stride = sizeof(Vertex3D), offset = 0;
-    m_context->IASetInputLayout(m_inputLayout.Get());
-    m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->IASetIndexBuffer(m_indexBuffer.Get(), DXGI_FORMAT_R16_UINT, 0);
-    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    m_context->VSSetShader(m_vertexShader.Get(), nullptr, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShader(m_dissolvePS.Get(), nullptr, 0);
-    ID3D11Buffer* cbs[2] = { m_constantBuffer.Get(), m_dissolveCB.Get() };
-    m_context->PSSetConstantBuffers(0, 2, cbs);
-    ID3D11ShaderResourceView* tex[3] = { texture, noise, ramp };
-    m_context->PSSetShaderResources(0, 3, tex);
-    ID3D11SamplerState* samp[2] = { m_samplerState.Get(), m_samplerWrap.Get() };
-    m_context->PSSetSamplers(0, 2, samp);
-    float bf[4] = {};
-    m_context->OMSetBlendState(m_blendState.Get(), bf, 0xffffffff);
-    m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
+    Gfx::SetProgram(m_dissolveProg);
+    Gfx::SetIndexBuffer(m_indexBuffer.get());
+    Gfx::SetUniform(Gfx::PS, 1, m_dissolveCB.get());
+    Gfx::SetTexture(1, noise);
+    Gfx::SetTexture(2, ramp);
+    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);
+    Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
+    Gfx::SetBlend(Gfx::Blend::AlphaSrcA);
+    Gfx::SetDepth(Gfx::Depth::Off);
+    DrawWith(m_quadVertexBuffer.get(), cb, texture);
 
-    ID3D11ShaderResourceView* none[1] = { nullptr };   // 読んだ絵を外す（次にまた描き先にするため）
-    m_context->PSSetShaderResources(0, 1, none);
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);
+    Gfx::SetTexture(0, nullptr);   // 読んだ絵を外す（次にまた描き先にするため）
+    Gfx::SetProgram(m_prog);
 }
 
-void Renderer3D::DrawFxScreen(ID3D11ShaderResourceView* shape, ID3D11ShaderResourceView* noise, ID3D11ShaderResourceView* ramp,
+void Renderer3D::DrawFxScreen(TextureRef shape, TextureRef noise, TextureRef ramp,
     const FxParams& fx, const XMFLOAT4& color)
 {
     // 画面いっぱいの板：頂点を最初から画面の座標（左下 -1,-1 ～ 右上 1,1）に置いて、ビュー・射影は掛けない
-    D3D11_MAPPED_SUBRESOURCE ms;
-    if (FAILED(m_context->Map(m_quadVertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms))) return;
-    Vertex3D* v = (Vertex3D*)ms.pData;   // 並びは床・板と同じ（左上・右上・左下・右下）
+    Vertex3D v[4];   // 並びは床・板と同じ（左上・右上・左下・右下）
     v[0] = { XMFLOAT3(-1.0f,  1.0f, 0.0f), XMFLOAT2(0.0f, 0.0f) };
     v[1] = { XMFLOAT3( 1.0f,  1.0f, 0.0f), XMFLOAT2(1.0f, 0.0f) };
     v[2] = { XMFLOAT3(-1.0f, -1.0f, 0.0f), XMFLOAT2(0.0f, 1.0f) };
     v[3] = { XMFLOAT3( 1.0f, -1.0f, 0.0f), XMFLOAT2(1.0f, 1.0f) };
-    m_context->Unmap(m_quadVertexBuffer.Get(), 0);
+    WriteQuad(v);
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixIdentity();
     cb.View = XMMatrixIdentity();
     cb.Projection = XMMatrixIdentity();
     SetColor(cb, color);
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
 
     // エフェクト用シェーダーと、その数字・3枚の画像（DrawFxBillboard と同じ）
-    m_context->UpdateSubresource(m_fxCB.Get(), 0, nullptr, &fx, 0, 0);
-    m_context->PSSetConstantBuffers(1, 1, m_fxCB.GetAddressOf());
-    ID3D11ShaderResourceView* tex[3] = { shape, noise, ramp };
-    m_context->PSSetShaderResources(0, 3, tex);
-    m_context->PSSetSamplers(1, 1, m_samplerWrap.GetAddressOf());
-    m_context->PSSetShader(m_fxPS.Get(), nullptr, 0);
+    Gfx::UpdateBuffer(m_fxCB.get(), &fx, sizeof(fx));
+    Gfx::SetUniform(Gfx::PS, 1, m_fxCB.get());
+    Gfx::SetTexture(1, noise);
+    Gfx::SetTexture(2, ramp);
+    Gfx::SetSampler(1, Gfx::Sampler::LinearWrap);
+    Gfx::SetProgram(m_fxProg);
 
     SetDepthEnabled(false);   // 画面に貼るだけなので、奥行きは見ない
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->PSSetShader(m_pixelShader.Get(), nullptr, 0);   // いつものシェーダーに戻す
+    DrawWith(m_quadVertexBuffer.get(), cb, shape);
+    Gfx::SetProgram(m_prog);   // いつものシェーダーに戻す
     SetDepthEnabled(true);
 }
 
-void Renderer3D::DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color)
+void Renderer3D::DrawScreenImage(TextureRef texture, float x0, float y0, float x1, float y1, const XMFLOAT4& color)
 {
     // 画面の割合（左上0,0）を、画面の座標（左下 -1,-1 ～ 右上 1,1）に直して板を置く。ビュー・射影は掛けない（DrawFxScreen と同じ）
     float l = x0 * 2.0f - 1.0f, r = x1 * 2.0f - 1.0f;
     float t = 1.0f - y0 * 2.0f, b = 1.0f - y1 * 2.0f;
-    D3D11_MAPPED_SUBRESOURCE ms;
-    if (FAILED(m_context->Map(m_quadVertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms))) return;
-    Vertex3D* v = (Vertex3D*)ms.pData;   // 並びは床・板と同じ（左上・右上・左下・右下）
+    Vertex3D v[4];   // 並びは床・板と同じ（左上・右上・左下・右下）
     v[0] = { XMFLOAT3(l, t, 0.0f), XMFLOAT2(0.0f, 0.0f) };
     v[1] = { XMFLOAT3(r, t, 0.0f), XMFLOAT2(1.0f, 0.0f) };
     v[2] = { XMFLOAT3(l, b, 0.0f), XMFLOAT2(0.0f, 1.0f) };
     v[3] = { XMFLOAT3(r, b, 0.0f), XMFLOAT2(1.0f, 1.0f) };
-    m_context->Unmap(m_quadVertexBuffer.Get(), 0);
+    WriteQuad(v);
 
     ConstantBuffer3D cb;
     cb.World = XMMatrixIdentity();
     cb.View = XMMatrixIdentity();
     cb.Projection = XMMatrixIdentity();
     SetColor(cb, color);
-    m_context->UpdateSubresource(m_constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
-    m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_context->PSSetShaderResources(0, 1, &texture);
-
-    UINT stride = sizeof(Vertex3D);
-    UINT offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_quadVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_context->DrawIndexed(6, 0, 0);
-    PerfStats::CountDraw();
-    m_context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
+    DrawWith(m_quadVertexBuffer.get(), cb, texture);
 }
 
 // ======================================================================
@@ -928,38 +650,26 @@ void Renderer3D::DrawScreenImage(ID3D11ShaderResourceView* texture, float x0, fl
 // 2) EndHDR：明るい所を 1/4 に抜き出してぼかす（ブルーム）＋さらに 1/8 で広くぼかす → 仕上げで元の絵に重ねて、
 //    明るすぎる所をやわらかく1へ・色の調整・ビネット をかけて、元の絵（バックバッファ）に描く
 // ======================================================================
-bool Renderer3D::MakeRT(RT& rt, int w, int h)
+bool Renderer3D::MakeRT(Gfx::TexturePtr& rt, int w, int h)
 {
-    if (rt.tex && rt.w == w && rt.h == h) return true;
-    rt = RT{};
-    D3D11_TEXTURE2D_DESC td = {};
-    td.Width = w; td.Height = h; td.MipLevels = 1; td.ArraySize = 1;
-    td.Format = DXGI_FORMAT_R11G11B10_FLOAT;   // 明るさ1以上も持てるHDRの絵。透明度は使わないので、半分の大きさの形式で（内蔵GPUで軽い）
-    td.SampleDesc.Count = 1; td.Usage = D3D11_USAGE_DEFAULT;
-    td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
-    if (FAILED(m_device->CreateTexture2D(&td, nullptr, rt.tex.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateRenderTargetView(rt.tex.Get(), nullptr, rt.rtv.GetAddressOf()))) return false;
-    if (FAILED(m_device->CreateShaderResourceView(rt.tex.Get(), nullptr, rt.srv.GetAddressOf()))) return false;
-    rt.w = w; rt.h = h;
-    return true;
+    int cw = 0, ch = 0;
+    if (rt && Gfx::TextureSize(rt.get(), cw, ch) && cw == w && ch == h) return true;
+    rt = Gfx::CreateTexture(w, h, Gfx::TexFormat::R11G11B10F, nullptr, true);   // 明るさ1以上も持てるHDRの絵。透明度は使わないので、半分の大きさの形式で（内蔵GPUで軽い）
+    return rt != nullptr;
 }
 
 bool Renderer3D::BeginHDR()
 {
     if (!m_blurCB || m_postFailed) return false;   // InitPostProcess が済んでいない／シェーダーが作れなかった
-    if (!m_postFinalPS)
+    if (!m_postFinalProg)
     {
-        auto ps = [&](const wchar_t* path, ComPtr<ID3D11PixelShader>& out) {
-            out = ShaderCache::PS(m_device, path);
-            return out != nullptr;
-        };
-        D3D11_BUFFER_DESC bd = {};
-        bd.ByteWidth = sizeof(PostParams); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-        if (!ps(L"Shaders/PostBright_PS.hlsl", m_postBrightPS) || !ps(L"Shaders/PostBlur_PS.hlsl", m_postBlurPS)
-            || !ps(L"Shaders/PostFinal_PS.hlsl", m_postFinalPS)
-            || FAILED(m_device->CreateBuffer(&bd, nullptr, m_postCB.GetAddressOf())))
+        m_postBrightProg = ProgramPost(L"Shaders/PostBright_PS.hlsl");
+        m_postBlurProg = ProgramPost(L"Shaders/PostBlur_PS.hlsl");
+        m_postFinalProg = ProgramPost(L"Shaders/PostFinal_PS.hlsl");
+        m_postCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(PostParams));
+        if (!m_postBrightProg || !m_postBlurProg || !m_postFinalProg || !m_postCB)
         {
-            m_postFinalPS.Reset(); m_postFailed = true;
+            m_postFinalProg = nullptr; m_postFailed = true;
             return false;
         }
     }
@@ -967,81 +677,67 @@ bool Renderer3D::BeginHDR()
     if (!MakeRT(m_hdr, w, h) || !MakeRT(m_bloomA, w / 4, h / 4) || !MakeRT(m_bloomB, w / 4, h / 4)
         || !MakeRT(m_bloomC, w / 8, h / 8) || !MakeRT(m_bloomD, w / 8, h / 8)
         || !MakeRT(m_bandH, w / 2, h / 2) || !MakeRT(m_bandA, w / 4, h / 4) || !MakeRT(m_bandB, w / 4, h / 4)) return false;
-    m_context->OMGetRenderTargets(1, &m_hdrSavedRTV, &m_hdrSavedDSV);
-    UINT n = 1; m_context->RSGetViewports(&n, &m_hdrSavedVP);
-    const float clear[4] = { 0, 0, 0, 1 };
-    m_context->ClearRenderTargetView(m_hdr.rtv.Get(), clear);
-    m_context->OMSetRenderTargets(1, m_hdr.rtv.GetAddressOf(), m_hdrSavedDSV);
+    Gfx::PushRenderTarget(m_hdr.get());   // 今の描き先・ビューポートは Gfx が覚える（奥行きは、この後の Begin が付ける）
+    Gfx::ClearColor(0, 0, 0, 1);
     m_hdrActive = true;
     return true;
 }
 
-// src を読んで dst へ1回描く（ブルームの各段）
-void Renderer3D::PostPass(ID3D11PixelShader* ps, RT& dst, ID3D11ShaderResourceView* src, const PostParams& p)
+void Renderer3D::PostPass(const Gfx::Program* prog, TextureRef dst, TextureRef src, const PostParams& p)
 {
-    ID3D11ShaderResourceView* nulls[3] = {};
-    m_context->PSSetShaderResources(0, 3, nulls);   // 前の段で書いた絵を、読む側から外す
-    m_context->OMSetRenderTargets(1, dst.rtv.GetAddressOf(), nullptr);
-    const D3D11_VIEWPORT vp = { 0.0f, 0.0f, (float)dst.w, (float)dst.h, 0.0f, 1.0f };
-    m_context->RSSetViewports(1, &vp);
-    m_context->UpdateSubresource(m_postCB.Get(), 0, nullptr, &p, 0, 0);
-    m_context->PSSetShader(ps, nullptr, 0);
-    m_context->PSSetShaderResources(0, 1, &src);
-    m_context->Draw(6, 0);
-    PerfStats::CountDraw();
+    for (int i = 0; i < 3; i++) Gfx::SetTexture(i, nullptr);   // 前の段で書いた絵を、読む側から外す
+    Gfx::SetRenderTarget(dst);
+    const XMFLOAT2 s = SizeOf(dst);
+    Gfx::SetViewport(0.0f, 0.0f, s.x, s.y);
+    Gfx::UpdateBuffer(m_postCB.get(), &p, sizeof(p));
+    Gfx::SetProgram(prog);
+    Gfx::SetTexture(0, src);
+    Gfx::Draw(6);
 }
 
 void Renderer3D::EndHDR(const PostParams& base)
 {
     if (!m_hdrActive) return;
     m_hdrActive = false;
-    const float bf[4] = {};
-    m_context->OMSetBlendState(nullptr, bf, 0xffffffff);
-    m_context->OMSetDepthStencilState(m_depthDisabledState.Get(), 0);
-    m_context->IASetInputLayout(m_blurLayout.Get());
-    UINT stride = sizeof(BlurVtx), offset = 0;
-    m_context->IASetVertexBuffers(0, 1, m_blurVB.GetAddressOf(), &stride, &offset);
-    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    m_context->VSSetShader(m_blurVS.Get(), nullptr, 0);
-    m_context->PSSetConstantBuffers(0, 1, m_postCB.GetAddressOf());
-    m_context->PSSetSamplers(0, 1, m_ppSampler.GetAddressOf());
+    Gfx::SetBlend(Gfx::Blend::Opaque);
+    Gfx::SetDepth(Gfx::Depth::Off);
+    Gfx::SetVertexBuffer(m_blurVB.get(), sizeof(BlurVtx));
+    Gfx::SetUniform(Gfx::PS, 0, m_postCB.get());
+    Gfx::SetSampler(0, Gfx::Sampler::LinearClamp);
 
+    const XMFLOAT2 hdr = SizeOf(m_hdr.get()), a = SizeOf(m_bloomA.get()), c = SizeOf(m_bloomC.get());
     PostParams p = base;
-    p.texel = XMFLOAT4(1.0f / m_hdr.w, 1.0f / m_hdr.h, 0, 0);
-    PostPass(m_postBrightPS.Get(), m_bloomA, m_hdr.srv.Get(), p);                                                          // 明るい所（1/4）
-    p.texel = XMFLOAT4(0, 0, 1.0f / m_bloomA.w, 0); PostPass(m_postBlurPS.Get(), m_bloomB, m_bloomA.srv.Get(), p);         // 横
-    p.texel = XMFLOAT4(0, 0, 0, 1.0f / m_bloomA.h); PostPass(m_postBlurPS.Get(), m_bloomA, m_bloomB.srv.Get(), p);         // 縦
-    p.texel = XMFLOAT4(0, 0, 1.0f / m_bloomA.w, 0); PostPass(m_postBlurPS.Get(), m_bloomC, m_bloomA.srv.Get(), p);         // 広いブルーム（1/8）
-    p.texel = XMFLOAT4(0, 0, 0, 1.0f / m_bloomC.h); PostPass(m_postBlurPS.Get(), m_bloomD, m_bloomC.srv.Get(), p);
-    p.texel = XMFLOAT4(0, 0, 2.0f / m_bloomC.w, 0); PostPass(m_postBlurPS.Get(), m_bloomC, m_bloomD.srv.Get(), p);         // 2倍の幅でもう1回
-    p.texel = XMFLOAT4(0, 0, 0, 2.0f / m_bloomC.h); PostPass(m_postBlurPS.Get(), m_bloomD, m_bloomC.srv.Get(), p);
+    p.texel = XMFLOAT4(1.0f / hdr.x, 1.0f / hdr.y, 0, 0);
+    PostPass(m_postBrightProg, m_bloomA.get(), m_hdr.get(), p);                                                       // 明るい所（1/4）
+    p.texel = XMFLOAT4(0, 0, 1.0f / a.x, 0); PostPass(m_postBlurProg, m_bloomB.get(), m_bloomA.get(), p);            // 横
+    p.texel = XMFLOAT4(0, 0, 0, 1.0f / a.y); PostPass(m_postBlurProg, m_bloomA.get(), m_bloomB.get(), p);            // 縦
+    p.texel = XMFLOAT4(0, 0, 1.0f / a.x, 0); PostPass(m_postBlurProg, m_bloomC.get(), m_bloomA.get(), p);            // 広いブルーム（1/8）
+    p.texel = XMFLOAT4(0, 0, 0, 1.0f / c.y); PostPass(m_postBlurProg, m_bloomD.get(), m_bloomC.get(), p);
+    p.texel = XMFLOAT4(0, 0, 2.0f / c.x, 0); PostPass(m_postBlurProg, m_bloomC.get(), m_bloomD.get(), p);            // 2倍の幅でもう1回
+    p.texel = XMFLOAT4(0, 0, 0, 2.0f / c.y); PostPass(m_postBlurProg, m_bloomD.get(), m_bloomC.get(), p);
 
     // 画面の上下の帯のぼかし：場面をぼかした絵を作る（1/2 で横 → 1/4 で縦 → 横 → 縦）。読む間隔が半ピクセルの所に来るように縮めるので、細かい模様がちらつかない
     if (base.band.w > 0.0f)
     {
         const float k = 1.0f / 1.5f;   // PostBlur は texel.zw の 1.5 倍ずつ読む
-        p.texel = XMFLOAT4(0, 0, 2.0f / m_hdr.w * k, 0); PostPass(m_postBlurPS.Get(), m_bandH, m_hdr.srv.Get(), p);
-        p.texel = XMFLOAT4(0, 0, 0, 4.0f / m_hdr.h * k); PostPass(m_postBlurPS.Get(), m_bandA, m_bandH.srv.Get(), p);
-        p.texel = XMFLOAT4(0, 0, 4.0f / m_hdr.w * k, 0); PostPass(m_postBlurPS.Get(), m_bandB, m_bandA.srv.Get(), p);
-        p.texel = XMFLOAT4(0, 0, 0, 4.0f / m_hdr.h * k); PostPass(m_postBlurPS.Get(), m_bandA, m_bandB.srv.Get(), p);
+        p.texel = XMFLOAT4(0, 0, 2.0f / hdr.x * k, 0); PostPass(m_postBlurProg, m_bandH.get(), m_hdr.get(), p);
+        p.texel = XMFLOAT4(0, 0, 0, 4.0f / hdr.y * k); PostPass(m_postBlurProg, m_bandA.get(), m_bandH.get(), p);
+        p.texel = XMFLOAT4(0, 0, 4.0f / hdr.x * k, 0); PostPass(m_postBlurProg, m_bandB.get(), m_bandA.get(), p);
+        p.texel = XMFLOAT4(0, 0, 0, 4.0f / hdr.y * k); PostPass(m_postBlurProg, m_bandA.get(), m_bandB.get(), p);
     }
 
     // 仕上げ：元の絵（バックバッファ）へ
-    ID3D11ShaderResourceView* nulls[4] = {};
-    m_context->PSSetShaderResources(0, 4, nulls);
-    m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, nullptr);
-    m_context->RSSetViewports(1, &m_hdrSavedVP);
-    p = base; p.texel = XMFLOAT4(1.0f / m_hdr.w, 1.0f / m_hdr.h, 0, 0);
-    m_context->UpdateSubresource(m_postCB.Get(), 0, nullptr, &p, 0, 0);
-    ID3D11ShaderResourceView* srvs[4] = { m_hdr.srv.Get(), m_bloomA.srv.Get(), m_bloomD.srv.Get(), m_bandA.srv.Get() };
-    m_context->PSSetShader(m_postFinalPS.Get(), nullptr, 0);
-    m_context->PSSetShaderResources(0, 4, srvs);
-    m_context->Draw(6, 0);
-    PerfStats::CountDraw();
-    m_context->PSSetShaderResources(0, 4, nulls);
-    m_context->OMSetRenderTargets(1, &m_hdrSavedRTV, m_hdrSavedDSV);   // 元の絵と深度に戻す（この後 UI を描く）
-    if (m_hdrSavedRTV) { m_hdrSavedRTV->Release(); m_hdrSavedRTV = nullptr; }
-    if (m_hdrSavedDSV) { m_hdrSavedDSV->Release(); m_hdrSavedDSV = nullptr; }
+    for (int i = 0; i < 4; i++) Gfx::SetTexture(i, nullptr);
+    Gfx::PopRenderTarget();   // 元の描き先・奥行き・ビューポートに戻す（この後 UI を描く）
+    p = base; p.texel = XMFLOAT4(1.0f / hdr.x, 1.0f / hdr.y, 0, 0);
+    Gfx::UpdateBuffer(m_postCB.get(), &p, sizeof(p));
+    Gfx::SetProgram(m_postFinalProg);
+    Gfx::SetTexture(0, m_hdr.get());
+    Gfx::SetTexture(1, m_bloomA.get());
+    Gfx::SetTexture(2, m_bloomD.get());
+    Gfx::SetTexture(3, m_bandA.get());
+    Gfx::Draw(6);
+    for (int i = 0; i < 4; i++) Gfx::SetTexture(i, nullptr);
 }
 
 // ======================================================================
@@ -1061,16 +757,15 @@ void Renderer3D::SetLights(const XMFLOAT3& ambient, int count, const XMFLOAT4* p
 {
     if (!m_lightCB)
     {
-        D3D11_BUFFER_DESC bd = {};
-        bd.ByteWidth = sizeof(LightCBData); bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-        if (FAILED(m_device->CreateBuffer(&bd, nullptr, m_lightCB.GetAddressOf()))) return;
+        m_lightCB = Gfx::CreateBuffer(Gfx::BufferKind::Uniform, sizeof(LightCBData));
+        if (!m_lightCB) return;
     }
     LightCBData d = {};
     const int n = (count < MAX_LIGHTS) ? count : MAX_LIGHTS;
     d.ambient = XMFLOAT4(ambient.x, ambient.y, ambient.z, 1.0f);
     d.info = XMFLOAT4((float)n, cap, 0.0f, 0.0f);
     for (int i = 0; i < n; i++) { d.pos[i] = pos[i]; d.col[i] = col[i]; }
-    m_context->UpdateSubresource(m_lightCB.Get(), 0, nullptr, &d, 0, 0);
-    m_context->PSSetConstantBuffers(2, 1, m_lightCB.GetAddressOf());
+    Gfx::UpdateBuffer(m_lightCB.get(), &d, sizeof(d));
+    Gfx::SetUniform(Gfx::PS, 2, m_lightCB.get());
     m_lightsOn = true;
 }

@@ -114,8 +114,8 @@ public:
     // 別の絵（テクスチャ）に文字を描くための描き先を作る（カードを1枚の絵にまとめるときなど）
     ComPtr<ID2D1RenderTarget> CreateTextureTarget(ID3D11Texture2D* texture);
     // 描き先を切り替える（nullptr で画面に戻す）。ブラシは描き先ごとに作り直す
-    //   rtv：同じ絵の D3D の描き先。渡せば SDF の字もその絵に描く（渡さなければ DirectWrite で描く）
-    void SetTarget(ID2D1RenderTarget* target, ID3D11RenderTargetView* rtv = nullptr);
+    //   sdfTarget：同じ絵（描き先にできる絵）。渡せば SDF の字もその絵に描く（渡さなければ DirectWrite で描く）
+    void SetTarget(ID2D1RenderTarget* target, TextureRef sdfTarget = nullptr);
 
 private:
     ComPtr<IDWriteTextFormat> MakeFormat(float size, bool centerH, bool centerV, FontRole role);
@@ -145,7 +145,7 @@ private:
     std::shared_ptr<SdfText> m_sdf;                  // 新しい描き方（SDF）。全部の TextRenderer で1つを使い回す
     bool m_sdfReady = false;                         // 準備できたか（失敗したら DirectWrite のまま）
     static inline int s_sdfMode = 1;                 // 0=DirectWrite / 1=SDF / 2=SDF＋目印の色（F4。全部で共通。最初から SDF）
-    ComPtr<ID3D11RenderTargetView> m_sdfTarget;      // SDF の描き先（nullptr＝画面）
+    TextureRef m_sdfTarget = nullptr;                // SDF の描き先（nullptr＝画面）
     DirectX::XMFLOAT4 m_sdfStretch = { 0, 0, 1, 1 }; // 伸び縮み（SDF 用。中心x, 中心y, 横, 縦）
     std::vector<SdfText::Span> m_sdfSpans;           // 色の範囲（SDF 用に作り直す。使い回す）
     bool m_d2dBegun = false;                         // この Begin～End で Direct2D の BeginDraw をしたか

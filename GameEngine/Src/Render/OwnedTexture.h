@@ -1,7 +1,5 @@
 ﻿#pragma once
-#include <d3d11.h>
 #include <filesystem>
-#include <wrl/client.h>
 #include "Gpu.h"
 #include "GpuTypes.h"        // TextureRef（画像の持ち手）
 #include "TextureLoader.h"
@@ -11,15 +9,16 @@
 class OwnedTexture
 {
 public:
-    bool Load(const Gpu& gpu, const std::filesystem::path& path)   // 読めなければ false（空になる）
+    bool Load(const Gpu&, const std::filesystem::path& path)   // 読めなければ false（空になる）
     {
-        m_srv.Reset();
-        return TextureLoader::LoadFromFile(gpu.device, path.c_str(), m_srv.GetAddressOf());
+        m_tex.reset();
+        m_tex = TextureLoader::LoadFromFile(path.c_str());
+        return m_tex != nullptr;
     }
-    void Reset() { m_srv.Reset(); }
-    TextureRef Get() const { return m_srv.Get(); }
-    explicit operator bool() const { return m_srv != nullptr; }
+    void Reset() { m_tex.reset(); }
+    TextureRef Get() const { return m_tex.get(); }
+    explicit operator bool() const { return m_tex != nullptr; }
 
 private:
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv;
+    Gfx::TexturePtr m_tex;
 };

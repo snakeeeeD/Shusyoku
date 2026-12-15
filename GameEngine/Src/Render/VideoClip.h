@@ -24,7 +24,7 @@ public:
         plm_set_loop(m_plm, 1);
         m_w = plm_get_width(m_plm); m_h = plm_get_height(m_plm);
         m_rgba.assign((size_t)m_w * m_h * 4, 255);   // plm_frame_to_rgba は α を書かないので、不透明で埋めておく
-        if (!m_tex.Create(gpu.device, m_w, m_h, DynamicTexture::Format::RGBA8))
+        if (!m_tex.Create(m_w, m_h, DynamicTexture::Format::RGBA8))
         {
             Close(); m_path = path; return false;
         }
@@ -46,7 +46,7 @@ public:
         m_dirty = false;
         plm_decode(m_plm, dt);
         if (!m_dirty) return;
-        m_tex.Upload(gpu.context, m_rgba.data(), m_w * 4);
+        m_tex.Upload(m_rgba.data(), m_w * 4);
         m_hasFrame = true;
     }
 

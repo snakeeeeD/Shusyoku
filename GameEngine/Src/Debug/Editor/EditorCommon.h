@@ -10,7 +10,7 @@
 
 #include "External/imgui/imgui.h"
 #include <nlohmann/json.hpp>
-#include <d3d11.h>
+#include "Gfx.h"   // TextureRef・NativeHandle（ImGui に画像を渡す）
 #include <string>
 #include <utility>
 #include <vector>
@@ -78,7 +78,7 @@ namespace EditorCommon
     };
 
     // 矩形 [p0,p1] に縦横比を保って画像を描く（下揃え）。画像が無ければ fallbackText を描く
-    void DrawTextureFit(ImDrawList* dl, ID3D11ShaderResourceView* srv, ImVec2 p0, ImVec2 p1,
+    void DrawTextureFit(ImDrawList* dl, TextureRef tex, ImVec2 p0, ImVec2 p1,
         ImU32 tint, const char* fallbackText = nullptr);
 
     // ==================================================================

@@ -1,7 +1,5 @@
 ﻿#include <windows.h>
 #include <string>
-#include <d3d11.h>
-#include <dxgi.h>
 #include "Game.h"
 #include "input.h"
 #include "Settings.h"
@@ -10,7 +8,8 @@
 #include "Cursor.h"
 #include "FramePacer.h"
 #include "PerfStats.h"
-#include "ShaderCache.h"
+#include "Gfx.h"
+#include "Gfx_D3D11.h"   // ImGui（D3D11 版）と録画に、デバイスを渡す（Debug）
 #include "Resource.h"
 #include "App.h"
 #include <SDL3/SDL.h>
@@ -21,8 +20,6 @@
 #include "External/imgui/backends/imgui_impl_dx11.h"
 #endif
 
-#pragma comment(lib, "d3d11.lib")
-#pragma comment(lib, "d3dcompiler.lib")
 #pragma comment(lib, "ole32.lib")
 
 // ノートPCで、内蔵GPU（Intel）ではなく高性能なGPU（NVIDIA / AMD）を使うようにドライバに頼む印
@@ -35,11 +32,7 @@ extern "C"
 
 // グローバル変数
 SDL_Window* g_window = nullptr;   // 窓（SDL3 が作る）
-HWND g_hWnd = nullptr;            // 同じ窓の Windows の番号（D3D11 と録画が使う。段階4で要らなくなる）
-ID3D11Device* g_pd3dDevice = nullptr;
-ID3D11DeviceContext* g_pImmediateContext = nullptr;
-IDXGISwapChain* g_pSwapChain = nullptr;
-ID3D11RenderTargetView* g_pRenderTargetView = nullptr;
+HWND g_hWnd = nullptr;            // 同じ窓の Windows の番号（録画が使う。D3D11 は Gfx が自分で受け取る）
 
 int g_renderWidth = LOGICAL_WIDTH;
 int g_renderHeight = LOGICAL_HEIGHT;
@@ -51,7 +44,7 @@ const int SCREEN_HEIGHT = 720;
 
 // 前方宣言
 bool InitWindow();
-bool InitD3D();
+bool InitGraphics();
 void CleanupDevice();
 void Render();
 
@@ -87,7 +80,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         return 0;
     Cursor::Load();
 
-    if (!InitD3D())
+    if (!InitGraphics())
     {
         CleanupDevice();
         CoUninitialize();
@@ -195,7 +188,7 @@ bool InitWindow()
     if (!g_window)
         return false;
 
-    // D3D11 は Windows の窓の番号（HWND）に描く（段階4で GL に替えるまでは、ここから受け取る）
+    // Windows の窓の番号（HWND）。録画（Debug）が使う
     g_hWnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(g_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
     if (!g_hWnd)
         return false;
@@ -204,81 +197,18 @@ bool InitWindow()
     return true;
 }
 
-bool InitD3D()
+bool InitGraphics()
 {
-    HRESULT hr = S_OK;
-
+    // 描く解像度＝画面の解像度（論理座標 1280x720 は変えず、GPU が引き伸ばす）
     g_renderWidth = GetSystemMetrics(SM_CXSCREEN);
     g_renderHeight = GetSystemMetrics(SM_CYSCREEN);
 
-    DXGI_SWAP_CHAIN_DESC sd = { 0 };
-    sd.BufferCount = 1;
-    sd.BufferDesc.Width = g_renderWidth;
-    sd.BufferDesc.Height = g_renderHeight;
-    sd.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-    sd.BufferDesc.RefreshRate.Numerator = 60;
-    sd.BufferDesc.RefreshRate.Denominator = 1;
-    sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-    sd.OutputWindow = g_hWnd;
-    sd.SampleDesc.Count = 1;
-    sd.SampleDesc.Quality = 0;
-    sd.Windowed = TRUE;
-
-    D3D_FEATURE_LEVEL featureLevels[] = { D3D_FEATURE_LEVEL_11_0 };
-    D3D_FEATURE_LEVEL featureLevel;
-
-    hr = D3D11CreateDeviceAndSwapChain(
-        nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
-        D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-        featureLevels, 1, D3D11_SDK_VERSION, &sd,
-        &g_pSwapChain, &g_pd3dDevice, &featureLevel, &g_pImmediateContext
-    );
-
-    if (FAILED(hr))
+    if (!Gfx::Init(g_window, g_renderWidth, g_renderHeight))   // GPU と画面（描画の共通の窓口。ゲームより先に）
         return false;
-
-    ID3D11Texture2D* pBackBuffer = nullptr;
-    hr = g_pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&pBackBuffer);
-    if (FAILED(hr))
-        return false;
-
-    hr = g_pd3dDevice->CreateRenderTargetView(pBackBuffer, nullptr, &g_pRenderTargetView);
-    pBackBuffer->Release();
-    if (FAILED(hr))
-        return false;
-
-    g_pImmediateContext->OMSetRenderTargets(1, &g_pRenderTargetView, nullptr);
-
-    D3D11_VIEWPORT vp;  
-    vp.Width = (FLOAT)g_renderWidth;
-    vp.Height = (FLOAT)g_renderHeight;
-    vp.MinDepth = 0.0f;
-    vp.MaxDepth = 1.0f;
-    vp.TopLeftX = 0;
-    vp.TopLeftY = 0;
-    g_pImmediateContext->RSSetViewports(1, &vp);
-
-    // 自前モード管理と競合するDXGIのAlt+Enterフルスクリーンを無効化
-    IDXGIDevice* dxgiDev = nullptr;
-    if (SUCCEEDED(g_pd3dDevice->QueryInterface(__uuidof(IDXGIDevice), (void**)&dxgiDev)))
-    {
-        IDXGIAdapter* ad = nullptr;
-        if (SUCCEEDED(dxgiDev->GetAdapter(&ad)))
-        {
-            IDXGIFactory* fac = nullptr;
-            if (SUCCEEDED(ad->GetParent(__uuidof(IDXGIFactory), (void**)&fac)))
-            {
-                fac->MakeWindowAssociation(g_hWnd, DXGI_MWA_NO_ALT_ENTER);
-                fac->Release();
-            }
-            ad->Release();
-        }
-        dxgiDev->Release();
-    }
 
     // ゲーム初期化
     g_game = new Game();
-    if (!g_game->Init(Gpu{ g_pd3dDevice, g_pImmediateContext, g_pSwapChain }, SCREEN_WIDTH, SCREEN_HEIGHT))
+    if (!g_game->Init(Gpu{}, SCREEN_WIDTH, SCREEN_HEIGHT))
     {
         OutputDebugStringW(L"Game の初期化に失敗\n");
         return false;
@@ -288,7 +218,7 @@ bool InitD3D()
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui_ImplSDL3_InitForD3D(g_window);
-    ImGui_ImplDX11_Init(g_pd3dDevice, g_pImmediateContext);
+    ImGui_ImplDX11_Init(Gfx::NativeDevice(), Gfx::NativeContext());
     ImGui::StyleColorsDark();
     // エディタで日本語（敵の説明文など）を表示するためのフォント
     if (GetFileAttributesA("C:\\Windows\\Fonts\\meiryo.ttc") != INVALID_FILE_ATTRIBUTES)
@@ -300,8 +230,8 @@ bool InitD3D()
 
 void Render()
 {
-    float ClearColor[4] = { 0.1f, 0.4f, 0.2f, 1.0f };
-    g_pImmediateContext->ClearRenderTargetView(g_pRenderTargetView, ClearColor);
+    Gfx::SetRenderTarget(nullptr);   // 画面へ
+    Gfx::ClearColor(0.1f, 0.4f, 0.2f, 1.0f);
 
     // ゲーム描画
     if (g_game)
@@ -309,7 +239,7 @@ void Render()
         g_game->Draw();
     }
 #ifdef _DEBUG
-    ClipRecorder::Frame(g_pd3dDevice, g_pImmediateContext, g_pSwapChain, g_hWnd);   // F9 で録画（用語集の動画の素材）
+    ClipRecorder::Frame(Gfx::NativeDevice(), Gfx::NativeContext(), Gfx::NativeSwapChain(), g_hWnd);   // F9 で録画（用語集の動画の素材）
 #endif
 
 #ifdef _DEBUG
@@ -325,7 +255,7 @@ void Render()
 #endif
 
     PerfStats::EndPhase(PerfStats::Phase::Draw);
-    g_pSwapChain->Present(0, 0);
+    Gfx::Present();
     PerfStats::EndPhase(PerfStats::Phase::Present);   // GPU が追いついていないと、ここで待たされる
     FramePacer::Wait(FrameLimitFps(Settings::Get().frameLimit));   // 設定の上限まで待つ（コマの間隔をそろえる）
     PerfStats::EndPhase(PerfStats::Phase::Wait);
@@ -339,17 +269,10 @@ void CleanupDevice()
     ImGui::DestroyContext();
 #endif
 
-    if (g_pImmediateContext) g_pImmediateContext->ClearState();
-
     if (g_game)
     {
         delete g_game;
         g_game = nullptr;
     }
-    ShaderCache::Clear();   // 使い回していたシェーダーを手放す（デバイスより先に）
-
-    if (g_pRenderTargetView) g_pRenderTargetView->Release();
-    if (g_pSwapChain) g_pSwapChain->Release();
-    if (g_pImmediateContext) g_pImmediateContext->Release();
-    if (g_pd3dDevice) g_pd3dDevice->Release();
+    Gfx::Shutdown();   // シェーダー・描き方の設定・画面・GPU を手放す（ゲームを消した後）
 }
