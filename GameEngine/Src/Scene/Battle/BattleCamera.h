@@ -31,8 +31,10 @@ public:
     // ---- 手での操作（ホイール：ズーム／右ドラッグ：パン／ホイールクリック：初期位置）
     // 戻り値：右クリックをドラッグせずに離した（＝カード選択を解除する合図）
     bool  HandleInput(Input& in, int cols, int rows, float px, float pz);
-    bool  Dragging() const { return m_dragging; }
-    bool  UserPanning() const { return m_dragging && m_dragged; }
+    bool  Dragging() const { return m_dragging || m_pinching || m_oneDrag; }
+    bool  UserPanning() const { return (m_dragging && m_dragged) || m_pinching || m_oneDrag; }
+    void  AllowOneFingerPan(bool on) { m_oneOk = on; }   // 指：1本指でなぞって動かしてよいか（触れ始めにシーンが決める）
+    bool  OneFingerPanned() const { return m_onePanned; } // 指：今の（最後の）1本指で、カメラを動かしたか（離した時のタップと区別）
 
     // ---- 狙いカメラ（カードでマスを選んでいる間だけ寄せる）
     void  BeginAimFrame() { m_autoMoving = false; }      // 毎フレーム、狙いの処理の前に
@@ -51,11 +53,15 @@ public:
     void  Update(float dt);
 
 private:
+    void  HandleTouch(Input& in, int cols, int rows);         // 指：2本指でなぞる・ピンチ
+    void  PanByScreen(float dx, float dy, int cols, int rows);   // 指：画面の上で動いた分だけ動かす（盤面が指についてくる向き）
     void  ClampToBoard(int cols, int rows);                    // 盤面の外へ行きすぎない
     float IntroLow() const;                                    // 戦闘開始の低い角度の割合（1＝始まり → 0＝設定の角度）
 
     static constexpr float AIM_FOLLOW_SPEED = 4.0f;   // ゴーストへ寄る速さ（大きいほど速い。手札に隠れるマスを出す時は 8）
     static constexpr float AIM_FOLLOW_START = 1.6f;   // ゴーストがこれ以上離れたら寄り始める（1マス＝1.1）
+    static constexpr float TOUCH_PAN = 0.02f;         // 2本指でなぞった時の動く量（1px あたり。右ドラッグと同じ）
+    static constexpr float TOUCH_DRAG_START = 12.0f;  // 1本指：これだけ動かしたら動き始める（論理 px。ただのタップと分ける）
 
     float m_x = 0.0f, m_z = 0.0f;        // 注視点
     float m_zoom = ZOOM_MAX;
@@ -67,6 +73,12 @@ private:
     bool  m_dragging = false;            // 右ボタンを押している
     bool  m_dragged = false;             // 押している間に動かした（単押しと区別）
     Point m_dragStart = { 0, 0 };
+    bool  m_pinching = false;            // 指：2本で触れている
+    float m_pinchX = 0.0f, m_pinchY = 0.0f, m_pinchDist = 0.0f;   // 前のフレームの2本指の真ん中と間の長さ
+    bool  m_oneOk = false;               // 指：1本指で動かしてよい（触れ始めにシーンが決める）
+    bool  m_oneDrag = false;             // 指：1本指で動かしている
+    bool  m_onePanned = false;           // 指：今の1本指で動かした（次に触れるまで残す）
+    float m_oneX = 0.0f, m_oneY = 0.0f;  // 指：1本指の前の位置（動き始める前は触れ始めた位置）
 
     bool  m_aimPanned = false;           // この選択でカメラを寄せたか
     bool  m_aimKeep = false;             // 移動カードを使った → 戻さない

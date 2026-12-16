@@ -91,6 +91,7 @@ void BattleCamera::ClampToBoard(int cols, int rows)
 bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz)
 {
     m_ops = UserOps();   // このフレームの操作を数え直す
+    HandleTouch(in, cols, rows);   // 指：2本指でなぞる・ピンチ
 
     // ズーム（ホイール）
     int wheel = in.GetMouseWheelDelta();
@@ -140,6 +141,54 @@ bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz
         m_ops.home = (m_x != bx || m_z != bz || m_zoom != bzoom);   // もう初期の位置なら、戻したことにしない
     }
     return tapped;
+}
+
+// 指：2本指でなぞると動く（盤面をつかむ向き＝指を右へ → カメラは左へ）・広げる/すぼめると寄る/引く
+//   指の本数が変わったフレームは、測り直すだけ（指の順番が入れ替わって跳ばないように）
+void BattleCamera::HandleTouch(Input& in, int cols, int rows)
+{
+    const int n = in.FingerCount();
+    if (n >= 2) m_oneOk = false;   // 2本にしたら、全部離すまで1本指では動かさない（指が減った時に跳ばないように）
+
+    // 1本指（シーンが許した時だけ）：少し動かしてから動き始める
+    if (n == 1 && m_oneOk)
+    {
+        const Point f = in.FingerPos(0);
+        if (in.FingerCountOld() == 0) { m_oneX = (float)f.x; m_oneY = (float)f.y; m_oneDrag = false; m_onePanned = false; }   // 触れ始め
+        else
+        {
+            if (!m_oneDrag && fabsf(f.x - m_oneX) + fabsf(f.y - m_oneY) > TOUCH_DRAG_START) m_oneDrag = m_onePanned = true;
+            if (m_oneDrag) { PanByScreen(f.x - m_oneX, f.y - m_oneY, cols, rows); m_oneX = (float)f.x; m_oneY = (float)f.y; }
+        }
+    }
+    else m_oneDrag = false;
+
+    // 2本指：なぞる・ピンチ
+    const bool was = m_pinching;
+    m_pinching = (n >= 2);
+    if (!m_pinching) return;
+    const Point a = in.FingerPos(0), b = in.FingerPos(1);
+    const float mx = (a.x + b.x) * 0.5f, my = (a.y + b.y) * 0.5f;
+    const float dist = sqrtf((float)((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)));
+    if (was && n == in.FingerCountOld())
+    {
+        const float bzoom = m_zoom;
+        if (dist > 1.0f && m_pinchDist > 1.0f)   // 広げる＝寄る（ズームの値は小さい方が寄り）
+            m_zoom = (std::max)(ZOOM_MIN, (std::min)(ZOOM_MAX, m_zoom * m_pinchDist / dist));
+        PanByScreen(mx - m_pinchX, my - m_pinchY, cols, rows);
+        if (fabsf(m_zoom - bzoom) > 0.001f) m_ops.zoom = true;
+    }
+    m_pinchX = mx; m_pinchY = my; m_pinchDist = dist;
+}
+
+// 指：画面の上で動いた分だけ動かす（右ドラッグと同じ向き。画面と世界の左右は逆なので、これで盤面が指についてくる）
+void BattleCamera::PanByScreen(float dx, float dy, int cols, int rows)
+{
+    const float bx = m_x, bz = m_z;
+    m_x += dx * TOUCH_PAN * m_zoom;
+    m_z -= dy * TOUCH_PAN * m_zoom;
+    ClampToBoard(cols, rows);
+    m_ops.pan += sqrtf((m_x - bx) * (m_x - bx) + (m_z - bz) * (m_z - bz));   // 実際に動いた量（チュートリアルが見る）
 }
 
 bool BattleCamera::AimPan(float dX, float dZ, float speed, float dt)

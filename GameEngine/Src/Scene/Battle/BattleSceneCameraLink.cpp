@@ -1,6 +1,7 @@
 ﻿#include "CardEffect.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
+#include "UiContext.h"
 #include "TextureLoader.h"
 #include "EffectManager.h"
 #include "RelicManager.h"
@@ -142,6 +143,16 @@ void BattleScene::FreeLookStep(Input& in, float deltaTime)
 // カメラの手での操作（ホイール・右ドラッグ・ホイールクリック）
 void BattleScene::HandleCameraInput()
 {
+    // 指：1本で触れ始めた時に、1本指でカメラを動かしてよいか決める（何も選んでいない・盤面の上から触れた）
+    if (m_input.FingerCount() == 1 && m_input.FingerCountOld() == 0)
+    {
+        const Point f = m_input.FingerPos(0);
+        const bool onBoard = f.y > UiContext::BAR_H + RelicManager::BarTotalHeight(m_screenWidth)   // 上の帯・レリックの列より下
+            && f.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET                                    // 手札・ターン終了・HP の窓より上
+            && BattleUI::EnemyEntryAt(f, m_enemies, m_screenWidth) < 0                               // 右の敵の一覧の上ではない
+            && !CardTooltip::MouseInPanel();                                                         // 説明の窓の上ではない
+        m_camera.AllowOneFingerPan(m_selectedCardIndex < 0 && onBoard);
+    }
     if (m_camera.HandleInput(m_input, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ))
     {
         // ドラッグせずに離した＝単押し→カード選択解除（Moveカードは除く）

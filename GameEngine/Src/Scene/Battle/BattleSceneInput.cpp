@@ -41,6 +41,17 @@
 void BattleScene::HandleInput()
 {
     UpdateAimPos();          // 狙っている点（下の関数は、盤面のマスをこれで選ぶ）
+    // 指：2本目が触れてから、全部の指を離した次のフレームまでは、カメラの操作だけ（1本目の指が「クリック」として届いても、カードを使ったり選んだりしない）
+    if (m_input.FingerCount() >= 2) m_touchGesture = true;
+    else if (m_input.FingerCount() == 0 && m_input.FingerCountOld() == 0) m_touchGesture = false;
+    if (m_touchGesture)
+    {
+        m_touchAimed = false;
+        m_pathBuilding = false;
+        m_movePath.clear();
+        m_moveReleaseSuppress = false;
+        return;
+    }
     if (m_camTut.Active())   // カメラ操作のチュートリアル中は、カメラの操作だけ（カード・ターン終了は止める。左クリックはスキップだけ）
     {
         if (m_input.GetMouseButtonTrigger(0)) m_camTut.SkipClicked(m_input.GetMousePos(), (float)m_screenWidth);
@@ -94,7 +105,10 @@ void BattleScene::LeaveAfterWin()
 // 盤面の敵をクリック → その敵の範囲を見る（もう一度で解除）
 void BattleScene::PickEnemyOnGrid()
 {
-    if (m_input.GetMouseButtonTrigger(0) && m_selectedCardIndex < 0
+    // マウスは押した時。指は離した時（1本指でカメラを動かした時は選ばない）
+    const bool pick = m_input.IsTouch() ? (m_input.GetMouseButtonRelease(0) && !m_camera.OneFingerPanned())
+                                        : m_input.GetMouseButtonTrigger(0);
+    if (pick && m_selectedCardIndex < 0
         && m_input.GetMousePos().x < m_screenWidth - 250.0f      // パネル上は無視
         && m_input.GetMousePos().y < m_screenHeight - 150.0f)     // 手札エリアも無視
     {

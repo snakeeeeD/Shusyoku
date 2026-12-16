@@ -530,6 +530,7 @@ private:
     Point m_touchAim = { -10000, -10000 };             // 指で最後に狙っていた点（指を離したコマに使う）
     float m_touchCarryX = 0.0f, m_touchCarryY = 0.0f;  // 指の時の「カメラと一緒にずらす」分（マウスはカーソルを動かすが、指は動かせない）
     bool  m_touchAimed = false;                        // 指：選んだカードを、この指で盤面の方（使用ラインより上）へ出したか
+    bool  m_touchGesture = false;                      // 指：2本指でカメラを動かしている（全部の指を離すまで。カード・盤面の操作はしない）
 
     bool m_holdForTutorial = false;    // 初戦チュートリアルが閉じるまで、操作を求めるレリックを保留
     bool m_turnCyclePending = false;   // 保留中のturnCycle（閉じたら発動）
