@@ -85,7 +85,8 @@ void TutorialPanel::Draw(UiContext& ui, const URect& spot)
 	wchar_t pgn[32]; std::swprintf(pgn, std::size(pgn), L"%d / %d", m_page + 1, (int)m_pages.size());
 	ui.text->DrawString(pgn, bx + bw - 80.0f, by + 10.0f, 16.0f, Rgba(0.7f, 0.7f, 0.7f));
 	bool last = (m_page == (int)m_pages.size() - 1);
-	ui.text->DrawString(last ? L"クリックで閉じる" : L"クリックで次へ",
+	const bool touch = ui.input && ui.input->IsTouch();   // 指の時は「タップ」
+	ui.text->DrawString(last ? (touch ? L"タップで閉じる" : L"クリックで閉じる") : (touch ? L"タップで次へ" : L"クリックで次へ"),
 		bx + bw / 2.0f - 70.0f, by + bh - 34.0f, 18.0f, Rgba(0.85f, 0.85f, 0.6f));
 	ui.text->End();
 

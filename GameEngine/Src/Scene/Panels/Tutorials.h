@@ -19,14 +19,14 @@ inline const std::vector<TutorialDef>& TutorialDefs()
 {
     static const std::vector<TutorialDef> defs = {
         { TutorialId::Field, &PlayerData::tutorialField, 0.6f, {   // マップが開いて少し見せてから
-            { L"マスをクリックして進む\n右端のボスを倒すと次の層へ", 228, 122, 872, 510 },
+            { L"マスを押して進む\n右端のボスを倒すと次の層へ", 228, 122, 872, 510 },
             { L"マスを進めると歩数が減る。\n歩数が０を下回ると敵が強化される。", 0, 0, 0, 0, -1, false, false, false, false, 1 },   // 照らすのは上の帯の歩数（barStat 1）
         } },
         { TutorialId::CardSelect, &PlayerData::tutorialCardSelect, 0.0f, {
             { L"1枚選ぶとデッキに加わる（スキップも可）", 298, 188, 684, 324, -1, false, false, false, true },   // 照らすのは報酬のカード全部（rewardCards）。数字は窓が無い時の予備（3枚分）
         } },
         { TutorialId::Shop, &PlayerData::tutorialShop, 0.0f, {
-            { L"クリックで購入（ゴールドを使う）\n左下でカード削除、SELLで素材を売れる", 180, 120, 920, 470 },
+            { L"押すと購入（ゴールドを使う）\n左下でカード削除、SELLで素材を売れる", 180, 120, 920, 470 },
         } },
     };
     return defs;

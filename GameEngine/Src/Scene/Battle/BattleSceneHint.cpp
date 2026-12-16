@@ -133,7 +133,7 @@ void BattleScene::TutorialSpots(std::vector<URect>& spots, XMFLOAT2& from, XMFLO
 
 void BattleScene::DrawTutorial(UiContext& ui) const
 {
-    if (m_camTut.Active()) m_camTut.Draw(ui);   // カメラ操作のチュートリアル
+    if (m_camTut.Active()) m_camTut.Draw(ui, m_battleUI->PlayerHud().home);   // カメラ操作のチュートリアル
     if (!m_tutorial.Active()) return;
     std::vector<URect> spots;
     XMFLOAT2 from(0, 0), to(0, 0);
