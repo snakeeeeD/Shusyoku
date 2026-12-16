@@ -65,6 +65,7 @@ public:
     enum class Fade { None, Out, In };
     Fade m_fadeState = Fade::None;
     float m_fadeAlpha = 0.0f;                 // 1=真っ黒, 0=透明
+    bool m_packWait = false;                  // 行き先に要る素材の束を、真っ黒のまま待っている（ブラウザ版。AssetPacks）
     SceneType m_pendingScene = SceneType::Title;
     static constexpr float FADE_SPEED = 3.0f; // 1秒あたり（約0.33秒で完了）
     void DoChangeScene(SceneType type);       // 実際の切替

@@ -1,12 +1,12 @@
 # ブラウザ版（WebAssembly＋WebGL2）を作る
 #   道具は Emscripten（emsdk。場所は環境変数 EMSDK、無ければ C:\emsdk）。Windows 版のビルドには要らない
-#   作る物：x64/Web/index.html・index.js・index.wasm・index.data（git の外）
+#   作る物：x64/Web/index.html・index.js・index.wasm、素材の束 boot_0.data・boot_0.js・layer1_0.data …（git の外）
 #
 #   中身の流れ
 #     1. GameEngine.vcxproj から、コンパイルするファイルの一覧と include の場所を読む
 #        （VS でファイルを足せば、ここは直さなくてよい。ブラウザで使わない物だけ EXCLUDE に書く）
 #     2. 変わったファイルだけ、並べてコンパイルする（.cpp → .o。どのヘッダーを読んだかは .d に残して見比べる）
-#     3. 全部を1つにまとめる（リンク）。素材（Assets と GL のシェーダー）も詰める
+#     3. 全部を1つにまとめる（リンク）。素材（Assets と GL のシェーダー）は、中身ごとの束（PACKS）に分けて詰める（make_packs）
 #        Assets は x64/Web/stage に写してから詰める。その時に BGM・動画を軽くし（CONVERT）、大きすぎる絵を縮め（RESIZE）、
 #        フォントを使う字だけにし（FONT_SUBSET）、使っていない物は入れない（SKIP）。元の Assets は変えない
 #
@@ -49,6 +49,7 @@ LINK_FLAGS = [
     '-sSTACK_SIZE=1048576',                             # 関数の中の変数の置き場（既定の 64KB では足りないことがある）
     '--shell-file', os.path.join(PROJ, 'Web', 'shell.html'),   # ページ（16:9 で窓に合わせる・読み込み中の％）
     '-lidbfs.js', '--pre-js', os.path.join(PROJ, 'Web', 'save_fs.js'),   # セーブ・設定を IndexedDB に残す（SaveStore）
+    '-sFORCE_FILESYSTEM=1',                             # 素材の束（別に作る）を、ゲームの中のファイルとして置けるように
 ]
 
 # 素材に入れない物（開発中の自分のセーブ・設定。ブラウザ版は /save に、初めは無しから作る）
@@ -83,11 +84,35 @@ FONT_SUBSET = ['Font/*.ttf']
 FONT_TEXT = ['Assets/Data/*.json', 'Src/**/*.cpp', 'Src/**/*.h']   # GameEngine からの場所
 FONT_BASE = [(0x20, 0x7E), (0x3000, 0x30FF), (0xFF01, 0xFF9F)]     # 英数字・記号、和文の記号・ひらがな・カタカナ、全角の英数字・記号
 
-# 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く。全部を最初に読む
+# 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く
 PRELOAD = [
     (STAGE, 'Assets'),
     (os.path.join(PROJ, 'Shaders', 'GL'), 'Shaders/GL'),
 ]
+
+# 素材の束。並べた順に読む。boot だけは始まる前に読み、残りはゲームが始まった後に裏で1つずつ読む
+#   1つの束が PACK_MAX を超えたら、名前_0・名前_1 … に分ける（無料の置き場には「1ファイル 25MB まで」などの決まりがあるため）
+#   束が全部届いたら、ゲームの中に印のファイル /packs/束の名前.ok が現れる
+PACKS = ['boot', 'layer1', 'event', 'layer2', 'layer3', 'video']
+PACK_MAX = 24 * 1000 * 1000
+# どの束に入れるか（Assets からの場所の型。上から見て最初に合った物）。どれにも合わない物は boot
+#   敵の絵はここに書かない（encounters.json の層から、enemy_packs が自動で決める）
+PACK_RULES = [
+    ('boot',   ['Event/shade.png',      # textures.json にある（起動の時に読む）
+                'Field/CardSelect.png']),   # 報酬の背景。クイックのデッキ選び（QuickSelectScene）でも使う
+    ('event',  ['Event/*']),
+    ('video',  ['Video/*']),
+    ('layer1', ['Sound/bgm/Field1.mp3', 'Sound/bgm/Rest.mp3', 'Sound/bgm/boss.mp3', 'Sound/bgm/boss_win.mp3',
+                'Field/Map1.png', 'Field/MapSheet1.png', 'Field/shop.png',
+                'Field/ground_scorched.png', 'Field/deco_deadtree.png', 'Field/deco_ember.png', 'Field/deco_darkrock.png']),   # 1層ボス（ドラゴン）の地面
+    ('layer2', ['Sound/bgm/Field2.mp3', 'Field/Map2.png', 'Field/MapSheet2.png',
+                'Field/ground_cave.png', 'Field/deco_stalagmite.png', 'Field/deco_crystal.png', 'Field/deco_caverock.png',
+                'Field/ground_snakepit.png', 'Field/deco_darkspike.png', 'Field/deco_bones.png', 'Field/deco_egg.png']),   # 2層ボス（大蛇）の地面
+    ('layer3', ['Sound/bgm/Field3.mp3', 'Field/Map3.png', 'Field/MapSheet3.png',
+                'Field/ground_future.png', 'Field/deco_pillar.png', 'Field/deco_terminal.png', 'Field/deco_techblock.png',
+                'Field/ground_void*.png', 'Field/deco_rift.png', 'Field/deco_debris.png', 'Field/deco_throne.png']),   # 3層ボスの地面
+]
+BOOT_ENEMIES = ['slime', 'goblin', 'emberwalker']   # タイトルの盤面に出る敵（TitleScene.cpp の IDS）
 
 
 def find_emsdk():
@@ -263,6 +288,99 @@ def stage_assets():
     print(f'素材：写した {len(copy)}・軽くした {len(conv)}・消した {removed}（全部で {size / 1e6:.1f} MB。フォントの字 {len(chars)}）')
 
 
+def enemy_packs():
+    # 敵の絵を、初めて出る層の束に入れる（encounters.json の層。呼び出す敵も同じ層。層 0＝チュートリアルとタイトルの敵は boot）
+    #   どの層にも出ない敵の絵は、早めに届く layer1 に入れる
+    data = lambda n: json.load(open(os.path.join(PROJ, 'Assets', 'Data', n), encoding='utf-8-sig'))
+    enemies = {e['id']: e for e in data('enemies.json')['enemies']}
+    paths = {t['key']: t['path'].replace('Assets/', '', 1) for g in data('textures.json')['groups'] for t in g['textures']}
+    first = {}   # 敵 → 初めて出る層
+    def add(eid, layer):
+        if eid not in enemies or first.get(eid, 99) <= layer: return
+        first[eid] = layer
+        for sid in re.findall(r'"summonId": "([^"]+)"', json.dumps(enemies[eid])): add(sid, layer)
+    for eid in BOOT_ENEMIES: add(eid, 0)
+    for enc in data('encounters.json')['encounters']:
+        for e in enc.get('enemies', []): add(e['id'], enc['layer'])
+    out = {}
+    for eid, layer in first.items():
+        tex = enemies[eid].get('texture')
+        for key, p in paths.items():
+            if tex and (key == tex or key.startswith(tex + '_')):   # 敵の絵＋同じ名前で始まる絵（予備動作など）
+                name = 'boot' if layer == 0 else f'layer{min(layer, 3)}'
+                if PACKS.index(name) < PACKS.index(out.get(p.lower(), 'video')): out[p.lower()] = name
+    return out
+
+
+def pack_of(rel, enemy):
+    # 素材1つ（Assets からの場所）が入る束の名前
+    if rel.lower() in enemy: return enemy[rel.lower()]
+    for name, pats in PACK_RULES:
+        if any(fnmatch.fnmatch(rel.lower(), p.lower()) for p in pats): return name
+    if rel.lower().startswith('enemy/'): return 'layer1'
+    return 'boot'
+
+
+def make_packs(empp):
+    # 素材を PACKS の束に分けて、束ごとに「データ（名前_N.data）＋読み込み係（名前_N.js）」を作る（Emscripten の file_packager）
+    #   boot はページがゲームより先に読み、残りはページの loadLaterPacks が始まった後に読む。届いた中身は今と同じ場所（Assets/...）に現れる
+    #   戻り値：[(束のファイル名, 大きさ, 後から読むか)]
+    enemy = enemy_packs()
+    files = {name: [] for name in PACKS}
+    for src_root, dst in PRELOAD:
+        for d, _, fs in os.walk(src_root):
+            for f in fs:
+                if any(fnmatch.fnmatch(f, pat) for pat in PRELOAD_EXCLUDE): continue
+                src = os.path.join(d, f)
+                rel = os.path.relpath(src, src_root).replace(os.sep, '/')
+                name = pack_of(rel, enemy) if dst == 'Assets' else 'boot'
+                files[name].append((dst + '/' + rel, src))
+    parts = []   # (ファイル名, 束の名前, 中身)
+    for name in PACKS:
+        cur, size, i = [], 0, 0
+        for dst, src in sorted(files[name]):   # 場所の順に詰める
+            s = os.path.getsize(src)
+            if cur and size + s > PACK_MAX:
+                parts.append((f'{name}_{i}', name, cur))
+                cur, size, i = [], 0, i + 1
+            cur.append((dst, src))
+            size += s
+        if cur: parts.append((f'{name}_{i}', name, cur))
+
+    # 前に作った物を消す
+    for old in glob.glob(os.path.join(OUT, '*.data')) + glob.glob(os.path.join(OUT, '*.js')):
+        if os.path.basename(old) != 'index.js': os.remove(old)
+    work = os.path.join(OUT, 'packs')   # 束ごとの中身を、ゲームの中と同じ並びで置く作業場所（作り終わったら消す）
+    if os.path.isdir(work): shutil.rmtree(work)
+
+    packager = os.path.join(os.path.dirname(empp), 'tools', 'file_packager.py')
+    for n, (part, name, pack) in enumerate(parts):
+        root = os.path.join(work, part)
+        for dst, src in pack:
+            p = os.path.join(root, dst)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            try: os.link(src, p)            # 写さずに、同じ中身を指す名前だけ作る（速い・場所を取らない）
+            except OSError: shutil.copy2(src, p)
+        os.makedirs(os.path.join(root, 'packs'), exist_ok=True)
+        marks = [part] + ([name] if n + 1 == len(parts) or parts[n + 1][1] != name else [])   # 束の最後の分には、束の名前の印も
+        for m in marks: open(os.path.join(root, 'packs', m + '.ok'), 'w').close()
+        r = subprocess.run([sys.executable, packager, f'{part}.data', '--preload', f'{root}@/', f'--js-output={part}.js', '--no-node', '--quiet'],
+                           cwd=OUT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode: sys.exit(f'素材の束 {part} を作れません：{r.stderr.strip()[:500]}')
+    shutil.rmtree(work)
+
+    # ページに入れる：boot の束を読む <script>（ゲームの index.js より前＝始まる前にそろう）と、後から読む束の名前
+    later = [part for part, name, _ in parts if name != 'boot']
+    tags = ''.join(f'<script src="{part}.js"></script>' for part, name, _ in parts if name == 'boot')
+    tags += '<script>Module.laterPacks=' + json.dumps(later) + '</script>'
+    html = os.path.join(OUT, 'index.html')
+    text = open(html, encoding='utf-8').read()
+    text, k = re.subn(r'<script[^>]*src="?index\.js"?[^>]*>', lambda m: tags + m.group(0), text, count=1)
+    if k != 1: sys.exit('index.html に、index.js を読む <script> が見つかりません')
+    open(html, 'w', encoding='utf-8', newline='').write(text)
+    return [(part, os.path.getsize(os.path.join(OUT, part + '.data')), name != 'boot') for part, name, _ in parts]
+
+
 def main():
     if '--clean' in sys.argv and os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -301,16 +419,19 @@ def main():
     stage_assets()
     out = os.path.join(OUT, 'index.html')
     cmd = [empp] + [obj_path(s) for s in srcs] + ['-o', out] + LINK_FLAGS
-    for src, dst in PRELOAD: cmd += ['--preload-file', f'{src}@{dst}']
-    for pat in PRELOAD_EXCLUDE: cmd += ['--exclude-file', pat]
     t0 = time.time()
     r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
     if r.stderr.strip(): print(r.stderr.rstrip())
     if r.returncode: sys.exit('リンクに失敗')
     print(f'リンク終わり：{time.time() - t0:.1f} 秒')
-    for f in ('index.html', 'index.js', 'index.wasm', 'index.data'):
+    t0 = time.time()
+    packs = make_packs(empp)
+    print(f'素材の束：{len(packs)} 個（{time.time() - t0:.1f} 秒）')
+    for f in ('index.html', 'index.js', 'index.wasm'):
         p = os.path.join(OUT, f)
         if os.path.exists(p): print(f'  {f:12s} {os.path.getsize(p) / 1e6:8.2f} MB')
+    for part, size, later in packs:
+        print(f'  {part + ".data":12s} {size / 1e6:8.2f} MB' + ('（始まった後に読む）' if later else '（始まる前に読む）'))
 
 
 if __name__ == '__main__':

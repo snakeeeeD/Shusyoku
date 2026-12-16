@@ -1478,6 +1478,9 @@
     <ClCompile Include="Src\Main\SaveStore.cpp">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Main\AssetPacks.cpp">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClCompile>
     <ClInclude Include="Src\Main\PerfStats.h">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
@@ -1488,6 +1491,9 @@
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
     <ClInclude Include="Src\Main\SaveStore.h">
+      <Filter>ソース ファイル\00-Main</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Main\AssetPacks.h">
       <Filter>ソース ファイル\00-Main</Filter>
     </ClInclude>
     <ClInclude Include="Src\Main\TextConv.h">

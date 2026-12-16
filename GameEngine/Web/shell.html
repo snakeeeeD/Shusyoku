@@ -21,15 +21,20 @@
 <div id="status">読み込み中…</div>
 <script>
   var statusEl = document.getElementById('status');
+  var started = false;   // ゲームが始まった（後から読む束も setStatus を呼ぶが、もう出さない）
   var Module = {
     canvas: document.getElementById('canvas'),
+    laterPacks: [],      // 始まった後に読む束の名前（web_build.py が入れる）
     // 素材を読んでいる間、Emscripten が「Downloading data... (読んだ量/全部)」を何度も渡してくる → ％にする
     setStatus: function (text) {
+      if (started) return;
       var m = text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
       if (m) { statusEl.textContent = '読み込み中 ' + Math.floor(m[1] / m[2] * 100) + '%'; return; }
       if (text) { statusEl.textContent = '読み込み中…'; return; }
+      started = true;
       statusEl.style.display = 'none';   // 空の文字＝ゲームが始まった（ここからは起動ロゴ）
       window.dispatchEvent(new Event('resize'));   // SDL に今の大きさを読み直させる（窓を作った時は、端数を切り捨てた大きさで作るため）
+      loadLaterPacks();
     },
     onAbort: function () {
       statusEl.style.display = '';
@@ -49,6 +54,23 @@
   }
   layout();
   window.addEventListener('resize', layout);   // SDL より先に足しておく（SDL は、この後で新しい大きさを読む）
+
+  // 後の束を、1つずつ順番に読む（同時に読まない＝先に並べた物ほど早く届く）
+  //   束には印のファイル /packs/束の名前.ok が入っている。それが現れたら、中身が全部ゲームの中に置けた
+  function loadLaterPacks() {
+    var i = 0;
+    function next() {
+      if (i >= Module.laterPacks.length) return;
+      var name = Module.laterPacks[i++];
+      var s = document.createElement('script');
+      s.src = name + '.js';
+      document.body.appendChild(s);
+      var timer = setInterval(function () {
+        if (FS.analyzePath('/packs/' + name + '.ok').exists) { clearInterval(timer); next(); }
+      }, 200);
+    }
+    next();
+  }
 
   // 右クリックのメニューを出さない（ゲームの右クリックに使う）
   Module.canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });

@@ -323,6 +323,7 @@
     <ClInclude Include="Src\Main\DebugLog.h" />
     <ClInclude Include="Src\Main\Clock.h" />
     <ClInclude Include="Src\Main\SaveStore.h" />
+    <ClInclude Include="Src\Main\AssetPacks.h" />
     <ClInclude Include="Src\Main\TextConv.h" />
     <ClInclude Include="Src\Main\App.h" />
     <ClInclude Include="Src\Render\FontRole.h" />
@@ -551,6 +552,7 @@
     <ClCompile Include="Src\Main\DebugLog.cpp" />
     <ClCompile Include="Src\Main\Clock.cpp" />
     <ClCompile Include="Src\Main\SaveStore.cpp" />
+    <ClCompile Include="Src\Main\AssetPacks.cpp" />
     <ClCompile Include="Src\Debug\Telemetry.cpp" />
     <ClCompile Include="Src\Render\GlyphAtlas.cpp" />
     <ClCompile Include="Src\Render\TextLayout.cpp" />

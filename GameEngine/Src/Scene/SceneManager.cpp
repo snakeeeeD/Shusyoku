@@ -38,6 +38,8 @@
 #define PL_MPEG_IMPLEMENTATION
 #include "VideoClip.h"
 #include "PerfStats.h"
+#include "AssetPacks.h"
+#include "RenderConfig.h"
 #include "ScreenCapture.h"
 #include "App.h"
 
@@ -81,6 +83,17 @@ bool SceneManager::Init(const Gpu& gpu, int screenWidth, int screenHeight)
 	m_splash.Init();
 	m_loadSteps = BootLoadSteps();
 	return true;
+}
+
+// 行き先の場面に要る素材の束（ブラウザ版。名前は tools/web_build.py の PACKS）
+//   束は boot → layer1 → event → layer2 → layer3 の順に届くので、後ろの束がそろえば前の束もそろっている
+//   部屋（Field）はイベントの絵（event）も要る。2層からは layer2 が event より後ろなので、層の束だけ見ればよい
+static std::string PackFor(SceneType type)
+{
+	if (type == SceneType::Title || type == SceneType::QuickSelect) return "boot";
+	const int layer = std::clamp(PlayerDataManager::GetData().layer, 1, 3);
+	if (layer == 1) return (type == SceneType::Field) ? "event" : "layer1";
+	return "layer" + std::to_string(layer);
 }
 
 // 起動の読み込み。起動ロゴを出しながら1コマに1つずつ進める（ブラウザ版では、1コマで長く止まると「応答なし」になるため分けてある）
@@ -381,6 +394,13 @@ void SceneManager::Draw()
 		m_uiSprite->DrawSprite(TextureManager::Get("white"), 0, 0,
 			(float)m_screenWidth, (float)m_screenHeight, 0.0f, XMFLOAT4(0, 0, 0, m_fadeAlpha));
 		m_uiSprite->End();
+	}
+	if (m_packWait)   // 素材の束を待っている（真っ黒の真ん中に）
+	{
+		m_textRenderer->Begin();
+		m_textRenderer->DrawTextCentered(L"読み込み中…", LOGICAL_WIDTH / 2.0f, 0.0f, (float)LOGICAL_WIDTH,
+			22.0f, Rgba(0.75f, 0.75f, 0.75f), (float)LOGICAL_HEIGHT);   // 文字は論理座標（1280x720）
+		m_textRenderer->End();
 	}
 	EditorHub::DrawGameOverlay(m_uiSprite, m_textRenderer);   // エディタのプレビュー（Release では何もしない）
 	PerfStats::Draw(m_uiSprite, m_textRenderer);              // 重さの計測（F3。一番手前）
@@ -1092,6 +1112,9 @@ void SceneManager::Update(float deltaTime)
 		if (m_fadeAlpha >= 1.0f) {
 			m_fadeAlpha = 1.0f;
 			if (m_onBlack) { m_onBlack(); m_onBlack = nullptr; }   // ← 真っ黒で書き換え
+			m_packWait = !AssetPacks::Ready(PackFor(m_pendingScene));   // 要る素材の束がまだ届いていない：真っ黒のまま待つ（届いたコマで進む）
+			if (m_packWait) return;
+			if (AssetPacks::TakeArrived()) TextureManager::LoadList("Assets/Data/textures.json");   // 裏で届いた束の絵を、暗転の中で読み足す（読み込み済みの絵は飛ばす）
 			DoChangeScene(m_pendingScene);
 			m_fadeState = Fade::In;
 		}

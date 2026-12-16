@@ -89,7 +89,8 @@ void QuickPlay::TakeRest()
 void QuickPlay::TakeBattle(std::string& encounter, EncCategory& cat)
 {
     if (s_stage >= (int)s_battles.size()) return;
-    encounter = s_battles[s_stage++];
+    encounter = s_battles[s_stage];
+    if (PlayerDataManager::GetData().tutorialBattle) s_stage++;   // まだなら、この戦闘は初戦チュートリアルに差し替わる（BattleScene）→ 進めずに、次にもう一度出す
     const EncounterData* e = EncounterDataBase::GetById(encounter);
     cat = e ? e->category : EncCategory::Normal;   // 通常/エリート/ボスはエンカウント側のデータを使う
 }
