@@ -347,7 +347,11 @@ namespace Gfx
         SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
         SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
         SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
+#ifdef __EMSCRIPTEN__
+        SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 0);     // ブラウザ：窓は透けない（透けると、ブラウザがページの色と混ぜて出す）
+#else
         SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
+#endif
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);     // 奥行きは自分で作る絵に持つ（窓の方には要らない）
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
         return SDL_WINDOW_OPENGL;
@@ -419,6 +423,19 @@ namespace Gfx
         for (GLuint& b : s_boundUbo) b = 0;
         s_context = nullptr;
         s_window = nullptr;
+    }
+
+    bool ResizeScreen(int width, int height)
+    {
+        TexturePtr t = CreateTexture(width, height, TexFormat::RGBA8, nullptr, true);
+        if (!t) return false;
+        s_screen = std::move(t);   // 古い絵は消える（描き先に付けていた印も外れる）
+        s_width = width;
+        s_height = height;
+        s_state.viewport = { 0, 0, (float)width, (float)height };
+        ApplyTarget();
+        ApplyViewport();
+        return true;
     }
 
     void BeginOverlay()

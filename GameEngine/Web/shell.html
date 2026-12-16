@@ -8,10 +8,9 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; }
-  /* 16:9 のまま、窓に入るいちばん大きな大きさ（余った所は黒）。SDL はこの大きさを「窓の大きさ」として使う */
+  /* 大きさと位置は、下の layout() が決める（16:9 のまま、窓に入るいちばん大きな大きさ。余った所は黒） */
   #canvas {
-    display: block; outline: none;
-    width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
+    position: absolute; display: block; outline: none;
     touch-action: none;   /* 指でなぞっても、ページが動いたり拡大したりしない */
   }
   #status { position: absolute; color: #bbb; font: 16px sans-serif; letter-spacing: 0.1em; }
@@ -30,12 +29,27 @@
       if (m) { statusEl.textContent = '読み込み中 ' + Math.floor(m[1] / m[2] * 100) + '%'; return; }
       if (text) { statusEl.textContent = '読み込み中…'; return; }
       statusEl.style.display = 'none';   // 空の文字＝ゲームが始まった（ここからは起動ロゴ）
+      window.dispatchEvent(new Event('resize'));   // SDL に今の大きさを読み直させる（窓を作った時は、端数を切り捨てた大きさで作るため）
     },
     onAbort: function () {
       statusEl.style.display = '';
       statusEl.textContent = 'エラーで止まりました。ページを読み込み直してください';
     },
   };
+  // 16:9 のまま、窓に入るいちばん大きな大きさにする。大きさも位置も、画面のピクセルにぴったり合わせる
+  //   （半端だと、ブラウザが絵を少しずらして引き伸ばすので、全体がにじむ）。SDL はこの大きさを「窓の大きさ」として使う
+  function layout() {
+    var c = Module.canvas, r = window.devicePixelRatio || 1;
+    var W = Math.floor(window.innerWidth * r), H = Math.floor(window.innerHeight * r);   // 画面のピクセルで数える
+    var w = Math.min(W, Math.floor(H * 16 / 9)), h = Math.floor(w * 9 / 16);
+    c.style.width = (w / r) + 'px';
+    c.style.height = (h / r) + 'px';
+    c.style.left = (Math.floor((W - w) / 2) / r) + 'px';
+    c.style.top = (Math.floor((H - h) / 2) / r) + 'px';
+  }
+  layout();
+  window.addEventListener('resize', layout);   // SDL より先に足しておく（SDL は、この後で新しい大きさを読む）
+
   // 右クリックのメニューを出さない（ゲームの右クリックに使う）
   Module.canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 </script>

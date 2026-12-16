@@ -18,6 +18,8 @@ namespace Gfx
     void Present();    // 描き終わった画面を窓に出す（main。1コマに1回）
     // 画面の上に、窓の大きさで直接描く（ImGui。main で Present の前に）。GL 版は、ここで画面を窓に写して、窓を描き先にする
     void BeginOverlay();
+    // 画面（描く解像度の絵）の大きさを変える（GL 版だけ。ブラウザで窓の大きさが変わった時に main から。1コマの始めに）
+    bool ResizeScreen(int width, int height);
     // 窓を作る前に（main）。窓に付ける印を返す（GL 版は SDL_WINDOW_OPENGL。作業机の種類も SDL に伝える。D3D11 版は 0）
     std::uint64_t PrepareWindow();
 

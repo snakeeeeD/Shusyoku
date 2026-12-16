@@ -136,12 +136,29 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* e)
     return SDL_APP_CONTINUE;
 }
 
+#ifdef __EMSCRIPTEN__
+// ブラウザ：窓（canvas）のピクセル数が変わったら、描く解像度も合わせる（1対1で出す。引き伸ばすと、にじむ）
+//   Renderer3D の描き先などは、次に描く時に新しい大きさで作り直される
+static void FollowCanvasSize()
+{
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(g_window, &w, &h);
+    if (w <= 0 || h <= 0 || (w == g_renderWidth && h == g_renderHeight)) return;
+    if (!Gfx::ResizeScreen(w, h)) return;
+    g_renderWidth = w;
+    g_renderHeight = h;
+}
+#endif
+
 // 1コマ分：動かす → 描く → 見せる（前の while の中身そのまま）
 SDL_AppResult SDL_AppIterate(void* appstate)
 {
     (void)appstate;
     if (FramePacer::Skip(FrameLimitFps(Settings::Get().frameLimit)))   // ブラウザ：設定の上限より速く来たコマは飛ばす
         return SDL_APP_CONTINUE;
+#ifdef __EMSCRIPTEN__
+    FollowCanvasSize();
+#endif
     PerfStats::BeginFrame();        // 重さの計測：1コマの始まり
     const Uint64 now = SDL_GetPerformanceCounter();
     float deltaTime = (float)((now - s_prev) / s_freq);
@@ -253,14 +270,8 @@ bool InitGraphics()
     if (mode)
     {
 #ifdef __EMSCRIPTEN__
-        // ブラウザ：画面を横向きにした時に、16:9 で入るいちばん大きな大きさ（窓が一番大きくなった時に合わせておく。
-        //   ページの大きさが変わっても作り直さず、表示の時に引き伸ばす）。スマホは縦持ちでも横向きとして数える
-        float w = (float)(std::max)(mode->w, mode->h) * mode->pixel_density;
-        float h = (float)(std::min)(mode->w, mode->h) * mode->pixel_density;
-        if (w * 9.0f > h * 16.0f) w = h * 16.0f / 9.0f;
-        else h = w * 9.0f / 16.0f;
-        g_renderWidth = (int)(w + 0.5f);
-        g_renderHeight = (int)(h + 0.5f);
+        // ブラウザ：窓（canvas）の今のピクセル数（1対1で出す。大きさが変わったら FollowCanvasSize で作り直す）
+        SDL_GetWindowSizeInPixels(g_window, &g_renderWidth, &g_renderHeight);
 #else
         g_renderWidth = (int)(mode->w * mode->pixel_density + 0.5f);
         g_renderHeight = (int)(mode->h * mode->pixel_density + 0.5f);

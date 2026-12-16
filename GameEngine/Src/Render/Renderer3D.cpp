@@ -157,6 +157,11 @@ void Renderer3D::WriteQuad(const Vertex3D* v)
 
 void Renderer3D::Begin()
 {
+    // 奥行きの絵は、描く解像度と同じ大きさ（ブラウザでは、窓の大きさが変わると描く解像度も変わる）
+    const XMFLOAT2 ds = SizeOf(m_depth.get());
+    if ((int)ds.x != g_renderWidth || (int)ds.y != g_renderHeight)
+        if (auto d = Gfx::CreateTexture(g_renderWidth, g_renderHeight, Gfx::TexFormat::Depth)) m_depth = std::move(d);
+
     // 深度バッファをクリアして、今の描き先に付ける
     Gfx::ClearDepth(m_depth.get());
     Gfx::SetDepthTarget(m_depth.get());

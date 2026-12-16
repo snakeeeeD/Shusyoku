@@ -7,7 +7,8 @@
 #        （VS でファイルを足せば、ここは直さなくてよい。ブラウザで使わない物だけ EXCLUDE に書く）
 #     2. 変わったファイルだけ、並べてコンパイルする（.cpp → .o。どのヘッダーを読んだかは .d に残して見比べる）
 #     3. 全部を1つにまとめる（リンク）。素材（Assets と GL のシェーダー）も詰める
-#        Assets は x64/Web/stage に写してから詰める。その時に BGM・動画だけ軽くする（CONVERT。元の Assets は変えない）
+#        Assets は x64/Web/stage に写してから詰める。その時に BGM・動画を軽くし（CONVERT）、大きすぎる絵を縮め（RESIZE）、
+#        使っていない物は入れない（SKIP）。元の Assets は変えない
 #
 #   使い方：python web_build.py          変わった所だけ作り直す
 #           python web_build.py --clean  全部作り直す
@@ -60,6 +61,21 @@ CONVERT = [
     ('Video/*.mpg', ['-c:v', 'mpeg1video', '-q:v', '6', '-c:a', 'copy']),       # 用語集の動画：画質を少し下げる
 ]
 
+# ブラウザ版だけ縮める絵（Assets からの場所, 長い辺の上限）。縦横の比は変えない。上から順に見て、最初に当たった物
+#   ブラウザで描く大きさは最大でも 1920x1080 くらい（スマホも同じくらい）。戦闘の敵は 1マス幅で約 145 ピクセル（一番近いカメラ）
+RESIZE = [
+    ('Enemy/*', 768),     # 敵：大きい敵（幅 1.8）でも画面で約 260 ピクセル
+    ('Player/*', 1024),   # 自分のアニメ：4x4 の1コマが 256（画面で約 145）
+    ('Field/*', 1920),    # マップの背景（2560x1440）など：画面いっぱいでも 1920
+]
+
+# ブラウザ版に入れない物（どこからも使っていない）
+SKIP = [
+    'Player/old/*',       # 新キャラ（2026-11）にする前の絵
+    '*/_*',               # 名前が _ で始まる下書き・見比べ用の絵
+    'Enemy/*_orig.png',   # 加工する前の元の絵
+]
+
 # 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く。全部を最初に読む
 PRELOAD = [
     (STAGE, 'Assets'),
@@ -107,13 +123,33 @@ def deps_newer(o, d):
     return False
 
 
+def resize_image(src, dst, cap):
+    # 長い辺が cap より大きければ縮めて書く（png は png、jpg は jpg のまま）。小さければそのまま写す
+    from PIL import Image
+    im = Image.open(src)
+    if max(im.size) <= cap:
+        shutil.copy2(src, dst)
+        return
+    if im.mode not in ('RGB', 'RGBA', 'L'): im = im.convert('RGBA')
+    s = cap / max(im.size)
+    im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)   # なめらかに縮める
+    if dst.lower().endswith('.jpg'): im.convert('RGB').save(dst, 'JPEG', quality=92)
+    else: im.save(dst, 'PNG', optimize=True)
+
+
 def stage_assets():
-    # Assets を STAGE に写す（変わった物だけ）。CONVERT に当たる物は ffmpeg で軽くして置く
+    # Assets を STAGE に写す（変わった物だけ）。CONVERT は ffmpeg で軽くし、RESIZE は縮めて置く。SKIP は入れない
     src_root = os.path.join(PROJ, 'Assets')
     ffmpeg = shutil.which('ffmpeg')
     if not ffmpeg: print('ffmpeg が見つからないので、BGM・動画は軽くせずにそのまま写します')
+    try:
+        import PIL
+        pil = True
+    except ImportError:
+        pil = False
+        print('Pillow（pip install pillow）が無いので、絵は縮めずにそのまま写します')
     stamp = os.path.join(STAGE, '..', 'convert.txt')
-    key = json.dumps(CONVERT) + str(bool(ffmpeg))
+    key = json.dumps([CONVERT, RESIZE, SKIP]) + str(bool(ffmpeg)) + str(pil)
     redo = not os.path.exists(stamp) or open(stamp, encoding='utf-8').read() != key   # 設定が変わった：軽くする物は全部作り直す
 
     copy, conv, want = [], [], set()
@@ -121,9 +157,12 @@ def stage_assets():
         for f in files:
             src = os.path.join(dirpath, f)
             rel = os.path.relpath(src, src_root).replace(os.sep, '/')
+            if any(fnmatch.fnmatch(rel, pat) for pat in SKIP): continue
             dst = os.path.join(STAGE, rel)
             want.add(os.path.normcase(dst))
             args = next((a for pat, a in CONVERT if fnmatch.fnmatch(rel, pat)), None) if ffmpeg else None
+            if args is None and pil and rel.lower().endswith(('.png', '.jpg')):
+                args = next((c for pat, c in RESIZE if fnmatch.fnmatch(rel, pat)), None)   # 数＝長い辺の上限
             fresh = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
             if args is not None:
                 if redo or not fresh: conv.append((src, dst, args))
@@ -145,6 +184,15 @@ def stage_assets():
         src, dst, args = job
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         tmp = dst + '.tmp' + os.path.splitext(dst)[1]   # 途中で止まっても、壊れた物が残らないように
+        if isinstance(args, int):   # RESIZE
+            try:
+                resize_image(src, tmp, args)
+                os.replace(tmp, dst)
+                return None
+            except Exception as e:
+                if os.path.exists(tmp): os.remove(tmp)
+                shutil.copy2(src, dst)
+                return f'{os.path.relpath(src, src_root)}：縮められなかったので元のまま（{e}）'
         r = subprocess.run([ffmpeg, '-v', 'error', '-y', '-i', src] + args + [tmp], capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode:
             if os.path.exists(tmp): os.remove(tmp)
