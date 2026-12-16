@@ -60,7 +60,7 @@ void BattleScene::HandleReleaseToPlay()
             int targetRow = m_playerRow;
             bool canTry = !moveCanceled;
 
-            if (canTry) canTry = FindReleaseTarget(dataCopy, releasePos, usePath != nullptr, targetCol, targetRow);
+            if (canTry) canTry = FindReleaseTarget(dataCopy, m_aimPos, usePath != nullptr, targetCol, targetRow);   // マスは狙っている点（指なら指の少し上）で決める
 
             if (canTry) PlayCard(targetCol, targetRow, usePath);
         }

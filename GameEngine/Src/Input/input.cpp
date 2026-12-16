@@ -3,6 +3,28 @@
 #include <iterator>
 
 int Input::s_wheelDelta = 0;
+Input::Finger Input::s_fingers[Input::MAX_FINGERS] = {};
+int  Input::s_fingerCount = 0;
+bool Input::s_touchLast = false;
+
+void Input::OnFingerDown(unsigned long long id, float x, float y)
+{
+	s_touchLast = true;
+	for (int i = 0; i < s_fingerCount; i++)
+		if (s_fingers[i].id == id) { s_fingers[i].x = x; s_fingers[i].y = y; return; }   // 動いた
+	if (s_fingerCount < MAX_FINGERS) s_fingers[s_fingerCount++] = { id, x, y };      // 新しく下ろした（6本目からは数えない）
+}
+
+void Input::OnFingerUp(unsigned long long id)
+{
+	for (int i = 0; i < s_fingerCount; i++)
+		if (s_fingers[i].id == id)
+		{
+			for (int k = i + 1; k < s_fingerCount; k++) s_fingers[k - 1] = s_fingers[k];   // 触れた順を保つ
+			s_fingerCount--;
+			return;
+		}
+}
 
 // Key の並びと同じ順に、SDL3 のキーの番号（キーボードの物理的な位置）
 static const SDL_Scancode KEY_CODES[] = {
@@ -46,6 +68,13 @@ void Input::Update()
 	mouseState[2] = (buttons & SDL_BUTTON_MMASK) != 0;
 	if (!CursorInside())                       // 窓外/非フォーカスは押されてない扱い
 		mouseState[0] = mouseState[1] = mouseState[2] = false;
+
+	// 指
+	m_touch = s_touchLast;
+	m_fingerCountOld = m_fingerCount;
+	m_fingerCount = s_fingerCount;
+	for (int i = 0; i < m_fingerCount; i++)
+		m_fingers[i] = { (int)(s_fingers[i].x * 1280.0f), (int)(s_fingers[i].y * 720.0f) };
 }
 
 //キー入力

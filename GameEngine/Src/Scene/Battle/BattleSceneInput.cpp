@@ -40,6 +40,7 @@
 // 戦闘の入力。どの操作をどこで受けるかの振り分けだけ（中身は下の関数）
 void BattleScene::HandleInput()
 {
+    UpdateAimPos();          // 狙っている点（下の関数は、盤面のマスをこれで選ぶ）
     if (m_camTut.Active())   // カメラ操作のチュートリアル中は、カメラの操作だけ（カード・ターン終了は止める。左クリックはスキップだけ）
     {
         if (m_input.GetMouseButtonTrigger(0)) m_camTut.SkipClicked(m_input.GetMousePos(), (float)m_screenWidth);
@@ -110,14 +111,29 @@ void BattleScene::PickEnemyOnGrid()
     }
 }
 
+// 狙っている点：マウスはマウスの位置。指は「指の少し上」（TOUCH_AIM_LIFT）
+//   指を離したコマは、離す直前の点（離して使う時に使う）。指が触れていない時は、どこも狙っていない
+void BattleScene::UpdateAimPos()
+{
+    if (!m_input.IsTouch()) { m_aimPos = m_input.GetMousePos(); return; }
+    if (m_input.FingerCount() > 0)
+    {
+        if (m_input.FingerCountOld() == 0) m_touchCarryX = m_touchCarryY = 0.0f;   // 新しく触れた：前のずれを捨てる
+        const Point f = m_input.FingerPos(0);
+        m_touchAim = { f.x + (int)m_touchCarryX, f.y - TOUCH_AIM_LIFT + (int)m_touchCarryY };
+        m_aimPos = m_touchAim;
+    }
+    else if (m_input.FingerCountOld() > 0) m_aimPos = m_touchAim;   // 離したコマ
+    else m_aimPos = { -10000, -10000 };
+}
+
 // 指しているマス（m_hoveredCell）と、同じマスをいつから指しているか（狙い確定用）
 void BattleScene::UpdateHoveredCell()
 {
     // カード選択中はマウスのマスにハイライト
     if (m_selectedCardIndex >= 0)
     {
-        Point mousePos = m_input.GetMousePos();
-        Point gridMousePos = mousePos;
+        Point gridMousePos = m_aimPos;   // 狙っている点（指なら指の少し上）
         if (gridMousePos.y > m_screenHeight + 200)
             gridMousePos.y = m_screenHeight + 200;
         auto result = m_gridMap->GetClickedCell3D(
@@ -228,8 +244,9 @@ void BattleScene::HandleClickInput()
     {
         if (m_selectedCardIndex >= 0
             && m_selectedCardIndex < (int)m_hand.GetCards().size()
-            && m_hand.GetCards()[m_selectedCardIndex]->GetData()->type != CardType::Move)
-            PlayCard(result.col, result.row, nullptr);   // クリックで使う
+            && m_hand.GetCards()[m_selectedCardIndex]->GetData()->type != CardType::Move
+            && !m_input.IsTouch())
+            PlayCard(result.col, result.row, nullptr);   // クリックで使う（指は、なぞって離した時に使う＝HandleReleaseToPlay）
     }
     else if (m_selectedCardIndex >= 0 && !isOnCard
         && m_hand.GetCards()[m_selectedCardIndex]->GetData()->type != CardType::Move)

@@ -23,6 +23,17 @@ private:
 
 	static int s_wheelDelta;   // main.cpp が SDL3 のホイールの知らせから書き込む
 
+	// 指（タッチ）。main.cpp が SDL3 の知らせから書き込む（全部の Input で共通）
+	static constexpr int MAX_FINGERS = 5;
+	struct Finger { unsigned long long id; float x, y; };   // x, y は窓の中の 0〜1
+	static Finger s_fingers[MAX_FINGERS];
+	static int    s_fingerCount;
+	static bool   s_touchLast;   // 最後に使ったのが指か（本物のマウスを動かす・押すと false）
+
+	int   m_fingerCount = 0, m_fingerCountOld = 0;   // この Input の Update の時の本数（前回との比べ用）
+	Point m_fingers[MAX_FINGERS] = {};               // 1280x720 基準
+	bool  m_touch = false;
+
 	bool mouseState[3] = {};       // 0＝左, 1＝右, 2＝真ん中
 	bool mouseState_old[3] = {};
 
@@ -55,5 +66,14 @@ public:
 	static void ClearWheel() { s_wheelDelta = 0; }
 	int GetMouseWheelDelta() const { return m_currentWheelDelta; }
 	int m_currentWheelDelta = 0;
+
+	// 指（タッチ）
+	static void OnFingerDown(unsigned long long id, float x, float y);   // main.cpp から（下ろした・動いた）
+	static void OnFingerUp(unsigned long long id);                       // main.cpp から（離した・取り消された）
+	static void OnRealMouse() { s_touchLast = false; }                   // main.cpp から（本物のマウスを使った）
+	bool  IsTouch() const { return m_touch; }                 // 最後に使ったのが指か（場面はこれで、指の時の動きに切り替える）
+	int   FingerCount() const { return m_fingerCount; }       // 今、画面に触れている指の本数
+	int   FingerCountOld() const { return m_fingerCountOld; } // 前回の Update の時の本数
+	Point FingerPos(int i) const { return m_fingers[i]; }     // i 本目の指の位置（1280x720 基準、触れた順）
 
 };

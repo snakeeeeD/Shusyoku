@@ -133,6 +133,14 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* e)
         const float y = (e->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? -e->wheel.y : e->wheel.y;
         Input::SetWheelDelta((int)std::lround(y * WHEEL_STEP));
     }
+    // 指（タッチ）。指で触ると SDL3 はマウスの知らせも作る（which が SDL_TOUCH_MOUSEID）→ それは本物のマウスとして数えない
+    if (e->type == SDL_EVENT_FINGER_DOWN || e->type == SDL_EVENT_FINGER_MOTION)
+        Input::OnFingerDown(e->tfinger.fingerID, e->tfinger.x, e->tfinger.y);
+    if (e->type == SDL_EVENT_FINGER_UP || e->type == SDL_EVENT_FINGER_CANCELED)
+        Input::OnFingerUp(e->tfinger.fingerID);
+    if ((e->type == SDL_EVENT_MOUSE_MOTION && e->motion.which != SDL_TOUCH_MOUSEID)
+        || (e->type == SDL_EVENT_MOUSE_BUTTON_DOWN && e->button.which != SDL_TOUCH_MOUSEID))
+        Input::OnRealMouse();
     return SDL_APP_CONTINUE;
 }
 

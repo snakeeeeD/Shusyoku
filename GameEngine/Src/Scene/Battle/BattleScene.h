@@ -453,6 +453,7 @@ private:
     bool HandleBattleEndInput();      // 勝敗後のクリック。勝敗が付いていたら true
     void HandleDiscardSelectInput();  // 捨てるカードの選択中
     void PickEnemyOnGrid();           // 盤面の敵クリックで範囲を見る
+    void UpdateAimPos();              // 狙っている点（マウスはマウスの位置、指は指の少し上）。HandleInput の最初に1回
     void UpdateHoveredCell();         // 指しているマス・狙い確定のタイマー
     void UpdateMovePath();            // 移動カードの経路づくり
     void HandleReleaseToPlay();       // 左ボタンを離したら使う
@@ -520,6 +521,12 @@ private:
     static constexpr unsigned long long AIM_SETTLE_MS = 200;
     std::pair<int, int> m_aimCell = { -1, -1 };
     unsigned long long m_aimSince = 0;
+
+    // 指で狙う時は、指より少し上を狙う（指で、狙ったマスと範囲が隠れないように。案B）
+    static constexpr int TOUCH_AIM_LIFT = 80;          // 上へずらす量（1280x720。約1マス。iPhone で見て決め直す）
+    Point m_aimPos = { -1, -1 };                       // 狙っている点（盤面のマスを選ぶ所はこれを見る）
+    Point m_touchAim = { -10000, -10000 };             // 指で最後に狙っていた点（指を離したコマに使う）
+    float m_touchCarryX = 0.0f, m_touchCarryY = 0.0f;  // 指の時の「カメラと一緒にずらす」分（マウスはカーソルを動かすが、指は動かせない）
 
     bool m_holdForTutorial = false;    // 初戦チュートリアルが閉じるまで、操作を求めるレリックを保留
     bool m_turnCyclePending = false;   // 保留中のturnCycle（閉じたら発動）

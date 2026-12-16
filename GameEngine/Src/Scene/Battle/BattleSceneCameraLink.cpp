@@ -209,6 +209,9 @@ void BattleScene::UpdateAimCamera(float deltaTime)
     {
         float ax, ay;
         if (CellToScreen(carryCell.first, carryCell.second, ax, ay))   // 新しいカメラでの位置
-            m_input.MoveMouseBy(ax - carryBX, ay - carryBY);
+        {
+            if (m_input.IsTouch()) { m_touchCarryX += ax - carryBX; m_touchCarryY += ay - carryBY; }   // 指は動かせない → 狙う点の方をずらす
+            else m_input.MoveMouseBy(ax - carryBX, ay - carryBY);
+        }
     }
 }
