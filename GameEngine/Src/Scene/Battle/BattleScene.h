@@ -525,7 +525,7 @@ private:
     unsigned long long m_aimSince = 0;
 
     // 指で狙う時は、指より少し上を狙う（指で、狙ったマスと範囲が隠れないように。案B）
-    static constexpr int TOUCH_AIM_LIFT = 80;          // 上へずらす量（1280x720。約1マス。iPhone で見て決め直す）
+    static constexpr int TOUCH_AIM_LIFT = 0;           // 上へずらす量（1280x720）。0＝指の真下を狙う（隠れた狙いは矢印と枠で見せる）
     Point m_aimPos = { -1, -1 };                       // 狙っている点（盤面のマスを選ぶ所はこれを見る）
     Point m_touchAim = { -10000, -10000 };             // 指で最後に狙っていた点（指を離したコマに使う）
     float m_touchCarryX = 0.0f, m_touchCarryY = 0.0f;  // 指の時の「カメラと一緒にずらす」分（マウスはカーソルを動かすが、指は動かせない）
