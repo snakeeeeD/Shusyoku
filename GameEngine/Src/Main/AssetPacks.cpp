@@ -1,10 +1,11 @@
 ﻿#include "AssetPacks.h"
+#include "TextureManager.h"
 #include <filesystem>
 
 #ifdef __EMSCRIPTEN__
 namespace
 {
-    int s_seen = 0;   // 前に聞いた時の、印のファイルの数
+    int s_seen = 0;   // 前に呼んだ時の、印のファイルの数
 
     int CountMarks()
     {
@@ -21,14 +22,15 @@ bool AssetPacks::Ready(const std::string& name)
     return std::filesystem::exists("/packs/" + name + ".ok", ec);
 }
 
-bool AssetPacks::TakeArrived()
+bool AssetPacks::LoadArrived()
 {
     const int n = CountMarks();
     if (n == s_seen) return false;
     s_seen = n;
+    TextureManager::LoadList("Assets/Data/textures.json");   // 届いた束の絵だけ読まれる（読み込み済み・まだ無い絵は飛ばす）
     return true;
 }
 #else
 bool AssetPacks::Ready(const std::string&) { return true; }
-bool AssetPacks::TakeArrived() { return false; }
+bool AssetPacks::LoadArrived() { return false; }
 #endif

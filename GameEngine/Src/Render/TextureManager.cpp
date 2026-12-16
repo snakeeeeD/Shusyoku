@@ -2,6 +2,7 @@
 #include "TextureLoader.h"
 #include "ImageFile.h"
 #include <fstream>
+#include <filesystem>
 #include "DebugLog.h"
 #include <unordered_set>
 #include <nlohmann/json.hpp>
@@ -85,6 +86,10 @@ int TextureManager::LoadMany(const std::vector<TextureFile>& files)
     for (auto& f : files)
     {
         if (m_textures.count(f.key) > 0) { n++; continue; }   // 読み込み済み（Load と同じく、読めた数に入れる）
+#ifdef __EMSCRIPTEN__
+        std::error_code ec;
+        if (!std::filesystem::exists(f.path, ec)) continue;   // ブラウザ版：まだ届いていない束の絵（届いたら AssetPacks::LoadArrived で読む）
+#endif
         if (seen.insert(f.key).second) todo.push_back(&f);
     }
     std::vector<std::filesystem::path> paths;

@@ -3,6 +3,7 @@
 #include "Glossary.h"
 #include "GlossaryLink.h"
 #include "TextureManager.h"
+#include "AssetPacks.h"
 #include "UiWindow.h"
 #include "Audio.h"
 #include "VideoClip.h"
@@ -209,11 +210,13 @@ void GlossaryPanel::Draw(UiContext& ui)
 
 	// 動画：選んでいる用語の分だけ開いてループ再生
 	std::string clipPath = sel ? sel->clip : "";
+	const bool clipWait = !clipPath.empty() && !AssetPacks::Ready("video");   // ブラウザ版：動画の束がまだ（届いたコマで開く）
+	const std::string openPath = clipWait ? "" : clipPath;
 	if (!m_video) m_video = std::make_unique<VideoClip>();
-	if (m_video->Path() != clipPath)
+	if (m_video->Path() != openPath)
 	{
 		m_video->Close();
-		if (!clipPath.empty() && ui.gpu) m_video->Open(*ui.gpu, clipPath);
+		if (!openPath.empty() && ui.gpu) m_video->Open(*ui.gpu, openPath);
 		m_videoTick = Clock::NowMs();
 	}
 	if (!clipPath.empty())
@@ -240,6 +243,8 @@ void GlossaryPanel::Draw(UiContext& ui)
 
 	ui.text->Begin();
 	const Rgba W = Rgba(1, 1, 1), GOLD = Rgba(1.0f, 0.85f, 0.4f);
+	if (clipWait)
+		ui.text->DrawTextInRect(L"読み込み中…", lay.video.x, lay.video.y, lay.video.w, lay.video.h, 18.0f, Rgba(0.75f, 0.75f, 0.75f));
 	ui.text->DrawTextCentered(L"用語集", g.panel.x + g.panel.w / 2.0f, g.panel.y + 12.0f, g.panel.w, 26.0f,
 		Rgba(1, 0.9f, 0.6f), 40.0f);
 	for (int c = 0; c < (int)cats.size(); c++)

@@ -4,6 +4,7 @@
 #include "FieldMapView.h"
 #include "RelicManager.h"
 #include "TextureManager.h"
+#include "AssetPacks.h"
 #include "UiWindow.h"
 #include <algorithm>
 #include <string>
@@ -54,8 +55,10 @@ void MapPanel::Draw(UiContext& ui, bool canTravel, const wchar_t* note)
 	ui.sprite->Begin();
 	ui.sprite->DrawSprite(white, 0, 0, (float)sw, (float)sh, 0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.6f * m_pop.Grow()));
 	m_pop.Begin(ui, sheet);
-	const std::string sheetTex = "map_sheet" + std::to_string(layer);       // 層ごとの紙
-	ui.sprite->DrawSprite(TextureManager::Get(sheetTex), sheet.x - EDGE, sheet.y - EDGE, SHEET_W + EDGE * 2.0f, SHEET_H + EDGE * 2.0f);
+	const std::string sheetName = "map_sheet" + std::to_string(layer);      // 層ごとの紙
+	TextureRef sheetTex = TextureManager::Get(sheetName);
+	if (!sheetTex && AssetPacks::LoadArrived()) sheetTex = TextureManager::Get(sheetName);   // ブラウザ版：ボスに勝って次の層の紙が要る。届いていれば、ここで読み足す
+	if (sheetTex) ui.sprite->DrawSprite(sheetTex, sheet.x - EDGE, sheet.y - EDGE, SHEET_W + EDGE * 2.0f, SHEET_H + EDGE * 2.0f);
 	if (haveMap)
 	{
 		FieldMapView::DrawLinks(ui.sprite, grid, COLS, ROWS,
@@ -113,6 +116,8 @@ void MapPanel::Draw(UiContext& ui, bool canTravel, const wchar_t* note)
 	if (noteW > 0.0f) ui.text->DrawTextInRect(note, noteRc.x, noteRc.y, noteRc.w, noteRc.h, 16.0f, INK);
 	if (!haveMap)
 		ui.text->DrawTextCentered(L"まだマップがない", sw / 2.0f, sheet.y + SHEET_H / 2.0f, 400.0f, 22.0f, INK);
+	if (!sheetTex)   // 紙の絵がまだ届いていない（ブラウザ版）
+		ui.text->DrawTextCentered(L"読み込み中…", sw / 2.0f, sheet.y + SHEET_H - 40.0f, 400.0f, 20.0f, Rgba(0.85f, 0.85f, 0.85f));
 	ui.text->End();
 	m_pop.End(ui);
 

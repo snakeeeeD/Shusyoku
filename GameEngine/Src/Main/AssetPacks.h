@@ -7,5 +7,6 @@
 namespace AssetPacks
 {
     bool Ready(const std::string& name);   // 束が全部届いたか
-    bool TakeArrived();                     // 前に聞いた時から、新しい束が届いたか（届いていたら、絵を読み足す）
+    bool LoadArrived();                     // 前に呼んだ時から新しい束が届いていたら、その絵を読み足す（読んだら true）
+                                            //   少し重いので、暗転の中や窓を開く時に呼ぶ（遊んでいる途中で止まらないように）
 }

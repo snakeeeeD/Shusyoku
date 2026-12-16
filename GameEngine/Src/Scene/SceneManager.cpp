@@ -1114,7 +1114,7 @@ void SceneManager::Update(float deltaTime)
 			if (m_onBlack) { m_onBlack(); m_onBlack = nullptr; }   // ← 真っ黒で書き換え
 			m_packWait = !AssetPacks::Ready(PackFor(m_pendingScene));   // 要る素材の束がまだ届いていない：真っ黒のまま待つ（届いたコマで進む）
 			if (m_packWait) return;
-			if (AssetPacks::TakeArrived()) TextureManager::LoadList("Assets/Data/textures.json");   // 裏で届いた束の絵を、暗転の中で読み足す（読み込み済みの絵は飛ばす）
+			AssetPacks::LoadArrived();   // 裏で届いた束の絵を、暗転の中で読み足す
 			DoChangeScene(m_pendingScene);
 			m_fadeState = Fade::In;
 		}

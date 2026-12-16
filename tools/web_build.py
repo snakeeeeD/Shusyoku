@@ -10,9 +10,10 @@
 #        Assets は x64/Web/stage に写してから詰める。その時に BGM・動画を軽くし（CONVERT）、大きすぎる絵を縮め（RESIZE）、
 #        フォントを使う字だけにし（FONT_SUBSET）、使っていない物は入れない（SKIP）。元の Assets は変えない
 #
-#   使い方：python web_build.py          変わった所だけ作り直す
-#           python web_build.py --clean  全部作り直す
-import fnmatch, glob, hashlib, json, os, re, shutil, subprocess, sys, time
+#   使い方：python web_build.py            変わった所だけ作り直す
+#           python web_build.py --clean    全部作り直す
+#           python web_build.py --publish  作った後、公開用のフォルダ（PUBLISH）に写す。push は自分で
+import filecmp, fnmatch, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +22,12 @@ PROJ = os.path.join(ROOT, 'GameEngine')
 OUT = os.path.join(ROOT, 'x64', 'Web')
 OBJ = os.path.join(OUT, 'obj')
 STAGE = os.path.join(OUT, 'stage', 'Assets')   # ブラウザ版に詰める Assets（写し＋軽くした物）
+# 公開用のフォルダ：GitHub Pages で公開するリポジトリを clone した所（Syusyoku の隣。中に置くと、git の中に別の git ができて困る）
+PUBLISH = os.path.normpath(os.path.join(ROOT, '..', 'ThinkOrSink-web'))
+PUBLISH_EXTRA = {   # 遊ぶのに要る物のほかに、公開用のフォルダに置く物（置く名前: 元の場所）
+    'CREDITS.txt': os.path.join(PROJ, 'Assets', 'UI', 'CREDITS.txt'),   # アイコン（game-icons.net, CC BY 3.0）の作者
+    'OFL.txt': os.path.join(PROJ, 'Assets', 'Font', 'OFL.txt'),         # フォントのライセンス
+}
 
 # ブラウザでは使わないファイル（vcxproj にはある物）
 EXCLUDE = {
@@ -381,6 +388,28 @@ def make_packs(empp):
     return [(part, os.path.getsize(os.path.join(OUT, part + '.data')), name != 'boot') for part, name, _ in parts]
 
 
+def publish():
+    # 公開用のフォルダに、ブラウザで遊ぶのに要る物（ページ・ゲーム・素材の束）だけを写す。.git と README などには触らない
+    #   変わった物だけ写し、前のビルドの束でもう無い物は消す
+    if not os.path.isdir(os.path.join(PUBLISH, '.git')):
+        sys.exit(f'公開用のフォルダがありません：{PUBLISH}（GitHub で作ったリポジトリを、ここに clone してください）')
+    files = {os.path.basename(p): p for pat in ('index.html', 'index.wasm', '*.js', '*.data') for p in glob.glob(os.path.join(OUT, pat))}
+    files.update(PUBLISH_EXTRA)
+    removed = 0
+    for f in os.listdir(PUBLISH):
+        if f.endswith(('.data', '.js', '.wasm')) and f not in files:
+            os.remove(os.path.join(PUBLISH, f))
+            removed += 1
+    copied = 0
+    for f, src in sorted(files.items()):
+        dst = os.path.join(PUBLISH, f)
+        if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False): continue
+        shutil.copy2(src, dst)
+        copied += 1
+    open(os.path.join(PUBLISH, '.nojekyll'), 'w').close()   # GitHub Pages に「加工せず、そのまま置く」と伝える
+    print(f'公開用のフォルダ：写した {copied}・消した {removed}（{PUBLISH}）')
+
+
 def main():
     if '--clean' in sys.argv and os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -432,6 +461,7 @@ def main():
         if os.path.exists(p): print(f'  {f:12s} {os.path.getsize(p) / 1e6:8.2f} MB')
     for part, size, later in packs:
         print(f'  {part + ".data":12s} {size / 1e6:8.2f} MB' + ('（始まった後に読む）' if later else '（始まる前に読む）'))
+    if '--publish' in sys.argv: publish()
 
 
 if __name__ == '__main__':
