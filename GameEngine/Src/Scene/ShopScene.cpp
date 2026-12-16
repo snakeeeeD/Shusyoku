@@ -1,4 +1,5 @@
 ﻿#include "ShopScene.h"
+#include "UiContext.h"   // 上の帯が太くなった分（TopPush）
 #include "CardConfirm.h"
 #include "CardTooltip.h"
 #include "ItemTooltip.h"
@@ -131,7 +132,7 @@ void ShopScene::Update(float deltaTime)
     {
         const float ch = CardVisual::CARD_H * 0.9f;
         int rows = ((int)PlayerDataManager::GetData().deck.size() + 7) / 8;
-        m_removeScroll.top = 130.0f + RelicManager::BarExtraHeight(m_screenWidth);
+        m_removeScroll.top = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush();
         m_removeScroll.bottom = m_screenHeight - 110.0f;
         m_removeScroll.contentH = rows * (ch + 16.0f) + ScrollList::FADE;
         m_removeScroll.Wheel(m_input.GetMouseWheelDelta());
@@ -154,7 +155,7 @@ void ShopScene::GetSlotBase(int i, float& cardX, float& baseY) const
     if (i < cardN) { row = 0; col = i;          rowCount = cardN; }   // 1行目：カード
     else { row = 1; col = i - cardN;  rowCount = itemN; }   // 2行目：アイテム
 
-    float row0Y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth);   // レリックが2段なら下げる
+    float row0Y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush();   // レリックが2段なら下げる
     baseY = (row == 0) ? row0Y : row0Y + ch + 46.0f;
 
     float totalW = rowCount * cw + (rowCount - 1) * 30.0f;
@@ -534,7 +535,7 @@ void ShopScene::GetDeckSlot(int i, float& x, float& y) const
     float totalW = perRow * cw + (perRow - 1) * gapX;
     float startX = (m_screenWidth - totalW) / 2.0f;
     x = startX + (i % perRow) * (cw + gapX);
-    y = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // スクロール分ずらす
+    y = 130.0f + RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush() + (i / perRow) * (ch + gapY) - m_removeScroll.pos;   // スクロール分ずらす
 }
 
 int ShopScene::DeckCardAt(Point p) const
@@ -592,7 +593,7 @@ void ShopScene::DrawDeckRemoval()
     if (!m_removing)   // 演出中は出さない（削除した後は次の値段に変わるため）
     {
         wchar_t t[64]; std::swprintf(t, std::size(t), L"削除するカードを選択 (%dG)", RemovePrice());
-        m_textRenderer->DrawString(t, m_screenWidth / 2.0f - 150.0f, 88.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.6f, 0.6f));
+        m_textRenderer->DrawString(t, m_screenWidth / 2.0f - 150.0f, 88.0f + RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush(), 26.0f, Rgba(1.0f, 0.6f, 0.6f));
     }
     for (int i = 0; i < (int)deck.size(); i++)
     {
@@ -639,7 +640,7 @@ void ShopScene::GetSellSlot(int i, float& x, float& y) const
     float w = 160.0f, h = 40.0f, gap = 10.0f; int cols = 6;
     float startX = (m_screenWidth - (cols * w + (cols - 1) * gap)) / 2.0f;
     x = startX + (i % cols) * (w + gap);
-    y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth) + (i / cols) * (h + gap);
+    y = 140.0f + RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush() + (i / cols) * (h + gap);
 }
 int ShopScene::SellItemAt(Point p) const
 {
@@ -671,7 +672,7 @@ void ShopScene::DrawSellMode()
     m_spriteRenderer->End();
 
     m_textRenderer->Begin();
-    m_textRenderer->DrawString(L"売却するアイテムを選択", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth), 26.0f, Rgba(1.0f, 0.9f, 0.4f));
+    m_textRenderer->DrawString(L"売却するアイテムを選択", m_screenWidth / 2.0f - 150.0f, 90.0f + RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush(), 26.0f, Rgba(1.0f, 0.9f, 0.4f));
     for (int i = 0; i < (int)ids.size(); i++)
     {
         float x, y; GetSellSlot(i, x, y);

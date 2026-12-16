@@ -194,7 +194,7 @@ void CardRewardPanel::Draw(UiContext& ui)
         };
 
     ui.sprite->Begin();
-    ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f,
+    ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f,
         XMFLOAT4(0.05f, 0.03f, 0.09f, dim));   // 後ろを暗く
     eachCard([&](const CardData* d, const Pose& p, float bx, float by) {
         XMFLOAT4 col = CardVisual::GetCardColor(d->type); col.w = p.alpha;

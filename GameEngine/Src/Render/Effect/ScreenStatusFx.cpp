@@ -186,7 +186,7 @@ void ScreenStatusFx::DrawEmbers(SpriteRenderer* sr, float screenW, float screenH
 void ScreenStatusFx::DrawDrips(SpriteRenderer* sr, float screenW) const
 {
     TextureRef tex = TextureManager::Get("fx_drop_poison");
-    const float TOP_Y = UiContext::BAR_H;
+    const float TOP_Y = UiContext::BarH();
     for (const Drip& d : m_drips)
     {
         float w = DRIP_W * d.size, h, y, alpha = 1.0f;

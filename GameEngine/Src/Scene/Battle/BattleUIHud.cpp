@@ -1,4 +1,5 @@
 ﻿#include "BattleUI.h"
+#include "UiContext.h"   // 上の帯が太くなった分（TopPush）
 #include "BuffInfo.h"
 #include "BuffPopup.h"
 #include "Faith.h"
@@ -214,7 +215,7 @@ void BattleUI::DrawPilesAndHud(const BattleUIContext& ctx)
 // 自分のバフの一覧（名前と値・期限つきは残りターン。ホバーで説明）
 void BattleUI::DrawPlayerBuffList(const BattleUIContext& ctx)
 {
-    float oy = RelicManager::BarExtraHeight(m_screenWidth);   // レリック折り返しぶん下げる
+    float oy = RelicManager::BarExtraHeight(m_screenWidth) + UiContext::TopPush();   // レリック折り返し・帯が太い分だけ下げる
         const auto& buffs = ctx.player->GetBuffManager().GetBuffsSummed();
         float buffY = 90.0f + oy;
         // 名前と値（期限つきの分は残りターンも）。窓の幅は一番長い文に合わせる

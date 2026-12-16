@@ -19,7 +19,12 @@ struct UiContext
     float time = 0.0f;                        // UIの経過時間（カードのきらめきなど）
     const Gpu* gpu = nullptr;                 // GPU の窓口（絵や動画をその場で読む窓が使う）
 
-    static constexpr float BAR_H = 40.0f;     // 上の帯の高さ（窓はこの下に暗幕を敷く）
+    // 上の帯の高さ（窓はこの下に暗幕を敷く）。指の時は太くして、中身を大きくする（押しやすく）。帯の下に置く物は TopPush() だけ下げる
+    static constexpr float BAR_H_MOUSE = 40.0f, BAR_H_TOUCH = 58.0f, BAR_SCALE_TOUCH = 1.5f;
+    static bool  BarBig()   { return Input::LastWasTouch(); }
+    static float BarH()     { return BarBig() ? BAR_H_TOUCH : BAR_H_MOUSE; }
+    static float BarScale() { return BarBig() ? BAR_SCALE_TOUCH : 1.0f; }
+    static float TopPush()  { return BarH() - BAR_H_MOUSE; }       // 帯が太くなった分（マウスの時は 0）
 
     // ホバー中のボタンは少し持ち上げて描く（判定と色は元の矩形のまま＝持ち上がっても外れない）
     static constexpr float HOVER_LIFT = 3.0f;

@@ -282,7 +282,7 @@ void ItemPanel::DrawCraft(UiContext& ui)
 
 	// ---- 絵 ----
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f,
+	ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f,
 		XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));                            // 持ち物の窓と同じ濃さ（後ろのマップが透けない）
 	UiWindow::Draw(ui.sprite, white, panel.x, panel.y, panel.w, panel.h);
 	ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), m_sw / 2.0f - bnW / 2.0f, bnY, bnW, bnH, 0.0f, XMFLOAT4(1, 1, 1, 1));
@@ -629,7 +629,7 @@ float ItemPanel::MatBottom() const { return m_sh - 122.0f; }   // 持ち物の�
 float ItemPanel::CoreTop() const
 {
 	if (IsCraft()) return LIST_Y + HEAD_H - m_scroll;   // 下の一覧はスクロールする（コア→空き枠→素材が一緒に動く）
-	return 210.0f + RelicManager::BarExtraHeight(m_sw);   // 持ち物は見出しと窓の分だけ下げる
+	return 210.0f + RelicManager::BarExtraHeight(m_sw) + UiContext::TopPush();   // 持ち物は見出しと窓の分だけ下げる
 }
 
 std::vector<std::pair<std::string, int>> ItemPanel::CraftBases() const
@@ -682,7 +682,7 @@ void ItemPanel::DrawInventory(UiContext& ui, bool canCraft)
 	bool btnHov = canCraft && mp.x >= bx && mp.x <= bx + bw && mp.y >= by && mp.y <= by + bh;
 
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f,
+	ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f,
 		XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f * m_pop.Grow()));             // マップが透けない濃さ（イベントのカード選択と同じ）
 	m_pop.Begin(ui, { px, py, pw, ph });
 	UiWindow::Draw(ui.sprite, white, px, py, pw, ph);

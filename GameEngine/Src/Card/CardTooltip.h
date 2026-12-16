@@ -9,6 +9,7 @@
 #include "TerrainDataBase.h"
 #include "GameUtils.h"   // StringToBuffType
 #include "GlossaryLink.h"
+#include "UiContext.h"   // 上の帯の高さ（説明の窓を帯に重ねない）
 #include <vector>
 #include <string>
 #include <set>
@@ -161,6 +162,7 @@ public:
         float topLimit = 46.0f, const Side* side = nullptr)
     {
         if (s_debugHide) return;                  // 録画用に隠す
+        topLimit = (std::max)(topLimit, UiContext::BarH() + 6.0f);   // 帯に重ねない（指の時は帯が太い）
         auto es = Entries(d);
         if (es.empty()) { s_hasHeld = false; return; }   // 説明のないカード：前のカードの説明を残さない
         const float z = side ? side->scale : 1.0f;             // 字と窓の大きさ（指でカードの横に出す時は大きめ）

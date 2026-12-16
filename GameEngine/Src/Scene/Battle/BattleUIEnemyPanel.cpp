@@ -1,4 +1,5 @@
 ﻿#include "BattleUI.h"
+#include "UiContext.h"   // 上の帯が太くなった分（TopPush）
 #include "BuffInfo.h"
 #include "BuffPopup.h"
 #include "Faith.h"
@@ -53,7 +54,7 @@ void BattleUI::GetEnemyEntryRect(int i, const std::vector<Enemy*>& enemies, int 
 {
     w = 240.0f;
     x = screenWidth - 250.0f;
-    y = 50.0f + RelicManager::BarTotalHeight(screenWidth);
+    y = 50.0f + RelicManager::BarTotalHeight(screenWidth) + UiContext::TopPush();   // 指の時は帯が太い分も下げる
     if (i < 0) i = 0;
     for (int k = 0; ; k++)   // 上の敵の窓の高さを積み上げて、i番目の位置を出す
     {

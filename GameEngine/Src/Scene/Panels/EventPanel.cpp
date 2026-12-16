@@ -383,7 +383,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 	m_art.DrawFull(ui, m_time, sx, sz);
 	if (s_framed)   // 窓の中、左に額縁の絵
 	{
-		ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f, XMFLOAT4(0.03f, 0.03f, 0.06f, 0.72f));
+		ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f, XMFLOAT4(0.03f, 0.03f, 0.06f, 0.72f));
 		UiWindow::Draw(ui.sprite, white, 70.0f + sx, 118.0f + sz, 1140.0f, 540.0f);
 		URect a = ArtFrame(); a.x += sx; a.y += sz;
 		ui.sprite->DrawSprite(white, a.x - 3.0f, a.y - 3.0f, a.w + 6.0f, a.h + 6.0f, 0.0f, XMFLOAT4(0.75f, 0.61f, 0.33f, 1.0f));
@@ -523,7 +523,7 @@ void EventPanel::DrawChoices(UiContext& ui)
 					const float s = 1.4f;
 					float w = CardVisual::CARD_W * s, h = CardVisual::CARD_H * s;
 					float tx = r.x - 16.0f - w, ty = r.y + r.h / 2.0f - h / 2.0f;   // 欄の左（絵の上）
-					if (ty < 46.0f) ty = 46.0f;
+					if (ty < UiContext::BarH() + 6.0f) ty = UiContext::BarH() + 6.0f;   // 帯に重ねない（指の時は帯が太い）
 					float bx = tx - CardVisual::CARD_W * (1 - s) / 2.0f, by = ty - CardVisual::CARD_H * (1 - s) / 2.0f;
 					ui.sprite->Begin();  ui.DrawCard(d, bx, by, s, false); ui.sprite->End();
 					ui.text->Begin(); ui.DrawCard(d, bx, by, s, true); ui.text->End();
@@ -642,7 +642,7 @@ void EventPanel::DrawCardPicker(UiContext& ui)
 	}
 
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f, XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));
+	ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f, XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));
 	URect pn = CardPickerPanel();
 	UiWindow::Draw(ui.sprite, white, pn.x, pn.y, pn.w, pn.h);   // 一覧を囲む窓
 	if (!anim)                                                     // 見出しの布バナー
@@ -798,7 +798,7 @@ void EventPanel::DrawRelicPicker(UiContext& ui)
 
 	// ---- スプライト ----
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f, XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));
+	ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f, XMFLOAT4(0.05f, 0.03f, 0.09f, 0.96f));
 	UiWindow::Draw(ui.sprite, white, pn.x, pn.y, pn.w, pn.h);
 	if (!anim)
 		ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), bnX, bnY, bnW, bnH, 0.0f, XMFLOAT4(1, 1, 1, 1));

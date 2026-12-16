@@ -139,7 +139,7 @@ void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URe
     }
     // 指示の窓：上の帯のすぐ下。照らす場所に重なるなら画面の下へ（合成の上の枠などを隠さないように）
     const float bh = note ? BOX_H_NOTE : BOX_H;
-    const URect top = { sw / 2.0f - BOX_W / 2.0f, BOX_TOP, BOX_W, bh };
+    const URect top = { sw / 2.0f - BOX_W / 2.0f, BOX_TOP + UiContext::TopPush(), BOX_W, bh };   // 指の時は帯が太い分だけ下げる
     auto overlaps = [&](const URect& r) {
         for (auto& h : holes) if (h.x < r.x + r.w && r.x < h.x + h.w && h.y < r.y + r.h && r.y < h.y + h.h) return true;
         return false;

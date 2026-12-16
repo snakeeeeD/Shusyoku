@@ -38,7 +38,7 @@ void EventArt::DrawFull(UiContext& ui, float time, float dx, float dy) const
 {
 	EnsureLoaded(ui);
 	TextureRef white = TextureManager::Get("white");
-	const float w = (float)ui.screenW, h = (float)ui.screenH, top = UiContext::BAR_H;   // 上の帯には重ねない
+	const float w = (float)ui.screenW, h = (float)ui.screenH, top = UiContext::BarH();   // 上の帯には重ねない
 	ui.sprite->DrawSprite(white, 0, top, w, h - top, 0.0f, XMFLOAT4(0.04f, 0.035f, 0.07f, 1.0f));
 	const float z = 1.03f + 0.04f * (1.0f - expf(-time * 0.25f));   // 主役へゆっくり寄る（揺れても端が見えないよう、少し大きく描く）
 	const float x0 = w * FOCUS * (1.0f - z) + dx, y0 = h * 0.55f * (1.0f - z) + dy;   // 絵の左上

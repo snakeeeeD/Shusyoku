@@ -291,7 +291,7 @@ void RewardListPanel::Draw(UiContext& ui)
         };
 
     ui.sprite->Begin();
-    ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f, XMFLOAT4(0.05f, 0.03f, 0.09f, dim));
+    ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f, XMFLOAT4(0.05f, 0.03f, 0.09f, dim));
     ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), bx, by, bw, bh, 0.0f, XMFLOAT4(1, 1, 1, ba));
     rows(false);
     if (na > 0.0f)

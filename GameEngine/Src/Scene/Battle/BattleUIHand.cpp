@@ -1,4 +1,5 @@
 ﻿#include "BattleUI.h"
+#include "UiContext.h"   // 上の帯の高さ
 #include "BuffInfo.h"
 #include "BuffPopup.h"
 #include "Faith.h"
@@ -190,7 +191,7 @@ void BattleUI::DrawCardKeywords(const BattleUIContext& ctx, int idx)
     float py = cy - ph - 12.0f;                         // カードの上
     if (px < 6.0f) px = 6.0f;
     if (px + pw > m_screenWidth - 6.0f) px = m_screenWidth - 6.0f - pw;
-    if (py < 44.0f) py = 44.0f;
+    if (py < UiContext::BarH() + 4.0f) py = UiContext::BarH() + 4.0f;   // 帯に重ねない（指の時は帯が太い）
 
     m_textRenderer->End();
     m_spriteRenderer->Begin();

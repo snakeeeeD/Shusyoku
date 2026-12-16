@@ -147,7 +147,7 @@ void BattleScene::HandleCameraInput()
     if (m_input.FingerCount() == 1 && m_input.FingerCountOld() == 0)
     {
         const Point f = m_input.FingerPos(0);
-        const bool onBoard = f.y > UiContext::BAR_H + RelicManager::BarTotalHeight(m_screenWidth)   // 上の帯・レリックの列より下
+        const bool onBoard = f.y > UiContext::BarH() + RelicManager::BarTotalHeight(m_screenWidth)   // 上の帯・レリックの列より下
             && f.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET                                    // 手札・ターン終了・HP の窓より上
             && BattleUI::EnemyEntryAt(f, m_enemies, m_screenWidth) < 0                               // 右の敵の一覧の上ではない
             && !CardTooltip::MouseInPanel()                                                          // 説明の窓の上ではない

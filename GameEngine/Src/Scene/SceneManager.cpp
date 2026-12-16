@@ -431,9 +431,10 @@ void SceneManager::DrawOverlay()
 
 	if (m_deck.IsOpen()) { UiContext ui = Ui(); m_deck.DrawGrid(ui); }   // 暗幕・一覧（帯より先に）
 
+	const float bs = UiContext::BarScale();   // 帯の中身の倍率（指の時 1.5）
 	// 帯：窓と同じ質感（上と左右の枠は画面外に逃がし、下の縁だけ見せる）＋下端の金のライン
-	UiWindow::Draw(m_uiSprite, white, -16.0f, -16.0f, (float)m_screenWidth + 32.0f, BAR_H + 16.0f);
-	m_uiSprite->DrawSprite(white, 0.0f, BAR_H - 2.0f, (float)m_screenWidth, 2.0f, 0.0f, XMFLOAT4(0.85f, 0.7f, 0.3f, 0.8f));
+	UiWindow::Draw(m_uiSprite, white, -16.0f, -16.0f, (float)m_screenWidth + 32.0f, UiContext::BarH() + 16.0f);
+	m_uiSprite->DrawSprite(white, 0.0f, UiContext::BarH() - 2.0f, (float)m_screenWidth, 2.0f, 0.0f, XMFLOAT4(0.85f, 0.7f, 0.3f, 0.8f));
 
 	// 数値欄（HP / Steps / Layer / G）：暗いくぼみ＋左端にその数値の色の印
 	const XMFLOAT4 statCol[] = { { 1.0f, 0.5f, 0.5f, 1 }, { 0.6f, 0.9f, 0.6f, 1 }, { 0.75f, 0.8f, 1.0f, 1 }, { 1.0f, 0.9f, 0.3f, 1 } };
@@ -441,7 +442,7 @@ void SceneManager::DrawOverlay()
 	{
 		URect r = BarStatRect(i);
 		m_uiSprite->DrawSprite(white, r.x, r.y, r.w, r.h, 0.0f, XMFLOAT4(0, 0, 0, 0.35f));
-		m_uiSprite->DrawSprite(white, r.x, r.y, 3.0f, r.h, 0.0f, statCol[i]);
+		m_uiSprite->DrawSprite(white, r.x, r.y, 3.0f * bs, r.h, 0.0f, statCol[i]);
 	}
 
 	// 数値欄のアイコン（白い画像を欄の色で染める）
@@ -451,7 +452,7 @@ void SceneManager::DrawOverlay()
 			if (auto tex = TextureManager::Get(statIcon[i]))
 			{
 				URect r = BarStatRect(i);
-				m_uiSprite->DrawSprite(tex, r.x + 8.0f, r.y + 3.0f, 22.0f, 22.0f, 0.0f, statCol[i]);
+				m_uiSprite->DrawSprite(tex, r.x + 8.0f * bs, r.y + 3.0f * bs, 22.0f * bs, 22.0f * bs, 0.0f, statCol[i]);
 			}
 
 	URect ib = Lifted(BarButtonRect(1)), db = Lifted(BarButtonRect(2));
@@ -461,12 +462,12 @@ void SceneManager::DrawOverlay()
 	m_uiSprite->DrawSprite(TextureManager::Get("ui_items"), ib.x, ib.y, ib.w, ib.h, 0.0f, XMFLOAT4(1, 1, 1, 1));
 	m_uiSprite->DrawSprite(TextureManager::Get("ui_deck"), db.x, db.y, db.w, db.h, 0.0f, XMFLOAT4(1, 1, 1, 1));   // デッキボタン
 	m_uiSprite->DrawSprite(TextureManager::Get("particle"),
-		db.x + db.w - 24.0f, db.y + db.h - 22.0f, 24.0f, 24.0f, 0.0f, XMFLOAT4(0.10f, 0.09f, 0.13f, 1.0f));
+		db.x + db.w - 24.0f * bs, db.y + db.h - 22.0f * bs, 24.0f * bs, 24.0f * bs, 0.0f, XMFLOAT4(0.10f, 0.09f, 0.13f, 1.0f));
 
 	{   // Mapボタン：小さな正方形＋地図のアイコン（フィールドでも出す）
 		URect mbBase = BarButtonRect(0), mb = Lifted(mbBase);
 		UiWindow::Button(m_uiSprite, white, mb.x, mb.y, mb.w, mb.h, XMFLOAT4(0.22f, 0.22f, 0.3f, 1));   // ホバーは浮くだけ（色は変えない）
-		m_uiSprite->DrawSprite(TextureManager::Get("icon_map"), mb.x + (mb.w - 24.0f) / 2.0f, mb.y + 3.0f, 24.0f, 24.0f,
+		m_uiSprite->DrawSprite(TextureManager::Get("icon_map"), mb.x + (mb.w - 24.0f * bs) / 2.0f, mb.y + 3.0f * bs, 24.0f * bs, 24.0f * bs,
 			0.0f, XMFLOAT4(0.95f, 0.88f, 0.7f, 1));   // 羊皮紙の色
 	}
 
@@ -482,20 +483,20 @@ void SceneManager::DrawOverlay()
 	// 数値をアイコンの右側の中央に
 	auto statText = [&](int i, const wchar_t* s, Rgba c) {
 		URect r = BarStatRect(i);
-		float left = r.x + 32.0f;
+		float left = r.x + 32.0f * bs;
 		m_textRenderer->DrawOutlinedTextCentered(s, left + (r.x + r.w - left) / 2.0f, r.y, r.x + r.w - left, r.h,
-			16.0f, c, Rgba(0, 0, 0), 1.5f);
+			16.0f * bs, c, Rgba(0, 0, 0), 1.5f);
 		};
 	{
 		URect db2 = Lifted(BarButtonRect(2));
 		wchar_t t[16]; std::swprintf(t, std::size(t), L"%d", deckCount);
-		m_textRenderer->DrawOutlinedText(t, db2.x + db2.w - 18.0f, db2.y + db2.h - 20.0f, 17.0f,
+		m_textRenderer->DrawOutlinedText(t, db2.x + db2.w - 18.0f * bs, db2.y + db2.h - 20.0f * bs, 17.0f * bs,
 			Rgba(1, 1, 1), Rgba(0, 0, 0), 2.0f);
 	}
 
 	{
 		URect g = Lifted(BarGearRect());
-		m_textRenderer->DrawTextCentered(L"設定", g.x + g.w / 2.0f, g.y, g.w, 16.0f, Rgba(1, 1, 1), g.h);
+		m_textRenderer->DrawTextCentered(L"設定", g.x + g.w / 2.0f, g.y, g.w, 16.0f * bs, Rgba(1, 1, 1), g.h);
 	}
 
 	
@@ -1042,7 +1043,8 @@ void SceneManager::DrawBarTips()
 	if (AnyModalOpen()) return;   // モーダル表示中はバー説明を出さない
 
 	Point mp = m_uiInput.GetMousePos();
-	if (mp.y < 5 || mp.y > 35) return;
+	const URect b0 = BarButtonRect(0);   // 帯のボタンの高さの範囲（マウスの時は今と同じ 5〜35）
+	if (mp.y < b0.y || mp.y > b0.y + b0.h) return;
 
 	struct Tip { float x0, x1; const wchar_t* title; const wchar_t* desc; bool hideOnField; };
 	URect hs = BarStatRect(0), ss = BarStatRect(1), ls = BarStatRect(2), gs = BarStatRect(3);
@@ -1066,7 +1068,7 @@ void SceneManager::DrawBarTips()
 	}
 	if (!hit) return;
 
-	float w = 360.0f, h = 56.0f, ty = BAR_H + 44.0f + RelicManager::BarExtraHeight(m_screenWidth);
+	float w = 360.0f, h = 56.0f, ty = UiContext::BarH() + 44.0f + RelicManager::BarExtraHeight(m_screenWidth);
 	float x = hit->x0;
 	if (x + w > m_screenWidth - 6.0f) x = m_screenWidth - 6.0f - w;   // 右端はみ出し防止
 
@@ -1088,7 +1090,7 @@ void SceneManager::Update(float deltaTime)
 	CardGainFx::Update(deltaTime);   // 暗転中も止めない（着いた所の輪と粒が固まらないように）
 	{   // 報酬のアイコンが飛ぶ先
 		URect g = BarStatRect(3), it = BarButtonRect(1);
-		IconGainFx::SetPos(IconGainFx::To::Gold, g.x + 19.0f, g.y + g.h / 2.0f);
+		IconGainFx::SetPos(IconGainFx::To::Gold, g.x + 19.0f * UiContext::BarScale(), g.y + g.h / 2.0f);
 		IconGainFx::SetPos(IconGainFx::To::Items, it.x + it.w / 2.0f, it.y + it.h / 2.0f);
 		float x, y, w, h; GetRelicRect((int)PlayerDataManager::GetData().relics.size(), x, y, w, h);   // 次に入る枠
 		IconGainFx::SetPos(IconGainFx::To::Relic, x + w / 2.0f, y + h / 2.0f);
@@ -1431,7 +1433,7 @@ void SceneManager::GetRelicRect(int i, float& x, float& y, float& w, float& h) c
 	int per = RelicManager::BarPerRow(m_screenWidth);
 	int col = i % per, row = i / per;
 	x = 10.0f + col * (w + 4.0f);
-	y = BAR_H + 4.0f + row * (h + 4.0f);   // はみ出したら下の行へ
+	y = UiContext::BarH() + 4.0f + row * (h + 4.0f);   // はみ出したら下の行へ
 }
 
 std::string SceneManager::HoveredRelic(Point mp) const
@@ -1527,7 +1529,7 @@ void SceneManager::DrawRelicBar()
 		}
 	}
 	m_textRenderer->End();
-	RelicLabelFx::Draw(m_uiSprite, m_textRenderer, BAR_H + 10.0f + RelicManager::BarTotalHeight(m_screenWidth));   // 発動したレリックの名前の札
+	RelicLabelFx::Draw(m_uiSprite, m_textRenderer, UiContext::BarH() + 10.0f + RelicManager::BarTotalHeight(m_screenWidth));   // 発動したレリックの名前の札
 
 	std::string rid = HoveredRelic(m_uiInput.GetMousePos());
 	if (!rid.empty()) DrawItemTooltip(rid, m_uiInput.GetMousePos());

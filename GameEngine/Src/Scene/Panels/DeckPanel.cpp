@@ -139,9 +139,9 @@ void DeckPanel::DrawGrid(UiContext& ui)
 {
 	m_sw = ui.screenW; m_sh = ui.screenH;
 	TextureRef white = TextureManager::Get("white");
-	ui.sprite->DrawSprite(white, 0.0f, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H,
+	ui.sprite->DrawSprite(white, 0.0f, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(),
 		0.0f, XMFLOAT4(0.0f, 0.0f, 0.0f, 0.8f * m_pop.Grow()));          // 暗幕
-	m_pop.Begin(ui, { 0.0f, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H });   // 画面いっぱいの一覧
+	m_pop.Begin(ui, { 0.0f, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH() });   // 画面いっぱいの一覧
 	DrawCards(ui, false);
 
 	// 強化後表示トグル
@@ -278,7 +278,7 @@ void DeckPanel::DrawPreview(UiContext& ui)
 	if (!d) return;
 	float x0 = m_sw / 2.0f - cw / 2.0f, y0 = m_sh / 2.0f - chh / 2.0f;
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, (float)UiContext::BAR_H, (float)m_sw, (float)m_sh - (float)UiContext::BAR_H, 0.0f, XMFLOAT4(0, 0, 0, 0.7f));
+	ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f, XMFLOAT4(0, 0, 0, 0.7f));
 	ui.DrawCard(d, x0, y0, PS, false);
 	ui.sprite->End();
 	ui.text->Begin();

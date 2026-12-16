@@ -54,7 +54,7 @@ void BossRelicPanel::Draw(UiContext& ui)
 
 	// ---- スプライト ----
 	ui.sprite->Begin();
-	ui.sprite->DrawSprite(white, 0, UiContext::BAR_H, (float)m_sw, (float)m_sh - UiContext::BAR_H, 0.0f,
+	ui.sprite->DrawSprite(white, 0, UiContext::BarH(), (float)m_sw, (float)m_sh - UiContext::BarH(), 0.0f,
 		XMFLOAT4(0.05f, 0.03f, 0.09f, 0.92f * a));
 	ui.sprite->DrawSprite(TextureManager::Get("ui_banner"), bnX, bnY, bnW, bnH, 0.0f, XMFLOAT4(1, 1, 1, a));
 	int hovIdx = -1;

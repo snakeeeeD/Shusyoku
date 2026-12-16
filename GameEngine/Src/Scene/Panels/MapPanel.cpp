@@ -13,7 +13,7 @@ static const float SHEET_W = 1120.0f, SHEET_H = 588.0f, EDGE = 32.0f;   // EDGE�
 
 URect MapPanel::SheetRect(const UiContext& ui) const
 {
-	return { (ui.screenW - SHEET_W) / 2.0f, 72.0f + RelicManager::BarExtraHeight(ui.screenW), SHEET_W, SHEET_H };   // レリックが2段なら下げる
+	return { (ui.screenW - SHEET_W) / 2.0f, 72.0f + RelicManager::BarExtraHeight(ui.screenW) + UiContext::TopPush(), SHEET_W, SHEET_H };   // レリックが2段なら下げる
 }
 
 bool MapPanel::HandleClick(UiContext& ui, int& col, int& row)

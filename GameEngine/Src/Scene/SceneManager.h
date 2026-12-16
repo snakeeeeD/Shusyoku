@@ -117,7 +117,6 @@ private:
     std::vector<std::function<void()>> BootLoadSteps();
     void UpdateBoot(float deltaTime);
 
-    static constexpr float BAR_H = UiContext::BAR_H;   // 上の帯の高さ（窓と共通）
 
 
 
@@ -212,16 +211,29 @@ private:
     {
         const float xs[] = { 8.0f, 136.0f, 268.0f, (float)m_screenWidth - 572.0f };
         const float ws[] = { 120.0f, 120.0f, 110.0f, 90.0f };
-        return { xs[i], 6.0f, ws[i], 28.0f };
+        if (!UiContext::BarBig()) return { xs[i], 6.0f, ws[i], 28.0f };
+        // 指：大きくする。左の3つ（見るだけ）は左から詰める。ゴールドはマップとアイテムの間の真ん中
+        const float s = UiContext::BAR_SCALE_TOUCH, w = ws[i] * s, h = 28.0f * s, y = (UiContext::BarH() - 2.0f - h) / 2.0f;
+        if (i < 3) { float x = 8.0f; for (int k = 0; k < i; k++) x += ws[k] * s + 10.0f; return { x, y, w, h }; }
+        const URect m = BarButtonRect(0), it = BarButtonRect(1);
+        return { (m.x + m.w + it.x) / 2.0f - w / 2.0f, y, w, h };
     }
 
-    URect BarGearRect() const { return { (float)m_screenWidth - 58.0f, 5.0f, 48.0f, 30.0f }; }   // 帯の設定ボタン（ギア）
+    URect BarGearRect() const { return BarScaled({ (float)m_screenWidth - 58.0f, 5.0f, 48.0f, 30.0f }); }   // 帯の設定ボタン（ギア）
     // 上部の帯のボタン（0=マップ, 1=アイテム, 2=デッキ）。描画・クリック・説明で共有
     URect BarButtonRect(int i) const
     {
         const float xs[] = { (float)m_screenWidth - 680.0f, (float)m_screenWidth - 470.0f, (float)m_screenWidth - 220.0f };
         const float ws[] = { 36.0f, 90.0f, 100.0f };
-        return { xs[i], 5.0f, ws[i], 30.0f };
+        return BarScaled({ xs[i], 5.0f, ws[i], 30.0f });
+    }
+    // 指の時：ボタンを今の真ん中のまま大きくして、太い帯の高さの真ん中に置く（ボタンどうしの間は今のまま。右端からははみ出さない）
+    URect BarScaled(const URect& r) const
+    {
+        if (!UiContext::BarBig()) return r;
+        const float s = UiContext::BAR_SCALE_TOUCH, w = r.w * s, h = r.h * s;
+        const float x = (std::min)(r.x + r.w / 2.0f - w / 2.0f, (float)m_screenWidth - 8.0f - w);
+        return { x, (UiContext::BarH() - 2.0f - h) / 2.0f, w, h };
     }
 
     // ホバー中のボタンは少し持ち上げて描く（判定と色は元の矩形のまま＝持ち上がっても外れない。UiContext と共通）
