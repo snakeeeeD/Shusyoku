@@ -8,7 +8,7 @@
 #     2. 変わったファイルだけ、並べてコンパイルする（.cpp → .o。どのヘッダーを読んだかは .d に残して見比べる）
 #     3. 全部を1つにまとめる（リンク）。素材（Assets と GL のシェーダー）も詰める
 #        Assets は x64/Web/stage に写してから詰める。その時に BGM・動画を軽くし（CONVERT）、大きすぎる絵を縮め（RESIZE）、
-#        使っていない物は入れない（SKIP）。元の Assets は変えない
+#        フォントを使う字だけにし（FONT_SUBSET）、使っていない物は入れない（SKIP）。元の Assets は変えない
 #
 #   使い方：python web_build.py          変わった所だけ作り直す
 #           python web_build.py --clean  全部作り直す
@@ -76,6 +76,13 @@ SKIP = [
     'Enemy/*_orig.png',   # 加工する前の元の絵
 ]
 
+# ブラウザ版だけ「ゲームで使う字だけ」にするフォント（Assets からの場所。fonttools で作る）
+#   字は FONT_TEXT のファイルの中身（カード・イベントなどの json と、コードの中の文字）＋ FONT_BASE から集める
+#   ビルドのたびに集め直すので、新しい字を足しても抜けない
+FONT_SUBSET = ['Font/*.ttf']
+FONT_TEXT = ['Assets/Data/*.json', 'Src/**/*.cpp', 'Src/**/*.h']   # GameEngine からの場所
+FONT_BASE = [(0x20, 0x7E), (0x3000, 0x30FF), (0xFF01, 0xFF9F)]     # 英数字・記号、和文の記号・ひらがな・カタカナ、全角の英数字・記号
+
 # 素材：ゲームが読む場所（作業フォルダからの相対）にそのまま置く。全部を最初に読む
 PRELOAD = [
     (STAGE, 'Assets'),
@@ -137,6 +144,30 @@ def resize_image(src, dst, cap):
     else: im.save(dst, 'PNG', optimize=True)
 
 
+def game_chars():
+    # ゲームに出てくる字を集める（コメントの字も入るが、少し多めになるだけ）
+    chars = set(chr(c) for a, b in FONT_BASE for c in range(a, b + 1))
+    for pat in FONT_TEXT:
+        for p in glob.glob(os.path.join(PROJ, pat), recursive=True):
+            chars |= set(open(p, encoding='utf-8-sig', errors='ignore').read())
+    return ''.join(sorted(c for c in chars if ord(c) >= 0x20))
+
+
+def subset_font(src, dst, chars):
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    opt = subset.Options()
+    opt.layout_features = ['kern']   # 字の間の詰め（GlyphAtlas が stbtt_GetGlyphKernAdvance で読む）だけ残す
+    opt.hinting = False              # 小さい字をドットに合わせる指示（SDF で描くので要らない）
+    opt.name_IDs = ['*']             # フォントの名前・ライセンスの文は残す
+    opt.notdef_outline = True        # フォントに無い字の時の「□」も残す
+    font = TTFont(src)
+    s = subset.Subsetter(opt)
+    s.populate(unicodes=[ord(c) for c in chars])
+    s.subset(font)
+    font.save(dst)
+
+
 def stage_assets():
     # Assets を STAGE に写す（変わった物だけ）。CONVERT は ffmpeg で軽くし、RESIZE は縮めて置く。SKIP は入れない
     src_root = os.path.join(PROJ, 'Assets')
@@ -148,9 +179,19 @@ def stage_assets():
     except ImportError:
         pil = False
         print('Pillow（pip install pillow）が無いので、絵は縮めずにそのまま写します')
+    try:
+        import fontTools
+        fonttools = True
+    except ImportError:
+        fonttools = False
+        print('fonttools（pip install fonttools）が無いので、フォントはそのまま写します')
     stamp = os.path.join(STAGE, '..', 'convert.txt')
     key = json.dumps([CONVERT, RESIZE, SKIP]) + str(bool(ffmpeg)) + str(pil)
     redo = not os.path.exists(stamp) or open(stamp, encoding='utf-8').read() != key   # 設定が変わった：軽くする物は全部作り直す
+    chars = game_chars() if fonttools else ''
+    fstamp = os.path.join(STAGE, '..', 'font.txt')
+    fkey = hashlib.sha1(chars.encode('utf-8')).hexdigest()
+    fredo = not os.path.exists(fstamp) or open(fstamp, encoding='utf-8').read() != fkey   # 字が増えた・減った：フォントを作り直す
 
     copy, conv, want = [], [], set()
     for dirpath, _, files in os.walk(src_root):
@@ -163,9 +204,11 @@ def stage_assets():
             args = next((a for pat, a in CONVERT if fnmatch.fnmatch(rel, pat)), None) if ffmpeg else None
             if args is None and pil and rel.lower().endswith(('.png', '.jpg')):
                 args = next((c for pat, c in RESIZE if fnmatch.fnmatch(rel, pat)), None)   # 数＝長い辺の上限
+            if args is None and fonttools and any(fnmatch.fnmatch(rel, pat) for pat in FONT_SUBSET):
+                args = 'font'
             fresh = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
             if args is not None:
-                if redo or not fresh: conv.append((src, dst, args))
+                if (fredo if args == 'font' else redo) or not fresh: conv.append((src, dst, args))
             elif not (fresh and os.path.getsize(dst) == os.path.getsize(src)):
                 copy.append((src, dst))
 
@@ -184,6 +227,15 @@ def stage_assets():
         src, dst, args = job
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         tmp = dst + '.tmp' + os.path.splitext(dst)[1]   # 途中で止まっても、壊れた物が残らないように
+        if args == 'font':   # FONT_SUBSET
+            try:
+                subset_font(src, tmp, chars)
+                os.replace(tmp, dst)
+                return None
+            except Exception as e:
+                if os.path.exists(tmp): os.remove(tmp)
+                shutil.copy2(src, dst)
+                return f'{os.path.relpath(src, src_root)}：字を減らせなかったので元のまま（{e}）'
         if isinstance(args, int):   # RESIZE
             try:
                 resize_image(src, tmp, args)
@@ -205,9 +257,10 @@ def stage_assets():
             if msg: print(msg)
     os.makedirs(STAGE, exist_ok=True)
     open(stamp, 'w', encoding='utf-8').write(key)
+    open(fstamp, 'w', encoding='utf-8').write(fkey)
 
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(STAGE) for f in fs)
-    print(f'素材：写した {len(copy)}・軽くした {len(conv)}・消した {removed}（全部で {size / 1e6:.1f} MB）')
+    print(f'素材：写した {len(copy)}・軽くした {len(conv)}・消した {removed}（全部で {size / 1e6:.1f} MB。フォントの字 {len(chars)}）')
 
 
 def main():
