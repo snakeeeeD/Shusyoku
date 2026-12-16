@@ -177,5 +177,6 @@ BattleUIContext BattleScene::MakeUIContext()
     ctx.discardSelected = &m_discardSelected;
     ctx.discardViewMode = m_discardViewMode;
     ctx.burnSelect = m_selectBurn;
+    ctx.aimArrow = AimArrowTarget(ctx.aimX, ctx.aimY);
     return ctx;
 }

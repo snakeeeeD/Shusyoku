@@ -113,6 +113,51 @@ void BattleUI::DrawTargetIndicators(const BattleUIContext& ctx)
     else if (data->type == CardType::Move) DrawMoveTargets(ctx, data);
 }
 
+// カードから狙いへの矢印（StS 風の太い矢印。色はカードの種類＝範囲の色と同じ）
+//   胴は矢じりの形のこまを曲線に沿って並べ、先へ行くほど大きく・濃く。先は大きな矢じり
+void BattleUI::DrawAimArrow(const BattleUIContext& ctx)
+{
+    const int sel = ctx.selectedCardIndex;
+    if (!ctx.aimArrow || sel < 0 || sel >= (int)m_cardAnims.size() || sel >= (int)ctx.hand->GetCards().size()) return;
+    TextureRef chev = TextureManager::Get("aim_chevron"), head = TextureManager::Get("aim_head");
+    if (!chev || !head) return;
+
+    float gx, gy, gw, gh;
+    CardVisual::GetRect(m_cardAnims[sel].currentX, m_cardAnims[sel].currentY, m_cardAnims[sel].currentScale, gx, gy, gw, gh);
+    const XMFLOAT2 p0{ gx + gw / 2.0f, gy }, p2{ ctx.aimX, ctx.aimY };   // カードの上の真ん中 → 狙い
+    const XMFLOAT2 p1{ p0.x, (std::min)(p0.y, p2.y) - 10.0f };           // 曲がり具合：カードから真上に出て、狙いへ向かう
+    auto at = [&](float u) {
+        const float a = 1.0f - u;
+        return XMFLOAT2{ a * a * p0.x + 2 * a * u * p1.x + u * u * p2.x, a * a * p0.y + 2 * a * u * p1.y + u * u * p2.y };
+    };
+    auto angleAt = [&](float u) {   // その所で曲線が向いている向き
+        const XMFLOAT2 a = at((std::max)(0.0f, u - 0.01f)), b = at(u);
+        return atan2f(b.y - a.y, b.x - a.x);
+    };
+
+    float len = 0.0f;   // 曲線の長さ（こまの数を決める）
+    for (int i = 0; i < 20; i++)
+    {
+        const XMFLOAT2 a = at(i / 20.0f), b = at((i + 1) / 20.0f);
+        len += sqrtf((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    }
+    const int n = (std::max)(4, (int)(len / 22.0f));   // こまは 22px おき
+    const float A = 0.55f;   // 全体の濃さ（半透明にして、下のマス・範囲の色を透かす）
+    const XMFLOAT4 col = HighlightPalette::ForCard(ctx.hand->GetCards()[sel]->GetData()->type);
+
+    for (int i = 1; i < n; i++)
+    {
+        const float u = i / (float)n * 0.92f;   // 先の矢じりの手前まで
+        const XMFLOAT2 p = at(u);
+        const float s = 18.0f + 14.0f * u;      // 先へ行くほど大きく
+        m_spriteRenderer->DrawSprite(chev, p.x - s / 2.0f, p.y - s / 2.0f, s, s, angleAt(u),
+            XMFLOAT4(col.x, col.y, col.z, A * (0.35f + 0.65f * u)));   // 先へ行くほど濃く
+    }
+    const float hs = 40.0f;
+    m_spriteRenderer->DrawSprite(head, p2.x - hs / 2.0f, p2.y - hs / 2.0f, hs, hs, angleAt(1.0f),
+        XMFLOAT4(col.x, col.y, col.z, A));
+}
+
 // 攻撃カードの狙い（突進・貫通は予告だけ、それ以外は当たる敵に矢印）
 void BattleUI::DrawAttackTargets(const BattleUIContext& ctx, const CardData* data)
 {

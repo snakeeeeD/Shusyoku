@@ -287,7 +287,9 @@ void BattleScene::HandleHandInput()
         }
     }
 
-    m_hoveredCardIndex = m_battleUI->GetCardAtScreenPos(mousePos);
+    // 指が触れていない時は、手札のどれにも乗っていない（指を離した後も、マウスの位置は最後の所に残るため）
+    const bool touchAway = m_input.IsTouch() && m_input.FingerCount() == 0 && m_input.FingerCountOld() == 0;
+    m_hoveredCardIndex = touchAway ? -1 : m_battleUI->GetCardAtScreenPos(mousePos);
     if (m_selectedCardIndex >= 0) CardTooltip::ClearHeld();   // 選んでいる間は、残っている説明も消す（窓の上のクリックを盤面に通す）
     if (m_hoveredCardIndex != m_prevHoveredCard)
     {

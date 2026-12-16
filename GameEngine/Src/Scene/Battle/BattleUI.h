@@ -115,6 +115,8 @@ struct BattleUIContext
     const std::vector<int>* discardSelected = nullptr;
     bool discardViewMode = false;
     bool burnSelect = false;        // 選ぶ画面が「燃やす」用か（案内の文と、光らせるカードが変わる）
+    bool  aimArrow = false;          // カードから狙いへの矢印を出すか（BattleScene::AimArrowTarget）
+    float aimX = 0.0f, aimY = 0.0f;  // 矢印の先（画面）
 };
 
 struct UiEmber 
@@ -244,6 +246,7 @@ private:
         float minH, float& height) const;
     void DrawPlayerHud(const BattleUIContext& ctx);
     void DrawTargetIndicators(const BattleUIContext& ctx);
+    void DrawAimArrow(const BattleUIContext& ctx);   // カードから狙いへの矢印（BattleUITarget.cpp）
     // ---- 描く順番の部品（Draw から呼ぶ。// の後ろ＝置いてあるファイル） ----
     void DrawEnemyMoveArrows(const BattleUIContext& ctx);    // Target：敵の移動予定
     void DrawAttackTargets(const BattleUIContext& ctx, const CardData* data);   // Target

@@ -86,8 +86,11 @@ float BattleScene::HiddenTargetsPanZ(const CardData& d) const
 
 bool BattleScene::CellToScreen(int col, int row, float& sx, float& sy) const
 {
-    float wx = (col - m_gridMap->GetCols() / 2.0f) * 1.1f;
-    float wz = (row - m_gridMap->GetRows() / 2.0f) * 1.1f;
+    return GroundToScreen((col - m_gridMap->GetCols() / 2.0f) * 1.1f, (row - m_gridMap->GetRows() / 2.0f) * 1.1f, sx, sy);
+}
+
+bool BattleScene::GroundToScreen(float wx, float wz, float& sx, float& sy) const
+{
     XMFLOAT4 clip;
     XMStoreFloat4(&clip, XMVector4Transform(XMVectorSet(wx, 0.0f, wz, 1.0f),
         m_renderer3D->GetViewMatrix() * m_renderer3D->GetProjectionMatrix()));

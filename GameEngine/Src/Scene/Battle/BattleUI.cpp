@@ -71,6 +71,9 @@ void BattleUI::Draw(const BattleUIContext& ctx)
     DrawUnitStatuses(ctx);              // 頭の上（BattleUIUnitStatus.cpp）
     DrawPilesAndHud(ctx);               // 左下の自分の状態・山札類（BattleUIHud.cpp）
     DrawHandArea(ctx);                  // 手札まわり（BattleUIHand.cpp）
+    m_spriteRenderer->Begin();
+    DrawAimArrow(ctx);                  // カードから狙いへの矢印（手札より手前。BattleUITarget.cpp）
+    m_spriteRenderer->End();
     DrawPlayerBuffList(ctx);            // バフの一覧（BattleUIHud.cpp）
     DrawTurnEndButton(ctx);             // ターン終了ボタン（BattleUIHud.cpp）
     DrawBuffTooltip(ctx);               // 説明の窓（BattleUITooltip.cpp）

@@ -117,6 +117,30 @@ bool BattleScene::SelectedNeedsTarget() const
     return ct == CardType::Attack || ct == CardType::Move || PicksCell(*sd);
 }
 
+// カードから狙いへの矢印の先（画面）。出さない時は false
+//   アタック：当たる敵（AttackTargetEnemy＝黄色い枠と同じ）の形の中心の足元。当たる敵がいなければ、狙っているマス（範囲の中の時だけ）
+//   移動：道の終わり。そのほか（罠などマスを選ぶカード）：狙っているマス（範囲の中の時だけ）
+bool BattleScene::AimArrowTarget(float& sx, float& sy) const
+{
+    if (!SelectedNeedsTarget()) return false;
+    CardData d = *m_hand.GetCards()[m_selectedCardIndex]->GetData();
+    ApplyKnifeThrow(d, m_player);
+    if (d.type == CardType::Attack)
+    {
+        const int e = AttackTargetEnemy();
+        if (e >= 0)
+        {
+            float wx, wz;
+            m_enemies[e]->CenterWorld(m_enemies[e]->gridCol, m_enemies[e]->gridRow, m_gridMap, wx, wz);
+            return GroundToScreen(wx, wz, sx, sy);
+        }
+    }
+    if (d.type == CardType::Move)
+        return !m_movePath.empty() && CellToScreen(m_movePath.back().first, m_movePath.back().second, sx, sy);
+    const auto [c, r] = m_hoveredCell;
+    return c >= 0 && CellInCardRange(d, c, r) && CellToScreen(c, r, sx, sy);
+}
+
 bool BattleScene::GetHitmarkRect(float& x, float& y, float& w, float& h) const
 {
     if (m_enemies.empty() || !m_battleUI) return false;

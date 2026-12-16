@@ -41,11 +41,18 @@
 void BattleScene::HandleReleaseToPlay()
 {
     const auto& cards = m_hand.GetCards();
+    const float playLine = m_screenHeight - CardVisual::PLAY_LINE_OFFSET;   // 使用ライン（見た目の線と同じ定数）
+    // 指：選んだカードを盤面の方へ出したか（出してから手札に戻して離したら、選ぶのもやめる）
+    if (m_input.IsTouch() && m_input.FingerCount() > 0 && m_selectedCardIndex >= 0
+        && m_input.FingerPos(0).y < playLine)
+        m_touchAimed = true;
     // 全カード: グリッドエリア上で左ボタンを離したら使用
     if (m_input.GetMouseButtonRelease(0) && m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)cards.size())
     {
         Point releasePos = m_input.GetMousePos();
-        if (releasePos.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET)   // 使用ライン（見た目の線と同じ定数）
+        if (releasePos.y >= playLine && m_input.IsTouch() && m_touchAimed)
+            m_selectedCardIndex = -1;   // 指：盤面へ出してから手札に戻して離した＝やめる（StS と同じ）。タップで選んだだけの時はやめない
+        else if (releasePos.y < playLine)
         {
             const Card* card = cards[m_selectedCardIndex];
             CardData dataCopy = *card->GetData();
@@ -71,6 +78,7 @@ void BattleScene::HandleReleaseToPlay()
         m_pathBuilding = false;
         m_movePath.clear();
         m_moveReleaseSuppress = false;
+        m_touchAimed = false;
     }
 }
 

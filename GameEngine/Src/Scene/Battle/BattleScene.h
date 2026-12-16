@@ -421,6 +421,8 @@ private:
     bool SelectedNeedsTarget() const;                  // 選択中のカードがマスを選ぶ種類か（攻撃・移動・罠など）
 
     bool CellToScreen(int col, int row, float& sx, float& sy) const;   // マスの中心が今のカメラで画面のどこに映るか
+    bool GroundToScreen(float wx, float wz, float& sx, float& sy) const;   // 床の上の点（ワールドの x, z）が画面のどこに映るか
+    bool AimArrowTarget(float& sx, float& sy) const;   // カードから狙いへの矢印の先（画面）。出さない時は false
     bool CellInCardRange(const CardData& d, int c, int r) const;   // カードの射程にマスが入るか（使用時・予測で共通）
     int  AttackTargetEnemy() const;   // 攻撃カードを今離したら当たる敵（無ければ-1）
     int  SoleTargetInRange(const CardData& d) const;   // 射程の中の敵が1体だけならその番号（自動で狙う判定・ヒントで共通）
@@ -527,6 +529,7 @@ private:
     Point m_aimPos = { -1, -1 };                       // 狙っている点（盤面のマスを選ぶ所はこれを見る）
     Point m_touchAim = { -10000, -10000 };             // 指で最後に狙っていた点（指を離したコマに使う）
     float m_touchCarryX = 0.0f, m_touchCarryY = 0.0f;  // 指の時の「カメラと一緒にずらす」分（マウスはカーソルを動かすが、指は動かせない）
+    bool  m_touchAimed = false;                        // 指：選んだカードを、この指で盤面の方（使用ラインより上）へ出したか
 
     bool m_holdForTutorial = false;    // 初戦チュートリアルが閉じるまで、操作を求めるレリックを保留
     bool m_turnCyclePending = false;   // 保留中のturnCycle（閉じたら発動）
