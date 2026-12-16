@@ -324,7 +324,7 @@ void BattleScene::UpdateHandAnimations(float deltaTime)
     bool selectedNeedsTarget = SelectedNeedsTarget();
     m_battleUI->UpdateCardAnimations(deltaTime, (int)m_hand.GetCards().size(), m_hoveredCardIndex, 
         m_selectedCardIndex, m_input.GetMousePos(), selectedNeedsTarget,
-        &m_discardSelected);
+        &m_discardSelected, m_input.IsTouch());
     m_battleUI->UpdateDiscardEffects(deltaTime);
     m_battleUI->UpdateAddedCardEffects(deltaTime);
 }

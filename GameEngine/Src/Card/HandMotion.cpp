@@ -18,14 +18,15 @@ void HandMotion::Spring(float& cur, float& vel, float goal, float speed, float d
 
 float HandMotion::HoverY(float screenH) { return screenH - CardVisual::CARD_H - CardVisual::CARD_HOVER_Y_OFFSET; }
 
-HandMotion::Pose HandMotion::Slot(int i, int count, int hovered, int selected, float screenW, float screenH, float spacing)
+HandMotion::Pose HandMotion::Slot(int i, int count, int hovered, int selected, float screenW, float screenH, float spacing, bool touch)
 {
     const bool hov = (i == hovered), sel = (i == selected);
     const float off = i - (count - 1) / 2.0f;   // 真ん中から何枚目か
     Pose p;
     p.x = CardVisual::HandSlotX(i, count, screenW, spacing);
     if (hovered >= 0 && !hov) p.x += (i < hovered) ? -PUSH : PUSH;   // ホバー中のカードの隣を外へ避ける
-    p.scale = (hov || sel) ? 1.4f : 1.2f;                            // ホバーで拡大
+    p.scale = (hov || sel) ? (touch ? TOUCH_LIFT_SCALE : LIFT_SCALE)
+                           : (touch ? TOUCH_REST_SCALE : REST_SCALE);   // ホバーで拡大。指の時は大きめ
     p.rot = (hov || sel) ? 0.0f : off * 0.03f;                       // 扇形（ラジアン）。ホバー中は立てる
 
     const float hideY = screenH - CardVisual::CARD_HIDE_Y_OFFSET;

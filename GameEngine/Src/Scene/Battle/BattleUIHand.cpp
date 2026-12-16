@@ -29,9 +29,12 @@ using namespace DirectX;
 
 void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIndex,
     int selectedIndex, Point mousePos, bool selectedNeedsTarget,
-    const std::vector<int>* discardSelected)
+    const std::vector<int>* discardSelected, bool touch)
 {
     int prevSize = (int)m_cardAnims.size();
+    // 指の時は大きめのカードを広めに並べる（多い時は TOUCH_HAND_W に収まるよう詰める）
+    const float spacing = touch ? (std::min)(HandMotion::TOUCH_SPACING, HandMotion::TOUCH_HAND_W / (float)(std::max)(1, handSize))
+                                : CardVisual::CARD_SPACING;
 
     if (selectedIndex < 0)
         m_cardLockedToCenter = false;
@@ -50,7 +53,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
             if (i < prevSize && m_cardAnims[i].holdTimer <= 0.0f) continue;   // 新しく入った分か、もう待っている分だけ（満杯で捨て札へ行った分は数えない）
             m_cardAnims[i].holdTimer = std::max(m_cardAnims[i].holdTimer, m_pendingHolds[k]);
             // 自分の空き場所の真下（画面外）から上がってくる。山札（左下）から横に滑らせると、手札の上を横切って入れ替わったように見える
-            m_cardAnims[i].currentX = CardVisual::HandSlotX(i, handSize, (float)m_screenWidth);
+            m_cardAnims[i].currentX = CardVisual::HandSlotX(i, handSize, (float)m_screenWidth, spacing);
             m_cardAnims[i].currentY = (float)m_screenHeight + 20.0f;
         }
         m_pendingHolds.clear();
@@ -91,7 +94,7 @@ void BattleUI::UpdateCardAnimations(float deltaTime, int handSize, int hoveredIn
         }
 
         HandMotion::Pose goal = HandMotion::Slot(i, handSize, hoveredIndex, selectedIndex,
-            (float)m_screenWidth, (float)m_screenHeight);
+            (float)m_screenWidth, (float)m_screenHeight, spacing, touch);
 
         if (i == selectedIndex)
         {
