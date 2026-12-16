@@ -58,15 +58,10 @@
   };
   // 16:9 のまま、窓に入るいちばん大きな大きさにする。大きさも位置も、画面のピクセルにぴったり合わせる
   //   （半端だと、ブラウザが絵を少しずらして引き伸ばすので、全体がにじむ）。SDL はこの大きさを「窓の大きさ」として使う
-  // iPhone：下の「ホームへ戻る」線の高さ（横向きで約 21pt）。ここから上へなぞると iPhone がホームへ戻すので、ゲームはその上に置く
-  var safe = document.createElement('div');
-  safe.style.cssText = 'position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';
-  document.body.appendChild(safe);
   function layout() {
     var c = Module.canvas, r = window.devicePixelRatio || 1;
     var vv = window.visualViewport;   // 今見えている所の大きさ（iPhone は、向きを変えた直後の innerWidth/innerHeight が古いままのことがある）
     var W = Math.floor((vv ? vv.width : window.innerWidth) * r), H = Math.floor((vv ? vv.height : window.innerHeight) * r);   // 画面のピクセルで数える
-    H -= Math.floor((parseFloat(getComputedStyle(safe).paddingBottom) || 0) * r);   // ホームへ戻る線の所は使わない（黒のまま）
     var w = Math.min(W, Math.floor(H * 16 / 9)), h = Math.floor(w * 9 / 16);
     c.style.width = (w / r) + 'px';
     c.style.height = (h / r) + 'px';
