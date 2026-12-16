@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Think or Sink</title>
+<!-- ホーム画面に追加した時：名前・アイコン・アドレスバー無しで開く（manifest.json とアイコンは web_build.py が隣に置く） -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Think or Sink">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
 <!-- ブラウザ版のページ（tools/web_build.py が {{{ SCRIPT }}} の所にゲームを入れる） -->
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -25,6 +33,13 @@
   var Module = {
     canvas: document.getElementById('canvas'),
     laterPacks: [],      // 始まった後に読む束の名前（web_build.py が入れる）
+    fileVersions: {},    // ファイルごとの版の印（中身から作る。web_build.py が入れる）
+    // ゲーム（index.wasm）と束（.data）を取りに行く時、名前の後ろに版の印を付ける
+    //   中身が変わった物だけ印が変わる → ブラウザが前に覚えた古い物を使わない（変わっていない物は覚えた物を使える）
+    locateFile: function (path, prefix) {
+      var v = Module.fileVersions[path];
+      return (prefix || '') + path + (v ? '?v=' + v : '');
+    },
     // 素材を読んでいる間、Emscripten が「Downloading data... (読んだ量/全部)」を何度も渡してくる → ％にする
     setStatus: function (text) {
       if (started) return;
@@ -68,7 +83,7 @@
       if (i >= Module.laterPacks.length) return;
       var name = Module.laterPacks[i++];
       var s = document.createElement('script');
-      s.src = name + '.js';
+      s.src = Module.locateFile(name + '.js');
       document.body.appendChild(s);
       var timer = setInterval(function () {
         if (FS.analyzePath('/packs/' + name + '.ok').exists) { clearInterval(timer); next(); }

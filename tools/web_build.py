@@ -377,16 +377,57 @@ def make_packs(empp):
         if r.returncode: sys.exit(f'素材の束 {part} を作れません：{r.stderr.strip()[:500]}')
     shutil.rmtree(work)
 
-    # ページに入れる：boot の束を読む <script>（ゲームの index.js より前＝始まる前にそろう）と、後から読む束の名前
+    # 版の印：ファイルの中身から作る（中身が同じなら印も同じ）。ページは名前の後ろに ?v=印 を付けて取りに行く
+    def stamp(f):
+        return hashlib.sha1(open(os.path.join(OUT, f), 'rb').read()).hexdigest()[:10]
+    versions = {f: stamp(f) for f in ['index.js', 'index.wasm'] + [part + ext for part, _, _ in parts for ext in ('.js', '.data')]}
+
+    # ページに入れる：版の印、boot の束を読む <script>（ゲームの index.js より前＝始まる前にそろう）と、後から読む束の名前
     later = [part for part, name, _ in parts if name != 'boot']
-    tags = ''.join(f'<script src="{part}.js"></script>' for part, name, _ in parts if name == 'boot')
+    tags = '<script>Module.fileVersions=' + json.dumps(versions) + '</script>'
+    tags += ''.join(f'<script src="{part}.js?v={versions[part + ".js"]}"></script>' for part, name, _ in parts if name == 'boot')
     tags += '<script>Module.laterPacks=' + json.dumps(later) + '</script>'
     html = os.path.join(OUT, 'index.html')
     text = open(html, encoding='utf-8').read()
-    text, k = re.subn(r'<script[^>]*src="?index\.js"?[^>]*>', lambda m: tags + m.group(0), text, count=1)
+    text, k = re.subn(r'<script[^>]*src="?index\.js"?[^>]*>',
+                      lambda m: tags + m.group(0).replace('index.js', 'index.js?v=' + versions['index.js']), text, count=1)
     if k != 1: sys.exit('index.html に、index.js を読む <script> が見つかりません')
     open(html, 'w', encoding='utf-8', newline='').write(text)
     return [(part, os.path.getsize(os.path.join(OUT, part + '.data')), name != 'boot') for part, name, _ in parts]
+
+
+def make_pwa():
+    # ホーム画面に追加した時の物：manifest.json と、アイコン（タイトルの題字・剣・カードから作る＝タイトルの絵を直せば変わる）
+    from PIL import Image, ImageDraw
+    shutil.copy2(os.path.join(PROJ, 'Web', 'manifest.json'), os.path.join(OUT, 'manifest.json'))
+    ui = lambda f: Image.open(os.path.join(PROJ, 'Assets', 'UI', f)).convert('RGBA')
+    N = 512
+    icon = Image.new('RGBA', (N, N))
+    d = ImageDraw.Draw(icon)
+    for y in range(N):   # 背景：上の紺から下の黒へ
+        k = y / (N - 1)
+        d.line((0, y, N, y), fill=(int(22 - 12 * k), int(28 - 16 * k), int(52 - 28 * k), 255))
+
+    def put(im, cx, cy, h, deg=0.0, aspect=None):
+        w = int(h * aspect) if aspect else int(im.width * h / im.height)
+        im = im.resize((w, int(h)), Image.LANCZOS)
+        if deg: im = im.rotate(deg, Image.BICUBIC, expand=True)
+        icon.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+
+    def tint(im, rgb):   # 色を掛ける（ゲームの SpriteRenderer と同じ）
+        return Image.merge('RGBA', [c.point(lambda v, m=m: int(v * m)) for c, m in zip(im.split(), rgb + (1.0,))])
+
+    # 題字の後ろに開く赤と青のカード（TitleLogo.cpp と同じ色・縦横）、剣、or、上に Think・下に Sink
+    card = ui('ui_card.png')
+    put(tint(card, (0.82, 0.16, 0.2)), N / 2 - 80, 258, 240, 16, 96 / 134)
+    put(tint(card, (0.16, 0.33, 0.9)), N / 2 + 80, 258, 240, -16, 96 / 134)
+    put(ui('logo_sword.png'), N / 2, 248, 380)
+    put(ui('logo_or.png'), N / 2, 248, 70)
+    put(ui('logo_think.png'), N / 2, 92, 88)
+    put(ui('logo_sink.png'), N / 2, 430, 96)
+    icon = icon.convert('RGB')   # 透明を残さない（iPhone は透明を黒で塗る）
+    for size, name in ((512, 'icon-512.png'), (192, 'icon-192.png'), (180, 'apple-touch-icon.png')):
+        (icon if size == N else icon.resize((size, size), Image.LANCZOS)).save(os.path.join(OUT, name))
 
 
 def publish():
@@ -394,7 +435,7 @@ def publish():
     #   変わった物だけ写し、前のビルドの束でもう無い物は消す
     if not os.path.isdir(os.path.join(PUBLISH, '.git')):
         sys.exit(f'公開用のフォルダがありません：{PUBLISH}（GitHub で作ったリポジトリを、ここに clone してください）')
-    files = {os.path.basename(p): p for pat in ('index.html', 'index.wasm', '*.js', '*.data') for p in glob.glob(os.path.join(OUT, pat))}
+    files = {os.path.basename(p): p for pat in ('index.html', 'index.wasm', '*.js', '*.data', 'manifest.json', '*.png') for p in glob.glob(os.path.join(OUT, pat))}
     files.update(PUBLISH_EXTRA)
     removed = 0
     for f in os.listdir(PUBLISH):
@@ -458,6 +499,7 @@ def main():
     t0 = time.time()
     packs = make_packs(empp)
     print(f'素材の束：{len(packs)} 個（{time.time() - t0:.1f} 秒）')
+    make_pwa()
     for f in ('index.html', 'index.js', 'index.wasm'):
         p = os.path.join(OUT, f)
         if os.path.exists(p): print(f'  {f:12s} {os.path.getsize(p) / 1e6:8.2f} MB')
