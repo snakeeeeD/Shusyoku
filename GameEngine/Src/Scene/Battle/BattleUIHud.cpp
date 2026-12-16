@@ -36,6 +36,7 @@ BattleUI::PlayerHudRects BattleUI::PlayerHud() const
     r.orb = { 20.0f, sh - 166.0f, 90.0f, 90.0f };
     r.hp = { 118.0f, sh - 150.0f, 160.0f, 26.0f };
     r.block = { 118.0f, sh - 116.0f, 34.0f, 34.0f };
+    r.home = { 90.0f, sh - 252.0f, 72.0f, 72.0f };     // 窓(sh-172)のすぐ上・少し右（左の木から離す）。指で押しやすい大きさ
     return r;
 }
 
@@ -48,6 +49,13 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
 
     m_spriteRenderer->Begin();
     DrawWindow(r.panel.x, r.panel.y, r.panel.w, r.panel.h);
+    if (ctx.touch)   // カメラを戻すボタン（指の時だけ。PC はホイールクリック）
+    {
+        DrawWindow(r.home.x, r.home.y, r.home.w, r.home.h);
+        const float is = r.home.w * 0.72f;
+        m_spriteRenderer->DrawSprite(TextureManager::Get("ui_camhome"), r.home.x + (r.home.w - is) / 2.0f,
+            r.home.y + (r.home.h - is) / 2.0f, is, is, 0.0f, XMFLOAT4(1, 1, 1, 1));
+    }
 
     // エナジー：カードのコストと同じオーブ（払う元と払う先を見た目でつなぐ）。0なら暗く
     m_spriteRenderer->DrawSprite(TextureManager::Get("ui_cost"), r.orb.x, r.orb.y, r.orb.w, r.orb.h, 0.0f,

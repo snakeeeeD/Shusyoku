@@ -41,6 +41,13 @@
 void BattleScene::HandleInput()
 {
     UpdateAimPos();          // 狙っている点（下の関数は、盤面のマスをこれで選ぶ）
+    // 指：カメラを戻すボタン（左下）。押したら、離すまでカードと盤面の操作をしない（2本指と同じ止め方）
+    if (m_input.IsTouch() && m_input.GetMouseButtonTrigger(0) && m_battleUI->PlayerHud().home.has(m_input.GetMousePos()))
+    {
+        m_camera.RequestHome();
+        Audio::PlaySE("Assets/Sound/se/click.mp3");
+        m_touchGesture = true;
+    }
     // 指：2本目が触れてから、全部の指を離した次のフレームまでは、カメラの操作だけ（1本目の指が「クリック」として届いても、カードを使ったり選んだりしない）
     if (m_input.FingerCount() >= 2) m_touchGesture = true;
     else if (m_input.FingerCount() == 0 && m_input.FingerCountOld() == 0) m_touchGesture = false;
@@ -187,6 +194,9 @@ void BattleScene::UpdateHoveredCell()
     {
         m_aimCell = m_hoveredCell;
         m_aimSince = Clock::NowMs();
+        // 指：触れた瞬間のマスは、なぞって通り過ぎたのではなく、そこを押した → すぐ使えるように（すばやいタップで使えなかった）
+        if (m_input.IsTouch() && m_input.FingerCount() > 0 && m_input.FingerCountOld() == 0)
+            m_aimSince = (m_aimSince > AIM_SETTLE_MS) ? m_aimSince - AIM_SETTLE_MS : 0;
     }
 }
 

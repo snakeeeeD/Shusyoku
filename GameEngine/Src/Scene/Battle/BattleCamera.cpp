@@ -134,8 +134,9 @@ bool BattleCamera::HandleInput(Input& in, int cols, int rows, float px, float pz
     }
 
     // 初期位置へ（ホイールクリック）
-    if (in.GetMouseButtonTrigger(2))
+    if (in.GetMouseButtonTrigger(2) || m_homeRequest)
     {
+        m_homeRequest = false;
         const float bx = m_x, bz = m_z, bzoom = m_zoom;
         Home(px, pz);
         m_ops.home = (m_x != bx || m_z != bz || m_zoom != bzoom);   // もう初期の位置なら、戻したことにしない

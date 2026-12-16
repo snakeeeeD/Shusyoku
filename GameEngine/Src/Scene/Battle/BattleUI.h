@@ -118,6 +118,7 @@ struct BattleUIContext
     bool  aimArrow = false;          // カードから狙いへの矢印を出すか（BattleScene::AimArrowTarget）
     float aimX = 0.0f, aimY = 0.0f;  // 矢印の先（画面）
     bool  touchTip = false;          // 指で選んだカードの説明を、カードの横に出すか（まだ盤面へ指を出していない間）
+    bool  touch = false;             // 最後に使ったのが指か（指の時だけ出す物：カメラを戻すボタン）
 };
 
 struct UiEmber 
@@ -161,7 +162,7 @@ public:
     TextRenderer* GetTextRenderer() { return m_textRenderer; }
     int GetPanelHoveredEnemy() const { return m_panelHoveredEnemy; }
     // 自分の状態（左下：エナジーのオーブ・HP・ブロック）の配置。描画と位置の参照で共有
-    struct PlayerHudRects { URect panel, orb, hp, block; };
+    struct PlayerHudRects { URect panel, orb, hp, block, home; };   // home＝カメラを戻すボタン（指の時だけ出す）
     PlayerHudRects PlayerHud() const;
 
     // 敵の窓（右上）：行動予告の行数で高さが変わる。描画・クリック判定・カメラの回避は全部これを使う

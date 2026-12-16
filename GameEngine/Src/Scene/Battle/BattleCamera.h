@@ -34,6 +34,7 @@ public:
     bool  Dragging() const { return m_dragging || m_pinching || m_oneDrag; }
     bool  UserPanning() const { return (m_dragging && m_dragged) || m_pinching || m_oneDrag; }
     void  AllowOneFingerPan(bool on) { m_oneOk = on; }   // 指：1本指でなぞって動かしてよいか（触れ始めにシーンが決める）
+    void  RequestHome() { m_homeRequest = true; }        // 戻すボタン（指）：次の HandleInput で初期位置へ（ホイールクリックと同じ扱い）
     bool  OneFingerPanned() const { return m_onePanned; } // 指：今の（最後の）1本指で、カメラを動かしたか（離した時のタップと区別）
 
     // ---- 狙いカメラ（カードでマスを選んでいる間だけ寄せる）
@@ -79,6 +80,7 @@ private:
     bool  m_oneDrag = false;             // 指：1本指で動かしている
     bool  m_onePanned = false;           // 指：今の1本指で動かした（次に触れるまで残す）
     float m_oneX = 0.0f, m_oneY = 0.0f;  // 指：1本指の前の位置（動き始める前は触れ始めた位置）
+    bool  m_homeRequest = false;         // 戻すボタンが押された
 
     bool  m_aimPanned = false;           // この選択でカメラを寄せたか
     bool  m_aimKeep = false;             // 移動カードを使った → 戻さない

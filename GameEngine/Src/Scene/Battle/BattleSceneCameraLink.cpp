@@ -150,7 +150,8 @@ void BattleScene::HandleCameraInput()
         const bool onBoard = f.y > UiContext::BAR_H + RelicManager::BarTotalHeight(m_screenWidth)   // 上の帯・レリックの列より下
             && f.y < m_screenHeight - CardVisual::PLAY_LINE_OFFSET                                    // 手札・ターン終了・HP の窓より上
             && BattleUI::EnemyEntryAt(f, m_enemies, m_screenWidth) < 0                               // 右の敵の一覧の上ではない
-            && !CardTooltip::MouseInPanel();                                                         // 説明の窓の上ではない
+            && !CardTooltip::MouseInPanel()                                                          // 説明の窓の上ではない
+            && !m_battleUI->PlayerHud().home.has(f);                                                 // 戻すボタンの上ではない
         m_camera.AllowOneFingerPan(m_selectedCardIndex < 0 && onBoard);
     }
     if (m_camera.HandleInput(m_input, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ))
