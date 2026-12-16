@@ -17,6 +17,7 @@ public:
     void Dismiss();                                      // ボタンへ縮んで閉じる（from がなければ、すぐ閉じる）
     bool Animating() const { return m_pop.Animating(); }
     bool IsOpen() const { return m_open; }
+    bool IsView() const { return m_open && m_mode == Mode::View; }   // 帯の「デッキ」で見ている（休憩の強化ではない）
 
     // クリック・ホイール。戻る（backHit）で閉じたら true（休憩から来ていたら休憩へ戻すのは外）
     bool HandleInput(UiContext& ui, Point m, bool clickRel, bool backHit);

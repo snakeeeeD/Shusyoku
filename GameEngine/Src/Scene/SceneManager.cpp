@@ -766,6 +766,26 @@ bool SceneManager::HandleOverlayInput(UiContext& ui)
 	return false;
 }
 
+// 帯のボタン（0=マップ 1=アイテム 2=デッキ）を、別の帯の窓が開いている時に押した：今の窓はすぐ閉じて、押した方をボタンから開く
+//   入れ替えるのは、帯から開く「見るだけ」の窓どうし。合成中・休憩の強化中は今のまま（作業の途中を消さない）
+bool SceneManager::SwitchBarPanel(Point m)
+{
+	const int open = m_map.IsOpen() ? 0 : m_items.IsInventory() ? 1 : m_deck.IsView() ? 2 : -1;
+	if (open < 0) return false;
+	for (int i = 0; i < 3; i++)
+	{
+		if (i == open || !BarButtonRect(i).has(m)) continue;
+		if (open == 0) m_map.Close(); else if (open == 1) m_items.Close(); else m_deck.Close();
+		Audio::PlaySE("Assets/Sound/se/click.mp3");
+		const URect from = BarButtonRect(i);
+		if (i == 0) m_map.Open(from);
+		else if (i == 1) m_items.OpenInventory(from);
+		else m_deck.Open(DeckPanel::Mode::View, &from);
+		return true;
+	}
+	return false;
+}
+
 // 帯のボタンと、帯から開く窓（マップ・持ち物・デッキ、戦闘以外なら合成）。受け取ったら true
 bool SceneManager::HandleTopBarInput(UiContext& ui)
 {
@@ -779,6 +799,8 @@ bool SceneManager::HandleTopBarInput(UiContext& ui)
 
 		// ギアで開閉
 		if (click && BarGearRect().has(m)) { Audio::PlaySE("Assets/Sound/se/click.mp3"); m_settings.Open(m_currentType != SceneType::Title, BarGearRect()); return true; }
+		// 帯の窓（マップ・持ち物・デッキ）を開いている時に、別の帯のボタン：今の窓を閉じて、そっちを開く
+		if (click && SwitchBarPanel(m)) return true;
 		
 
 		// Map（どの画面でも開ける。フィールドでもイベント・休憩中に先の道を確認できる）

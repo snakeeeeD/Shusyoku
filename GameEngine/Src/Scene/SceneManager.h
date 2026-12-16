@@ -198,6 +198,7 @@ private:
     void LogInputState();
     bool HandleOverlayInput(UiContext& ui);
     bool HandleTopBarInput(UiContext& ui);
+    bool SwitchBarPanel(Point m);   // 帯の窓を開いている時に、別の帯のボタンを押した：今の窓を閉じて、そっちを開く
     bool HandleBossRelicInput(UiContext& ui);
     bool HandleCardRewardInput(UiContext& ui);
     bool HandleRewardListInput(UiContext& ui);

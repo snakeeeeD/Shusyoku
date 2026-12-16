@@ -24,7 +24,7 @@ void Settings::Load()
         s_data.bgmVolume = j.value("bgmVolume", 0.6f);
         s_data.seVolume = j.value("seVolume", 0.8f);
         s_data.screenShake = j.value("screenShake", true);
-        s_data.aimCamera = j.value("aimCamera", true);
+        s_data.aimCamera = j.value("aimCamera", false);
         std::string tilt = j.value("cameraTilt", "short");
         for (int i = 0; i < 5; i++) if (tilt == TILT_NAMES[i]) s_data.cameraTilt = (CameraTilt)i;
         std::string fps = j.value("frameLimit", "60");

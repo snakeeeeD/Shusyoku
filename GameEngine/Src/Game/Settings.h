@@ -16,7 +16,7 @@ struct SettingsData
     float seVolume = 0.8f;     // 0..1
     bool  screenShake = true;
     CameraTilt cameraTilt = CameraTilt::Short;
-    bool  aimCamera = true;    // 狙い中にカメラが自動で寄る（手札に隠れるマス・移動予定のマス）
+    bool  aimCamera = false;   // 狙い中にカメラが自動で寄る（手札に隠れるマス・移動予定のマス）。初めは OFF（設定で ON にできる）
     FrameLimit frameLimit = FrameLimit::Fps60;   // 1秒に描く回数の上限
     LightFx lightFx = LightFx::Strong;           // 光の演出
 };
