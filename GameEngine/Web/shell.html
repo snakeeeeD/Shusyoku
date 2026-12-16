@@ -29,7 +29,7 @@
     setStatus: function (text) {
       if (started) return;
       var m = text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
-      if (m) { statusEl.textContent = '読み込み中 ' + Math.floor(m[1] / m[2] * 100) + '%'; return; }
+      if (m) { statusEl.textContent = '読み込み中 ' + Math.min(100, Math.floor(m[1] / m[2] * 100)) + '%'; return; }   // 束が2つ以上だと、全部の量の見積もりがずれて 100 を超えることがある
       if (text) { statusEl.textContent = '読み込み中…'; return; }
       started = true;
       statusEl.style.display = 'none';   // 空の文字＝ゲームが始まった（ここからは起動ロゴ）
@@ -45,7 +45,8 @@
   //   （半端だと、ブラウザが絵を少しずらして引き伸ばすので、全体がにじむ）。SDL はこの大きさを「窓の大きさ」として使う
   function layout() {
     var c = Module.canvas, r = window.devicePixelRatio || 1;
-    var W = Math.floor(window.innerWidth * r), H = Math.floor(window.innerHeight * r);   // 画面のピクセルで数える
+    var vv = window.visualViewport;   // 今見えている所の大きさ（iPhone は、向きを変えた直後の innerWidth/innerHeight が古いままのことがある）
+    var W = Math.floor((vv ? vv.width : window.innerWidth) * r), H = Math.floor((vv ? vv.height : window.innerHeight) * r);   // 画面のピクセルで数える
     var w = Math.min(W, Math.floor(H * 16 / 9)), h = Math.floor(w * 9 / 16);
     c.style.width = (w / r) + 'px';
     c.style.height = (h / r) + 'px';
@@ -54,6 +55,10 @@
   }
   layout();
   window.addEventListener('resize', layout);   // SDL より先に足しておく（SDL は、この後で新しい大きさを読む）
+  // iPhone：見えている所の大きさが変わった時・向きを変えた少し後にも並べ直し、SDL にも大きさを読み直させる
+  function relayout() { layout(); window.dispatchEvent(new Event('resize')); }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
+  window.addEventListener('orientationchange', function () { setTimeout(relayout, 300); });
 
   // 後の束を、1つずつ順番に読む（同時に読まない＝先に並べた物ほど早く届く）
   //   束には印のファイル /packs/束の名前.ok が入っている。それが現れたら、中身が全部ゲームの中に置けた

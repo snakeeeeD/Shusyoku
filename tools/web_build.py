@@ -24,9 +24,10 @@ OBJ = os.path.join(OUT, 'obj')
 STAGE = os.path.join(OUT, 'stage', 'Assets')   # ブラウザ版に詰める Assets（写し＋軽くした物）
 # 公開用のフォルダ：GitHub Pages で公開するリポジトリを clone した所（Syusyoku の隣。中に置くと、git の中に別の git ができて困る）
 PUBLISH = os.path.normpath(os.path.join(ROOT, '..', 'ThinkOrSink-web'))
-PUBLISH_EXTRA = {   # 遊ぶのに要る物のほかに、公開用のフォルダに置く物（置く名前: 元の場所）
-    'CREDITS.txt': os.path.join(PROJ, 'Assets', 'UI', 'CREDITS.txt'),   # アイコン（game-icons.net, CC BY 3.0）の作者
-    'OFL.txt': os.path.join(PROJ, 'Assets', 'Font', 'OFL.txt'),         # フォントのライセンス
+PUBLISH_EXTRA = {   # 遊ぶのに要る物のほかに、公開用のフォルダに置く物（置く場所: 元の場所）
+    #   licenses/ に入れる（一番上に OFL.txt があると、GitHub がリポジトリ全体を OFL と表示するため）
+    'licenses/CREDITS.txt': os.path.join(PROJ, 'Assets', 'UI', 'CREDITS.txt'),   # アイコン（game-icons.net, CC BY 3.0）の作者
+    'licenses/OFL.txt': os.path.join(PROJ, 'Assets', 'Font', 'OFL.txt'),         # フォントのライセンス
 }
 
 # ブラウザでは使わないファイル（vcxproj にはある物）
@@ -59,8 +60,8 @@ LINK_FLAGS = [
     '-sFORCE_FILESYSTEM=1',                             # 素材の束（別に作る）を、ゲームの中のファイルとして置けるように
 ]
 
-# 素材に入れない物（開発中の自分のセーブ・設定。ブラウザ版は /save に、初めは無しから作る）
-PRELOAD_EXCLUDE = ['*playerdata.json', '*playerdata.json.*', '*settings.json']
+# 素材に入れない物（開発中の自分のセーブ・設定。ブラウザ版は /save に、初めは無しから作る。エディタが作る .bak）
+PRELOAD_EXCLUDE = ['*playerdata.json', '*playerdata.json.*', '*settings.json', '*.bak']
 
 # ブラウザ版だけ軽くする素材（Assets からの場所, ffmpeg に渡す設定）。ほかの物はそのまま写す
 #   設定を変えたら、次のビルドで全部作り直す
@@ -404,6 +405,7 @@ def publish():
     for f, src in sorted(files.items()):
         dst = os.path.join(PUBLISH, f)
         if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False): continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(src, dst)
         copied += 1
     open(os.path.join(PUBLISH, '.nojekyll'), 'w').close()   # GitHub Pages に「加工せず、そのまま置く」と伝える
