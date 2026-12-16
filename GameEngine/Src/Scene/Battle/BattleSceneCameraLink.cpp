@@ -156,10 +156,8 @@ void BattleScene::HandleCameraInput()
     }
     if (m_camera.HandleInput(m_input, m_gridMap->GetCols(), m_gridMap->GetRows(), m_player->worldX, m_player->worldZ))
     {
-        // ドラッグせずに離した＝単押し→カード選択解除（Moveカードは除く）
-        if (m_selectedCardIndex >= 0
-            && m_selectedCardIndex < (int)m_hand.GetCards().size()
-            && m_hand.GetCards()[m_selectedCardIndex]->GetData()->type != CardType::Move)
+        // ドラッグせずに離した＝単押し→カード選択解除（どのカードも）
+        if (m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)m_hand.GetCards().size())
             m_selectedCardIndex = -1;
     }
 }

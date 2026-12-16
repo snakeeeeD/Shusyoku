@@ -1590,10 +1590,11 @@ bool SceneManager::TooltipBlocked() const
 		|| m_craftFxTimer > 0.0f || m_event.Animating();   // 強化・合成・イベントのカード演出中も（演出後に閉じた画面の説明を残さない）
 }
 
-// シーンの Update を止める窓（チュートリアル・設定などは止めない：戦闘はフリールックで動かす／タイトルは裏で動く）
+// シーンの Update を止める窓（チュートリアルは止めない：戦闘はフリールックで動かす。設定はタイトルだけ止めない：裏の盤面が動いて見える）
 bool SceneManager::PanelPausesScene() const
 {
 	return m_deck.IsOpen() || m_items.IsOpen() || m_rest.IsShown() || m_map.IsOpen() || m_event.IsOpen() || m_craftFxTimer > 0.0f
+		|| (m_settings.IsOpen() && m_currentType != SceneType::Title)   // 設定：タイトル以外は裏を止める（タイトルは裏の盤面が動いて見える）
 		|| ((m_cardReward.IsOpen() || m_rewardList.IsOpen() || m_bossRelic.IsOpen()) && m_currentType == SceneType::Field);   // 報酬の一覧・カード獲得：フィールドは止める（戦闘は後ろで動いたまま）
 }
 

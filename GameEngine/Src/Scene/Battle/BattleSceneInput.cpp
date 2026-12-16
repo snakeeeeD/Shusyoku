@@ -272,9 +272,32 @@ void BattleScene::HandleClickInput()
             && !m_input.IsTouch())
             PlayCard(result.col, result.row, nullptr);   // クリックで使う（指は、なぞって離した時に使う＝HandleReleaseToPlay）
     }
-    else if (m_selectedCardIndex >= 0 && !isOnCard
-        && m_hand.GetCards()[m_selectedCardIndex]->GetData()->type != CardType::Move)
+    else if (m_selectedCardIndex >= 0 && !isOnCard)
+        m_selectedCardIndex = -1;   // 盤面の外を押した＝やめる（移動カードも同じ）
+}
+
+// 手札の i 番目を選ぶ（チュートリアルで選べない・エナジー不足なら知らせる）。タップと、指を横に動かした時で共通
+void BattleScene::SelectHandCard(int i)
+{
+    if (!m_tutorial.AllowsSelect(m_hand.GetCards()[i]->GetData()->type))
+    {
+        TutorialNotice(L"光っているカードを使おう");   // 初戦のチュートリアル：言われたカード以外は選ばない
+        return;
+    }
+    int cost = m_player->CostOf(*m_hand.GetCards()[i]->GetData(), m_hand.GetCards()[i]->CostThisTurn());
+    if (m_player->GetEnergy() < cost)
+    {
+        // エナジー不足：アウトライン付き浮遊テキストで通知し、自動で選択解除
+        float px = (m_playerCol - m_gridMap->GetCols() / 2.0f) * 1.1f;
+        float pz = (m_playerRow - m_gridMap->GetRows() / 2.0f) * 1.1f;
+        FloatingTextManager::Spawn(px, 1.3f, pz, L"エナジーがたりない",
+            XMFLOAT4(1.0f, 0.45f, 0.2f, 1.0f), 30.0f);
         m_selectedCardIndex = -1;
+    }
+    else
+    {
+        m_selectedCardIndex = i;
+    }
 }
 
 // 手札：クリックで選ぶ／同じカードで解除（エナジー不足は知らせて解除）、ホバー
@@ -288,28 +311,13 @@ void BattleScene::HandleHandInput()
         {
             m_selectedCardIndex = -1;                       // 同じカード再クリック→解除
         }
-        else if (!m_tutorial.AllowsSelect(m_hand.GetCards()[cardUnder]->GetData()->type))
-        {
-            TutorialNotice(L"光っているカードを使おう");   // 初戦のチュートリアル：言われたカード以外は選ばない
-        }
-        else
-        {
-            int cost = m_player->CostOf(*m_hand.GetCards()[cardUnder]->GetData(), m_hand.GetCards()[cardUnder]->CostThisTurn());
-            if (m_player->GetEnergy() < cost)
-            {
-                // エナジー不足：アウトライン付き浮遊テキストで通知し、自動で選択解除
-                float px = (m_playerCol - m_gridMap->GetCols() / 2.0f) * 1.1f;
-                float pz = (m_playerRow - m_gridMap->GetRows() / 2.0f) * 1.1f;
-                FloatingTextManager::Spawn(px, 1.3f, pz, L"エナジーがたりない",
-                    XMFLOAT4(1.0f, 0.45f, 0.2f, 1.0f), 30.0f);
-                m_selectedCardIndex = -1;
-            }
-            else
-            {
-                m_selectedCardIndex = cardUnder;
-            }
-        }
+        else SelectHandCard(cardUnder);
     }
+    // 指：押したまま、まだ盤面へ出していない間に、手札の別のカードへ指が移った → そのカードを選び直す
+    if (m_input.IsTouch() && m_input.FingerCount() == 1 && !m_input.GetMouseButtonTrigger(0) && !m_touchAimed
+        && cardUnder >= 0 && cardUnder != m_touchHandCard && cardUnder != m_selectedCardIndex)
+        SelectHandCard(cardUnder);
+    m_touchHandCard = (m_input.FingerCount() > 0) ? cardUnder : -1;
 
     // 指が触れていない時は、手札のどれにも乗っていない（指を離した後も、マウスの位置は最後の所に残るため）
     const bool touchAway = m_input.IsTouch() && m_input.FingerCount() == 0 && m_input.FingerCountOld() == 0;
@@ -363,28 +371,16 @@ void BattleScene::HandleTurnEndAndPanel()
     }
 }
 
-// 右クリック（ボタン1）：経路キャンセル → カード選択キャンセル の二段階
+// 右クリック（ボタン1）：カード選択キャンセル（どのカードも同じ）
 void BattleScene::HandleRightClickCancel()
 {
     if (m_input.GetMouseButtonTrigger(1)
         && m_selectedCardIndex >= 0
         && m_selectedCardIndex < (int)m_hand.GetCards().size())
     {
-        bool isMove = (m_hand.GetCards()[m_selectedCardIndex]->GetData()->type == CardType::Move);
-
-        if (isMove && !m_movePath.empty())
-        {
-            // 経路がある → 経路だけキャンセル（カードは維持）
-            m_movePath.clear();
-            m_moveReleaseSuppress = true;
-            m_suppressCell = m_hoveredCell;
-        }
-        else
-        {
-            // 経路が無い or 移動以外のカード → カード選択解除
-            m_selectedCardIndex = -1;
-            m_movePath.clear();
-            m_moveReleaseSuppress = false;
-        }
+        // どのカードも、右クリック1回で選ぶのをやめる（移動カードも経路ごとやめる）
+        m_selectedCardIndex = -1;
+        m_movePath.clear();
+        m_moveReleaseSuppress = false;
     }
 }

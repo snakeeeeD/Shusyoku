@@ -461,6 +461,7 @@ private:
     void HandleReleaseToPlay();       // 左ボタンを離したら使う
     void HandleClickInput();          // 山札・捨て札ボタン、一覧から選ぶ、クリックで使う
     void HandleHandInput();           // 手札を選ぶ・ホバー
+    void SelectHandCard(int i);        // 手札の i 番目を選ぶ（チュートリアルで選べない・エナジー不足なら知らせる）。タップと、指を横に動かした時で共通
     void HandleTurnEndAndPanel();     // ターン終了ボタン、敵パネル
     bool PlayCard(int targetCol, int targetRow, const std::vector<std::pair<int, int>>* usePath);   // カードを使う（2つの使い方の共通）
     void MovePlayerAfterCard(int newCol, int newRow, int moveDist, const std::vector<std::pair<int, int>>* usePath);   // 歩き・氷・地形
@@ -529,6 +530,7 @@ private:
     Point m_aimPos = { -1, -1 };                       // 狙っている点（盤面のマスを選ぶ所はこれを見る）
     Point m_touchAim = { -10000, -10000 };             // 指で最後に狙っていた点（指を離したコマに使う）
     float m_touchCarryX = 0.0f, m_touchCarryY = 0.0f;  // 指の時の「カメラと一緒にずらす」分（マウスはカーソルを動かすが、指は動かせない）
+    int   m_touchHandCard = -1;                        // 指：前のフレームで指の下にあった手札（押したまま横に動かしたら選び直す）
     bool  m_touchAimed = false;                        // 指：選んだカードを、この指で盤面の方（使用ラインより上）へ出したか
     bool  m_touchGesture = false;                      // 指：2本指でカメラを動かしている（全部の指を離すまで。カード・盤面の操作はしない）
 
