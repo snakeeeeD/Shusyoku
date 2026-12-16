@@ -139,12 +139,17 @@ public:
         return s_hasHeld && s_mx >= s_panel[0] && s_mx <= s_panel[2] && s_my >= s_panel[1] && s_my <= s_panel[3];
     }
     static void ClearHeld() { s_hasHeld = false; s_drawn = false; s_heldSrc = nullptr; }
+    // カードの横に出す時の置き方（指でカードを選んだ時）。x, y＝窓の左上、scale＝字と窓の大きさ
+    struct Side { float x, y, scale; };
     // フレームの最後に呼ぶ：このフレームで出ていなくても、マウスが説明の上なら出し続ける
     static void EndFrame(SpriteRenderer* sr, TextRenderer* tr, TextureRef white)
     {
         if (!s_drawn && MouseInHold())
+        {
+            const Side sd{ s_args[8], s_args[9], s_args[7] };
             Draw(sr, tr, white, &s_held, s_args[0], s_args[1], s_args[2], s_args[3],
-                (int)s_args[4], (int)s_args[5], s_args[6]);
+                (int)s_args[4], (int)s_args[5], s_args[6], s_args[7] > 0.0f ? &sd : nullptr);
+        }
         else if (!s_drawn) s_hasHeld = false;
         s_drawn = false;
         s_click = false;
@@ -153,31 +158,44 @@ public:
     // カード上端中央あたりに解説パネルを出す。シーンDrawの最後（パス外）で呼ぶ
     static void Draw(SpriteRenderer* sr, TextRenderer* tr, TextureRef white,
         const CardData* d, float ccx, float cty, float cardW, float cardH, int sw, int sh,
-        float topLimit = 46.0f)
+        float topLimit = 46.0f, const Side* side = nullptr)
     {
         if (s_debugHide) return;                  // 録画用に隠す
         auto es = Entries(d);
         if (es.empty()) { s_hasHeld = false; return; }   // 説明のないカード：前のカードの説明を残さない
-        const float pw = 320.0f, textW = pw - 24.0f;
+        const float z = side ? side->scale : 1.0f;             // 字と窓の大きさ（指でカードの横に出す時は大きめ）
+        const float pw = 320.0f * z, textW = pw - 24.0f * z;
         std::vector<float> rowH;                                  // 行ごとの高さ（説明の折り返しに合わせる）
-        float ph = 12.0f;
+        float ph = 12.0f * z;
         for (auto& [n, ds] : es)
         {
-            float h = 20.0f + tr->Measure(ds.c_str(), 12.0f, FontRole::Body, textW).height + 8.0f;
+            float h = (20.0f + 8.0f) * z + tr->Measure(ds.c_str(), 12.0f * z, FontRole::Body, textW).height;
             rowH.push_back(h); ph += h;
         }
-        float px = ccx - pw / 2.0f;
-        float py = cty - ph - 12.0f;
-        if (px < 6.0f) px = 6.0f;
-        if (px + pw > sw - 6.0f) px = sw - 6.0f - pw;
-        if (py < topLimit) py = cty + cardH + 12.0f;           // 上に入らなければカードの下へ
-        if (py + ph > sh - 6.0f) py = sh - 6.0f - ph;          // 下からもはみ出すなら画面内へ
+        float px, py;
+        if (side)   // カードの横：決めた所から下へ伸ばす。下に入らなければ上へずらす。右に入らなければカードの左
+        {
+            px = side->x; py = side->y;
+            if (px + pw > sw - 6.0f) px = sw - 6.0f - pw;   // 右に入らない時は右端に寄せる（左へ回すと、中央へ動く途中に窓が左右へ飛ぶ）
+            if (py + ph > sh - 6.0f) py = sh - 6.0f - ph;
+            if (py < topLimit) py = topLimit;
+        }
+        else
+        {
+            px = ccx - pw / 2.0f;
+            py = cty - ph - 12.0f;
+            if (px < 6.0f) px = 6.0f;
+            if (px + pw > sw - 6.0f) px = sw - 6.0f - pw;
+            if (py < topLimit) py = cty + cardH + 12.0f;           // 上に入らなければカードの下へ
+            if (py + ph > sh - 6.0f) py = sh - 6.0f - ph;          // 下からもはみ出すなら画面内へ
+        }
 
         // 説明を残すための記録（カードとの間のすき間も「上にある」とみなす）
         if (d != &s_held && (d != s_heldSrc || d->id != s_held.id)) { s_held = *d; s_heldSrc = d; }   // 別のカードになった時だけコピー
         s_hasHeld = true; s_drawn = true;
-        float args[7] = { ccx, cty, cardW, cardH, (float)sw, (float)sh, topLimit };
-        for (int i = 0; i < 7; i++) s_args[i] = args[i];
+        float args[10] = { ccx, cty, cardW, cardH, (float)sw, (float)sh, topLimit,
+            side ? side->scale : 0.0f, side ? side->x : 0.0f, side ? side->y : 0.0f };   // 7〜9＝カードの横（scale 0＝使わない）
+        for (int i = 0; i < 10; i++) s_args[i] = args[i];
         float cl = ccx - cardW / 2.0f, cr = ccx + cardW / 2.0f;     // カード自体も含める（浮いたカードの上でも消えない）
         float top = (py < cty) ? py : cty, bottom = (py + ph > cty + cardH) ? py + ph : cty + cardH;
         s_hold[0] = ((px < cl) ? px : cl) - 8.0f; s_hold[1] = top - 8.0f;
@@ -191,7 +209,7 @@ public:
         float gw = CardVisual::CARD_W * gs;
         float gx = ccx + cardW / 2.0f + 14.0f;   // カードの右
         float gy = cty;
-        if (gen && gx + gw > sw - 6.0f) gx = ccx - cardW / 2.0f - gw - 14.0f;   // 右に入らなければ左
+        if (side || (gen && gx + gw > sw - 6.0f)) gx = ccx - cardW / 2.0f - gw - 14.0f;   // 右に入らない・右に説明の窓がある時は左
 
         // 罠カード：置かれる罠の見た目と効果（カードの横）
         const TerrainDef* trap = d->mainEffect.trapType.empty() ? nullptr : TerrainDataBase::Get(d->mainEffect.trapType);
@@ -199,7 +217,7 @@ public:
         if (trap) trapLines = TrapLines(trap, d->mainEffect.value);
         const float tw = 170.0f, th = 146.0f + trapLines.size() * 16.0f;
         float tx = ccx + cardW / 2.0f + 14.0f;
-        if (tx + tw > sw - 6.0f) tx = ccx - cardW / 2.0f - tw - 14.0f;
+        if (side || tx + tw > sw - 6.0f) tx = ccx - cardW / 2.0f - tw - 14.0f;   // 右に説明の窓がある時も左
         float ty = cty;
         if (ty + th > sh - 6.0f) ty = sh - 6.0f - th;
 
@@ -215,20 +233,20 @@ public:
         sr->End();
 
         tr->Begin();
-        float y = py + 10.0f;
+        float y = py + 10.0f * z;
         for (int row = 0; row < (int)es.size(); row++)
         {
             auto& [n, ds] = es[row];
-            tr->DrawString(n.c_str(), px + 12.0f, y, 16.0f, Rgba(1.0f, 0.85f, 0.4f));
+            tr->DrawString(n.c_str(), px + 12.0f * z, y, 16.0f * z, Rgba(1.0f, 0.85f, 0.4f));
             auto hits = GlossaryLink::Find(ds, n);                    // 用語は色付き
-            int hov = inPanel ? tr->HitTestSpans(ds.c_str(), px + 12.0f, y + 20.0f, textW, 12.0f,
+            int hov = inPanel ? tr->HitTestSpans(ds.c_str(), px + 12.0f * z, y + 20.0f * z, textW, 12.0f * z,
                 GlossaryLink::Spans(hits), s_mx, s_my) : -1;
             if (hov >= 0 && s_click && GlossaryLink::open)           // クリックで用語集のそのページへ
             {
                 GlossaryLink::open(hits[hov].id);
                 s_click = false;
             }
-            tr->DrawTextSpans(ds.c_str(), px + 12.0f, y + 20.0f, textW, 12.0f, Rgba(0.9f, 0.9f, 0.9f),
+            tr->DrawTextSpans(ds.c_str(), px + 12.0f * z, y + 20.0f * z, textW, 12.0f * z, Rgba(0.9f, 0.9f, 0.9f),
                 GlossaryLink::Spans(hits, hov));
             y += rowH[row];
         }
@@ -260,7 +278,7 @@ private:
     static inline CardData s_held;                  // 残している説明のカード（コピー）
     static inline const CardData* s_heldSrc = nullptr;   // コピー元（同じカードなら写し直さない）
     static inline bool s_hasHeld = false, s_drawn = false;
-    static inline float s_args[7] = {};             // Draw の位置の引数
+    static inline float s_args[10] = {};            // Draw の位置の引数（7〜9＝カードの横に出す時）
     static inline float s_hold[4] = {};             // 説明を残す範囲（左上・右下）
     static inline float s_panel[4] = {};            // 説明のウィンドウ（左上・右下）
 };

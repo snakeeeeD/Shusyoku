@@ -178,5 +178,6 @@ BattleUIContext BattleScene::MakeUIContext()
     ctx.discardViewMode = m_discardViewMode;
     ctx.burnSelect = m_selectBurn;
     ctx.aimArrow = AimArrowTarget(ctx.aimX, ctx.aimY);
+    ctx.touchTip = m_input.IsTouch() && m_selectedCardIndex >= 0 && !m_touchAimed;   // 指で選んで、まだ盤面へ出していない間
     return ctx;
 }

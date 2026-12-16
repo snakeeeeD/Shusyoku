@@ -111,7 +111,7 @@ void BattleScene::PickEnemyOnGrid()
     }
 }
 
-// 狙っている点：マウスはマウスの位置。指は「指の少し上」（TOUCH_AIM_LIFT）
+// 狙っている点：マウスはマウスの位置。指は指の位置（TOUCH_AIM_LIFT だけ上へずらせる。今は 0）
 //   指を離したコマは、離す直前の点（離して使う時に使う）。指が触れていない時は、どこも狙っていない
 void BattleScene::UpdateAimPos()
 {

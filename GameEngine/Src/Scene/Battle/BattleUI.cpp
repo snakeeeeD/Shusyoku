@@ -107,6 +107,16 @@ void BattleUI::Draw(const BattleUIContext& ctx)
             ctx.hand->GetCards()[ctx.hoveredCardIndex]->GetData(),
             cx + cw / 2.0f, cy, cw, ch, m_screenWidth, m_screenHeight);
     }
+    else if (ctx.touchTip && ctx.selectedCardIndex >= 0 && ctx.selectedCardIndex < (int)ctx.hand->GetCards().size())
+    {
+        // 指でカードを選んだ時：説明はカードの右に大きめに（カードの上より少し上から下へ伸ばす。盤面へ指を出したら消える）
+        constexpr float TIP_LIFT = 60.0f, TIP_SCALE = 1.4f;
+        float cx, cy, cw, ch; GetCardRect(ctx.selectedCardIndex, cx, cy, cw, ch);
+        const CardTooltip::Side side{ cx + cw + 14.0f, cy - TIP_LIFT, TIP_SCALE };
+        CardTooltip::Draw(m_spriteRenderer, m_textRenderer, m_whiteTexture,
+            ctx.hand->GetCards()[ctx.selectedCardIndex]->GetData(),
+            cx + cw / 2.0f, cy, cw, ch, m_screenWidth, m_screenHeight, 46.0f, &side);
+    }
 }
 
 void BattleUI::GridToWorld(GridMap* gridMap, int col, int row, float& outX, float& outZ)

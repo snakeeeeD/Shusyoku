@@ -50,7 +50,8 @@ void BattleScene::HandleReleaseToPlay()
     if (m_input.GetMouseButtonRelease(0) && m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)cards.size())
     {
         Point releasePos = m_input.GetMousePos();
-        if (releasePos.y >= playLine && m_input.IsTouch() && m_touchAimed)
+        if (CardTooltip::MouseInPanel()) {}   // 説明の窓の上で離した（用語のタップなど）：使わない・やめない
+        else if (releasePos.y >= playLine && m_input.IsTouch() && m_touchAimed)
             m_selectedCardIndex = -1;   // 指：盤面へ出してから手札に戻して離した＝やめる（StS と同じ）。タップで選んだだけの時はやめない
         else if (releasePos.y < playLine)
         {

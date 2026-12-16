@@ -524,7 +524,7 @@ private:
     std::pair<int, int> m_aimCell = { -1, -1 };
     unsigned long long m_aimSince = 0;
 
-    // 指で狙う時は、指より少し上を狙う（指で、狙ったマスと範囲が隠れないように。案B）
+    // 指で狙う点（今は指の真下。指で隠れた狙いは、カードからの矢印と黄色い枠で見せる）
     static constexpr int TOUCH_AIM_LIFT = 0;           // 上へずらす量（1280x720）。0＝指の真下を狙う（隠れた狙いは矢印と枠で見せる）
     Point m_aimPos = { -1, -1 };                       // 狙っている点（盤面のマスを選ぶ所はこれを見る）
     Point m_touchAim = { -10000, -10000 };             // 指で最後に狙っていた点（指を離したコマに使う）

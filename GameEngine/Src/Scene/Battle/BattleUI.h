@@ -117,6 +117,7 @@ struct BattleUIContext
     bool burnSelect = false;        // 選ぶ画面が「燃やす」用か（案内の文と、光らせるカードが変わる）
     bool  aimArrow = false;          // カードから狙いへの矢印を出すか（BattleScene::AimArrowTarget）
     float aimX = 0.0f, aimY = 0.0f;  // 矢印の先（画面）
+    bool  touchTip = false;          // 指で選んだカードの説明を、カードの横に出すか（まだ盤面へ指を出していない間）
 };
 
 struct UiEmber 
