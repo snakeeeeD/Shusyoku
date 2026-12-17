@@ -60,5 +60,5 @@ void BattleTutorial::Draw(UiContext& ui, const std::vector<URect>& spots, bool d
     ActionGuide::Demo d;
     d.on = demo; d.from = from; d.to = to;
     d.ghost = !st->endTurn;   // カードを運ぶ手本（ターン終了はボタンを押すだけ）
-    m_guide.Draw(ui, st->text, spots, dim, d);
+    m_guide.Draw(ui, st->text, spots, dim, d, nullptr, nullptr, true);   // 窓は上だけ（下へ逃げると手札にかぶって押しにくい）
 }

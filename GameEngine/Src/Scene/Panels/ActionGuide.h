@@ -26,7 +26,7 @@ public:
     // text＝指示、spots＝照らす場所、dim＝暗幕を敷くか、icon＝窓の左に出す操作の絵（カメラの説明のマウス。無ければ nullptr）
     // note＝何のための操作か（指示の下に一文。無ければ nullptr）
     void Draw(UiContext& ui, const wchar_t* text, const std::vector<URect>& spots, bool dim, const Demo& demo,
-        const char* icon = nullptr, const wchar_t* note = nullptr) const;
+        const char* icon = nullptr, const wchar_t* note = nullptr, bool topOnly = false) const;   // topOnly＝照らす場所に重なっても上のまま（戦闘：手札を隠さない）
 
 private:
     void Finish();

@@ -120,7 +120,7 @@ bool ActionGuide::InSpots(Point p, const std::vector<URect>& spots) const
 }
 
 void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URect>& spots, bool dim, const Demo& demo,
-    const char* icon, const wchar_t* note) const
+    const char* icon, const wchar_t* note, bool topOnly) const
 {
     if (!Active()) return;
     TextureRef white = TextureManager::Get("white");
@@ -137,14 +137,14 @@ void ActionGuide::Draw(UiContext& ui, const wchar_t* text, const std::vector<URe
         for (auto& h : holes)
             UiWindow::Frame(ui.sprite, white, h.x, h.y, h.w, h.h, XMFLOAT4(GOLD.x, GOLD.y, GOLD.z, 0.55f + 0.45f * pulse));
     }
-    // 指示の窓：上の帯のすぐ下。照らす場所に重なるなら画面の下へ（合成の上の枠などを隠さないように）
+    // 指示の窓：上の帯のすぐ下。照らす場所に重なるなら画面の下へ（合成の上の枠などを隠さないように）。topOnly なら上のまま（戦闘：手札を隠さない）
     const float bh = note ? BOX_H_NOTE : BOX_H;
     const URect top = { sw / 2.0f - BOX_W / 2.0f, BOX_TOP + UiContext::TopPush(), BOX_W, bh };   // 指の時は帯が太い分だけ下げる
     auto overlaps = [&](const URect& r) {
         for (auto& h : holes) if (h.x < r.x + r.w && r.x < h.x + h.w && h.y < r.y + r.h && r.y < h.y + h.h) return true;
         return false;
     };
-    m_box = overlaps(top) ? URect{ top.x, sh - bh - BOX_BOTTOM_GAP, BOX_W, bh } : top;
+    m_box = (!topOnly && overlaps(top)) ? URect{ top.x, sh - bh - BOX_BOTTOM_GAP, BOX_W, bh } : top;
     const URect b = m_box;
     UiWindow::Draw(ui.sprite, white, b.x - 6.0f, b.y - 6.0f, b.w + 12.0f, b.h + 12.0f);
     UiWindow::Frame(ui.sprite, white, b.x - 6.0f, b.y - 6.0f, b.w + 12.0f, b.h + 12.0f, XMFLOAT4(GOLD.x, GOLD.y, GOLD.z, 0.8f), 2.0f);
