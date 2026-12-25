@@ -40,6 +40,9 @@
 #include "ClipRecorder.h"   // 録画（D3D11 版だけ）
 #endif
 #endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>   // EM_ASM_INT（ページの URL を読む）
+#endif
 
 #ifdef _WIN32
 // ノートPCで、内蔵GPU（Intel）ではなく高性能なGPU（NVIDIA / AMD）を使うようにドライバに頼む印
@@ -107,6 +110,11 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
     UseGameDataFolder();   // 設定やアセットを読む前に
 
     Settings::Load();
+#ifdef __EMSCRIPTEN__
+    // ブラウザ：URL に ?perf が付いていたら、最初から重さの計測を出す（スマホには F3 が無い）
+    if (EM_ASM_INT({ return new URLSearchParams(location.search).has('perf') ? 1 : 0; }))
+        PerfStats::Toggle();
+#endif
 
     if (!InitWindow())
         return SDL_APP_FAILURE;

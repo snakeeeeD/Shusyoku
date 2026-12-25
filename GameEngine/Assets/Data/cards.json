@@ -1680,14 +1680,15 @@
       "cost": 1,
       "range": 1,
       "rangeType": "Adjacent",
-      "description": "隣接したマスに移動",
+      "description": "{value}マス先まで移動",
       "upgrade": {
         "range": 1,
-        "description": "2マス先まで移動"
+        "description": "{value}マス先まで移動",
+        "mainValue": 1
       },
       "mainEffect": {
         "type": "None",
-        "value": 0
+        "value": 1
       }
     },
     {
@@ -1715,14 +1716,15 @@
       "cost": 0,
       "range": 1,
       "rangeType": "Adjacent",
-      "description": "隣接する1マスに移動",
+      "description": "{value}マス先まで移動",
       "upgrade": {
         "range": 1,
-        "description": "2マスまで移動"
+        "description": "{value}マス先まで移動",
+        "mainValue": 1
       },
       "mainEffect": {
         "type": "None",
-        "value": 0
+        "value": 1
       }
     },
     {
@@ -1806,9 +1808,9 @@
       "cost": 1,
       "range": 1,
       "rangeType": "Adjacent",
-      "description": "隣接マスへ移動\nブロック{value}",
+      "description": "1マス先まで移動\nブロック{value}",
       "upgrade": {
-        "description": "隣接マスへ移動し ブロック{value}",
+        "description": "1マス先まで移動\nブロック{value}",
         "mainValue": 3
       },
       "mainEffect": {
@@ -1827,7 +1829,7 @@
       "cost": 1,
       "range": 1,
       "rangeType": "Adjacent",
-      "description": "隣接マスへ移動\n{value}ドロー\n{sub}枚選んで捨てる",
+      "description": "1マス先まで移動\n{value}ドロー\n{sub}枚選んで捨てる",
       "upgrade": {
         "mainValue": 1,
         "subValue": 1
@@ -1850,7 +1852,7 @@
       "cost": 1,
       "range": 1,
       "rangeType": "Adjacent",
-      "description": "隣接したマスに移動\n（移動カードが尽きた時に加わる）",
+      "description": "1マス先まで移動",
       "mainEffect": {
         "type": "None",
         "value": 0
@@ -3045,7 +3047,7 @@
       "cost": 1,
       "range": 1,
       "rangeType": "Adjacent",
-      "description": "隣接マスへ移動。\n移動前のマスに\n信仰を{sub}刻む",
+      "description": "1マス先まで移動\n移動前のマスに\n信仰を{sub}刻む",
       "upgrade": {
         "subValue": 2
       },

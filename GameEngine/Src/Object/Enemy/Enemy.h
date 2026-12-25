@@ -7,7 +7,7 @@
 #include "BuffManager.h"
 #include "DamageFeedback.h"
 
-// < --- Enemyクラス --- >(仮で作成、ステータスは適当)
+// < --- Enemyクラス --- >
 class Enemy : public GameObject
 {
 public:
