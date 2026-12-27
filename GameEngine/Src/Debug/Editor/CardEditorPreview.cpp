@@ -28,7 +28,7 @@ namespace CardEditorDetail
         int count = 0;
         for (int r = 0; r < GRID_ROWS; r++)
             for (int c = 0; c < GRID_COLS; c++)
-                if (RangeShape::Contains(PLAYER_COL, PLAYER_ROW, c, r, d.rangeType, d.range, 0, ax, ay))
+                if (InCardRange(d, PLAYER_COL, PLAYER_ROW, c, r, d.range, ax, ay))   // ゲームと同じ判定（最小の射程も）
                 {
                     g.FillCell(c, r, IM_COL32(80, 160, 255, 130));
                     count++;

@@ -17,6 +17,7 @@ struct Reward
 
 struct PlayerData
 {
+    std::string character = "knight";   // 選んだキャラ（CharacterDataBase の id）
     int hp;
     int maxHp;
     std::vector<std::string> deck;

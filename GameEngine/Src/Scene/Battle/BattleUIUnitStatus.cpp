@@ -467,6 +467,7 @@ void BattleUI::DrawUnitStatuses(const BattleUIContext& ctx)
                 HPBarInfo pBar;
                 pBar.currentHP = ctx.player->GetHp(); pBar.maxHP = ctx.player->GetMaxHp();
                 pBar.displayHP = ctx.player->GetDisplayHp(); pBar.block = ctx.player->GetBlock();
+                pBar.manaHP = ctx.player->GetManaHp();   // 魔力（左下のバーと同じ）
                 pBar.poisonDmg = ctx.player->GetBuffManager().GetTurnEndDamage().total();
                 pBar.hasBurn = ctx.player->GetBuffManager().HasBuff(BuffType::Burn);
 

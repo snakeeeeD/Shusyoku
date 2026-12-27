@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "CardType.h"
+#include "RangeShape.h"   // InCardRange（カードの射程の判定）
 
 // カード効果の種類
 enum class CardEffectType
@@ -45,6 +46,7 @@ enum class CardEffectType
     Reclaim,      // 廃棄札から1枚選んで手札に戻す。このターンコスト0（灰からの再生）
     Transform,    // ランダムなカード（種類も問わない）を手札に（変容。burnEffect 用。value>0 なら強化済み）
     CreateRandom, // ランダムなカードを value 枚手札に（pool＝種類、costThisTurn＝このターンのコスト）。閃きの刃・閃きの術
+    Absorb,       // 隣の敵から、青いHPを value だけ赤に戻す（ダメージなし。魔法使いの吸収）
 };
 
 // カードレアリティ
@@ -77,6 +79,7 @@ struct CardData
     CardType     type;                              // カードの種類
     int          cost;                              // カードのコスト
     int          range;                             // 射程距離
+    int          minRange = 0;                      // これより近いマスは狙えない（魔法：隣は撃てない＝2）。0＝今まで通り
     RangeType    rangeType;                         // 効果範囲の種類
     std::wstring description;                       // カードの説明文
     std::vector<std::string> vfx;                   // 使用時に再生するエフェクト名（effects.json）
@@ -95,11 +98,26 @@ struct CardData
     CardEffectData allEnemyEffect; // 使用時に全敵へ付与（バフ/デバフ共用）
 
     bool starter = false;   // 初期デッキ用（移動以外は報酬/店/変化に出さない）
+    std::vector<std::string> chars;   // 使えるキャラ（"knight" "mage"）。空＝剣士だけ（今あるカードは書かなくてよい）
 
     bool exhaust = false;   // 廃棄カードフラグ
     bool pierce = false;    // 貫通フラグ
+    bool hitAll = false;    // 形の中の敵全員に当たる（Area・Cone はいつも全員）
+    std::string ifTargetBuff;   // 狙った敵にこのデバフ（"Burn" など）があれば…（今は吸収だけが見る）
+    int ifTargetBonus = 0;      // …値に足す（熱を吸う）
+    int blast = 0;                              // 狙ったマスの周りにも当たる広さ（1＝3×3）。0＝爆風なし
+    RangeType blastType = RangeType::Square;    // 爆風の形（範囲の形がそのまま使える。既定は四角）
+    std::string needTargetBuff;                 // 狙うマスに、このデバフ（"Burn" など）の敵がいる時だけ使える（延焼）
+    std::string windupVfx;   // 当たる前に出す演出（隕石が落ちてくる）。敵の windupVfx と同じ
+    float windup = 0.0f;     // 当たるまでの秒。この間、ダメージと vfx（着弾の演出）を待たせる（今は範囲・爆風の攻撃が見る）
+    int chant = 0;           // 詠唱：その場では当てずにマスに置き、この数の敵のターンの終わりに発動（1＝次のターンの始め）。形は爆風（blast）
+    std::string chantVfx;    // 詠唱を置いた時に、そのマスに出す演出（発動の時は windupVfx → vfx・areaVfx）
+    int echo = 0;            // 残響：同じマスに、chant+1 〜 chant+echo ターン後の詠唱も置く（chant 0 なら1つ目は置いてすぐ発動）
+    int echoGrow = 0;        // 残響：k 番目（0から）の詠唱のダメージは value + echoGrow*k（だんだん強く）
+    std::vector<std::string> areaVfx;   // 当たるマスごとに出す演出（敵の areaVfx と同じ。今は詠唱の発動が使う）
     bool dash = false;      // moveカード以外に移動効果があるかフラグ
     bool drawBeforeDiscard = false;   // 捨てる前に1ドローする（攻撃＋捨て系の救済）
+    int mana = 0;           // 魔力のコスト（HPをこの分だけ魔力にする）。HPが足りない時は払わず、エナジーが2倍
     int selfDamage = 0;     // 自傷ダメージ
     int preBlock = 0;       // 効果の前に得るブロック（盾打ち：先にブロックを得てから、ブロック分で殴る）
     int missingHpPct = 0;   // 失ったHPの何%をダメージに足すか（血刃）
@@ -122,6 +140,21 @@ struct CardData
 
     float vfxColor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };   // vfxの色(tint)。既定は白=無着色
 };
+
+// カードの射程にそのマスが入るか（形・射程・最小の射程をまとめて）。range＝バフなどで変えた射程
+inline bool InCardRange(const CardData& d, int pc, int pr, int c, int r, int range, int aimDx = 0, int aimDy = 0)
+{
+    return RangeShape::Contains(pc, pr, c, r, d.rangeType, range, d.minRange, aimDx, aimDy);
+}
+
+// 範囲の敵全員に当たるカードか（形が Area・Cone か、hitAll）
+inline bool HitsAll(const CardData& d)
+{
+    return d.hitAll || d.rangeType == RangeType::Area || d.rangeType == RangeType::Cone;
+}
+
+// 爆風のあるカードか（狙ったマスの周りにも当たる：業火・隕石・延焼）
+inline bool HasBlast(const CardData& d) { return d.blast > 0; }
 
 // マスを選んで使うスキルか（罠・灯火・起爆など）
 inline bool PicksCell(const CardData& d)

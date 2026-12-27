@@ -15,7 +15,13 @@ public:
     // 範囲内のマスを取得（静的・汎用）
     static std::vector<std::pair<int, int>> GetCandidates(
         int centerCol, int centerRow, RangeType rangeType, int range,
-        int aimDx = 0, int aimDy = 0);
+        int aimDx = 0, int aimDy = 0, int minRange = 0);
+    // カードの射程のマス（形・射程・最小の射程）。range＝バフなどで変えた射程
+    static std::vector<std::pair<int, int>> GetCandidates(int centerCol, int centerRow,
+        const CardData& d, int range, int aimDx = 0, int aimDy = 0)
+    {
+        return GetCandidates(centerCol, centerRow, d.rangeType, range, aimDx, aimDy, d.minRange);
+    }
 
     void UpdatePlayerHighlight(
         int centerCol, int centerRow, const CardData* data,

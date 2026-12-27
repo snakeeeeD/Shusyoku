@@ -53,6 +53,16 @@ void RunDebug::Draw(const std::function<void(SceneType)>& changeScene)
     ImGui::EndDisabled();
 
     ImGui::Separator();
+    if (ImGui::Button(u8"魔法使いで始める（1層・説明と旅立ちなし）"))
+    {
+        PlayerDataManager::StartNewGame("mage");
+        pd.tutorialField = pd.tutorialBattle = pd.tutorialCamera = true;   // 剣士のカードで説明する物は出さない
+        pd.startBlessing = false;                                           // 旅立ちの4択は剣士の軸なので出さない
+        PlayerDataManager::Save();
+        changeScene(SceneType::Field);
+    }
+
+    ImGui::Separator();
     ImGui::Text("Grant Cores / Materials");
     {
         ImGui::TextDisabled("Cores");

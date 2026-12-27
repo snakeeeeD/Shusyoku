@@ -13,6 +13,7 @@ struct HPBarInfo
     int   poisonDmg = 0;
     bool  poisonBoosted = false;  // ToxicRhythmで毒が多段化しているか
     bool  hasBurn = false;
+    int   manaHP = 0;             // 魔力（払ったHP。本体の右に並べる）
 };
 
 // HPバー（自分・敵パネル・足元・イベントの結果で共通）
@@ -52,6 +53,15 @@ public:
         // 枠（暗い縁）と溝（くすんだ赤）
         sr->DrawSprite(white, x - 2.0f, y - 2.0f, w + 4.0f, h + 4.0f, 0.0f, XMFLOAT4(0.06f, 0.05f, 0.08f, 1.0f));
         sr->DrawSprite(white, x, y, w, h, 0.0f, XMFLOAT4(0.22f, 0.05f, 0.06f, 1.0f));
+
+        // 魔力（払ったHP）：本体の右に並べる。ブロック中の青い本体と見分けるため水色
+        if (info.manaHP > 0)
+        {
+            float bx = x + w * hpRatio;
+            float bw = w * (float)info.manaHP / (float)info.maxHP;
+            if (bx + bw > x + w) bw = x + w - bx;
+            sr->DrawSprite(white, bx, y, bw, h, 0.0f, XMFLOAT4(0.45f, 0.85f, 1.0f, 1.0f));
+        }
 
         // 減少アニメーション（オレンジ）
         if (displayRatio > hpRatio)

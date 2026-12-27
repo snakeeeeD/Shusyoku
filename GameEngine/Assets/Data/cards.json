@@ -3743,6 +3743,375 @@
         "duration": -1,
         "buffType": "BurnGuard"
       }
+    },
+    {
+      "id": "ATK_mage_fire",
+      "name": "ほのお",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "starter": true,
+      "cost": 1,
+      "mana": 2,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "hitAll": true,
+      "description": "上下左右の敵全員に{value}ダメージ",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 7
+      },
+      "vfx": "nova_fire"
+    },
+    {
+      "id": "ATK_mage_absorb",
+      "name": "魔力吸収",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "starter": true,
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "description": "隣の敵から吸って、魔力を{value}HPに戻す",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 4
+      }
+    },
+    {
+      "id": "SKL_mage_shield",
+      "name": "魔法の盾",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "starter": true,
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "{value}ブロックを得る",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 4
+      }
+    },
+    {
+      "id": "ATK_mage_fireball",
+      "name": "火の玉",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "starter": true,
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "description": "{value}ダメージ",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 7
+      },
+      "vfx": "atk_fire"
+    },
+    {
+      "id": "ATK_mage_heat_absorb",
+      "name": "熱を吸う",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "description": "隣の敵から吸って、魔力を{value}HPに戻す\nやけどの敵なら+4",
+      "ifTargetBuff": "Burn",
+      "ifTargetBonus": 4,
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 4
+      }
+    },
+    {
+      "id": "ATK_mage_inferno",
+      "name": "業火",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "cost": 2,
+      "mana": 5,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "description": "3×3に{value}ダメージ、やけど{onhit}\n自分もやけど2",
+      "upgrade": {
+        "mainValue": 5
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 20
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 3,
+        "duration": 2,
+        "buffType": "Burn"
+      },
+      "subEffect": {
+        "type": "ApplyBuff",
+        "value": 2,
+        "duration": 2,
+        "buffType": "Burn"
+      },
+      "vfx": "nova_fire"
+    },
+    {
+      "id": "ATK_mage_meteor",
+      "name": "隕石",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "cost": 2,
+      "mana": 10,
+      "range": 4,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "description": "詠唱：次のターンの始めに\n3×3に{value}ダメージ\n自分もやけど3",
+      "upgrade": {
+        "mainValue": 8
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 25
+      },
+      "subEffect": {
+        "type": "ApplyBuff",
+        "value": 3,
+        "duration": 2,
+        "buffType": "Burn"
+      },
+      "vfx": "explosion",
+      "windupVfx": "meteor_fall",
+      "windup": 0.6,
+      "chant": 1,
+      "chantVfx": "debuff_area_burn"
+    },
+    {
+      "id": "ATK_mage_spread",
+      "name": "延焼",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "needTargetBuff": "Burn",
+      "description": "やけどの敵と、その周りに{value}ダメージ",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 5
+      },
+      "vfx": "nova_fire"
+    },
+    {
+      "id": "ATK_mage_pillar",
+      "name": "火柱",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "starter": true,
+      "cost": 1,
+      "mana": 3,
+      "range": 4,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "blastType": "Diamond",
+      "chant": 1,
+      "description": "詠唱：次のターンの始めに\n十字に{value}ダメージ",
+      "upgrade": {
+        "mainValue": 4
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 12
+      },
+      "chantVfx": "debuff_area_burn",
+      "areaVfx": "atk_fire"
+    },
+    {
+      "id": "ATK_mage_soul_palm",
+      "name": "吸魂の掌",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "description": "隣の敵から吸って、魔力を{value}HPに戻す",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 6
+      }
+    },
+    {
+      "id": "ATK_mage_absorb_push",
+      "name": "斥力",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "description": "隣の敵から吸って、魔力を{value}HPに戻す\n1マス押し出す",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 3
+      },
+      "onHitEffect": {
+        "type": "Knockback",
+        "value": 1
+      }
+    },
+    {
+      "id": "ATK_mage_absorb_pull",
+      "name": "引力",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "description": "敵から吸って、魔力を{value}HPに戻す\n2マス引き寄せる",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 3
+      },
+      "onHitEffect": {
+        "type": "Pull",
+        "value": 2
+      }
+    },
+    {
+      "id": "ATK_mage_vortex",
+      "name": "渦",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Area",
+      "description": "周りの敵1体ごとに、魔力を{value}HPに戻す",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 3
+      }
+    },
+    {
+      "id": "ATK_mage_echo",
+      "name": "残響",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "cost": 2,
+      "mana": 3,
+      "range": 3,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "description": "3×3に{value}ダメージ\n同じマスに、次のターン+4\nその次のターン+8で、もう一度当たる",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 4
+      },
+      "vfx": "area_burst",
+      "areaVfx": "atk_magic",
+      "chant": 0,
+      "echo": 2,
+      "echoGrow": 4
     }
   ]
 }

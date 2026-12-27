@@ -8,6 +8,7 @@
 #include "RelicManager.h"
 #include "CardDataBase.h"
 #include "RangeShape.h"
+#include "GameUtils.h"   // StringToBuffType（爆風の needTargetBuff）
 #include "ScreenShake.h"
 #include "HitStop.h"
 #include "Se.h"
@@ -44,6 +45,7 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
     p.payCost = player->CostOf(data, costOverride);   // この1枚のこのターンのコストがあればそれ
     if (player->GetEnergy() < p.payCost)
         return p.result;
+    const bool payMana = player->CanPayMana(data.mana);   // 使う前のHPで決める（コストの2倍と同じ判定）
 
     if (data.unplayable) return p.result;   // 使用不可カードは弾く
 
@@ -68,6 +70,7 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
         p.Finish();
         p.PlayCardVfx();
     }
+    if (p.result.cardUsed && payMana) player->PayMana(data.mana);   // 使えた時だけ魔力を払う
     return p.result;
 }
 
@@ -90,7 +93,7 @@ std::vector<Enemy*> CardExecutor::GetEnemiesInRange(
 {
     std::vector<Enemy*> result;
     auto candidates = BattleHighlighter::GetCandidates(
-        playerCol, playerRow, data.rangeType, data.range, aimDx, aimDy);
+        playerCol, playerRow, data, data.range, aimDx, aimDy);
 
     for (auto enemy : enemies)
     {
@@ -105,6 +108,41 @@ std::vector<Enemy*> CardExecutor::GetEnemiesInRange(
             }
         }
         if (inRange) { enemy->MarkHeadHit(headHit); result.push_back(enemy); }
+    }
+    return result;
+}
+
+// 爆風：そのマスを中心に使えるか（延焼＝そこにやけどの敵がいる時だけ）
+bool CardExecutor::BlastCenterOk(const CardData& d, int cc, int cr, const std::vector<Enemy*>& enemies)
+{
+    if (d.needTargetBuff.empty()) return true;
+    const BuffType need = StringToBuffType(d.needTargetBuff);
+    for (auto e : enemies)
+        if (e && e->GetHp() > 0 && e->OccupiesCell(cc, cr))
+            return e->GetBuffManager().HasBuff(need);
+    return false;
+}
+
+// 爆風に入る生きている敵（形と広さは blastType・blast。プレイヤーには当てない）
+std::vector<Enemy*> CardExecutor::EnemiesInBlast(const CardData& d, int cc, int cr,
+    const std::vector<Enemy*>& enemies, bool markHits)
+{
+    std::vector<Enemy*> result;
+    for (auto enemy : enemies)
+    {
+        if (!enemy || enemy->GetHp() <= 0) continue;
+        bool in = false, headHit = false;
+        for (auto& [c, r] : enemy->OccupiedCells())
+        {
+            if (!InBlast(d, cc, cr, c, r)) continue;
+            in = true;
+            if (!markHits) break;
+            enemy->MarkHitCell(c, r);
+            if (enemy->IsWeakPoint(c, r)) { headHit = true; enemy->MarkWeakHit(c, r); }   // 頭か光るウロコを含む
+        }
+        if (!in) continue;
+        if (markHits) enemy->MarkHeadHit(headHit);
+        result.push_back(enemy);
     }
     return result;
 }
@@ -170,6 +208,25 @@ void CardExecutor::ApplyAllEnemyEffect(const CardData& data, std::vector<Enemy*>
         FloatingTextManager::Spawn(wx, 0.7f, wz, std::to_wstring(b.value),
             BuffInfo::Get(bt).color, 32.0f);
     }
+}
+
+// 爆風に入るマスか（狙ったマスは必ず入る）
+bool CardExecutor::InBlast(const CardData& d, int cc, int cr, int c, int r)
+{
+    return (c == cc && r == cr) || RangeShape::Contains(cc, cr, c, r, d.blastType, d.blast, 0);
+}
+
+// 爆風の1体に当てる（範囲・爆風の攻撃と、詠唱の発動の共通）
+void CardExecutor::ApplyBlastHit(const CardData& d, int dmg, Enemy* enemy, Player* player, GridMap* gridMap)
+{
+    if (dmg > 0)
+    {
+        enemy->TakeDamage(dmg);
+        ReflectThorns(enemy, player);
+    }
+    CardEffect::ApplyOnHitEffect(d.onHitEffect, enemy->GetBuffManager());
+    PlayOnHitVfx(d.onHitEffect, enemy, gridMap);
+    ApplyOnHitFaith(d.onHitEffect, enemy, gridMap);   // 命中時の刻む
 }
 
 // 敵の棘：殴った時に返ってくる

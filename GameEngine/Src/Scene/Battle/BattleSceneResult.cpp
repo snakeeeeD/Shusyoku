@@ -8,6 +8,7 @@
 #include "RelicManager.h"
 #include "CardExecutor.h"
 #include "TerrainDataBase.h"
+#include "CharacterDataBase.h"   // 戦闘の後に魔力が戻る割合
 #include "MaterialDataBase.h"
 #include "HighlightPalette.h"
 #include "FloatingText.h"
@@ -173,7 +174,9 @@ void BattleScene::HealOnVictory()
 
     // HPを保存、現在のマスをクリア済みに
     auto& pd = PlayerDataManager::GetData();
-    pd.hp = m_player->GetHp();
+    // 魔力は戦闘が終わると、キャラの割合だけHPに戻る（残りは消える）
+    int back = m_player->GetManaHp() * CharacterDataBase::Get(pd.character).manaReturnPct / 100;
+    pd.hp = (std::min)(m_player->GetHp() + back, m_player->GetMaxHp());
 
     if (m_category == EncCategory::Boss)   // ボス撃破で全回復
     {

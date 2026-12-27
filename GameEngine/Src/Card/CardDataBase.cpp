@@ -8,6 +8,9 @@
 
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <algorithm>
+#include "PlayerDataManager.h"   // 今のキャラ（報酬をキャラで絞る）
+#include "CharacterDataBase.h"   // キャラが共有する種類・タグ
 
 using json = nlohmann::json;
 
@@ -21,10 +24,13 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
     data.type = StringToCardType(c["type"]);
     data.cost = c["cost"];
     data.range = c["range"];
+    data.minRange = c.value("minRange", 0);
     data.rangeType = StringToRangeType(c["rangeType"]);
     data.description = ToWString(c["description"]);
     data.generated = c.value("generated", false);
     data.starter = c.value("starter", false);
+    data.chars = c.value("chars", std::vector<std::string>{});
+    data.mana = c.value("mana", 0);
     data.vfx.clear();
     if (c.contains("vfx"))
     {
@@ -62,6 +68,25 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
     data.hideIntent = c.value("hideIntent", false);
     data.permanent = c.value("permanent", false);
     data.pierce = c.value("pierce", false);
+    data.hitAll = c.value("hitAll", false);
+    data.ifTargetBuff = c.value("ifTargetBuff", "");
+    data.ifTargetBonus = c.value("ifTargetBonus", 0);
+    data.blast = c.value("blast", 0);
+    if (c.contains("blastType")) data.blastType = StringToRangeType(c["blastType"]);
+    data.needTargetBuff = c.value("needTargetBuff", "");
+    data.windupVfx = c.value("windupVfx", "");
+    data.windup = c.value("windup", 0.0f);
+    data.chant = c.value("chant", 0);
+    data.chantVfx = c.value("chantVfx", "");
+    data.echo = c.value("echo", 0);
+    data.echoGrow = c.value("echoGrow", 0);
+    data.areaVfx.clear();
+    if (c.contains("areaVfx"))   // vfx と同じく、文字列1つか配列
+    {
+        auto& v = c["areaVfx"];
+        if (v.is_array())       for (auto& s : v) data.areaVfx.push_back(s.get<std::string>());
+        else if (v.is_string()) data.areaVfx.push_back(v.get<std::string>());
+    }
     data.dash = c.value("dash", false);
     data.drawBeforeDiscard = c.value("drawBeforeDiscard", false);
     data.selfDamage = c.value("selfDamage", 0);
@@ -193,6 +218,8 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
         if (up.subEffect.hasEffect)   up.subEffect.value += u.value("subValue", 0);
         if (up.allEnemyEffect.hasEffect) up.allEnemyEffect.duration += u.value("allEnemyDuration", 0);   // 全敵への効果の持続
         if (up.cost < 0) up.cost = 0;
+        up.mana += u.value("mana", 0);
+        if (up.mana < 0) up.mana = 0;
         if (u.contains("rangeType"))
             up.rangeType = StringToRangeType(u["rangeType"]);
         if (u.contains("description"))
@@ -443,6 +470,7 @@ CardData CardDataBase::BuildCraftedFrom(const std::string& id, const BaseDef& ba
 
 std::vector<std::string> CardDataBase::RewardPool()
 {
+    const std::string& ch = PlayerDataManager::GetData().character;
     std::vector<std::string> v;
     for (auto& kv : m_data)
     {
@@ -451,10 +479,24 @@ std::vector<std::string> CardDataBase::RewardPool()
         if (id.rfind("CRAFT:", 0) == 0) continue;         // 合成カード除外
         if (kv.second.generated) continue;                // 生成専用除外
         if (kv.second.starter && kv.second.type != CardType::Move) continue;   // 初期カード(移動以外)を除外
+        if (!ForCharacter(kv.second, ch)) continue;                            // 今のキャラが使えないカードを除外
         v.push_back(id);
     }
 
     return v;
+}
+
+// そのキャラが使えるカードか（chars が空＝剣士だけ）
+bool CardDataBase::ForCharacter(const CardData& d, const std::string& ch)
+{
+    if (!d.chars.empty()) return std::find(d.chars.begin(), d.chars.end(), ch) != d.chars.end();
+    if (ch == "knight") return true;   // chars が空＝剣士のカード
+    // 剣士のカードのうち、そのキャラと共有する種類・タグ（characters.json の sharedTypes / sharedTags）
+    const CharacterDef& c = CharacterDataBase::Get(ch);
+    if (std::find(c.sharedTypes.begin(), c.sharedTypes.end(), d.type) != c.sharedTypes.end()) return true;
+    for (auto& t : d.tags)
+        if (std::find(c.sharedTags.begin(), c.sharedTags.end(), t) != c.sharedTags.end()) return true;
+    return false;
 }
 
 // 報酬に出るカードからランダムに1枚。type＝"Attack" など（空なら種類を問わない）。exclude と同じカード・状態異常・呪い・初期カードは除く

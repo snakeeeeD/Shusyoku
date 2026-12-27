@@ -31,6 +31,7 @@ public:
     static CardData BuildCraftedFrom(const std::string& id, const BaseDef& baseDef, const std::vector<const MaterialDef*>& mats);
 
     static std::vector<std::string> RewardPool();
+    static bool ForCharacter(const CardData& d, const std::string& ch);   // そのキャラが使えるカードか（chars が空＝剣士だけ）
     static std::string RandomCard();
     static std::string RandomPoolCard(const std::string& exclude, const std::string& type = "");   // ランダムな1枚（type＝種類。空なら問わない）。変容・閃きの刃／術
 

@@ -1,0 +1,28 @@
+{
+  "characters": [
+    {
+      "id": "knight",
+      "name": "剣士",
+      "maxHp": 50,
+      "deck": [
+        "ATK_strike", "ATK_strike", "ATK_strike", "ATK_Spin Slash",
+        "SKL_defend", "SKL_defend", "SKL_defend", "SKL_defend",
+        "MOV_move", "MOV_move", "MOV_dash"
+      ]
+    },
+    {
+      "id": "mage",
+      "name": "魔法使い",
+      "maxHp": 45,
+      "manaReturnPct": 0,
+      "sharedTypes": ["Move"],
+      "sharedTags": ["Discard"],
+      "deck": [
+        "ATK_mage_fireball", "ATK_mage_fire", "ATK_mage_fire",
+        "ATK_mage_absorb", "ATK_mage_pillar",
+        "SKL_mage_shield", "SKL_mage_shield",
+        "MOV_move", "MOV_move", "MOV_dash"
+      ]
+    }
+  ]
+}

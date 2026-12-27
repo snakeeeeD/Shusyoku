@@ -6,6 +6,7 @@
 #include "EffectDataBase.h"
 #include "EnemyDataBase.h"
 #include "CardDataBase.h"
+#include "CharacterDataBase.h"
 #include "CardVisual.h"
 #include "CardTooltip.h"
 #include "ItemTooltip.h"
@@ -109,7 +110,7 @@ std::vector<std::function<void()>> SceneManager::BootLoadSteps()
 			EnemyDataBase::Init();
 			EncounterDataBase::Init();
 		},
-		[] { CardDataBase::Init(); },
+		[] { CardDataBase::Init(); CharacterDataBase::Load("Assets/Data/characters.json"); },
 		[] {
 			TerrainDataBase::Load("Assets/Data/terrains.json");
 			Glossary::All();   // 用語集を読む（カードの説明の色付けにも使う）

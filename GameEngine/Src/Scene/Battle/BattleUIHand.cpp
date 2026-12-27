@@ -372,7 +372,7 @@ void BattleUI::DrawHandArea(const BattleUIContext& ctx)
                 m_cardAnims[i].currentX, m_cardAnims[i].currentY,
                 m_cardAnims[i].currentScale, m_cardAnims[i].currentRot,
                 col,                                    // ← 元の色に戻す
-                cards[i]->GetData(), ctx.highlightTimer);
+                cards[i]->GetData(), ctx.highlightTimer, ctx.player);
             m_spriteRenderer->End();
             m_textRenderer->Begin();
 
@@ -405,7 +405,7 @@ void BattleUI::DrawHandArea(const BattleUIContext& ctx)
             CardVisual::DrawBase(m_spriteRenderer, m_whiteTexture,
                 m_cardAnims[topIdx].currentX, m_cardAnims[topIdx].currentY,
                 m_cardAnims[topIdx].currentScale, m_cardAnims[topIdx].currentRot,
-                CardVisual::GetCardColor(cards[topIdx]->GetData()->type, false), cards[topIdx]->GetData(), ctx.highlightTimer);
+                CardVisual::GetCardColor(cards[topIdx]->GetData()->type, false), cards[topIdx]->GetData(), ctx.highlightTimer, ctx.player);
             m_spriteRenderer->End();
             m_textRenderer->Begin();
 

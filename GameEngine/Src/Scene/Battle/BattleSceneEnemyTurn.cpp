@@ -52,6 +52,7 @@ void BattleScene::UpdateEnemyTurn(float deltaTime)
     case EnemyTurnPhase::NextEnemy:    EnemyPhaseNext(deltaTime);       break;
     case EnemyTurnPhase::EndTurn:      EnemyPhaseEnd();                 break;
     case EnemyTurnPhase::DashStep:     EnemyPhaseDash();                break;
+    case EnemyTurnPhase::Chant:        EnemyPhaseChant();               break;
     }
 }
 
@@ -59,7 +60,7 @@ void BattleScene::UpdateEnemyTurn(float deltaTime)
 void BattleScene::EnemyPhaseWaitStart(float deltaTime)
 {
     m_enemyActionDelay -= deltaTime;
-    if (m_enemyActionDelay <= 0)
+    if (m_enemyActionDelay <= 0 && m_playerHits.Empty() && m_chantFires.Empty())   // 自分の当たり（落ちてくる途中の隕石・すぐの詠唱）が全部入ってから
     {
         if (m_enemies.empty())
             m_enemyPhase = EnemyTurnPhase::EndTurn;
@@ -177,6 +178,7 @@ void BattleScene::EnemyPhaseAct(float deltaTime)
     if (targetedDecoy && atk) BreakDecoy();
     if (StartEnemyDash(enemy)) return;
     TriggerTrapsOnPath(enemy);
+    BurnOnEnemyMove(enemy);
     if (std::string h = enemy->TakePendingHatch(); !h.empty())   // 卵がかえる（この後 enemy は使わない）
     {
         std::string fx = wa ? wa->summonVfx : std::string();     // wa は卵の持ち物なので、消す前に写す
@@ -402,6 +404,15 @@ void BattleScene::EnemyPhaseEnd()
     ProcessDeadEnemies();
     for (auto enemy : m_enemies)
         enemy->GetBuffManager().TickDurations(true);   // 敵のデバフ：敵のターンの終わりに減る（今と同じ）
+    if (StartChants(true)) { m_enemyPhase = EnemyTurnPhase::Chant; return; }   // 詠唱：敵が動いた後、置いた順に発動してから自分のターンへ
+    m_turnManager.EndTurn();
+}
+
+// 敵のターンの終わり：詠唱が全部発動するのを待つ
+void BattleScene::EnemyPhaseChant()
+{
+    if (!m_chantFires.Empty()) return;
+    ProcessDeadEnemies();
     m_turnManager.EndTurn();
 }
 
@@ -434,9 +445,20 @@ void BattleScene::EnemyPhaseDash()
     else
     {
         m_dashEnemy->m_feel.SetDash(false);   // 突進おわり：止まった所に土煙、ブラーは縮んで消える
+        BurnOnEnemyMove(m_dashEnemy);         // 着いてから、通ったマスの分のやけど
         m_dashEnemy = nullptr;
         m_enemyPhase = EnemyTurnPhase::WaitAction; m_enemyActionDelay = ENEMY_ACTION_PAUSE;
     }
+}
+
+// やけど：敵が自分の行動で動いたマスの分だけダメージ（プレイヤーの BurnOnMove と同じ決まり）
+void BattleScene::BurnOnEnemyMove(Enemy* enemy)
+{
+    if (!enemy || enemy->GetHp() <= 0) return;
+    int v = enemy->GetBuffManager().GetBuffValue(BuffType::Burn) * (int)enemy->GetMovePath().size();
+    if (v <= 0) return;
+    enemy->TakeDamage(v, DamageFeel::Burn);
+    BuffPopupManager::Fired(*enemy, BuffType::Burn);
 }
 
 void BattleScene::DashGlideTo(int c, int r)

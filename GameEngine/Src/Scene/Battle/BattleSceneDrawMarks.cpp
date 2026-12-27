@@ -46,6 +46,7 @@ void BattleScene::DrawFloorMarks()
     m_renderer3D->SetAdditive(true);
     m_renderer3D->SetDepthWrite(false);
     DrawFaithSigils();
+    DrawChants();
     // （深度は書かないまま：プレイヤーの攻撃範囲マーカー・罠も地面の印）
     m_renderer3D->SetAdditive(false);
     DrawReachMarkers();
@@ -148,6 +149,27 @@ void BattleScene::DrawFaithSigils()
             m_renderer3D->DrawTile(TextureManager::Get(tex), x, z, 0.92f,
                 XMFLOAT4(1.0f, 0.8f, 0.35f, 0.9f + 0.1f * pulse), wy + 0.025f);
         }
+}
+
+// 置いてある詠唱：当たるマスをオレンジでゆっくり光らせる（加算。置いたマスは少し強く）
+void BattleScene::DrawChants()
+{
+    for (auto& ch : m_chants)
+        for (int row = 0; row < m_gridMap->GetRows(); row++)
+            for (int col = 0; col < m_gridMap->GetCols(); col++)
+            {
+                if (!CardExecutor::InBlast(ch.data, ch.col, ch.row, col, row)) continue;
+                // 置いたマスは丸い陣、ほかの当たるマスは小さな点（四角いしましまと形で分ける。足元なので敵の体と重ならない）
+                const bool center = (col == ch.col && row == ch.row);
+                float breath = 0.5f + 0.5f * sinf(m_highlightTimer * 2.2f);
+                float wy = m_gridMap->GetCell(col, row).gameObject.worldY + 0.03f;
+                if (center)
+                    m_renderer3D->DrawTile(TextureManager::Get("fx_ring"), CellWX(col), CellWZ(row), 0.75f + 0.1f * breath,
+                        XMFLOAT4(1.0f, 0.6f, 0.2f, 0.75f + 0.25f * breath), wy);
+                else
+                    m_renderer3D->DrawTile(TextureManager::Get("particle"), CellWX(col), CellWZ(row), 0.22f,
+                        XMFLOAT4(1.0f, 0.6f, 0.2f, 0.85f), wy);
+            }
 }
 
 // 自分の攻撃範囲のマーカー（水色ブラケット＋クロスヘア）

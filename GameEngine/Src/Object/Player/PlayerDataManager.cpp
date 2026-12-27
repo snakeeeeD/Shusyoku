@@ -5,6 +5,7 @@
 #include "RelicManager.h"
 #include "Telemetry.h"
 #include "SaveStore.h"   // 書く場所（ブラウザでは IndexedDB）
+#include "CharacterDataBase.h"
 
 #include <nlohmann/json.hpp>
 #include <fstream>
@@ -17,6 +18,15 @@ PlayerData PlayerDataManager::m_data;
 bool PlayerDataManager::s_runOver = false;
 static std::string SavePath() { return SaveStore::Path("playerdata.json"); }
 
+// 選んだキャラの最大HP・初期デッキにする（はじめから・起動時・読み込み失敗時で共通）
+static void ApplyCharacterStart(PlayerData& d)
+{
+	const CharacterDef& c = CharacterDataBase::Get(d.character);
+	d.hp = c.maxHp;
+	d.maxHp = c.maxHp;
+	d.deck = c.deck;
+}
+
 bool PlayerDataManager::HasSaveData()
 {
 	std::ifstream file(SavePath());
@@ -26,14 +36,7 @@ bool PlayerDataManager::HasSaveData()
 void PlayerDataManager::Init()
 {
 	// 常に初期データで開始（コンティニューはタイトルで選択）
-	m_data.hp = 50;
-	m_data.maxHp = 50;
-	m_data.deck = {
-		"ATK_strike", "ATK_strike", "ATK_strike", "ATK_Spin Slash",
-		"SKL_defend", "SKL_defend",
-		"MOV_move", "MOV_move", "MOV_dash",
-		"POW_power_attack", "POW_buff_defense"
-	};
+	ApplyCharacterStart(m_data);   // 選んだキャラの最大HP・初期デッキ（characters.json）
 
 	m_data.gold = 100;          // 開始所持金
 	m_data.materials.clear();
@@ -53,6 +56,7 @@ void PlayerDataManager::Save()
 	if (!s_saveEnabled) return;
 
 	json j;
+	j["character"] = m_data.character;
 	j["hp"] = m_data.hp;
 	j["maxHp"] = m_data.maxHp;
 	j["deck"] = m_data.deck;
@@ -123,6 +127,7 @@ void PlayerDataManager::Load()
 		json j;
 		file >> j;
 
+		m_data.character = j.value("character", std::string("knight"));   // 前のセーブには無い → 剣士
 		m_data.hp = j["hp"];
 		m_data.maxHp = j["maxHp"];
 		m_data.deck = j["deck"].get<std::vector<std::string >>();
@@ -190,14 +195,7 @@ void PlayerDataManager::Load()
 		DebugLog(buf);
 
 		// 失敗したら初期データ
-		m_data.hp = 50;
-		m_data.maxHp = 50;
-		m_data.deck = {
-"ATK_strike", "ATK_strike", "ATK_strike", "ATK_Spin Slash",
-		"SKL_defend", "SKL_defend",
-		"MOV_move", "MOV_move", "MOV_dash",
-		"POW_power_attack", "POW_buff_defense"
-		};
+		ApplyCharacterStart(m_data);   // 選んだキャラの最大HP・初期デッキ（characters.json）
 	}
 }
 
@@ -227,15 +225,10 @@ void PlayerDataManager::SaveFieldProgress(int nodeIndex, const std::vector<bool>
 }
 
 // 新規ゲーム開始
-void PlayerDataManager::StartNewGame()
+void PlayerDataManager::StartNewGame(const std::string& character)
 {
-	m_data.hp = 50;
-	m_data.maxHp = 50;
-	m_data.deck = {
-	   "ATK_strike", "ATK_strike", "ATK_strike", "ATK_Spin Slash",
-	   "SKL_defend", "SKL_defend", "SKL_defend", "SKL_defend",
-	   "MOV_move",   "MOV_move",   "MOV_dash",
-	};
+	m_data.character = character;
+	ApplyCharacterStart(m_data);   // 選んだキャラの最大HP・初期デッキ（characters.json）
 
 	m_data.tutorialField = false;
 	m_data.tutorialBattle = false;

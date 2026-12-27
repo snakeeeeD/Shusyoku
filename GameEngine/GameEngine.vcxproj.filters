@@ -607,6 +607,9 @@
     <Filter Include="ソース ファイル\04-Game内関連\05-RunSetup">
       <UniqueIdentifier>{84da6d07-9658-4b71-8660-71f8bd577220}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\04-Game内関連\06-Character">
+      <UniqueIdentifier>{0276c272-b7e1-4aed-890f-a0980012cc60}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\02-Scene\70-QuickPlay">
       <UniqueIdentifier>{44884960-ece6-4c17-8b37-932e4c07679f}</UniqueIdentifier>
     </Filter>
@@ -1311,6 +1314,9 @@
     <ClInclude Include="Src\Game\RunSetup.h">
       <Filter>ソース ファイル\04-Game内関連\05-RunSetup</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Game\CharacterDataBase.h">
+      <Filter>ソース ファイル\04-Game内関連\06-Character</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Scene\QuickPlay\QuickPlay.h">
       <Filter>ソース ファイル\02-Scene\70-QuickPlay\00-QuickPlay</Filter>
     </ClInclude>
@@ -1975,6 +1981,9 @@
     </ClCompile>
     <ClCompile Include="Src\Game\RunSetup.cpp">
       <Filter>ソース ファイル\04-Game内関連\05-RunSetup</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Game\CharacterDataBase.cpp">
+      <Filter>ソース ファイル\04-Game内関連\06-Character</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\QuickPlay\QuickPlay.cpp">
       <Filter>ソース ファイル\02-Scene\70-QuickPlay\00-QuickPlay</Filter>

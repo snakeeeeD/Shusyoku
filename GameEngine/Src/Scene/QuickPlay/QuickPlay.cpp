@@ -35,7 +35,7 @@ void QuickPlay::Enter()
     s_entered = true;
     s_before = PlayerDataManager::GetData();   // 終わったら元に戻す（本編の状態を汚さない）
     PlayerDataManager::SetSaveEnabled(false);  // 本編のセーブに触らない
-    PlayerDataManager::StartNewGame();
+    PlayerDataManager::StartNewGame("knight");
     PlayerDataManager::GetData().tutorialCraft = true;   // クラフトが無いので、初勝利のコア確定ドロップと説明を出さない
     PlayerDataManager::GetData().startBlessing = false;  // デッキとレリックは選んだ物で決まるので、旅立ちの4択は出さない
     s_base = PlayerDataManager::GetData();

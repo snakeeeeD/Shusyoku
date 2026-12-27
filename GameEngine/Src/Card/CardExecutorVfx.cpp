@@ -18,10 +18,42 @@
 
 // カードの演出
 
+// 爆風の着弾の演出：vfx を真ん中に、areaVfx を当たるマスごとに（詠唱の発動が使う）
+void CardExecutor::PlayBlastVfx(const CardData& d, int cc, int cr, GridMap* gridMap, float delay)
+{
+    XMFLOAT4 vcol(d.vfxColor[0], d.vfxColor[1], d.vfxColor[2], d.vfxColor[3]);
+    auto wx = [&](int c) { return (c - gridMap->GetCols() / 2.0f) * 1.1f; };
+    auto wz = [&](int r) { return (r - gridMap->GetRows() / 2.0f) * 1.1f; };
+    for (const std::string& fx : d.vfx)
+        if (!fx.empty()) EffectManager::Play(fx, wx(cc), 0.5f, wz(cr), 0.0f, delay, vcol);
+    if (d.areaVfx.empty()) return;
+    for (int r = 0; r < gridMap->GetRows(); r++)
+        for (int c = 0; c < gridMap->GetCols(); c++)
+            if (InBlast(d, cc, cr, c, r))
+                for (const std::string& fx : d.areaVfx)
+                    if (!fx.empty()) EffectManager::Play(fx, wx(c), 0.5f, wz(r), 0.0f, delay, vcol);
+}
+
 // カードの演出（回転切り・扇・全体の爆発・隕石・単発は敵寄りに当たる数だけ）
 void CardExecutor::Play::PlayCardVfx()
 {
     XMFLOAT4 vcol(data.vfxColor[0], data.vfxColor[1], data.vfxColor[2], data.vfxColor[3]);
+    if (IsChant(data))   // 詠唱：置いた時は chantVfx だけ（落ちてくる・着弾の演出は発動の時に BattleScene が出す）
+    {
+        if (!data.chantVfx.empty())
+            EffectManager::Play(data.chantVfx, (targetCol - gridMap->GetCols() / 2.0f) * 1.1f, 0.5f,
+                (targetRow - gridMap->GetRows() / 2.0f) * 1.1f, 0.0f, 0.0f, vcol);
+        return;
+    }
+    // 当たる前の演出（隕石が落ちてくる）：ドラゴンの windupVfx と同じく、自分から狙ったマスへ。vfx は windup 秒あとに出す
+    if (!data.windupVfx.empty())
+    {
+        float tx = (targetCol - gridMap->GetCols() / 2.0f) * 1.1f;
+        float tz = (targetRow - gridMap->GetRows() / 2.0f) * 1.1f;
+        EffectManager::PlayFrom(data.windupVfx, XMFLOAT3(player->worldX, player->worldY + player->height * 0.5f, player->worldZ),
+            XMFLOAT3(tx, 0.5f, tz));
+    }
+    const float wait = data.windup;
     for (const std::string& fx : data.vfx)
     {
         if (fx.empty()) continue;
@@ -48,7 +80,7 @@ void CardExecutor::Play::PlayCardVfx()
                 for (int c = 0; c < gridMap->GetCols(); c++)
                 {
                     if (c == playerCol && r == playerRow) continue;
-                    if (!RangeShape::Contains(playerCol, playerRow, c, r, data.rangeType, data.range, 0, adx, ady)) continue;
+                    if (!InCardRange(data, playerCol, playerRow, c, r, data.range, adx, ady)) continue;
                     float wx = (c - gridMap->GetCols() / 2.0f) * 1.1f;
                     float wz = (r - gridMap->GetRows() / 2.0f) * 1.1f;
                     EffectManager::Play("slash", wx, 0.6f, wz, rot, Random::Unit() * 0.30f, vcol);
@@ -89,16 +121,17 @@ void CardExecutor::Play::PlayCardVfx()
             float dx = px - vx, dz = pz - vz;
             float len = sqrtf(dx * dx + dz * dz);
             if (len > 1e-4f) { dx /= len; dz /= len; }
-            float d = 0.20f;
+            float d = HasBlast(data) ? 0.0f : 0.20f;   // 爆風は狙ったマスの真ん中に（隕石・業火）
             vx += dx * d; vz += dz * d;
             float rot = atan2f(-(float)(targetRow - playerRow), (float)(targetCol - playerCol));
 
             int hits = EffectiveHits(data, player); if (hits < 1) hits = 1;
             for (int i = 0; i < hits; i++)
             {
-                float ox = (Random::Unit() - 0.5f) * 0.5f;
-                float oz = (Random::Unit() - 0.5f) * 0.5f;
-                EffectManager::Play(fx, vx + ox, 0.5f, vz + oz, rot, i * 0.08f, vcol);
+                float jitter = HasBlast(data) ? 0.0f : 0.5f;
+                float ox = (Random::Unit() - 0.5f) * jitter;
+                float oz = (Random::Unit() - 0.5f) * jitter;
+                EffectManager::Play(fx, vx + ox, 0.5f, vz + oz, rot, wait + i * 0.08f, vcol);
             }
         }
     }

@@ -121,6 +121,9 @@ void BattleScene::DrawImGui()
     int maxHp = m_player->GetMaxHp();
     if (ImGui::SliderInt("Player HP", &hp, 0, maxHp))
         m_player->SetHp(hp);
+    int mana = m_player->GetManaHp();
+    if (ImGui::SliderInt("Mana HP", &mana, 0, maxHp - m_player->GetHp()))   // 魔力（払ったHP）
+        m_player->SetManaHp(mana);
 
     int energy = m_player->GetEnergy();
     if (ImGui::SliderInt("Energy", &energy, 0, m_player->GetMaxEnergy() + 5))

@@ -21,7 +21,8 @@
 bool CardExecutor::Play::Attack()
 {
     if (data.allEnemyEffect.hasEffect && !AnyEnemyInRange()) return AttackAllOnly();
-    if (data.rangeType == RangeType::Area || data.rangeType == RangeType::Cone) return AttackArea();
+    if (HasBlast(data)) return AttackBlast();
+    if (HitsAll(data)) return AttackArea();
     if (data.pierce) return AttackPierce();
 
     Enemy* target = GetEnemyAt(targetCol, targetRow, enemies);
@@ -41,8 +42,8 @@ bool CardExecutor::Play::AnyEnemyInRange() const
         if (data.rangeType == RangeType::Cone)
             RangeShape::CardinalAim(playerCol, playerRow, targetCol, targetRow, adx, ady);
         for (auto& [dc, dr] : en->GetGridShape())
-            if (RangeShape::Contains(playerCol, playerRow,
-                en->gridCol + dc, en->gridRow + dr, data.rangeType, data.range, 0, adx, ady))
+            if (InCardRange(data, playerCol, playerRow,
+                en->gridCol + dc, en->gridRow + dr, data.range, adx, ady))
             {
                 anyInRange = true; break;
             }
@@ -80,6 +81,60 @@ bool CardExecutor::Play::AttackArea()
     }
 
     player->UseEnergy(payCost);
+    HitTargets(targets);
+    return true;
+}
+
+// 爆風：狙ったマスを中心に、周りの敵すべてに当てる（業火・隕石・延焼。空いたマスも狙える。敵がいなければ使わない）
+bool CardExecutor::Play::AttackBlast()
+{
+    int range = data.range;   // 狙うマスは射程の中だけ（単体攻撃と同じく Reposition で伸びる）
+    if (player->GetBuffManager().HasBuff(BuffType::Reposition))
+        range += player->GetBuffManager().GetBuffValue(BuffType::Reposition);
+    if (!InCardRange(data, playerCol, playerRow, targetCol, targetRow, range)) return false;
+    if (!BlastCenterOk(data, targetCol, targetRow, enemies)) return false;
+    if (IsChant(data))   // 詠唱：その場では当てずに置く（空いたマスにも置ける）。ダメージは置いた時の力で決める
+    {
+        player->UseEnergy(payCost);
+        for (int k = 0; k <= data.echo; k++)   // 残響：同じマスに 1つずつ後のターンへ、だんだん強く
+            PlaceChant(data.chant + k, data.mainEffect.value + data.echoGrow * k);
+        return true;
+    }
+    auto targets = EnemiesInBlast(data, targetCol, targetRow, enemies, true);
+    if (targets.empty()) return false;
+    result.hitTarget = GetEnemyAt(targetCol, targetRow, enemies);   // 中心の敵（いれば）
+
+    player->UseEnergy(payCost);
+    HitTargets(targets);
+    return true;
+}
+
+// 狙ったマスに詠唱を1つ置く（ダメージは置いた時の力で決める）。turns＝何回目の敵のターンの終わりに発動するか（0＝置いてすぐ）
+void CardExecutor::Play::PlaceChant(int turns, int value)
+{
+    result.chantCol = targetCol; result.chantRow = targetRow;
+    result.chants.push_back({ turns, value > 0 ? CardDamage::Compute(data, *player, value) : 0 });
+}
+
+// 1体から吸って戻す量（熱を吸う：その敵が ifTargetBuff なら ifTargetBonus を足す）。単体の吸収と渦で同じ
+int CardExecutor::Play::AbsorbAmount(Enemy* target) const
+{
+    int v = data.mainEffect.value;
+    if (data.ifTargetBonus > 0 && target->GetBuffManager().HasBuff(StringToBuffType(data.ifTargetBuff)))
+        v += data.ifTargetBonus;
+    return v;
+}
+
+// 範囲・爆風で集めた敵に当てる（ダメージ・当たった時の効果・連撃）
+void CardExecutor::Play::HitTargets(const std::vector<Enemy*>& targets)
+{
+    if (data.mainEffect.type == CardEffectType::Absorb)   // 渦：範囲の敵1体ごとに吸う。ダメージなし。戻すのはまとめて1回（数字も1つ）
+    {
+        int v = 0;
+        for (auto enemy : targets) v += AbsorbAmount(enemy);
+        player->AbsorbMana(v);
+        return;
+    }
 
     int baseVal = data.mainEffect.value;
     if (data.scaleByTrapCount)
@@ -93,14 +148,21 @@ bool CardExecutor::Play::AttackArea()
 
     int hits = EffectiveHits(data, player);
     int dmg = CardDamage::Compute(data, *player, baseVal);   // 表示と同じ計算（罠の数を掛けた後に上乗せ）
+    if (data.windup > 0.0f)
+    {
+        // 当たるまで待つ（ドラゴンの windup と同じ：落ちてくる演出の後に当たる）。1発目から順番待ちに入れ、windup 秒後に当てる
+        //   ※順番待ちの1発は、ダメージ・当たった時のデバフ・トゲだけ（ノックバック・引き寄せ・刻むは出ない。連撃の追撃と同じ）
+        result.multiHitTargets = targets;
+        result.multiHitRemain = hits;
+        result.multiHitDamage = dmg;
+        result.multiHitOnHit = data.onHitEffect;
+        result.multiHitOnHit2 = data.onHitEffect2;
+        result.multiHitFirstDelay = data.windup;
+        return;
+    }
     for (auto enemy : targets)
     {
-        enemy->TakeDamage(dmg);
-
-        ReflectThorns(enemy, player);
-        CardEffect::ApplyOnHitEffect(data.onHitEffect, enemy->GetBuffManager());
-        PlayOnHitVfx(data.onHitEffect, enemy, gridMap);
-        ApplyOnHitFaith(data.onHitEffect, enemy, gridMap);   // 命中時の刻む
+        ApplyBlastHit(data, dmg, enemy, player, gridMap);   // ダメージ・トゲ・当たった時の効果と演出・刻む（詠唱の発動と同じ）
 
         if (data.onHitEffect.hasEffect)
         {
@@ -118,7 +180,6 @@ bool CardExecutor::Play::AttackArea()
         result.multiHitOnHit = data.onHitEffect;     // 追撃でもヒットごとに付ける
         result.multiHitOnHit2 = data.onHitEffect2;
     }
-    return true;
 }
 
 // 貫通：まっすぐな列の敵すべてに当てる（壁で止まる）
@@ -271,15 +332,15 @@ bool CardExecutor::Play::AttackSingle(Enemy* target)
     // 表示している形状と同じ判定（敵は複数マス占有しうるので、どれか1マスでも範囲内ならOK）
     bool inShape = false;
     for (auto& [dc, dr] : target->GetGridShape())
-        if (RangeShape::Contains(playerCol, playerRow,
-            target->gridCol + dc, target->gridRow + dr, data.rangeType, range))
+        if (InCardRange(data, playerCol, playerRow,
+            target->gridCol + dc, target->gridRow + dr, range))
         {
             inShape = true; break;
         }
     if (!inShape && target->IsSnake())               // 胴体マスも射程判定に含める
         for (auto& b : target->GetBodyCells())
-            if (RangeShape::Contains(playerCol, playerRow,
-                b.first, b.second, data.rangeType, range))
+            if (InCardRange(data, playerCol, playerRow,
+                b.first, b.second, range))
             {
                 inShape = true; break;
             }
@@ -322,7 +383,7 @@ void CardExecutor::Play::DashToTarget(Enemy* target, int range)
     int destRow = targetRow - dy;
 
     if ((destCol != playerCol || destRow != playerRow)
-        && RangeShape::Contains(playerCol, playerRow, targetCol, targetRow, data.rangeType, range)
+        && InCardRange(data, playerCol, playerRow, targetCol, targetRow, range)
         && destCol >= 0 && destCol < gridMap->GetCols()
         && destRow >= 0 && destRow < gridMap->GetRows()
         && gridMap->GetCell(destCol, destRow).type == CellType::Empty)
@@ -380,6 +441,10 @@ int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
         float wx = (target->gridCol - gridMap->GetCols() / 2.0f) * 1.1f;
         float wz = (target->gridRow - gridMap->GetRows() / 2.0f) * 1.1f;
         EffectManager::Play("poison_apply", wx, 0.5f, wz);
+    }
+    else if (data.mainEffect.type == CardEffectType::Absorb)
+    {
+        player->AbsorbMana(AbsorbAmount(target));   // ダメージなし（dmg は 0 のまま）。熱を吸うの上乗せも AbsorbAmount の中
     }
     else if (data.mainEffect.type == CardEffectType::PoisonBurst)
     {

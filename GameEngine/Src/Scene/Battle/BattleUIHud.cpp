@@ -67,6 +67,7 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
     bar.maxHP = p->GetMaxHp();
     bar.displayHP = p->GetDisplayHp();
     bar.block = p->GetBlock();
+    bar.manaHP = p->GetManaHp();
     bar.poisonDmg = p->GetBuffManager().GetTurnEndDamage().total();
     bar.hasBurn = p->GetBuffManager().HasBuff(BuffType::Burn);
     DrawHPBar(r.hp.x, r.hp.y, r.hp.w, r.hp.h, bar, ctx.highlightTimer);

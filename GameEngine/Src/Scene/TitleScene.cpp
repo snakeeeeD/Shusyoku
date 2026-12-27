@@ -192,7 +192,7 @@ void TitleScene::Finish()
     switch (m_choice)
     {
     case TitleMenu::NewGame:
-        if (onChangeSceneNow) onChangeSceneNow(SceneType::Field, []() { PlayerDataManager::StartNewGame(); });
+        if (onChangeSceneNow) onChangeSceneNow(SceneType::Field, []() { PlayerDataManager::StartNewGame("knight"); });   // キャラ選択ができるまでは剣士
         break;
     case TitleMenu::Continue:
         if (onChangeSceneNow) onChangeSceneNow(SceneType::Field, []() { PlayerDataManager::Load(); });

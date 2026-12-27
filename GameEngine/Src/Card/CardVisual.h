@@ -136,7 +136,7 @@ public:
         int actualValue = data->mainEffect.value;
         if (player)
         {
-            if (data->type == CardType::Attack)
+            if (data->type == CardType::Attack && data->mainEffect.type != CardEffectType::Absorb)   // 吸収は攻撃の数字ではない
             {
                 // 罠の数を掛けるカードは、説明が「1つにつき」なので元の値のまま（上乗せは掛けた後の合計に1回だけ足す）
                 if (!data->scaleByTrapCount)
@@ -207,6 +207,9 @@ public:
     struct EffectBadge { const char* icon; int value; int hits; int base = NO_BASE; };   // base＝元の値（value と違えば、上がった＝緑・下がった＝赤）
     static constexpr float BADGE_X = 11.0f, BADGE_TOP = 35.0f, BADGE_AREA_H = 39.0f;   // 1倍のカードでの位置（図の枠の左側）
     static constexpr float BADGE_W = 25.0f, BADGE_H = 12.0f, BADGE_GAP = 1.5f;
+    // 魔力のコストの丸（コストのオーブの右下に重ねる。1倍のカードでの中心と大きさ）。丸と数字の両方がここを使う
+    //   効果の札（y35〜）と名前（x34〜）にかからないよう、オーブの右下の内側に収める
+    static constexpr float MANA_CX = 27.5f, MANA_CY = 27.5f, MANA_SIZE = 14.0f, MANA_FONT = 10.0f;
     static float BadgeRowH(int n) { return n > 0 ? (std::min)(BADGE_H + BADGE_GAP, BADGE_AREA_H / (float)n) : 0.0f; }   // 多い時は縦に詰める
 
     static std::vector<EffectBadge> GetEffectBadges(const CardData* d, const Player* player)
@@ -235,6 +238,7 @@ public:
             // 毒を使う
             case CardEffectType::Catalyst:     v.push_back({ "intent_poison", -1, value }); break;   // 毒を×倍
             case CardEffectType::DrainPoison:  v.push_back({ "intent_poison", -1, 1 }); v.push_back({ "intent_heal", -1, 1 }); break;
+            case CardEffectType::Absorb:       v.push_back({ "intent_heal", value, 1, base }); break;   // 吸収：魔力をHPに戻す数
             case CardEffectType::PoisonBurst:  v.push_back({ "intent_poison", value + RelicManager::SumValue("poisonAdd"), 1, base }); break;
             // カードを動かす
             case CardEffectType::BlockDamage:  v.push_back({ "intent_blockdamage", -1, 1 }); break;
@@ -290,7 +294,8 @@ public:
     // スプライトパスで呼ぶ
     static void DrawBase(SpriteRenderer* sr, TextureRef white,
         float baseX, float baseY, float scale, float rot, const XMFLOAT4& color,
-        const CardData* data = nullptr, float time = 0.0f)
+        const CardData* data = nullptr, float time = 0.0f,
+        const Player* player = nullptr)   // player＝手札（魔力を払えない時に魔力の丸を灰色にする）。無ければいつもの色
     {
         float x, y, w, h; GetRect(baseX, baseY, scale, x, y, w, h);
 
@@ -355,6 +360,18 @@ public:
             auto orb = TextureManager::Get("ui_cost");
             sr->DrawSprite(orb ? orb : white, rx - os / 2.0f, ry - os / 2.0f, os, os, rot,
                 orb ? XMFLOAT4(1, 1, 1, color.w) : XMFLOAT4(0.15f, 0.13f, 0.25f, color.w));
+
+            // 魔力のコスト：コストのオーブの右下に小さな水色の丸。HPが足りない（払わずエナジー2倍）時は灰色
+            if (data->mana > 0)
+            {
+                float ms = MANA_SIZE * scale;
+                float mcx = x + MANA_CX * scale, mcy = y + MANA_CY * scale;
+                float mx = px + (mcx - px) * cs - (mcy - py) * sn;
+                float my = py + (mcx - px) * sn + (mcy - py) * cs;
+                bool can = !player || player->CanPayMana(data->mana);
+                XMFLOAT4 mc = can ? XMFLOAT4(0.45f, 0.85f, 1.0f, color.w) : XMFLOAT4(0.5f, 0.5f, 0.55f, color.w);
+                sr->DrawSprite(orb ? orb : white, mx - ms / 2.0f, my - ms / 2.0f, ms, ms, rot, mc);
+            }
         }
        
          // 状態異常/呪いは範囲無関係 → 専用画像を置く
@@ -377,9 +394,7 @@ public:
         else if (data)
         {
             bool selfOnly = (data->rangeType == RangeType::None);   // 効果が自分だけ
-            bool hitAll = (data->rangeType == RangeType::Area       // 範囲全部に当たる（回転切り等）
-                || data->rangeType == RangeType::Cone
-                || data->pierce);
+            bool hitAll = HitsAll(*data) || data->pierce;   // 範囲全部に当たる（回転切り等）
             float px = x + w / 2.0f, py = y + h / 2.0f;                       // カード中心
             int R = selfOnly ? 1 : (data->range < 1 ? 1 : (data->range > 4 ? 4 : data->range)); // 表示半径（射程に合わせる/最大4）
             int n = 2 * R + 1;
@@ -403,7 +418,7 @@ public:
                 if (selfOnly) return false;
                 if (data->type == CardType::Move)   // 移動＝マンハッタン距離R以内（BFSハイライトに合わせる）
                     return (ddc != 0 || ddr != 0) && (abs(ddc) + abs(ddr) <= R);
-                return RangeShape::Contains(0, 0, ddc, ddr, data->rangeType, R, 0, 0, -1);
+                return InCardRange(*data, 0, 0, ddc, ddr, R, 0, -1);
                 };
             put(ux0 + foot / 2.0f, uy0 + foot / 2.0f, foot + 4.0f * scale,
                 XMFLOAT4(0.0f, 0.0f, 0.0f, 0.35f * color.w));                 // 背景パネル
@@ -505,11 +520,25 @@ public:
         float os = 30.0f * s;
         float ocx = x + 4.0f * s + os / 2.0f;
         float ocy = y + 4.0f * s + os / 2.0f;
+        if (data->mana > 0) { ocx -= 2.0f * s; ocy -= 2.0f * s; }   // 右下の魔力の丸に数字が隠れないよう、少し左上へ
         float fh = 20.0f * s;
         TextSize cs = tr->Measure(cost, fh, FontRole::Body);          // 実際の数字の大きさで中央に
         tr->DrawOutlinedText(cost, ocx - cs.width / 2.0f, ocy - cs.height / 2.0f, fh,
             NumColor(data->cost, shownCost, Rgba(1, 1, 1), alpha),   // コストは低い方が得：下がった＝緑・上がった＝赤（引数の順を逆にしている）
             ol, olT, rot, px, py);
+
+        // 魔力のコストの数字（コストのオーブの右下の丸の上）。払えない時は灰色
+        if (data->mana > 0)
+        {
+            wchar_t mana[16];
+            std::swprintf(mana, std::size(mana), L"%d", data->mana);
+            float mcx = x + MANA_CX * s, mcy = y + MANA_CY * s;
+            float mfh = MANA_FONT * s;
+            TextSize mts = tr->Measure(mana, mfh, FontRole::Body);
+            bool can = !player || player->CanPayMana(data->mana);
+            tr->DrawOutlinedText(mana, mcx - mts.width / 2.0f, mcy - mts.height / 2.0f, mfh,
+                can ? Rgba(1, 1, 1, alpha) : Rgba(0.7f, 0.7f, 0.7f, alpha), ol, olT, rot, px, py);
+        }
 
         Rgba dc = Rgba(0.8f, 0.8f, 0.8f, alpha);   // 説明文はいつもの色。変わった数字だけ、下の範囲で緑・赤
         // 説明文：説明欄（幅約80・高さ約49、カード1倍の単位）に収まるまで文字を小さくする。

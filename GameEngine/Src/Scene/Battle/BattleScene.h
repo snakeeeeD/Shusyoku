@@ -45,7 +45,8 @@ enum class EnemyTurnPhase
     DashStep,
     WaitAction, 
     NextEnemy, 
-    EndTurn 
+    EndTurn,
+    Chant       // 敵のターンの終わり：置いた詠唱を順に発動（全部終わったら自分のターンへ）
 };
 
 // 3層ボスの鎖：柱（楔）ごとの鎖の絵と、外れた時の破片（AddEnemy と UpdateBossGimmick で使う）
@@ -198,6 +199,7 @@ public:
     void EnemyPhaseWaitAction(float deltaTime);
     void EnemyPhaseNext(float deltaTime);
     void EnemyPhaseEnd();
+    void EnemyPhaseChant();                         // EnemyTurn：詠唱が全部発動するのを待つ
     void EnemyPhaseDash();
     Enemy* NextActingEnemy();
     void ChooseEnemyTarget(Enemy* enemy, int ai, int& tC, int& tR) const;
@@ -215,6 +217,7 @@ public:
     void ApplyCounterDamage(Enemy* enemy, int blocked);   // Powers：トゲ・受け返し
     void TriggerTrapsUnder(Enemy* e, int col, int row);   // Trap：体の下の罠を全部踏む
     void TriggerTrapsOnPath(Enemy* enemy);             // Trap：通過したマスの罠
+    void BurnOnEnemyMove(Enemy* enemy);                // EnemyTurn：やけど＝動いたマスの分のダメージ
     // ---- 初期化（Init から順に呼ぶ。// の後ろ＝置いてあるファイル） ----
     bool InitRenderers(const Gpu& gpu, int screenWidth, int screenHeight);   // BattleScene
     void InitBoardAndPlayer();          // BattleScene：盤面・プレイヤーの位置とHP・カメラ
@@ -320,7 +323,7 @@ private:
     int m_hoveredCardIndex;
 
     // 時間を置いて1つずつ進める処理（TimedQueue）。1件ごとのデータはその件の中に持つ
-    struct PlayerHit { std::vector<Enemy*> targets; int damage = 0; CardEffectData onHit, onHit2; };   // 自分の連撃の追撃1発
+    struct PlayerHit { std::vector<Enemy*> targets; int damage = 0; CardEffectData onHit, onHit2; bool first = false; };   // 自分の連撃の追撃1発（first＝遅れて当たる1発目：トゲを返す）
     struct EnemyHit  { Enemy* enemy = nullptr; int damage = 0; bool last = false; std::string vfx; };   // 敵の多段の1発（last＝最後の1発の後に状態異常）
     struct CoilTrap  { int c = 0, r = 0; Enemy* enemy = nullptr; };                      // 大蛇のとぐろが通ったマスの罠
     struct TrapFire  { int c = 0, r = 0; bool full = false; };                           // 起爆する罠（full＝周りにもそのまま）
@@ -331,6 +334,15 @@ private:
     TimedQueue<int>       m_startPoison;   // レリックの開始時の毒（量）
     TimedQueue<ChainWave> m_chain;
     TimedQueue<TrapFire>  m_detonate;
+    // 詠唱：マスに置いて、敵のターンの終わりに発動する爆風（火柱・隕石）。形・演出はカードの写しのまま
+    struct Chant     { int id = 0, col = 0, row = 0, turns = 1, damage = 0; CardData data; };
+    struct ChantStep { int id = 0; bool hit = false; };   // hit=false：落ちてくる演出（windup）、true：着弾とダメージ
+    std::vector<Chant>    m_chants;        // 置いてある詠唱（盤面で光らせる。発動した物から消す）
+    int                   m_nextChantId = 1;
+    TimedQueue<ChantStep> m_chantFires;
+    bool  StartChants(bool tick);                 // 数が0になった詠唱を順番待ちに入れる（入れたら true）
+    float StepChantFire(ChantStep& st);
+    void  DrawChants();                    // DrawMarks：置いてある詠唱のマスを光らせる
     void  StartCardSequences(const CardExecutor::ExecuteResult& r);   // カードを使った後の順番待ちを始める
     float StepPlayerHit(PlayerHit& h);
     float StepEnemyHit(EnemyHit& h);
@@ -427,7 +439,8 @@ private:
     int  AttackTargetEnemy() const;   // 攻撃カードを今離したら当たる敵（無ければ-1）
     int  SoleTargetInRange(const CardData& d) const;   // 射程の中の敵が1体だけならその番号（自動で狙う判定・ヒントで共通）
     int  EnemyIndexAt(int c, int r) const;   // そのマスにいる敵の番号（いなければ-1。多マス敵・蛇の体も含む）
-    bool AimsFreely(const CardData& d) const { return d.dash || d.rangeType == RangeType::Cone; }   // 空きマスを指す意味があるカード（突進先・扇の向き）
+    bool AimsFreely(const CardData& d) const   // 空きマスを指す意味があるカード（突進先・扇の向き・爆風の中心。延焼は敵を狙うので除く）
+    { return d.dash || d.rangeType == RangeType::Cone || (HasBlast(d) && d.needTargetBuff.empty()); }
     int  FocusEnemy() const;          // 今注目している敵（範囲の点滅・選択枠・パネル強調で共通）
     const Enemy* AttackTarget() const { int i = AttackTargetEnemy(); return i >= 0 ? m_enemies[i] : nullptr; }
     Point m_prevPathMouse = { -1, -1 };   // 前フレームのマウス位置（経路を変えるのはマウスが動いた時だけにする）

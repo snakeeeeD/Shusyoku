@@ -174,6 +174,7 @@ namespace EnumNames
         { CardEffectType::Reclaim,       "Reclaim" },        // 廃棄札から手札へ（このターンコスト0）
         { CardEffectType::Transform,     "Transform" },      // ランダムなカード（種類も問わない）を手札に（burnEffect）
         { CardEffectType::CreateRandom,  "CreateRandom" },   // ランダムなカードを手札に（pool＝種類、costThisTurn）
+        { CardEffectType::Absorb,        "Absorb" },         // 隣の敵から青いHPを赤に戻す（魔法使い）
     };
 
     // ---- カード：種類 ----

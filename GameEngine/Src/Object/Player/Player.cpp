@@ -179,8 +179,7 @@ void Player::TakeDamage(int damage, DamageFeel feel, const XMFLOAT3* from)
 {
     if (feel == DamageFeel::Poison)
     {
-        m_hp -= damage;
-        if (m_hp < 0) m_hp = 0;
+        ReduceHp(damage);
         DamageFeedback::Play(feel, worldX, worldY + height * 0.5f, worldZ, damage, 0);
         return;
     }
@@ -200,8 +199,7 @@ void Player::TakeDamage(int damage, DamageFeel feel, const XMFLOAT3* from)
         m_block -= blocked;
         damage -= blocked;
     }
-    m_hp -= damage;
-    if (m_hp < 0) m_hp = 0;
+    ReduceHp(damage);
     Se::Play(damage > 0 ? Se::PlayerHurt : Se::Shield);   // 通ったら被弾の音、全部防いだら盾の音
     if (blocked > 0) PlayBlockFx(m_block == 0, from);       // ブロックを削り切られたら盾が割れる
 
@@ -230,10 +228,42 @@ void Player::PlayBlockFx(bool broken, const XMFLOAT3* from)
         worldX + dx * OFFSET, worldY + height * 0.5f, worldZ + dz * OFFSET, rot);
 }
 
+// HPが減る（敵の攻撃・毒・自傷で共通）。魔力も同じだけ消える（魔力のまま殴られると、取り戻せなくなる）
+void Player::ReduceHp(int n)
+{
+    if (n <= 0) return;
+    m_hp -= n;
+    if (m_hp < 0) m_hp = 0;
+    m_manaHp = (std::max)(0, m_manaHp - n);
+}
+
+void Player::PayMana(int mana)
+{
+    if (mana <= 0 || !CanPayMana(mana)) return;
+    m_hp -= mana;
+    m_manaHp += mana;
+    SnapDisplayHp();   // 減るアニメ（オレンジ）を出さずに、すぐ魔力を見せる
+}
+
+// 吸収：魔力をHPに戻す（戻せるのは魔力の分だけ）。戻った数を水色で出す
+int Player::AbsorbMana(int n)
+{
+    int back = (std::min)(n, m_manaHp);
+    if (back <= 0) return 0;
+    m_manaHp -= back;
+    m_hp += back;
+    SnapDisplayHp();
+    EffectManager::Play("heal", worldX, worldY + 0.5f, worldZ, 0.0f, 0.0f, XMFLOAT4(0.45f, 0.85f, 1.0f, 1.0f));   // 回復の十字を水色に（専用の演出は後で）
+    FloatingTextManager::Spawn(worldX, worldY + height * 0.5f, worldZ,
+        L"+" + std::to_wstring(back), DirectX::XMFLOAT4(0.45f, 0.85f, 1.0f, 1.0f), 40.0f);   // 水色
+    return back;
+}
+
 void Player::Heal(int amount)
 {
     int before = m_hp;
     m_hp = (std::min)(m_hp + amount, m_maxHp);
+    m_manaHp = (std::min)(m_manaHp, m_maxHp - m_hp);   // HPが魔力の所まで増えたら、その分の魔力は消える
     int healed = m_hp - before;                 // 実際に回復した量（オーバーヒール除外）
     if (healed > 0)
     {
@@ -253,6 +283,7 @@ void Player::RestoreEnergy()
 int Player::CostOf(const CardData& d, int costOverride) const
 {
     int base = costOverride >= 0 ? costOverride : d.cost;   // この1枚だけ上書き（灰からの再生など）
+    if (!CanPayMana(d.mana)) base = (base == 0) ? 1 : base * 2;   // HPが足りない：魔力を払わず、エナジーが2倍（0なら1）
     return base + (d.type == CardType::Move ? m_buffManager.GetBuffValue(BuffType::Mire) : 0);
 }
 

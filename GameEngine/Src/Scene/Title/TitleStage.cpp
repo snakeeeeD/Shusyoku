@@ -156,7 +156,7 @@ bool TitleStage::InRange(const CardData& d, Cell from, Cell to, Cell aim) const
 {
     int adx = 0, ady = 0;
     if (d.rangeType == RangeType::Cone) { RangeShape::CardinalAim(from.first, from.second, aim.first, aim.second, adx, ady); }
-    return RangeShape::Contains(from.first, from.second, to.first, to.second, d.rangeType, (std::max)(1, d.range), 0, adx, ady);
+    return InCardRange(d, from.first, from.second, to.first, to.second, (std::max)(1, d.range), adx, ady);
 }
 
 // 攻撃：target に届くマスまでの最短の道（target が nullptr なら、maxSteps 以内で一番遠いマスへ）
@@ -219,7 +219,7 @@ void TitleStage::Strike()
     {
         m_hero->FaceToward(m_aim.first - m_col, m_aim.second - m_row);
         m_hero->StartAttack();
-        const bool all = d.rangeType == RangeType::Area || d.rangeType == RangeType::Cone || d.pierce;
+        const bool all = HitsAll(d) || d.pierce;
         std::vector<std::string> fxs = d.vfx; if (fxs.empty()) fxs.push_back("slash");
         const float rot = atan2f(-(float)(m_aim.second - m_row), (float)(m_aim.first - m_col));   // 敵の方向へ向ける（本編と同じ）
         bool rain = false;

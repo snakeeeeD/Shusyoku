@@ -336,6 +336,7 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="Src\Scene\ResultScene.h" />
     <ClInclude Include="Src\Game\RunSetup.h" />
+    <ClInclude Include="Src\Game\CharacterDataBase.h" />
     <ClInclude Include="Src\Scene\Scene.h" />
     <ClInclude Include="Src\Scene\Panels\GlossaryPanel.h" />
     <ClInclude Include="Src\Scene\Panels\UiContext.h" />
@@ -575,6 +576,7 @@
     <ClCompile Include="Src\Render\Renderer3D.cpp" />
     <ClCompile Include="Src\Scene\ResultScene.cpp" />
     <ClCompile Include="Src\Game\RunSetup.cpp" />
+    <ClCompile Include="Src\Game\CharacterDataBase.cpp" />
     <ClCompile Include="Src\Scene\Panels\GlossaryPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\Reward\BossRelicPanel.cpp" />
     <ClCompile Include="Src\Scene\Panels\Reward\CardRewardPanel.cpp" />

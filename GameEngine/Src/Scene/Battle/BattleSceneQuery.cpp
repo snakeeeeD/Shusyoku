@@ -47,7 +47,7 @@ bool BattleScene::CellInCardRange(const CardData& d, int c, int r) const
     int adx = 0, ady = 0;
     if (d.rangeType == RangeType::Cone)   // 扇は指したマスの方向へ向ける
         RangeShape::CardinalAim(m_playerCol, m_playerRow, c, r, adx, ady);
-    return RangeShape::Contains(m_playerCol, m_playerRow, c, r, d.rangeType, rng, 0, adx, ady);
+    return InCardRange(d, m_playerCol, m_playerRow, c, r, rng, adx, ady);
 }
 
 int BattleScene::EnemyIndexAt(int c, int r) const

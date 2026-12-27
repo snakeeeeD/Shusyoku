@@ -32,8 +32,8 @@ bool CardExecutor::Play::CanUseSkill() const
     if (data.mainEffect.type == CardEffectType::PlaceTrap)
     {
         bool ownCell = (targetCol == playerCol && targetRow == playerRow);   // 足元も置ける
-        if (!ownCell && !RangeShape::Contains(playerCol, playerRow, targetCol, targetRow,
-            data.rangeType, data.range))
+        if (!ownCell && !InCardRange(data, playerCol, playerRow, targetCol, targetRow,
+            data.range))
             return false;
         if (targetCol < 0 || targetCol >= gridMap->GetCols() ||
             targetRow < 0 || targetRow >= gridMap->GetRows())
@@ -83,7 +83,7 @@ bool CardExecutor::Play::CanUseSkill() const
         CardEffectType mt = data.mainEffect.type;
         if (mt == CardEffectType::Engrave && data.range > 0
             && !(targetCol == playerCol && targetRow == playerRow)   // 足元も刻める
-            && (!RangeShape::Contains(playerCol, playerRow, targetCol, targetRow, data.rangeType, data.range)
+            && (!InCardRange(data, playerCol, playerRow, targetCol, targetRow, data.range)
                 || targetCol < 0 || targetRow < 0 || targetCol >= gridMap->GetCols() || targetRow >= gridMap->GetRows()))
             return false;                                                       // 刻むマスが射程外
         if (mt == CardEffectType::Miracle && myFaith <= 0) return false;       // 払う信仰が無い
@@ -105,7 +105,7 @@ bool CardExecutor::Play::CanUseSkill() const
 bool CardExecutor::Play::InRange(int c, int r) const
 {
     return (CanPickOwnCell(data) && c == playerCol && r == playerRow)
-        || RangeShape::Contains(playerCol, playerRow, c, r, data.rangeType, data.range);
+        || InCardRange(data, playerCol, playerRow, c, r, data.range);
 }
 
 // スキルの効果（罠は CardExecutorTrap.cpp、信仰は CardExecutorFaith.cpp）
@@ -169,8 +169,8 @@ bool CardExecutor::Play::ApplySkillEffect()
     case CardEffectType::PlaceTrapArea:     SkillPlaceTrapArea(); break;
     case CardEffectType::PlaceDecoy:
     {
-        if (!RangeShape::Contains(playerCol, playerRow, targetCol, targetRow,
-            data.rangeType, data.range)) return false;
+        if (!InCardRange(data, playerCol, playerRow, targetCol, targetRow,
+            data.range)) return false;
         if (gridMap->GetCell(targetCol, targetRow).type != CellType::Empty) return false;
         result.placeDecoy = true;
         result.decoyCol = targetCol;

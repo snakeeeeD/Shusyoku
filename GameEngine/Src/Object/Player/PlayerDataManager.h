@@ -13,7 +13,7 @@ public:
     static void DeleteSave();
 
     static void SaveFieldProgress(int nodeIndex, const std::vector<bool>& clearedNodes);
-    static void StartNewGame();
+    static void StartNewGame(const std::string& character);   // そのキャラで新しいランを始める（"knight" など）
 
     static PlayerData& GetData() { return m_data; }
 

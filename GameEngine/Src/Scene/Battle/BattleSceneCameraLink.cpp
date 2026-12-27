@@ -67,7 +67,7 @@ float BattleScene::HiddenTargetsPanZ(const CardData& d) const
 
     // 狙えるマスのうち、画面で一番下に映っているもの
     float lowest = 0.0f, lowX = 0.0f, lowZ = 0.0f;
-    for (auto& [c, r] : BattleHighlighter::GetCandidates(m_playerCol, m_playerRow, d.rangeType, rng, 0, -1))
+    for (auto& [c, r] : BattleHighlighter::GetCandidates(m_playerCol, m_playerRow, d, rng, 0, -1))
     {
         if (c < 0 || c >= m_gridMap->GetCols() || r < 0 || r >= m_gridMap->GetRows()) continue;   // 盤面外も返るので除く
         float wx = (c - m_gridMap->GetCols() / 2.0f) * 1.1f;

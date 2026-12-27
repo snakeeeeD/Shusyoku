@@ -29,7 +29,7 @@ void CardExecutor::Play::SkillEngraveArea()
 {
     for (int r = 0; r < gridMap->GetRows(); r++)
         for (int c = 0; c < gridMap->GetCols(); c++)
-            if (RangeShape::Contains(playerCol, playerRow, c, r, data.rangeType, data.range)
+            if (InCardRange(data, playerCol, playerRow, c, r, data.range)
                 || (c == playerCol && r == playerRow))
                 Faith::Engrave(gridMap, c, r, data.mainEffect.value);
 }

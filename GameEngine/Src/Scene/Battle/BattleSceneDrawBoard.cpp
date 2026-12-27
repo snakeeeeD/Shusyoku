@@ -63,7 +63,7 @@ std::set<std::pair<int, int>> BattleScene::CollectRaisedCells()
         ApplyKnifeThrow(dThrow, m_player);
         const CardData* d = &dThrow;
         auto raiseTrapsInRange = [&]() {   // 範囲内の自分の罠（起爆系3種で共通。敵床は光らせない）
-            for (auto& cc : BattleHighlighter::GetCandidates(m_playerCol, m_playerRow, d->rangeType, d->range))
+            for (auto& cc : BattleHighlighter::GetCandidates(m_playerCol, m_playerRow, *d, d->range))
             {
                 if (cc.first < 0 || cc.first >= m_gridMap->GetCols() ||
                     cc.second < 0 || cc.second >= m_gridMap->GetRows()) continue;
@@ -85,6 +85,15 @@ std::set<std::pair<int, int>> BattleScene::CollectRaisedCells()
         {
             for (auto& p : m_movePath) raised.insert(p);
         }
+        else if (HasBlast(*d))
+        {
+            // 爆風：狙っているマス（射程外なら狙う敵）を中心に、当たる範囲を全部浮かせる（使う時と同じ判定）
+            if (CellInCardRange(*d, hov.first, hov.second) && CardExecutor::BlastCenterOk(*d, hov.first, hov.second, m_enemies))
+                for (int r = 0; r < m_gridMap->GetRows(); r++)
+                    for (int c = 0; c < m_gridMap->GetCols(); c++)
+                        if (CardExecutor::InBlast(*d, hov.first, hov.second, c, r))
+                            raised.insert({ c, r });
+        }
         else if (d->rangeType == RangeType::Cone)
         {
             int range = d->range;
@@ -98,7 +107,7 @@ std::set<std::pair<int, int>> BattleScene::CollectRaisedCells()
             if (aimDx == 0 && aimDy == 0) aimDy = -1;   // 初期は上向き
 
             for (auto& c : BattleHighlighter::GetCandidates(
-                m_playerCol, m_playerRow, d->rangeType, range, aimDx, aimDy))
+                m_playerCol, m_playerRow, *d, range, aimDx, aimDy))
                 raised.insert(c);
         }
         else if (d->mainEffect.type == CardEffectType::Detonate)
@@ -136,7 +145,7 @@ std::set<std::pair<int, int>> BattleScene::CollectRaisedCells()
         else if (d->mainEffect.type == CardEffectType::PlaceTrapArea)
         {
             for (auto& cc : BattleHighlighter::GetCandidates(
-                m_playerCol, m_playerRow, d->rangeType, d->range))
+                m_playerCol, m_playerRow, *d, d->range))
                 raised.insert(cc);
         }
         else if ((d->type == CardType::Skill || d->type == CardType::Power)

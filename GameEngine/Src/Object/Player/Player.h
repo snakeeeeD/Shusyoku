@@ -26,9 +26,14 @@ public:
     BuffManager& GetBuffManager() { return m_buffManager; }
     const BuffManager& GetBuffManager() const { return m_buffManager; }
     int GetMoveRange(int baseRange) const;   // バフ＋レリック込みの移動範囲
+    int  GetManaHp() const { return m_manaHp; }   // 魔力（払ったHP。HPの右に並ぶ。吸収でHPに戻せる）
+    bool CanPayMana(int mana) const { return mana <= 0 || m_hp - mana >= 1; }   // 払った後も赤が1残るか
+    void PayMana(int mana);                        // HPを mana 減らして、魔力にする
+    int  AbsorbMana(int n);                        // 吸収：魔力を n までHPに戻す。戻した量を返す
+    void SetManaHp(int v) { m_manaHp = (std::max)(0, (std::min)(v, m_maxHp - m_hp)); }   // デバッグ用
 
     // セッター
-    void SetHp(int hp) { m_hp = hp; }
+    void SetHp(int hp) { m_hp = hp; if (m_manaHp > m_maxHp - m_hp) m_manaHp = (std::max)(0, m_maxHp - m_hp); }
     void SetMaxHp(int hp) { m_maxHp = hp; }
     void SetEnergy(int energy) { m_energy = energy; }
     void SetBlock(int block) { m_block = block; }
@@ -57,7 +62,7 @@ public:
     void LoseHp(int amount)
     {
         int lost = amount < m_hp ? amount : m_hp;
-        m_hp -= lost;
+        ReduceHp(lost);
         m_selfLost += lost;
     }
     int GetSelfLost() const { return m_selfLost; }
@@ -80,6 +85,8 @@ public:
 
 private:
     void PlayBlockFx(bool broken, const XMFLOAT3* from);   // ブロックで受けた：盾（割れたら破片）
+    void ReduceHp(int n);   // HPが減る（敵の攻撃・毒・自傷で共通）。魔力も同じだけ消える
+    int m_manaHp = 0;       // 魔力（払ったHP。戦闘ごとに0から）
 
     int m_hp;
     int m_maxHp;

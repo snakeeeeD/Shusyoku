@@ -115,6 +115,19 @@ namespace CardEditorDetail
         if (removeAt >= 0) { list.erase(list.begin() + removeAt); changed = true; }
         if (ImGui::SmallButton("+ vfx")) { list.push_back(names.empty() ? "slash" : names.front()); changed = true; }
         ImGui::SameLine(); ImGui::TextDisabled(u8"使用時の演出（複数可）");
+        // 当たる前に出す演出（隕石が落ちてくる）と、当たるまでの秒（敵の windupVfx / windup と同じ）
+        if (ComboKey("windupVfx", c, "windupVfx", names, "", true, 160)) s.dirty = true;
+        if (c.contains("windupVfx")) { ImGui::SameLine(); if (InputFloatKey("windup(sec)", c, "windup", 0.0f, 90)) s.dirty = true; }
+        // 詠唱：置いて、この数の敵のターンの終わりに発動。置いた時の演出と、当たるマスごとの演出
+        if (IntKeyOmitZero("chant", c, "chant")) s.dirty = true;
+        ImGui::SameLine();
+        if (ComboKey("chantVfx", c, "chantVfx", names, "", true, 140)) s.dirty = true;
+        ImGui::SameLine();
+        if (ComboKey("areaVfx", c, "areaVfx", names, "", true, 140)) s.dirty = true;
+        // 残響：同じマスに、後のターンの詠唱も置く数と、1つごとに増えるダメージ
+        if (IntKeyOmitZero("echo", c, "echo")) s.dirty = true;
+        ImGui::SameLine();
+        if (IntKeyOmitZero("echoGrow", c, "echoGrow")) s.dirty = true;
 
         if (!changed) return;
         if (list.empty()) c.erase("vfx");
@@ -180,6 +193,8 @@ namespace CardEditorDetail
         if (IntKeyOmitZero("duration", u, "duration")) s.dirty = true;
         if (IntKeyOmitZero("cost", u, "cost")) s.dirty = true;
         ImGui::SameLine();
+        if (IntKeyOmitZero("mana", u, "mana")) s.dirty = true;
+        ImGui::SameLine();
         if (IntKeyOmitZero("hits", u, "hits")) s.dirty = true;
         ImGui::SameLine();
         if (IntKeyOmitZero("range", u, "range")) s.dirty = true;
@@ -208,10 +223,18 @@ namespace CardEditorDetail
         if (ComboKey("rarity", c, "rarity", RarityNames(), "Common", false, 110)) s.dirty = true;
         ImGui::SameLine();
         if (InputIntKey("cost", c, "cost", 1, 80)) s.dirty = true;
+        ImGui::SameLine();
+        if (IntKeyOmitZero("mana", c, "mana")) s.dirty = true;          // 魔力のコスト（HPを魔力にして払う）
 
         if (ComboKey("rangeType", c, "rangeType", RangeNames(), "None", false, 130)) s.dirty = true;
         ImGui::SameLine();
         if (InputIntKey("range", c, "range", 0, 80)) s.dirty = true;
+        ImGui::SameLine();
+        if (IntKeyOmitZero("minRange", c, "minRange")) s.dirty = true;  // これより近いマスは狙えない（隣は撃てない＝2）
+        ImGui::SameLine();
+        if (IntKeyOmitZero("blast", c, "blast")) s.dirty = true;        // 爆風：狙ったマスの周りにも当たる（1＝3×3）
+        ImGui::SameLine();
+        if (ComboKey("needTargetBuff", c, "needTargetBuff", BuffNames(), "", true, 110)) s.dirty = true;   // 狙うマスの敵に要るデバフ（延焼＝Burn）
         ImGui::SameLine();
         if (IntKeyOmitZero("hits", c, "hits")) s.dirty = true;
 
@@ -228,6 +251,7 @@ namespace CardEditorDetail
         ImGui::SeparatorText("flags");
         if (FlagKey("exhaust", c, "exhaust")) s.dirty = true;               ImGui::SameLine();
         if (FlagKey("pierce", c, "pierce")) s.dirty = true;                 ImGui::SameLine();
+        if (FlagKey("hitAll", c, "hitAll")) s.dirty = true;                 ImGui::SameLine();
         if (FlagKey("dash", c, "dash")) s.dirty = true;                     ImGui::SameLine();
         if (FlagKey("retain", c, "retain")) s.dirty = true;                 ImGui::SameLine();
         if (FlagKey("ethereal", c, "ethereal")) s.dirty = true;

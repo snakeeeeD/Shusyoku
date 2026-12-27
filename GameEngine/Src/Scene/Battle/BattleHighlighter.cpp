@@ -12,14 +12,14 @@
 #include <set>
 
 std::vector<std::pair<int, int>> BattleHighlighter::GetCandidates(
-    int centerCol, int centerRow, RangeType rangeType, int range, int aimDx, int aimDy)
+    int centerCol, int centerRow, RangeType rangeType, int range, int aimDx, int aimDy, int minRange)
 {
     std::vector<std::pair<int, int>> out;
     int R = (range < 1) ? 1 : range;
     for (int dr = -R; dr <= R; dr++)
         for (int dc = -R; dc <= R; dc++)
             if (RangeShape::Contains(centerCol, centerRow, centerCol + dc, centerRow + dr,
-                rangeType, range, 0, aimDx, aimDy))
+                rangeType, range, minRange, aimDx, aimDy))
                 out.push_back({ centerCol + dc, centerRow + dr });
     return out;
 }
@@ -208,7 +208,7 @@ void BattleHighlighter::UpdatePlayerHighlight(
                 hoveredCell.first, hoveredCell.second, aimDx, aimDy);
         if (aimDx == 0 && aimDy == 0) aimDy = -1;   // 初期状態は上に扇
     }
-    auto candidates = GetCandidates(centerCol, centerRow, data->rangeType, data->range, aimDx, aimDy);
+    auto candidates = GetCandidates(centerCol, centerRow, *data, data->range, aimDx, aimDy);
     if (CanPickOwnCell(*data)) candidates.push_back({ centerCol, centerRow });   // 足元も選べる
 
     int actualRange = player->GetMoveRange(data->range);
@@ -217,7 +217,7 @@ void BattleHighlighter::UpdatePlayerHighlight(
     float hoverBrightness = 0.3f + 0.7f * ((pulse + 1.0f) / 2.0f);
 
     bool isAreaHovered = false;
-    if (data->rangeType == RangeType::Area || data->rangeType == RangeType::Cone)
+    if (HitsAll(*data))
     {
         if (data->type == CardType::Attack)
         {
@@ -312,7 +312,7 @@ void BattleHighlighter::UpdatePlayerHighlight(
         // 色設定
         XMFLOAT4 base = HighlightPalette::ForCard(data->type);
 
-        if (data->rangeType == RangeType::Area || data->rangeType == RangeType::Cone)
+        if (HitsAll(*data))
         {
             float brightness = isEnemy ? finalBrightness
                 : (isAreaHovered ? finalBrightness : 0.6f);

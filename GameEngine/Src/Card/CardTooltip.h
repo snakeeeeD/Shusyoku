@@ -45,6 +45,7 @@ public:
         case CardEffectType::Catalyst:      name = L"触媒";       desc = L"付与された毒を倍化する"; return true;
         case CardEffectType::DrainPoison:   name = L"毒吸収";     desc = L"敵の毒を奪う"; return true;
         case CardEffectType::PoisonBurst:   name = L"毒爆発";     desc = L"毒を即時ダメージに変える"; return true;
+        case CardEffectType::Absorb:        name = L"吸収";       desc = L"敵の隣で、魔力をHPに戻す"; return true;
         case CardEffectType::Engrave:
         case CardEffectType::EngraveArea:   name = L"刻む";       desc = L"マスに信仰を刻む。信仰のあるマスは聖地、10で聖域になる"; return true;
         case CardEffectType::Judgement:     name = L"審判";       desc = L"聖地に立つ敵に、そのマスの信仰に応じたダメージ"; return true;

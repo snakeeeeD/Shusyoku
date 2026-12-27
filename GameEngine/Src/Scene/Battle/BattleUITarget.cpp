@@ -285,13 +285,25 @@ void BattleUI::DrawAttackArrows(const BattleUIContext& ctx, const CardData* data
     XMFLOAT4 arrowColor(1.0f, 0.3f, 0.1f, 1.0f);
 
     auto candidates = BattleHighlighter::GetCandidates(
-        ctx.playerCol, ctx.playerRow, data->rangeType, data->range);
+        ctx.playerCol, ctx.playerRow, *data, data->range);
+
+    // 爆風：カーソルのマスを中心に当たる敵（使う時と同じ判定）
+    const bool blast = HasBlast(*data);
+    std::vector<Enemy*> blastHits;
+    const int hc = ctx.hoveredCell.first, hr = ctx.hoveredCell.second;
+    if (blast && hc >= 0 && InCardRange(*data, ctx.playerCol, ctx.playerRow, hc, hr, data->range)
+        && CardExecutor::BlastCenterOk(*data, hc, hr, *ctx.enemies))
+        blastHits = CardExecutor::EnemiesInBlast(*data, hc, hr, *ctx.enemies);
 
     for (auto enemy : *ctx.enemies)
     {
         bool inRange = false;
 
-        if (data->rangeType == RangeType::Area)
+        if (blast)
+        {
+            inRange = std::find(blastHits.begin(), blastHits.end(), enemy) != blastHits.end();
+        }
+        else if (data->rangeType == RangeType::Area || data->hitAll)   // 全員に当たる（扇は別に描く）
         {
             for (auto& [dc, dr] : enemy->GetGridShape())
             {
@@ -310,8 +322,8 @@ void BattleUI::DrawAttackArrows(const BattleUIContext& ctx, const CardData* data
                     enemy->gridRow + dr == ctx.hoveredCell.second)
                 {
                     for (auto& [dc2, dr2] : enemy->GetGridShape())
-                        if (RangeShape::Contains(ctx.playerCol, ctx.playerRow,
-                            enemy->gridCol + dc2, enemy->gridRow + dr2, data->rangeType, data->range))
+                        if (InCardRange(*data, ctx.playerCol, ctx.playerRow,
+                            enemy->gridCol + dc2, enemy->gridRow + dr2, data->range))
                         {
                             inRange = true; break;
                         }

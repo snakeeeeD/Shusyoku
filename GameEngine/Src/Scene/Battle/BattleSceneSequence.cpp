@@ -49,8 +49,13 @@ void BattleScene::StartCardSequences(const CardExecutor::ExecuteResult& r)
         m_detonate.Start(std::move(fires));   // すぐ1個目
     }
     if (r.cardUsed && r.multiHitRemain > 0)
-        m_playerHits.Start(std::vector<PlayerHit>(r.multiHitRemain,
-            PlayerHit{ r.multiHitTargets, r.multiHitDamage, r.multiHitOnHit, r.multiHitOnHit2 }), MULTI_HIT_INTERVAL);
+    {
+        std::vector<PlayerHit> hits(r.multiHitRemain,
+            PlayerHit{ r.multiHitTargets, r.multiHitDamage, r.multiHitOnHit, r.multiHitOnHit2 });
+        const bool windup = r.multiHitFirstDelay > 0.0f;   // 隕石など：1発目から順番待ち。落ちてから当たる
+        if (windup) hits.front().first = true;
+        m_playerHits.Start(std::move(hits), windup ? r.multiHitFirstDelay : MULTI_HIT_INTERVAL);
+    }
 }
 
 // 自分の連撃の追撃1発
@@ -63,10 +68,49 @@ float BattleScene::StepPlayerHit(PlayerHit& h)
         for (auto e : m_enemies) if (e == t && e->GetHp() > 0) alive = true;   // もう消えた敵には触らない
         if (!alive) continue;
         t->ReuseHitPart(); t->TakeDamage(h.damage); t->StartJump(0.5f, 0.2f); anyAlive = true;
+        if (h.first) CardExecutor::ReflectThorns(t, m_player);   // 遅れて当たる1発目は、その場で当てた時と同じくトゲが返る
         CardEffect::ApplyOnHitEffect(h.onHit, t->GetBuffManager());    // 命中時の効果もヒットごとに（弱体1×2回＝弱体2）
         CardEffect::ApplyOnHitEffect(h.onHit2, t->GetBuffManager());
     }
     return anyAlive ? MULTI_HIT_INTERVAL : -1.0f;   // 全員倒れたら残りは打たない
+}
+
+// 詠唱：残りが0になった物を、置いた順に順番待ちへ（落ちてくる演出がある物は、その分の1つを先に）
+bool BattleScene::StartChants(bool tick)   // tick=true：敵のターンの終わり（数を1減らす）。false：置いた時（0のものだけ）
+{
+    std::vector<ChantStep> steps;
+    for (auto& ch : m_chants)
+    {
+        if (tick) --ch.turns;
+        if (ch.turns > 0) continue;
+        if (m_chantFires.Any([&](const ChantStep& s) { return s.id == ch.id; })) continue;   // もう順番待ちにいる
+        if (!ch.data.windupVfx.empty() && ch.data.windup > 0.0f) steps.push_back({ ch.id, false });
+        steps.push_back({ ch.id, true });
+    }
+    if (steps.empty()) return false;
+    if (m_chantFires.Empty()) m_chantFires.Start(std::move(steps), 0.2f);
+    else for (auto& s : steps) m_chantFires.Push(s);   // 続けて使った時に、前の分を捨てない
+    return true;
+}
+
+// 詠唱の1段：hit=false は落ちてくる演出だけ（windup 秒待つ）、true は着弾の演出とダメージ（発動した詠唱は消す）
+float BattleScene::StepChantFire(ChantStep& st)
+{
+    auto it = std::find_if(m_chants.begin(), m_chants.end(), [&](const Chant& c) { return c.id == st.id; });
+    if (it == m_chants.end()) return 0.0f;
+    const float tx = CellWX(it->col), tz = CellWZ(it->row);
+    if (!st.hit)
+    {
+        EffectManager::PlayFrom(it->data.windupVfx, XMFLOAT3(m_player->worldX, m_player->worldY + m_player->height * 0.5f, m_player->worldZ),
+            XMFLOAT3(tx, 0.5f, tz));
+        return it->data.windup;
+    }
+    Chant ch = *it;
+    m_chants.erase(it);
+    CardExecutor::PlayBlastVfx(ch.data, ch.col, ch.row, m_gridMap);
+    for (auto enemy : CardExecutor::EnemiesInBlast(ch.data, ch.col, ch.row, m_enemies, true))
+        CardExecutor::ApplyBlastHit(ch.data, ch.damage, enemy, m_player, m_gridMap);
+    return 0.35f;
 }
 
 // 敵の多段攻撃の1発
@@ -169,4 +213,5 @@ void BattleScene::UpdateSequences(float deltaTime)
     m_startPoison.Update(deltaTime, [&](int& amount)  { return StepStartPoison(amount); });
     m_chain.Update(deltaTime,       [&](ChainWave& w) { return StepChainWave(w); });
     m_detonate.Update(deltaTime,    [&](TrapFire& f)  { return StepDetonate(f); });
+    m_chantFires.Update(deltaTime,  [&](ChantStep& c) { return StepChantFire(c); });
 }

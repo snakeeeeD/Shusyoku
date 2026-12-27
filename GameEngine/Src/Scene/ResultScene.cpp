@@ -87,7 +87,7 @@ void ResultScene::HandleInput()
         if (MainBtn().has(mp))   // 本編を始める：クイックを終えて（本編の状態に戻して）から新規ラン
         {
             Audio::PlaySE("Assets/Sound/se/click.mp3");
-            onChangeSceneBlack(SceneType::Field, []() { QuickPlay::End(); PlayerDataManager::StartNewGame(); });
+            onChangeSceneBlack(SceneType::Field, []() { QuickPlay::End(); PlayerDataManager::StartNewGame("knight"); });
         }
         else if (TitleBtn().has(mp))   // タイトルへ（切替時に QuickPlay::End が呼ばれる）
         {

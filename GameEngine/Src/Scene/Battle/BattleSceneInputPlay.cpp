@@ -205,6 +205,9 @@ bool BattleScene::PlayCard(int targetCol, int targetRow, const std::vector<std::
         m_decoyCol = execResult.decoyCol;
         m_decoyRow = execResult.decoyRow;
     }
+    for (auto& c : execResult.chants)   // 詠唱：置いたマス・置いた時のダメージ・カードの写し（形と演出）を控える。残響は複数
+        m_chants.push_back({ m_nextChantId++, execResult.chantCol, execResult.chantRow, c.turns, c.damage, dataCopy });
+    if (!execResult.chants.empty()) StartChants(false);   // 0ターン後の詠唱はすぐ発動（残響の1回目）
 
     RemoveFirstAttackBonus(faBonus, execResult.cardUsed);
 
