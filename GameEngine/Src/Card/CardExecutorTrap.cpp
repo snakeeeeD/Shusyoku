@@ -17,17 +17,34 @@
 
 // 罠（罠のスキル・踏んだ時・起爆・地形）
 
-// 罠を1マスに置く（置き直しは育ち・導火線も0から）。罠の手引き書なら引く
-void CardExecutor::Play::SkillPlaceTrap()
+// 自分の罠・床を1マスに置く（罠1つ・罠の範囲・炎の壁で共通）
+static void PutOwnTile(Cell& cell, const CardData& data)
 {
-    auto& cell = gridMap->GetCell(targetCol, targetRow);
     cell.tileEffect = TileEffect();   // 置き直しは育ち・導火線も0から
     cell.tileEffect.active = true;
     cell.tileEffect.id = data.mainEffect.trapType;
     cell.tileEffect.value = data.mainEffect.value;
     cell.tileEffect.duration = data.mainEffect.duration;
+    cell.tileEffect.hazardTurns = data.floorTurns;   // 炎の壁：このターン数で消える
     const TerrainDef* tDef = TerrainDataBase::Get(data.mainEffect.trapType);
     if (tDef) cell.tileEffect.persistent = tDef->persistent;
+}
+
+// 罠を1マスに置く（置き直しは育ち・導火線も0から）。罠の手引き書なら引く
+void CardExecutor::Play::SkillPlaceTrap()
+{
+    if (HasBlast(data))   // 炎の壁：狙ったマスと形のマス（空いていて、床の無いマス）に置く
+    {
+        for (int r = 0; r < gridMap->GetRows(); r++)
+            for (int c = 0; c < gridMap->GetCols(); c++)
+            {
+                Cell& wc = gridMap->GetCell(c, r);
+                if (InBlast(data, targetCol, targetRow, c, r) && wc.type == CellType::Empty && !wc.tileEffect.active)
+                    PutOwnTile(wc, data);
+            }
+        return;
+    }
+    PutOwnTile(gridMap->GetCell(targetCol, targetRow), data);
     // 罠を置いた音は、着地の時に鳴らす（TileDropFx → effects.json の tile_land）
     if (RelicManager::HasKind("trapDraw")) RelicManager::NotifyKind("trapDraw");
     for (int i = 0; i < RelicManager::SumValue("trapDraw"); i++)   // 設置成功時のみ
@@ -47,13 +64,7 @@ void CardExecutor::Play::SkillPlaceTrapArea()
             if (!InCardRange(data, playerCol, playerRow, c, r, data.range)) continue;
             Cell& cell = gridMap->GetCell(c, r);
             if (cell.type != CellType::Empty || cell.tileEffect.active) continue;
-            cell.tileEffect = TileEffect();
-            cell.tileEffect.active = true;
-            cell.tileEffect.id = data.mainEffect.trapType;
-            cell.tileEffect.value = data.mainEffect.value;
-            cell.tileEffect.duration = data.mainEffect.duration;
-            const TerrainDef* tDef = TerrainDataBase::Get(data.mainEffect.trapType);
-            if (tDef) cell.tileEffect.persistent = tDef->persistent;
+            PutOwnTile(cell, data);
             placed++;
         }
     // 罠を置いた音は、1マスずつの着地の時に鳴らす（TileDropFx → effects.json の tile_land）
@@ -151,7 +162,7 @@ void CardExecutor::TriggerTrap(Cell& cell, Enemy* enemy, int col, int row,
     GridMap* gridMap, std::vector<Enemy*>& enemies)
 {
     if (!cell.tileEffect.active) return;
-    if (cell.tileEffect.persistent) return;
+    if (cell.tileEffect.persistent && cell.tileEffect.enemyOwned) return;   // 敵の床は敵に効かない（自分の炎の壁は効く）
 
     const TerrainDef* def = TerrainDataBase::Get(cell.tileEffect.id);
     if (!def) return;
@@ -196,7 +207,7 @@ void CardExecutor::TriggerTrap(Cell& cell, Enemy* enemy, int col, int row,
     {
         Buff debuff;
         debuff.type = StringToBuffType(def->buffType);
-        int extra = RelicManager::SumValue("trapDebuff");
+        int extra = cell.tileEffect.persistent ? 0 : RelicManager::SumValue("trapDebuff");   // 消えない床（炎の壁）は罠ではないので足さない
         debuff.value = cell.tileEffect.value + extra;   // ←毒等の値
         debuff.duration = (BuffInfo::IsDurationBased(debuff.type) ? cell.tileEffect.value : def->buffDuration) + extra;   // 持続で効くデバフは罠の数字が持続
         debuff.name = def->name;
@@ -212,6 +223,7 @@ void CardExecutor::TriggerTerrain(Cell& cell, Player* player)
 {
     if (!cell.tileEffect.active) return;
     if (!cell.tileEffect.persistent) return;  // 罠はここでは発動しない
+    if (!cell.tileEffect.enemyOwned) return;  // 自分で置いた床（炎の壁）は自分には効かない
     if (RelicManager::HasKind("floorImmune")) { RelicManager::NotifyKind("floorImmune"); return; }   // 床の効果を受けないレリック
 
     const TerrainDef* def = TerrainDataBase::Get(cell.tileEffect.id);

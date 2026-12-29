@@ -14,13 +14,16 @@
       "id": "mage",
       "name": "魔法使い",
       "maxHp": 45,
+      "sprite": "player_mage",
       "manaReturnPct": 0,
       "sharedTypes": ["Move"],
       "sharedTags": ["Discard"],
+      "excludeTags": ["Strike", "Bulwark", "Knife", "Poison", "Faith", "Trap", "Berserk", "Incinerate"],
+      "lifelineTag": "Absorb",
+      "lifelineChance": 0.3,
       "deck": [
-        "ATK_mage_fireball", "ATK_mage_fire", "ATK_mage_fire",
-        "ATK_mage_absorb", "ATK_mage_pillar",
-        "SKL_mage_shield", "SKL_mage_shield",
+        "ATK_strike", "ATK_strike", "ATK_mage_fireball", "ATK_mage_absorb",
+        "SKL_mage_shield", "SKL_mage_shield", "SKL_mage_shield",
         "MOV_move", "MOV_move", "MOV_dash"
       ]
     }

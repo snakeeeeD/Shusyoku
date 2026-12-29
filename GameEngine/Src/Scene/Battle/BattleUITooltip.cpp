@@ -133,6 +133,8 @@ void BattleUI::DrawCellTooltips(const BattleUIContext& ctx)
                 auto detail = CardTooltip::TrapLines(def, hCell.tileEffect.value);
                 if (hCell.tileEffect.hazardTurns > 0)
                     detail.back() = L"残り" + std::to_wstring(hCell.tileEffect.hazardTurns) + L"ターン";
+                if (!hCell.tileEffect.enemyOwned && def->persistent)   // 自分の床（炎の壁）
+                    detail.push_back(L"自分には効かない");
                 if (!hCell.tileEffect.enemyOwned && def->growPct > 0)   // 自分の罠：育ち・導火線
                 {
                     detail.push_back(L"育ち " + std::to_wstring(hCell.tileEffect.grown) + L"/3（ターンごと）");

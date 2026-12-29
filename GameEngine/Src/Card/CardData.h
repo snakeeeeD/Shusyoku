@@ -103,8 +103,8 @@ struct CardData
     bool exhaust = false;   // 廃棄カードフラグ
     bool pierce = false;    // 貫通フラグ
     bool hitAll = false;    // 形の中の敵全員に当たる（Area・Cone はいつも全員）
-    std::string ifTargetBuff;   // 狙った敵にこのデバフ（"Burn" など）があれば…（今は吸収だけが見る）
-    int ifTargetBonus = 0;      // …値に足す（熱を吸う）
+    std::vector<std::string> ifTargetBuffs;   // 狙った敵にこのデバフ（"Burn" など）のどれかがあれば…（吸収と単体の攻撃が見る）
+    int ifTargetBonus = 0;      // …値に足す（熱を吸う・解凍・砕氷）
     int blast = 0;                              // 狙ったマスの周りにも当たる広さ（1＝3×3）。0＝爆風なし
     RangeType blastType = RangeType::Square;    // 爆風の形（範囲の形がそのまま使える。既定は四角）
     std::string needTargetBuff;                 // 狙うマスに、このデバフ（"Burn" など）の敵がいる時だけ使える（延焼）
@@ -116,9 +116,24 @@ struct CardData
     int echoGrow = 0;        // 残響：k 番目（0から）の詠唱のダメージは value + echoGrow*k（だんだん強く）
     std::vector<std::string> areaVfx;   // 当たるマスごとに出す演出（敵の areaVfx と同じ。今は詠唱の発動が使う）
     bool dash = false;      // moveカード以外に移動効果があるかフラグ
+    int stepBack = 0;       // 当てたあと、敵から離れる方へこのマス数だけ下がる（空いたマスだけ。吸って離れる）
     bool drawBeforeDiscard = false;   // 捨てる前に1ドローする（攻撃＋捨て系の救済）
     int mana = 0;           // 魔力のコスト（HPをこの分だけ魔力にする）。HPが足りない時は払わず、エナジーが2倍
     int selfDamage = 0;     // 自傷ダメージ
+    int chain = 0;              // 連鎖雷：当てた敵から、隣の敵へ次々に伝わる（この数の敵まで。同じダメージ）
+    int selfHitNearEnemy = 0;   // 雷神：使った時、自分の隣に敵がいれば自分にもこのダメージ（自傷ではない＝狂戦士などは動かない）
+    bool ifStill = false;       // 瞑想：このターン動いていなければ、効果が出る（動いていたら使っても何も起きない）
+    bool perCrystal = false;    // 結晶の盾：ブロックが「結晶1つごとに value」になる（結晶は減らない）
+    std::string perTargetBuff;  // 引火：狙った敵のこの状態（"Burn"）の数だけ…
+    int perTargetMul = 0;       // …×この数をダメージに足す
+    bool ifTargetAll = false;   // 水蒸気：ifTargetBuffs を「どれか」でなく「全部」持っている時だけ
+    bool manaDamage = false;    // 魔力の暴発：今の魔力がそのまま元のダメージ。使った後、魔力は0（HPに戻らない）
+    bool fireChants = false;    // 早口：置いてある詠唱を今すぐ全部発動
+    int floorTurns = 0;         // 炎の壁：置いた床がこのターン数で消える（0＝消えない）
+    int crystalBonus = 0;       // 結晶の槍：結晶1つごとに、ダメージ+この数（結晶は減らない）
+    bool spendCrystals = false; // 結晶を砕く：元のダメージが「value×結晶の数」。使った後、結晶は0
+    bool teleport = false;      // 転移：経路を引かず、範囲の空いたマスへ飛ぶ（間の敵・壁は関係ない）
+    int blockPerChant = 0;      // 詠唱の結界：置いてある詠唱1つにつき、ブロック+この数
     int preBlock = 0;       // 効果の前に得るブロック（盾打ち：先にブロックを得てから、ブロック分で殴る）
     int missingHpPct = 0;   // 失ったHPの何%をダメージに足すか（血刃）
     int perExhaust = 0;     // 廃棄札1枚につきダメージ+（灰燼撃）

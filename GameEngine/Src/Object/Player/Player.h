@@ -16,6 +16,7 @@ public:
     void DrawShadowCaster(class Renderer3D* renderer);   // 落ち影：今のコマを立てた板で深さの絵に描く
     struct SpriteFrame { TextureRef tex; float x, y, z, w, h, rot; XMFLOAT4 uv; };
     SpriteFrame GetSprite(float scale = 1.0f) const;   // 今の向き・アニメのコマ（本体・残像・オーラで共通）
+    static TextureRef SpriteTex(const std::string& suffix);   // 今のキャラの絵（"_front_idle" など。"" は1枚絵）。無ければ nullptr
 
     // ゲッター
     int GetHp() const override { return m_hp; }
@@ -27,9 +28,11 @@ public:
     const BuffManager& GetBuffManager() const { return m_buffManager; }
     int GetMoveRange(int baseRange) const;   // バフ＋レリック込みの移動範囲
     int  GetManaHp() const { return m_manaHp; }   // 魔力（払ったHP。HPの右に並ぶ。吸収でHPに戻せる）
-    bool CanPayMana(int mana) const { return mana <= 0 || m_hp - mana >= 1; }   // 払った後も赤が1残るか
+    int  Crystals() const { return m_buffManager.GetBuffValue(BuffType::Crystal); }   // 結晶の数
+    bool CanPayMana(int mana) const { return mana <= 0 || m_hp - (mana > Crystals() ? mana - Crystals() : 0) >= 1; }   // 結晶で払えない分を、HPで払った後も赤が1残るか
     void PayMana(int mana);                        // HPを mana 減らして、魔力にする
     int  AbsorbMana(int n);                        // 吸収：魔力を n までHPに戻す。戻した量を返す
+    void LoseMana() { m_manaHp = 0; }   // 魔力の暴発：魔力を全部なくす（HPには戻らない）
     void SetManaHp(int v) { m_manaHp = (std::max)(0, (std::min)(v, m_maxHp - m_hp)); }   // デバッグ用
 
     // セッター

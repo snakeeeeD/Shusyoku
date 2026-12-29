@@ -40,6 +40,8 @@ namespace EnumNames
         { RangeType::Grid,          "Grid" },
         { RangeType::Row,           "Row" },
         { RangeType::Column,        "Column" },
+        { RangeType::Knight,        "Knight" },
+        { RangeType::RowSpan,       "RowSpan" },
     };
 
     // ---- 敵：攻撃のための移動 ----
@@ -132,6 +134,24 @@ namespace EnumNames
         { BuffType::BloodFlash,   "BloodFlash" },
         { BuffType::BurnStrike,   "BurnStrike" },
         { BuffType::BurnGuard,    "BurnGuard" },
+        { BuffType::AbsorbGuard,  "AbsorbGuard" },
+        { BuffType::ColdAura,     "ColdAura" },
+        { BuffType::Frostbite,    "Frostbite" },
+        { BuffType::Shock,        "Shock" },
+        { BuffType::Static,       "Static" },
+        { BuffType::Thunderstorm, "Thunderstorm" },
+        { BuffType::Crystal,      "Crystal" },
+        { BuffType::CrystalForge, "CrystalForge" },
+        { BuffType::ManaSurge, "ManaSurge" },
+        { BuffType::ManaSpring, "ManaSpring" },
+        { BuffType::Trinity, "Trinity" },
+        { BuffType::ChantGuard, "ChantGuard" },
+        { BuffType::LongChant, "LongChant" },
+        { BuffType::CrystalGlow, "CrystalGlow" },
+        { BuffType::Conduction, "Conduction" },
+        { BuffType::Freeze, "Freeze" },
+        { BuffType::DoubleChant, "DoubleChant" },
+        { BuffType::ChantHarvest, "ChantHarvest" },
     };
 
     // ---- カード：効果の種類 ----
@@ -195,7 +215,7 @@ namespace EnumNames
     };
 
     // ---- カード：effects.json 以外に CardExecutor が特別扱いする vfx 名 ----
-    inline constexpr const char* CardSpecialVfx[] = { "slash_spin", "slash_fan", "meteor_rain" };
+    inline constexpr const char* CardSpecialVfx[] = { "slash_spin", "slash_fan", "meteor_rain", "lightning_all" };
 
     // ---- カード：説明文で使える差し込み（CardVisual::GetEffectText と一致させる）----
     inline constexpr const char* CardPlaceholders[] = {

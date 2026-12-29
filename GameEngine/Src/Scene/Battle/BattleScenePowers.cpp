@@ -38,6 +38,15 @@
 // ターンの節目に発動するバフ・レリック（ターン開始／プレイヤーのターンの終わり）
 
 // ターン開始に発動するバフ・レリック（闘気・巨人の篭手・毒の瘴気・大聖堂）
+// 敵が自分の隣（上下左右）にいるか。大きい敵・大蛇の体は、占めているマスのどれかが隣なら（不退転・冷気の衣）
+static bool NextToPlayer(Enemy* e, int pc, int pr)
+{
+    if (!e || e->GetHp() <= 0 || e->IsDying()) return false;
+    for (auto& c : e->OccupiedCells())
+        if (abs(c.first - pc) + abs(c.second - pr) == 1) return true;
+    return false;
+}
+
 void BattleScene::ApplyTurnStartPowers()
 {
     // 攻撃力成長：闘気（戦士の誓い・成長石）と巨人の篭手（turnBuffAtk）は、どちらも2ターンに1回（偶数ターンの終わり）
@@ -89,6 +98,49 @@ void BattleScene::ApplyTurnStartPowers()
                 if (dc != 0 || dr != 0)
                     Faith::Engrave(m_gridMap, m_playerCol + dc, m_playerRow + dr, cat);
     }
+
+    // 冷気の衣：ターンの始めに、隣の敵全員に value ダメージと脱力1ターン（隣で吸う時の守り）
+    if (int ca = m_player->GetBuffManager().GetBuffValue(BuffType::ColdAura); ca > 0)
+        for (auto enemy : m_enemies)
+        {
+            if (!NextToPlayer(enemy, m_playerCol, m_playerRow)) continue;
+            enemy->TakeDamage(ca);
+            Buff w; w.type = BuffType::Weak; w.value = 1; w.duration = 1;
+            w.name = BuffInfo::Get(BuffType::Weak).name; w.description = L"";
+            enemy->GetBuffManager().AddBuff(w);
+            BuffPopupManager::Fired(*m_player, BuffType::ColdAura);
+            EffectManager::Play("floor_ice", enemy->worldX, enemy->worldY + 0.4f, enemy->worldZ);
+        }
+
+    // 天雷：ターンの始めに、盤面のどこか1マス（自分のマス以外）に value ダメージ。敵がいなければ外れ
+    if (int tr = m_player->GetBuffManager().GetBuffValue(BuffType::Thunderstorm); tr > 0)
+    {
+        static std::mt19937 rng(std::random_device{}());
+        const int cols = m_gridMap->GetCols();
+        int k = std::uniform_int_distribution<int>(0, cols * m_gridMap->GetRows() - 2)(rng);
+        if (k >= m_playerRow * cols + m_playerCol) k++;   // 自分のマスを飛ばす（どのマスも同じ確率）
+        int c = k % cols, r = k / cols;
+        float x, z; GridToWorld(c, r, x, z);
+        EffectManager::Play("lightning_strike_big", x, 0.5f, z);
+        BuffPopupManager::Fired(*m_player, BuffType::Thunderstorm);
+        for (auto e : m_enemies)
+            if (e && e->GetHp() > 0 && e->OccupiesCell(c, r)) { e->TakeDamage(tr); ScreenShake::Add(0.4f); break; }
+    }
+
+    // 魔力炉：ターンの始めに結晶+value
+    if (int cf = m_player->GetBuffManager().GetBuffValue(BuffType::CrystalForge); cf > 0)
+    {
+        m_player->GetBuffManager().AddBuff({ BuffType::Crystal, cf, -1 });
+        BuffPopupManager::Fired(*m_player, BuffType::CrystalForge);
+    }
+
+    // 魔力の泉：ターンの始めに、魔力を value だけHPに戻す（血の契約のブロックも付く）
+    if (int ms = m_player->GetBuffManager().GetBuffValue(BuffType::ManaSpring); ms > 0 && m_player->GetManaHp() > 0)
+    {
+        m_player->AbsorbMana(ms);
+        BuffPopupManager::Fired(*m_player, BuffType::ManaSpring);
+    }
+    m_elementsUsed = 0; m_trinityDone = false;   // 三つの元素：ターンごとに数え直す
 }
 
 // プレイヤーのターンの終わりに発動するもの（守護の誓い・不退転・聖地の焼き）
@@ -109,11 +161,7 @@ void BattleScene::ApplyTurnEndPowers()
         if (int dmg = m_player->GetBlock() * sf / 100; dmg > 0)
             for (auto enemy : m_enemies)
             {
-                if (!enemy || enemy->GetHp() <= 0 || enemy->IsDying()) continue;
-                bool adj = false;   // 大きい敵・大蛇の体は、占めているマスのどれかが隣なら
-                for (auto& c : enemy->OccupiedCells())
-                    if (abs(c.first - m_playerCol) + abs(c.second - m_playerRow) == 1) { adj = true; break; }
-                if (!adj) continue;
+                if (!NextToPlayer(enemy, m_playerCol, m_playerRow)) continue;
                 enemy->TakeDamage(dmg);
                 BuffPopupManager::Fired(*m_player, BuffType::StandFirm);
                 EffectManager::Play("hit", enemy->worldX, enemy->worldY + 0.6f, enemy->worldZ);
@@ -131,6 +179,13 @@ void BattleScene::ApplyTurnEndPowers()
         EffectManager::Play(Faith::IsSanctuary(best) ? "faith_smite_big" : "faith_smite",      // 聖域は大きく・画面を揺らす
             enemy->worldX, enemy->worldY + 0.5f, enemy->worldZ);
         m_gridMap->GetCell(bc, br).faith = best / 2;   // 焼いたら、聖域も含めて信仰は半分に（踏ませると居場所が削れる）
+    }
+
+    // 結晶の輝き：ターンの終わりに、結晶1つにつきブロック value
+    if (int cg = m_player->GetBuffManager().GetBuffValue(BuffType::CrystalGlow); cg > 0 && m_player->Crystals() > 0)
+    {
+        m_player->AddBlock(m_player->GetBuffManager().GetFinalBlock(cg * m_player->Crystals()));
+        BuffPopupManager::Fired(*m_player, BuffType::CrystalGlow);
     }
 }
 

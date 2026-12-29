@@ -28,6 +28,7 @@ bool CardExecutor::Play::Skill()
 // スキルが使えるか（使えない時はエナジーを使わずに不発）：罠を置くマス・起爆する罠・敵の床・信仰
 bool CardExecutor::Play::CanUseSkill() const
 {
+    if (data.mainEffect.type == CardEffectType::Absorb && player->GetManaHp() <= 0) return false;   // 反転：魔力が無ければ使えない
     // 設置カード：エナジー消費前に対象セルを検証
     if (data.mainEffect.type == CardEffectType::PlaceTrap)
     {
@@ -111,11 +112,13 @@ bool CardExecutor::Play::InRange(int c, int r) const
 // スキルの効果（罠は CardExecutorTrap.cpp、信仰は CardExecutorFaith.cpp）
 bool CardExecutor::Play::ApplySkillEffect()
 {
+    if (data.ifStill && player->GetMoved() > 0) return true;   // 瞑想：このターン動いていたら、効果なし（カードは使える）
     switch (data.mainEffect.type)
     {
     case CardEffectType::Block:
     {
-        int gained = player->GetBuffManager().GetFinalBlock(data.mainEffect.value);
+        int base = data.perCrystal ? data.mainEffect.value * player->Crystals() : data.mainEffect.value;   // 結晶の盾
+        int gained = player->GetBuffManager().GetFinalBlock(base);
         player->AddBlock(gained);
         if (gained > 0) EffectManager::Play("block_gain", player->worldX, player->worldY + 0.4f, player->worldZ);
         break;
@@ -133,6 +136,9 @@ bool CardExecutor::Play::ApplySkillEffect()
         break;
     case CardEffectType::Heal:
         player->Heal(data.mainEffect.value);
+        break;
+    case CardEffectType::Absorb:   // 反転：value 0＝魔力を全部HPに戻す
+        player->AbsorbMana(data.mainEffect.value > 0 ? data.mainEffect.value : player->GetManaHp());
         break;
     case CardEffectType::AddEnergy:
         player->AddEnergy(data.mainEffect.value);

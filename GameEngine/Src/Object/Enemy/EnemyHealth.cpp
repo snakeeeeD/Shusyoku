@@ -104,6 +104,8 @@ void Enemy::TakeDamage(int damage, DamageFeel feel)
     }
     m_HP -= damage;
     if (m_HP < 0) m_HP = 0;
+    if (damage > 0 && !m_noShockSpread && m_buffManager.HasBuff(BuffType::Shock))
+        m_shockPending += damage;       // 感電：受けた分の半分を、あとで隣の敵へ（BattleScene::UpdateShock）
 
     if (damage > 0 && feel == DamageFeel::Hit)
     {

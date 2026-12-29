@@ -120,7 +120,7 @@ void CardExecutor::Play::PlaceChant(int turns, int value)
 int CardExecutor::Play::AbsorbAmount(Enemy* target) const
 {
     int v = data.mainEffect.value;
-    if (data.ifTargetBonus > 0 && target->GetBuffManager().HasBuff(StringToBuffType(data.ifTargetBuff)))
+    if (data.ifTargetBonus > 0 && CardDamage::TargetMatches(data, target->GetBuffManager()))
         v += data.ifTargetBonus;
     return v;
 }
@@ -162,7 +162,7 @@ void CardExecutor::Play::HitTargets(const std::vector<Enemy*>& targets)
     }
     for (auto enemy : targets)
     {
-        ApplyBlastHit(data, dmg, enemy, player, gridMap);   // ダメージ・トゲ・当たった時の効果と演出・刻む（詠唱の発動と同じ）
+        ApplyBlastHit(data, dmg + CardDamage::TargetBonus(data, enemy->GetBuffManager()), enemy, player, gridMap);   // ダメージ・トゲ・当たった時の効果と演出・刻む（詠唱の発動と同じ）。雷神：感電の敵には上乗せ
 
         if (data.onHitEffect.hasEffect)
         {
@@ -367,7 +367,31 @@ bool CardExecutor::Play::AttackSingle(Enemy* target)
         result.multiHitOnHit2 = data.onHitEffect2;
     }
     ApplyHitEffects(target);
+    if (data.chain > 1) ChainFrom(target, dmg);      // 連鎖雷
+    if (data.stepBack > 0) StepAway(target, data.stepBack);   // 吸って離れる：当ててから下がる
     return true;
+}
+
+// 当てた敵から離れる方へ n マス下がる（壁・敵・端で止まる）。動いた分は移動として数える（やけど・移動のレリック）
+void CardExecutor::Play::StepAway(Enemy* target, int n)
+{
+    int dc = outNewPlayerCol - target->HitCell().first, dr = outNewPlayerRow - target->HitCell().second;
+    int dirC = 0, dirR = 0;
+    if (abs(dc) >= abs(dr)) dirC = (dc > 0) ? 1 : -1; else dirR = (dr > 0) ? 1 : -1;
+    int steps = 0;
+    for (int i = 0; i < n; i++)
+    {
+        int nc = outNewPlayerCol + dirC, nr = outNewPlayerRow + dirR;
+        if (nc < 0 || nc >= gridMap->GetCols() || nr < 0 || nr >= gridMap->GetRows()) break;
+        if (gridMap->GetCell(nc, nr).type != CellType::Empty) break;
+        gridMap->SetCellType(outNewPlayerCol, outNewPlayerRow, CellType::Empty);
+        outNewPlayerCol = nc; outNewPlayerRow = nr;
+        gridMap->SetCellType(nc, nr, CellType::Player);
+        steps++;
+    }
+    if (steps == 0) return;
+    BurnOnMove(player, steps);
+    result.moveDist += steps;
 }
 
 // 突進：狙ったマスの手前まで移動（蛇の体を狙うと、頭は一直線上にいるとは限らない）
@@ -468,7 +492,7 @@ int CardExecutor::Play::ApplySpecialAttack(Enemy* target)
     }
     else
     {
-        dmg = CardDamage::Compute(data, *player, data.mainEffect.value);   // 表示と同じ計算（CardDamage.h）
+        dmg = CardDamage::ForTarget(data, *player, data.mainEffect.value, target->GetBuffManager());   // 表示と同じ計算＋狙った敵の状態（砕氷）
         target->TakeDamage(dmg);
     }
     return dmg;
@@ -493,5 +517,23 @@ void CardExecutor::Play::ApplyHitEffects(Enemy* target)
             ApplyKnockback(target, playerCol, playerRow, data.onHitEffect.value, gridMap, enemies);
         else if (data.onHitEffect.type == CardEffectType::Pull)
             ApplyPull(target, playerCol, playerRow, data.onHitEffect.value, gridMap, enemies, outNewPlayerCol, outNewPlayerRow);
+    }
+}
+
+// 連鎖雷：当てた敵から、隣の敵へ次々に伝わる（同じダメージ・当てた時の効果も。同じ敵には1回だけ）
+void CardExecutor::Play::ChainFrom(Enemy* first, int dmg)
+{
+    std::vector<Enemy*> hit{ first };
+    Enemy* from = first;
+    for (int k = 1; k < data.chain; k++)
+    {
+        Enemy* next = nullptr;
+        for (auto e : enemies)
+            if (e && e->GetHp() > 0 && std::find(hit.begin(), hit.end(), e) == hit.end() && from->IsNextTo(*e)) { next = e; break; }
+        if (!next) break;
+        ApplyBlastHit(data, dmg, next, player, gridMap);
+        EffectManager::PlayFrom("lightning_arc", from->SpritePoint(0.0f, 0.5f), next->SpritePoint(0.0f, 0.5f));   // 前の敵から跳ねる
+        EffectManager::Play("shock_hit", next->worldX, next->worldY + 0.4f, next->worldZ);
+        hit.push_back(next); from = next;
     }
 }

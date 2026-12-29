@@ -117,8 +117,8 @@ void BattleScene::TriggerTrapsOnPath(Enemy* enemy)
             TriggerTrapsUnder(enemy, mp.first, mp.second);
             if (enemy->GetHp() <= 0) break;
         }
-        if (enemy->GetHp() > 0)
-            TriggerTrapsUnder(enemy, enemy->gridCol, enemy->gridRow);
+        if (enemy->GetHp() > 0 && (enemy->GetMovePath().empty() || enemy->GetMovePath().back() != std::make_pair(enemy->gridCol, enemy->gridRow)))
+            TriggerTrapsUnder(enemy, enemy->gridCol, enemy->gridRow);   // 動かなかった時・経路の外に止まった時だけ（消えない床を2回踏まない）
     }
 }
 

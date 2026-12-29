@@ -52,6 +52,9 @@ public:
 	}
 
 	void TakeDamage(int damage, DamageFeel feel = DamageFeel::Hit);
+	bool IsNextTo(const Enemy& o) const;   // 占めているマスのどれかが上下左右で隣か（連鎖雷）
+	int  TakeShockPending() { int v = m_shockPending; m_shockPending = 0; return v; }   // 感電でためた、受けたダメージ（取り出すと0）
+	void TakeDamageNoShock(int damage) { m_noShockSpread = true; TakeDamage(damage); m_noShockSpread = false; }   // 感電で伝わった分（ここから新しくは始めない）
 
 	void DecideNextAction(int playerCol, int playerRow, int turn);               // 次の行動を決定
 	void SetAwakenIntent();   // 予告を「覚醒」に差し替え（覚醒ターン用）
@@ -71,11 +74,14 @@ public:
 
 	void AddBlock(int amount);
 	void ResetBlock();
+	void ResetTurnSteps() { m_turnSteps = 0; }       // 敵のターンの始めに0へ
+	int  TurnSteps() const { return m_turnSteps; }   // このターンに動いたマス数（凍傷）
 
 	void PullPlayer(int playerCol, int playerRow, class GridMap* gridMap, class Player* player, int steps);
 	void KnockbackPlayer(int playerCol, int playerRow, class GridMap* gridMap, class Player* player, int steps);
 
 	bool IsBoss() const { return m_isBoss; }
+	bool IsFrozen() const { return m_buffManager.HasBuff(BuffType::Freeze); }   // 凍結：この番は何もしない
 	bool IsImmovable() const { return m_immovable; }
 	void SetInvulnerable(bool v);
 	bool IsInvulnerable() const { return m_buffManager.HasBuff(BuffType::Invincible); }
@@ -98,6 +104,7 @@ public:
 	void ClearFootprint(GridMap* gridMap);
 	void MarkFootprint(GridMap* gridMap);
 	bool CanOccupy(GridMap* gridMap, int newCol, int newRow) const;
+	int  MoveSteps(int base) const { return m_buffManager.GetFinalMoveRange(base); }   // 鈍化を引いた移動マス数（拘束なら0）。敵の移動はみんなこれを通す
 	void CenterWorld(int col, int row, GridMap* gridMap, float& x, float& z) const;   // 形の中心のワールド座標
 
 	void ApplyDifficulty(float hpMul, float dmgMul, int bonusActions);
@@ -203,6 +210,9 @@ private:
 	int m_missStreak = 0;   // 連続で攻撃を外した回数（ブロックのみのターンは変化しない）
 
 	int m_idleTurns = 0;
+	int m_turnSteps = 0;   // このターンに動いたマス数（StepTo で数える。凍傷）
+	int  m_shockPending = 0;       // 感電：受けたダメージ（BattleScene::UpdateShock が取り出して伝える）
+	bool m_noShockSpread = false;  // 感電で伝わった分を受けている間は true（ためない）
 	int m_lastDecideCol = -999, m_lastDecideRow = -999;
 	int m_lockC = 0, m_lockR = 0;   // Playerアンカー：行動決定時のプレイヤー位置
 

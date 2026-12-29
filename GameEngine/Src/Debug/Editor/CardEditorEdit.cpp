@@ -253,6 +253,7 @@ namespace CardEditorDetail
         if (FlagKey("pierce", c, "pierce")) s.dirty = true;                 ImGui::SameLine();
         if (FlagKey("hitAll", c, "hitAll")) s.dirty = true;                 ImGui::SameLine();
         if (FlagKey("dash", c, "dash")) s.dirty = true;                     ImGui::SameLine();
+        if (IntKeyOmitZero("stepBack", c, "stepBack")) s.dirty = true;      ImGui::SameLine();
         if (FlagKey("retain", c, "retain")) s.dirty = true;                 ImGui::SameLine();
         if (FlagKey("ethereal", c, "ethereal")) s.dirty = true;
         if (FlagKey("unplayable", c, "unplayable")) s.dirty = true;         ImGui::SameLine();

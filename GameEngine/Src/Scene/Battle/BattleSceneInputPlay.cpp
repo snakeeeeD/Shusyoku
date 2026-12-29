@@ -205,9 +205,33 @@ bool BattleScene::PlayCard(int targetCol, int targetRow, const std::vector<std::
         m_decoyCol = execResult.decoyCol;
         m_decoyRow = execResult.decoyRow;
     }
+    const bool longChant = m_player->GetBuffManager().HasBuff(BuffType::LongChant);   // 長い詠唱：1ターン遅く、ダメージ2倍
+    const bool twice = m_player->GetBuffManager().HasBuff(BuffType::DoubleChant) && !execResult.chants.empty();   // 二重詠唱：1ターン後にもう1つ
     for (auto& c : execResult.chants)   // 詠唱：置いたマス・置いた時のダメージ・カードの写し（形と演出）を控える。残響は複数
-        m_chants.push_back({ m_nextChantId++, execResult.chantCol, execResult.chantRow, c.turns, c.damage, dataCopy });
-    if (!execResult.chants.empty()) StartChants(false);   // 0ターン後の詠唱はすぐ発動（残響の1回目）
+        for (int k = 0; k < (twice ? 2 : 1); k++)
+        {
+            int turns = c.turns + k + (longChant ? 1 : 0);
+            m_chants.push_back({ m_nextChantId++, execResult.chantCol, execResult.chantRow, turns, longChant ? c.damage * 2 : c.damage, dataCopy });
+        }
+    if (twice) m_player->GetBuffManager().RemoveBuff(BuffType::DoubleChant);
+    if (!execResult.chants.empty())
+    {
+        if (int g = m_player->GetBuffManager().GetBuffValue(BuffType::ChantGuard); g > 0)   // 詠唱の守り：置くたびブロック
+        {
+            m_player->AddBlock(m_player->GetBuffManager().GetFinalBlock(g));
+            BuffPopupManager::Fired(*m_player, BuffType::ChantGuard);
+        }
+        StartChants(false);   // 0ターン後の詠唱はすぐ発動（残響の1回目）
+    }
+    if (execResult.cardUsed && dataCopy.blockPerChant > 0 && !m_chants.empty())   // 詠唱の結界：置いてある詠唱1つにつきブロック
+        m_player->AddBlock(m_player->GetBuffManager().GetFinalBlock(dataCopy.blockPerChant * (int)m_chants.size()));
+    if (execResult.cardUsed && dataCopy.fireChants && !m_chants.empty())   // 早口：置いてある詠唱を今すぐ全部
+    {
+        for (auto& ch : m_chants) ch.turns = 0;
+        StartChants(false);
+    }
+    if (execResult.cardUsed && dataCopy.manaDamage) m_player->LoseMana();   // 魔力の暴発
+    if (execResult.cardUsed && dataCopy.spendCrystals) m_player->GetBuffManager().RemoveBuff(BuffType::Crystal);   // 結晶を砕く：結晶は0に
 
     RemoveFirstAttackBonus(faBonus, execResult.cardUsed);
 
@@ -258,6 +282,30 @@ void BattleScene::AfterCardUsed(const CardExecutor::ExecuteResult& execResult, c
         m_player->AddBlock(cb);
         BuffPopupManager::Fired(*m_player, BuffType::CardBlock);
         EffectManager::Play("block_gain", m_player->worldX, m_player->worldY + 0.4f, m_player->worldZ);
+    }
+
+    // 静電気：魔法（魔力のコストがあるカード）を使うたび、ランダムな敵1体に value ダメージ
+    if (int st = m_player->GetBuffManager().GetBuffValue(BuffType::Static); st > 0 && dataCopy.mana > 0)
+        if (Enemy* en = RandomAliveEnemy())
+        {
+            en->TakeDamage(st);
+            EffectManager::PlayFrom("lightning_arc", XMFLOAT3(m_player->worldX, m_player->worldY + m_player->height * 0.5f, m_player->worldZ), en->SpritePoint(0.0f, 0.5f));
+            EffectManager::Play("shock_hit", en->worldX, en->worldY + 0.4f, en->worldZ);
+            BuffPopupManager::Fired(*m_player, BuffType::Static);
+        }
+
+    // 三つの元素：同じターンに炎・氷・雷のカードを全部使ったら、エナジー+value（1ターン1回）。パワーを使う前のカードも数える
+    if (execResult.cardUsed)
+    {
+        static const char* ELEM[3] = { "Fire", "Ice", "Thunder" };
+        for (int i = 0; i < 3; i++)
+            if (std::find(dataCopy.tags.begin(), dataCopy.tags.end(), ELEM[i]) != dataCopy.tags.end()) m_elementsUsed |= 1 << i;
+        if (int tr = m_player->GetBuffManager().GetBuffValue(BuffType::Trinity); tr > 0 && m_elementsUsed == 7 && !m_trinityDone)
+        {
+            m_trinityDone = true;
+            m_player->AddEnergy(tr);
+            BuffPopupManager::Fired(*m_player, BuffType::Trinity);
+        }
     }
 
     if (newPlayerCol != m_playerCol || newPlayerRow != m_playerRow)

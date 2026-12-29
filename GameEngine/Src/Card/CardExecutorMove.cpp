@@ -53,6 +53,14 @@ bool CardExecutor::Play::FindMovePath(std::vector<std::pair<int, int>>& path)
 {
     int moveRange = player->GetMoveRange(data.range);
 
+    if (data.teleport)   // 転移：間の敵・壁は関係なく、範囲の空いたマスへ飛ぶ
+    {
+        if (targetCol < 0 || targetCol >= gridMap->GetCols() || targetRow < 0 || targetRow >= gridMap->GetRows()) return false;
+        if (abs(targetCol - playerCol) + abs(targetRow - playerRow) > moveRange) return false;
+        if (gridMap->GetCell(targetCol, targetRow).type != CellType::Empty) return false;
+        path = { { targetCol, targetRow } };
+        return true;
+    }
 
     if (explicitPath && !explicitPath->empty())
     {

@@ -77,7 +77,7 @@ void BattleUI::DrawPlayerOffScreenIndicator(const BattleUIContext& ctx)
 
     // プレイヤーアイコン（縮小表示）
     float iconSize = 32.0f;
-    TextureRef playerTex = TextureManager::Get("player");
+    TextureRef playerTex = Player::SpriteTex("");
     m_spriteRenderer->DrawSprite(playerTex,
         edgeX - iconSize / 2.0f, edgeY - iconSize / 2.0f,
         iconSize, iconSize, 0.0f,
@@ -436,7 +436,7 @@ void BattleUI::DrawAttackArrows(const BattleUIContext& ctx, const CardData* data
                             {
                                 float px = (clip.x / clip.w + 1.0f) * 0.5f * m_screenWidth;
                                 float py = (1.0f - clip.y / clip.w) * 0.5f * m_screenHeight;
-                                TextureRef playerTex = TextureManager::Get("player");
+                                TextureRef playerTex = Player::SpriteTex("");
                                 if (playerTex)
                                 {
                                     float ghostW = ctx.player->width * 50.0f;

@@ -192,10 +192,12 @@ void BattleScene::EnemyPhaseAct(float deltaTime)
 // 次に行動する敵（倒れた敵・呼ばれたばかりの敵はとばす）。いなければターンの終わりへ進めて nullptr
 Enemy* BattleScene::NextActingEnemy()
 {
-    while (m_currentEnemyIdx < (int)m_enemies.size()
-        && (m_enemies[m_currentEnemyIdx]->GetHp() <= 0
-            || m_enemies[m_currentEnemyIdx]->TakeJustSummoned()))
+    while (m_currentEnemyIdx < (int)m_enemies.size())
     {
+        Enemy* e = m_enemies[m_currentEnemyIdx];
+        bool skip = e->GetHp() <= 0 || e->TakeJustSummoned();
+        if (!skip && e->IsFrozen()) { skip = true; BuffPopupManager::Fired(*e, BuffType::Freeze); }   // 凍結：この番はとばす（次の行動はそのまま）
+        if (!skip) break;
         m_currentEnemyIdx++; m_windupPlayed = false; m_startPlayed = false;
     }
 
@@ -401,11 +403,26 @@ void BattleScene::EnemyPhaseNext(float deltaTime)
 // 敵のターンの終わり
 void BattleScene::EnemyPhaseEnd()
 {
+    TickFrostbite();      // 凍傷（倒れた敵は、すぐ下で片付ける）
     ProcessDeadEnemies();
     for (auto enemy : m_enemies)
         enemy->GetBuffManager().TickDurations(true);   // 敵のデバフ：敵のターンの終わりに減る（今と同じ）
     if (StartChants(true)) { m_enemyPhase = EnemyTurnPhase::Chant; return; }   // 詠唱：敵が動いた後、置いた順に発動してから自分のターンへ
     m_turnManager.EndTurn();
+}
+
+// 凍傷：自分のターンに1マスも動かなかった敵は、ターンの終わりに凍傷の数だけダメージ
+void BattleScene::TickFrostbite()
+{
+    for (auto enemy : m_enemies)
+    {
+        if (!enemy || enemy->GetHp() <= 0 || enemy->IsDying()) continue;
+        int v = enemy->GetBuffManager().GetBuffValue(BuffType::Frostbite);
+        if (v <= 0 || enemy->TurnSteps() > 0) continue;
+        enemy->TakeDamage(v);
+        BuffPopupManager::Fired(*enemy, BuffType::Frostbite);
+        EffectManager::Play("floor_ice", enemy->worldX, enemy->worldY + 0.4f, enemy->worldZ);
+    }
 }
 
 // 敵のターンの終わり：詠唱が全部発動するのを待つ

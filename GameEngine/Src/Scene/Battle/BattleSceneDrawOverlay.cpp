@@ -89,7 +89,7 @@ void BattleScene::DrawPathGhost()
     float gz = CellWZ(gr);
     float gy = m_player->worldY + m_gridMap->GetCell(gc, gr).gameObject.worldY;   // ← マスの浮きぶん
     m_renderer3D->DrawBillboard(
-        TextureManager::Get("player"),
+        Player::SpriteTex(""),
         gx, gy, gz,
         m_player->width, m_player->height, 0.0f,
         XMFLOAT4(0.5f, 0.7f, 1.0f, 0.3f));

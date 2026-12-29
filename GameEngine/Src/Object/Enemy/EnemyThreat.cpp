@@ -50,7 +50,7 @@ bool Enemy::IsCellInTarget(int col, int row, const TargetSpec& tg) const
     if (tg.unavoidable) return true;
     if (tg.approach == ApproachType::Dash)
     {
-        for (int i = 1; i <= tg.moveRange; i++)
+        for (int i = 1; i <= MoveSteps(tg.moveRange); i++)
             for (auto& [dc, dr] : GetGridShape())           // 体の幅ぶん
                 if (gridCol + dc + m_aimDx * i == col && gridRow + dr + m_aimDy * i == row) return true;
         return false;
@@ -67,6 +67,7 @@ bool Enemy::IsCellInTarget(int col, int row, const TargetSpec& tg) const
 
 bool Enemy::IsThreateningCell(int col, int row, const EnemyAction& a) const
 {
+    if (IsFrozen()) return false;   // 凍結：この番は来ない
     for (auto& c : m_summonPlan)                        // 生成位置も範囲として見せる
         if (c.first == col && c.second == row) return true;
     if (IsCellInTarget(col, row, a.target)) return true;

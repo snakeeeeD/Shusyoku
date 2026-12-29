@@ -76,7 +76,7 @@ int BattleScene::SelectedMoveRange()
     if (m_selectedCardIndex >= 0 && m_selectedCardIndex < (int)cards.size())
     {
         const CardData* sd = cards[m_selectedCardIndex]->GetData();
-        if (sd && sd->type == CardType::Move) return m_player->GetMoveRange(sd->range);
+        if (sd && sd->type == CardType::Move && !sd->teleport) return m_player->GetMoveRange(sd->range);   // 転移は経路を引かない
     }
     return -1;
 }

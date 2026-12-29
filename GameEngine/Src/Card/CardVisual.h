@@ -238,7 +238,7 @@ public:
             // 毒を使う
             case CardEffectType::Catalyst:     v.push_back({ "intent_poison", -1, value }); break;   // 毒を×倍
             case CardEffectType::DrainPoison:  v.push_back({ "intent_poison", -1, 1 }); v.push_back({ "intent_heal", -1, 1 }); break;
-            case CardEffectType::Absorb:       v.push_back({ "intent_heal", value, 1, base }); break;   // 吸収：魔力をHPに戻す数
+            case CardEffectType::Absorb:       v.push_back({ "intent_heal", value > 0 ? value : -1, 1, base }); break;   // 吸収：魔力をHPに戻す数（0＝全部。数字なし）
             case CardEffectType::PoisonBurst:  v.push_back({ "intent_poison", value + RelicManager::SumValue("poisonAdd"), 1, base }); break;
             // カードを動かす
             case CardEffectType::BlockDamage:  v.push_back({ "intent_blockdamage", -1, 1 }); break;

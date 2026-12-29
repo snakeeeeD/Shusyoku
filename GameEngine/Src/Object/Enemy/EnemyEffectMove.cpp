@@ -24,7 +24,7 @@
 void Enemy::EffectMoveToward(ActionRun& r, const Effect& e)
 {
     if (!m_plannedMovePath.empty()) MoveAlongPlanned(r.gridMap);
-    else                            MoveToward(r.mtC, r.mtR, r.gridMap, e.value);
+    else                            MoveToward(r.mtC, r.mtR, r.gridMap, MoveSteps(e.value));
 }
 
 // 巻きつき（大蛇）
@@ -48,6 +48,6 @@ void Enemy::EffectRetract(ActionRun& r, const Effect& e)
 // 離れる（離脱後は接近の矢印が残らないよう消す）
 void Enemy::EffectMoveAway(ActionRun& r, const Effect& e)
 {
-    MoveAway(r.mtC, r.mtR, r.gridMap, e.value);
+    MoveAway(r.mtC, r.mtR, r.gridMap, MoveSteps(e.value));
     m_plannedMovePath.clear();   // 離脱後は接近矢印が残らないよう消す
 }

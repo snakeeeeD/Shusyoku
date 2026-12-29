@@ -67,6 +67,7 @@ void CardExecutor::Play::Finish()
     result.success = true;
 
     ApplySelfDamage();
+    ApplyNearSelfHit();
     result.cardUsed = true;
 }
 
@@ -91,4 +92,19 @@ void CardExecutor::Play::ApplySelfDamage()
     float px = (playerCol - gridMap->GetCols() / 2.0f) * 1.1f;
     float pz = (playerRow - gridMap->GetRows() / 2.0f) * 1.1f;
     EffectManager::Play("bleed", px + 0.5f, 0.6f, pz + 0.5f);
+}
+
+// 雷神：自分の隣に敵がいれば、自分にも当たる（ブロックで防げる。自傷ではない）
+void CardExecutor::Play::ApplyNearSelfHit()
+{
+    if (data.selfHitNearEnemy <= 0) return;
+    for (auto e : enemies)
+        if (e && e->GetHp() > 0)
+            for (auto& c : e->OccupiedCells())
+                if (abs(c.first - playerCol) + abs(c.second - playerRow) == 1)
+                {
+                    player->TakeDamage(data.selfHitNearEnemy);
+                    EffectManager::Play("lightning_strike", player->worldX, 0.5f, player->worldZ);
+                    return;
+                }
 }

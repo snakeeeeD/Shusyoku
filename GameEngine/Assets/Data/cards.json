@@ -3752,6 +3752,9 @@
       "chars": [
         "mage"
       ],
+      "tags": [
+        "Fire"
+      ],
       "starter": true,
       "cost": 1,
       "mana": 2,
@@ -3821,6 +3824,9 @@
       "chars": [
         "mage"
       ],
+      "tags": [
+        "Fire"
+      ],
       "starter": true,
       "cost": 1,
       "mana": 2,
@@ -3846,6 +3852,7 @@
         "mage"
       ],
       "tags": [
+        "Fire",
         "Absorb"
       ],
       "cost": 1,
@@ -3869,6 +3876,9 @@
       "rarity": "Rare",
       "chars": [
         "mage"
+      ],
+      "tags": [
+        "Fire"
       ],
       "cost": 2,
       "mana": 5,
@@ -3906,6 +3916,10 @@
       "chars": [
         "mage"
       ],
+      "tags": [
+        "Fire",
+        "Chant"
+      ],
       "cost": 2,
       "mana": 10,
       "range": 4,
@@ -3940,6 +3954,9 @@
       "chars": [
         "mage"
       ],
+      "tags": [
+        "Fire"
+      ],
       "cost": 1,
       "mana": 2,
       "range": 3,
@@ -3964,6 +3981,10 @@
       "rarity": "Common",
       "chars": [
         "mage"
+      ],
+      "tags": [
+        "Fire",
+        "Chant"
       ],
       "starter": true,
       "cost": 1,
@@ -4094,6 +4115,9 @@
       "chars": [
         "mage"
       ],
+      "tags": [
+        "Chant"
+      ],
       "cost": 2,
       "mana": 3,
       "range": 3,
@@ -4112,6 +4136,1823 @@
       "chant": 0,
       "echo": 2,
       "echoGrow": 4
+    },
+    {
+      "id": "ATK_mage_absorb_step",
+      "name": "吸って離れる",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "description": "隣の敵から吸って、魔力を{value}HPに戻す\n1マス下がる",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 3
+      },
+      "stepBack": 1
+    },
+    {
+      "id": "POW_mage_blood_pact",
+      "name": "血の契約",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "吸収するたび、ブロック{value}",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 3,
+        "duration": -1,
+        "buffType": "AbsorbGuard"
+      }
+    },
+    {
+      "id": "SKL_mage_reverse",
+      "name": "反転",
+      "type": "Skill",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "exhaust": true,
+      "description": "魔力を全部HPに戻す",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 0
+      }
+    },
+    {
+      "id": "ATK_mage_ice_shard",
+      "name": "氷のつぶて",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diagonal",
+      "description": "{value}ダメージ、鈍化{onhit}",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 5
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Slow"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_frost",
+      "name": "霜",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 1,
+      "range": 2,
+      "minRange": 2,
+      "rangeType": "Square",
+      "description": "{value}ダメージ、弱体{onhitdur}ターン",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 3
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 2,
+        "duration": 2,
+        "buffType": "Vulnerable"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_ice_breath",
+      "name": "氷の息吹",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "rangeType": "Cone",
+      "description": "扇状の敵全員に{value}ダメージ\n脱力{onhitdur}ターン、鈍化{onhit2}",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 3
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Weak"
+      },
+      "onHitEffect2": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Slow"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_ice_lance",
+      "name": "氷の槍",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 5,
+      "minRange": 4,
+      "rangeType": "Cross",
+      "description": "{value}ダメージ、鈍化{onhit}",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 8
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 2,
+        "duration": 1,
+        "buffType": "Slow"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "SKL_mage_ice_shield",
+      "name": "氷の盾",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 0,
+      "rangeType": "None",
+      "description": "{value}ブロックを得る",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 8
+      }
+    },
+    {
+      "id": "ATK_mage_cold_wave",
+      "name": "寒波",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 3,
+      "range": 8,
+      "rangeType": "Area",
+      "description": "全ての敵に{value}ダメージ、脱力{onhitdur}ターン",
+      "upgrade": {
+        "onHitDuration": 1
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 2
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Weak"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_ice_cage",
+      "name": "氷の檻",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice",
+        "Chant"
+      ],
+      "cost": 1,
+      "mana": 3,
+      "range": 4,
+      "minRange": 4,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "blastType": "None",
+      "chant": 1,
+      "description": "詠唱：次のターンの始めに\nそのマスの敵に{value}ダメージ、拘束{onhitdur}ターン",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 6
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 2,
+        "buffType": "Root"
+      },
+      "chantVfx": "debuff_area_bind",
+      "areaVfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_absolute_zero",
+      "name": "絶対零度",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 2,
+      "mana": 6,
+      "range": 8,
+      "rangeType": "Area",
+      "description": "全ての敵に{value}ダメージ、拘束{onhitdur}ターン\n自分も拘束2ターン",
+      "upgrade": {
+        "onHitDuration": 1
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 10
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 2,
+        "buffType": "Root"
+      },
+      "subEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": 2,
+        "buffType": "Root"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_shatter",
+      "name": "砕氷",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 2,
+      "rangeType": "Knight",
+      "ifTargetBuff": "Root",
+      "ifTargetBonus": 8,
+      "description": "{value}ダメージ\n拘束の敵なら+8",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 7
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_thaw",
+      "name": "解凍",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice",
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Adjacent",
+      "ifTargetBuff": [
+        "Slow",
+        "Root"
+      ],
+      "ifTargetBonus": 4,
+      "description": "隣の敵から吸って、魔力を{value}HPに戻す\n鈍化か拘束の敵なら+4",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 4
+      }
+    },
+    {
+      "id": "POW_mage_cold_aura",
+      "name": "冷気の衣",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "ターンの始めに、隣の敵全員に{value}ダメージ、脱力1ターン",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 2,
+        "duration": -1,
+        "buffType": "ColdAura"
+      }
+    },
+    {
+      "id": "ATK_mage_chilblain",
+      "name": "しもやけ",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Grid",
+      "description": "{value}ダメージ、凍傷{onhit}、鈍化{onhit2}",
+      "upgrade": {
+        "onHitValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 3
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 3,
+        "duration": 2,
+        "buffType": "Frostbite"
+      },
+      "onHitEffect2": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Slow"
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_bolt",
+      "name": "雷撃",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 8,
+      "minRange": 2,
+      "rangeType": "Cross",
+      "description": "{value}ダメージ、感電{onhitdur}ターン",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 5
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 2,
+        "duration": 2,
+        "buffType": "Shock"
+      },
+      "vfx": [
+        "thunder_flash",
+        "lightning_strike"
+      ]
+    },
+    {
+      "id": "ATK_mage_chain_lightning",
+      "name": "連鎖雷",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "chain": 3,
+      "description": "{value}ダメージ\n隣り合う敵へ次々に伝わる（3体まで）",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 5
+      },
+      "vfx": [
+        "thunder_flash",
+        "lightning_strike"
+      ]
+    },
+    {
+      "id": "ATK_mage_thundercloud",
+      "name": "雷雲",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder",
+        "Chant"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Square",
+      "blast": 1,
+      "blastType": "Adjacent",
+      "chant": 1,
+      "description": "詠唱：次のターンの始めに\n十字に{value}ダメージ、感電{onhitdur}ターン",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 6
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 2,
+        "duration": 2,
+        "buffType": "Shock"
+      },
+      "chantVfx": "shock_hit",
+      "areaVfx": "shock_hit",
+      "vfx": [
+        "thunder_flash",
+        "lightning_strike"
+      ]
+    },
+    {
+      "id": "ATK_mage_charge",
+      "name": "蓄電",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder",
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 1,
+      "rangeType": "Area",
+      "ifTargetBuff": "Shock",
+      "ifTargetBonus": 3,
+      "description": "周りの感電した敵1体ごとに、魔力を3HPに戻す",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 0
+      }
+    },
+    {
+      "id": "POW_mage_static",
+      "name": "静電気",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "魔法（魔力を使うカード）を使うたび\nランダムな敵1体に{value}ダメージ",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 2,
+        "duration": -1,
+        "buffType": "Static"
+      }
+    },
+    {
+      "id": "POW_mage_thunderstorm",
+      "name": "天雷",
+      "type": "Power",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "mana": 3,
+      "range": 0,
+      "rangeType": "None",
+      "description": "ターンの始めに、盤面のどこか1マス（自分以外）に雷。{value}ダメージ",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 20,
+        "duration": -1,
+        "buffType": "Thunderstorm"
+      }
+    },
+    {
+      "id": "ATK_mage_thunder_god",
+      "name": "雷神",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 2,
+      "mana": 5,
+      "range": 8,
+      "rangeType": "Area",
+      "ifTargetBuff": "Shock",
+      "ifTargetBonus": 10,
+      "selfHitNearEnemy": 6,
+      "description": "全ての敵に{value}ダメージ、感電の敵には+10\n自分の隣に敵がいれば、自分にも6",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 4
+      },
+      "vfx": [
+        "thunder_flash",
+        "lightning_all"
+      ]
+    },
+    {
+      "id": "SKL_mage_focus",
+      "name": "集中",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [],
+      "cost": 0,
+      "mana": 2,
+      "range": 0,
+      "rangeType": "None",
+      "description": "{value}枚引く",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "Draw",
+        "value": 2
+      }
+    },
+    {
+      "id": "SKL_mage_mana_wall",
+      "name": "魔力の壁",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 0,
+      "rangeType": "None",
+      "subEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "Crystal"
+      },
+      "description": "ブロック{value}、結晶1",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 6
+      }
+    },
+    {
+      "id": "SKL_mage_condense",
+      "name": "魔力を練る",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 2,
+      "range": 0,
+      "rangeType": "None",
+      "description": "結晶{value}",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 3,
+        "duration": -1,
+        "buffType": "Crystal"
+      }
+    },
+    {
+      "id": "SKL_mage_meditate",
+      "name": "瞑想",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "ifStill": true,
+      "description": "このターン動いていなければ、結晶{value}",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 2,
+        "duration": -1,
+        "buffType": "Crystal"
+      }
+    },
+    {
+      "id": "SKL_mage_cold_mist",
+      "name": "冷気の霧",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 1,
+      "range": 0,
+      "rangeType": "None",
+      "allEnemyEffect": {
+        "buffType": "Weak",
+        "value": 1,
+        "duration": 1
+      },
+      "description": "ブロック{value}\n全ての敵に脱力1ターン",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 4
+      }
+    },
+    {
+      "id": "SKL_mage_static_field",
+      "name": "帯電",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 0,
+      "rangeType": "None",
+      "allEnemyEffect": {
+        "buffType": "Shock",
+        "value": 1,
+        "duration": 1
+      },
+      "description": "ブロック{value}\n全ての敵に感電1ターン",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 4
+      }
+    },
+    {
+      "id": "SKL_mage_heat_armor",
+      "name": "熱の鎧",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Fire"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 0,
+      "rangeType": "None",
+      "allEnemyEffect": {
+        "buffType": "Burn",
+        "value": 2,
+        "duration": 2
+      },
+      "description": "ブロック{value}\n全ての敵にやけど2",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 6
+      }
+    },
+    {
+      "id": "SKL_mage_mana_cycle",
+      "name": "魔力の循環",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "subEffect": {
+        "type": "Draw",
+        "value": 1
+      },
+      "description": "魔力を{value}HPに戻す\n1枚引く",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 5
+      }
+    },
+    {
+      "id": "SKL_mage_crystal_shield",
+      "name": "結晶の盾",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "perCrystal": true,
+      "description": "結晶1つごとにブロック{value}\n（結晶は減らない）",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Block",
+        "value": 4
+      }
+    },
+    {
+      "id": "POW_mage_crystal_forge",
+      "name": "魔力炉",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "ターンの始めに、結晶{value}",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "CrystalForge"
+      }
+    },
+    {
+      "id": "ATK_mage_fire_run",
+      "name": "火走り",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Fire"
+      ],
+      "cost": 1,
+      "mana": 3,
+      "range": 8,
+      "rangeType": "Column",
+      "hitAll": true,
+      "description": "縦一列の敵全員に{value}ダメージ、やけど{onhit}",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 6
+      },
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 3,
+        "duration": 2,
+        "buffType": "Burn"
+      },
+      "vfx": "atk_fire"
+    },
+    {
+      "id": "ATK_mage_ignite",
+      "name": "引火",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Fire"
+      ],
+      "cost": 1,
+      "mana": 1,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "perTargetBuff": "Burn",
+      "perTargetMul": 2,
+      "description": "{value}ダメージ\nやけど1につき+2",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 3
+      },
+      "vfx": "atk_fire"
+    },
+    {
+      "id": "SKL_mage_fire_wall",
+      "name": "炎の壁",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Fire"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "blastType": "RowSpan",
+      "floorTurns": 3,
+      "description": "狙ったマスと左右に炎の壁（3ターン）\n踏んだ敵にやけど{value}・自分には効かない",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "PlaceTrap",
+        "value": 3,
+        "trapType": "fire_wall"
+      }
+    },
+    {
+      "id": "ATK_mage_steam",
+      "name": "水蒸気",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Fire",
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "ifTargetBuff": [
+        "Burn",
+        "Slow"
+      ],
+      "ifTargetAll": true,
+      "ifTargetBonus": 12,
+      "description": "{value}ダメージ\nやけどと鈍化の両方がある敵なら+12",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 6
+      },
+      "vfx": "atk_fire"
+    },
+    {
+      "id": "ATK_mage_overload",
+      "name": "魔力の暴発",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "cost": 1,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "manaDamage": true,
+      "description": "今の魔力の数だけダメージ（{value}）\n魔力は0になる（HPに戻らない）",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 0
+      },
+      "vfx": "explosion"
+    },
+    {
+      "id": "POW_mage_brimming",
+      "name": "満ちる魔力",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "魔力が10以上の間\n攻撃のダメージ+{value}",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 3,
+        "duration": -1,
+        "buffType": "ManaSurge"
+      }
+    },
+    {
+      "id": "POW_mage_mana_spring",
+      "name": "魔力の泉",
+      "type": "Power",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "ターンの始めに\n魔力を{value}HPに戻す",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 2,
+        "duration": -1,
+        "buffType": "ManaSpring"
+      }
+    },
+    {
+      "id": "POW_mage_trinity",
+      "name": "三つの元素",
+      "type": "Power",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "1ターンに炎・氷・雷のカードを\n全部使うと、エナジー+{value}",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "Trinity"
+      }
+    },
+    {
+      "id": "SKL_mage_quick_cast",
+      "name": "早口",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Chant"
+      ],
+      "cost": 0,
+      "mana": 1,
+      "range": 0,
+      "rangeType": "None",
+      "fireChants": true,
+      "description": "置いてある詠唱を\n今すぐ全部発動",
+      "upgrade": {
+        "mana": -1
+      },
+      "mainEffect": {
+        "type": "None",
+        "value": 0
+      }
+    },
+    {
+      "id": "POW_mage_chant_guard",
+      "name": "詠唱の守り",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Chant"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "詠唱を置くたび\nブロック{value}",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 4,
+        "duration": -1,
+        "buffType": "ChantGuard"
+      }
+    },
+    {
+      "id": "POW_mage_long_chant",
+      "name": "長い詠唱",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Chant"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "詠唱が1ターン遅くなる\n代わりに、ダメージ2倍",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "LongChant"
+      }
+    },
+    {
+      "id": "ATK_mage_thunderbolt",
+      "name": "落雷",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder",
+        "Crystal"
+      ],
+      "cost": 2,
+      "mana": 8,
+      "range": 4,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "description": "{value}ダメージ",
+      "upgrade": {
+        "mainValue": 10
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 30
+      },
+      "vfx": [
+        "thunder_flash",
+        "lightning_strike_big"
+      ]
+    },
+    {
+      "id": "ATK_mage_blizzard",
+      "name": "吹雪",
+      "type": "Attack",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice",
+        "Crystal"
+      ],
+      "cost": 2,
+      "mana": 8,
+      "range": 4,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Root"
+      },
+      "areaVfx": "floor_ice",
+      "description": "3×3に{value}ダメージ、拘束{onhitdur}ターン",
+      "upgrade": {
+        "mainValue": 5
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 15
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_crystal_lance",
+      "name": "結晶の槍",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "crystalBonus": 3,
+      "description": "{value}ダメージ\n結晶1つごとに+3（結晶は減らない）",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 4
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "ATK_mage_crystal_burst",
+      "name": "結晶を砕く",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "spendCrystals": true,
+      "description": "結晶を全部使い\n1つにつき8ダメージ（今は{value}）",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 8
+      },
+      "vfx": "explosion"
+    },
+    {
+      "id": "SKL_mage_crystal_shard",
+      "name": "結晶のかけら",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 0,
+      "range": 0,
+      "rangeType": "None",
+      "exhaust": true,
+      "description": "結晶{value}\n廃棄",
+      "upgrade": {
+        "exhaust": false,
+        "description": "結晶{value}"
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "Crystal"
+      }
+    },
+    {
+      "id": "SKL_mage_crystallize",
+      "name": "結晶化",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal",
+        "Absorb"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "subEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "Crystal"
+      },
+      "description": "魔力を{value}HPに戻す\n結晶1",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Absorb",
+        "value": 3
+      }
+    },
+    {
+      "id": "POW_mage_crystal_glow",
+      "name": "結晶の輝き",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Crystal"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "ターンの終わりに\n結晶1つにつきブロック{value}",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 2,
+        "duration": -1,
+        "buffType": "CrystalGlow"
+      }
+    },
+    {
+      "id": "ATK_mage_overcurrent",
+      "name": "過電流",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "hits": 2,
+      "ifTargetBuff": "Shock",
+      "ifTargetBonus": 4,
+      "description": "{value}ダメージ×2\n感電の敵なら1発+4",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 4
+      },
+      "vfx": [
+        "thunder_flash",
+        "lightning_strike"
+      ]
+    },
+    {
+      "id": "SKL_mage_thunderclap",
+      "name": "雷鳴",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 0,
+      "mana": 2,
+      "range": 0,
+      "rangeType": "None",
+      "allEnemyEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Shock"
+      },
+      "description": "全ての敵に感電1ターン\n1枚引く",
+      "upgrade": {
+        "allEnemyDuration": 1,
+        "description": "全ての敵に感電2ターン\n1枚引く"
+      },
+      "mainEffect": {
+        "type": "Draw",
+        "value": 1
+      }
+    },
+    {
+      "id": "POW_mage_conduction",
+      "name": "伝導",
+      "type": "Power",
+      "rarity": "Rare",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "感電で伝わるダメージが\n半分にならない",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "Conduction"
+      }
+    },
+    {
+      "id": "SKL_mage_frost_floor",
+      "name": "氷床",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "blastType": "RowSpan",
+      "floorTurns": 3,
+      "description": "狙ったマスと左右に氷床（3ターン）\n踏んだ敵を拘束{value}ターン・自分には効かない",
+      "upgrade": {
+        "mainValue": 1
+      },
+      "mainEffect": {
+        "type": "PlaceTrap",
+        "value": 2,
+        "trapType": "frost_wall"
+      }
+    },
+    {
+      "id": "SKL_mage_mana_convert",
+      "name": "魔力の転換",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "cost": 0,
+      "mana": 3,
+      "range": 0,
+      "rangeType": "None",
+      "description": "エナジー+{value}",
+      "upgrade": {
+        "mana": -1
+      },
+      "mainEffect": {
+        "type": "AddEnergy",
+        "value": 1
+      }
+    },
+    {
+      "id": "ATK_mage_freeze",
+      "name": "凍結",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "exhaust": true,
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Freeze"
+      },
+      "description": "敵を凍結（その敵の番を1回とばす）\n廃棄",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 0
+      },
+      "vfx": "floor_ice"
+    },
+    {
+      "id": "MOV_mage_teleport",
+      "name": "転移",
+      "type": "Move",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "cost": 0,
+      "mana": 2,
+      "range": 3,
+      "rangeType": "Diamond",
+      "teleport": true,
+      "description": "{value}マス先の空いたマスへ飛ぶ\n（間の敵・壁は関係ない）",
+      "upgrade": {
+        "mainValue": 1,
+        "range": 1
+      },
+      "mainEffect": {
+        "type": "None",
+        "value": 3
+      }
+    },
+    {
+      "id": "ATK_mage_ice_rain",
+      "name": "氷の雨",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Ice",
+        "Chant"
+      ],
+      "cost": 1,
+      "mana": 2,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "chant": 1,
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "Slow"
+      },
+      "chantVfx": "debuff_area_bind",
+      "areaVfx": "floor_ice",
+      "description": "詠唱：次のターンの始めに\n3×3に{value}ダメージ、鈍化{onhit}",
+      "upgrade": {
+        "mainValue": 2
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 5
+      }
+    },
+    {
+      "id": "ATK_mage_delayed_fire",
+      "name": "時限の炎",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Fire",
+        "Chant"
+      ],
+      "cost": 1,
+      "mana": 3,
+      "range": 4,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "blastType": "Diamond",
+      "chant": 2,
+      "chantVfx": "debuff_area_burn",
+      "areaVfx": "atk_fire",
+      "description": "詠唱：2ターン後の始めに\n十字に{value}ダメージ",
+      "upgrade": {
+        "mainValue": 6
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 20
+      }
+    },
+    {
+      "id": "ATK_mage_thunder_circle",
+      "name": "雷の陣",
+      "type": "Attack",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Thunder",
+        "Chant"
+      ],
+      "cost": 1,
+      "mana": 3,
+      "range": 3,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "blast": 1,
+      "chant": 1,
+      "onHitEffect": {
+        "type": "ApplyDebuff",
+        "value": 2,
+        "duration": 2,
+        "buffType": "Shock"
+      },
+      "chantVfx": "shock_hit",
+      "areaVfx": "shock_hit",
+      "description": "詠唱：次のターンの始めに\n3×3に{value}ダメージ、感電{onhitdur}ターン",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 8
+      }
+    },
+    {
+      "id": "SKL_mage_chant_ward",
+      "name": "詠唱の結界",
+      "type": "Skill",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Chant"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "blockPerChant": 5,
+      "description": "置いてある詠唱1つにつき\nブロック5",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "None",
+        "value": 0
+      }
+    },
+    {
+      "id": "SKL_mage_double_chant",
+      "name": "二重詠唱",
+      "type": "Skill",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Chant"
+      ],
+      "cost": 1,
+      "mana": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "このターン、次に置く詠唱を\n1ターン後にもう1つ置く",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": 1,
+        "buffType": "DoubleChant"
+      }
+    },
+    {
+      "id": "POW_mage_chant_harvest",
+      "name": "余韻",
+      "type": "Power",
+      "rarity": "Uncommon",
+      "chars": [
+        "mage"
+      ],
+      "tags": [
+        "Chant",
+        "Crystal"
+      ],
+      "cost": 1,
+      "range": 0,
+      "rangeType": "None",
+      "description": "詠唱で敵を倒すたび\n結晶{value}",
+      "upgrade": {
+        "cost": -1
+      },
+      "mainEffect": {
+        "type": "ApplyBuff",
+        "value": 1,
+        "duration": -1,
+        "buffType": "ChantHarvest"
+      }
+    },
+    {
+      "id": "ATK_mage_bolt_plain",
+      "name": "魔弾",
+      "type": "Attack",
+      "rarity": "Common",
+      "chars": [
+        "mage"
+      ],
+      "cost": 1,
+      "mana": 1,
+      "range": 4,
+      "minRange": 2,
+      "rangeType": "Diamond",
+      "description": "{value}ダメージ",
+      "upgrade": {
+        "mainValue": 3
+      },
+      "mainEffect": {
+        "type": "Damage",
+        "value": 6
+      },
+      "vfx": "atk_magic"
     }
   ]
 }

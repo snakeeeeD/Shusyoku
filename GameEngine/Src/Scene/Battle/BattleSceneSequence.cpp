@@ -109,7 +109,16 @@ float BattleScene::StepChantFire(ChantStep& st)
     m_chants.erase(it);
     CardExecutor::PlayBlastVfx(ch.data, ch.col, ch.row, m_gridMap);
     for (auto enemy : CardExecutor::EnemiesInBlast(ch.data, ch.col, ch.row, m_enemies, true))
+    {
+        bool alive = enemy->GetHp() > 0;
         CardExecutor::ApplyBlastHit(ch.data, ch.damage, enemy, m_player, m_gridMap);
+        if (alive && enemy->GetHp() <= 0)   // 余韻：詠唱で倒したら結晶
+            if (int h = m_player->GetBuffManager().GetBuffValue(BuffType::ChantHarvest); h > 0)
+            {
+                m_player->GetBuffManager().AddBuff({ BuffType::Crystal, h, -1 });
+                BuffPopupManager::Fired(*m_player, BuffType::ChantHarvest);
+            }
+    }
     return 0.35f;
 }
 
@@ -214,4 +223,50 @@ void BattleScene::UpdateSequences(float deltaTime)
     m_chain.Update(deltaTime,       [&](ChainWave& w) { return StepChainWave(w); });
     m_detonate.Update(deltaTime,    [&](TrapFire& f)  { return StepDetonate(f); });
     m_chantFires.Update(deltaTime,  [&](ChantStep& c) { return StepChantFire(c); });
+    m_shockWaves.Update(deltaTime,  [&](ShockWave& w) { return StepShockWave(w); });
+    UpdateShock();
+}
+
+// 感電で次へ伝わるダメージ：半分（最低1）。伝導があれば半分にしない
+int BattleScene::ShockNext(int dmg) const
+{
+    return m_player->GetBuffManager().HasBuff(BuffType::Conduction) ? (std::max)(1, dmg) : (std::max)(1, dmg / 2);
+}
+
+// 感電：ダメージを受けた感電の敵から、隣へ半分（最低1）で伝わり始める
+void BattleScene::UpdateShock()
+{
+    for (auto src : m_enemies)
+    {
+        int got = src ? src->TakeShockPending() : 0;
+        if (got <= 0) continue;
+        m_shockWaves.Push({ src->OccupiedCells(), { src }, ShockNext(got) });
+    }
+}
+
+// 感電の1段：伝える敵の隣で、まだ伝わっていない敵に damage。そこからさらに半分（最低1）で次の段へ
+float BattleScene::StepShockWave(ShockWave& w)
+{
+    ShockWave next{ {}, w.seen, ShockNext(w.damage) };
+    for (auto e : m_enemies)
+    {
+        if (!e || e->GetHp() <= 0 || e->IsDying()) continue;
+        if (std::find(w.seen.begin(), w.seen.end(), e) != w.seen.end()) continue;   // 一度伝わった敵には、もう伝わらない
+        bool adj = false; std::pair<int, int> fc{};
+        for (auto& c : e->OccupiedCells())
+            for (auto& f : w.from)
+                if (abs(c.first - f.first) + abs(c.second - f.second) == 1) { adj = true; fc = f; }
+        if (!adj) continue;
+        e->TakeDamageNoShock(w.damage);
+        XMFLOAT3 to = e->SpritePoint(0.0f, 0.5f);
+        float fx, fz; GridToWorld(fc.first, fc.second, fx, fz);
+        EffectManager::PlayFrom("lightning_arc", XMFLOAT3(fx, to.y, fz), to);   // 伝えた敵のマスから跳ねる
+        EffectManager::Play("shock_hit", e->worldX, e->worldY + 0.4f, e->worldZ);
+        BuffPopupManager::Fired(*e, BuffType::Shock);
+        next.seen.push_back(e);
+        for (auto& c : e->OccupiedCells()) next.from.push_back(c);
+    }
+    if (!next.from.empty()) m_shockWaves.Push(next);
+    ProcessDeadEnemies();
+    return 0.1f;   // 1段の間隔（大きいほどゆっくり伝わる）
 }

@@ -94,6 +94,16 @@ void Enemy::StepTo(GridMap* gridMap, int col, int row)
     gridCol = col; gridRow = row;
     MarkFootprint(gridMap);
     m_movePath.push_back({ col, row });
+    m_turnSteps++;   // 凍傷：このターンに動いた
+}
+
+// 占めているマスのどれかが上下左右で隣か（大きい敵・大蛇の体も）
+bool Enemy::IsNextTo(const Enemy& o) const
+{
+    for (auto& a : OccupiedCells())
+        for (auto& b : o.OccupiedCells())
+            if (abs(a.first - b.first) + abs(a.second - b.second) == 1) return true;
+    return false;
 }
 
 void Enemy::DropTrail(GridMap* gridMap, int col, int row)
@@ -258,19 +268,20 @@ static bool StepToward(int& c, int& r, int tc, int tr, GridMap* g, std::vector<s
 std::vector<std::pair<int, int>> Enemy::PlannedMovePath(int targetCol, int targetRow, GridMap* gridMap) const
 {
     std::vector<std::pair<int, int>> path;
+    if (IsFrozen()) return path;   // 凍結：この番は動かない
     const EnemyAction* a = GetNextAction();
     if (!a) return path;
     if (HasLunge(*a)) return m_lungePlan;   // 噛みつきは予告の経路そのもの
     const TargetSpec& tg = a->target;
 
     // 攻撃の接近（Dash / Toward）
-    if (!tg.unavoidable && tg.moveRange > 0)
+    if (!tg.unavoidable && MoveSteps(tg.moveRange) > 0)
     {
         if (tg.approach == ApproachType::Dash)
         {
             if (m_aimDx == 0 && m_aimDy == 0) return path;
             int c = gridCol, r = gridRow;
-            for (int i = 0; i < tg.moveRange; i++)
+            for (int i = 0; i < MoveSteps(tg.moveRange); i++)
             {
                 int nc = c + m_aimDx, nr = r + m_aimDy;
                 if (nc < 0 || nc >= gridMap->GetCols() || nr < 0 || nr >= gridMap->GetRows()) break;
@@ -283,13 +294,13 @@ std::vector<std::pair<int, int>> Enemy::PlannedMovePath(int targetCol, int targe
         {
             if (IsThreateningCell(targetCol, targetRow, *a)) return path;   // 既に当たるなら接近しない（実行側と一致）
             int c = gridCol, r = gridRow;
-            for (int s = 0; s < tg.moveRange; s++) if (!StepToward(c, r, targetCol, targetRow, gridMap, path)) break;
+            for (int s = 0; s < MoveSteps(tg.moveRange); s++) if (!StepToward(c, r, targetCol, targetRow, gridMap, path)) break;
             return path;
         }
         if (tg.approach == ApproachType::Align)
         {
             int c = gridCol, r = gridRow;
-            for (int s = 0; s < tg.moveRange; s++)
+            for (int s = 0; s < MoveSteps(tg.moveRange); s++)
             {
                 int dc = targetCol - c, dr = targetRow - r;
                 if (dc == 0 || dr == 0) break;                    // 十字線上＝整列済み
@@ -311,14 +322,14 @@ std::vector<std::pair<int, int>> Enemy::PlannedMovePath(int targetCol, int targe
         if (e.kind == EffectKind::MoveToward)
         {
             int c = gridCol, r = gridRow;
-            for (int s = 0; s < e.value; s++) if (!StepToward(c, r, targetCol, targetRow, gridMap, path)) break;
+            for (int s = 0; s < MoveSteps(e.value); s++) if (!StepToward(c, r, targetCol, targetRow, gridMap, path)) break;
             return path;
         }
         if (e.kind == EffectKind::MoveAway)
         {
             const int dirs[4][2] = { {0,1},{0,-1},{1,0},{-1,0} };
             int c = gridCol, r = gridRow;
-            for (int s = 0; s < e.value; s++)
+            for (int s = 0; s < MoveSteps(e.value); s++)
             {
                 int curD = abs(targetCol - c) + abs(targetRow - r);
                 int bc = c, br = r, bd = curD;
@@ -362,17 +373,17 @@ void Enemy::ApproachTarget(ActionRun& r)
         if (!r.hitTarget)
         {
             if (!m_plannedMovePath.empty()) MoveAlongPlanned(r.gridMap);          // 矢印どおりに動く
-            else                            MoveToward(r.mtC, r.mtR, r.gridMap, r.tg.moveRange);  // 保険
+            else                            MoveToward(r.mtC, r.mtR, r.gridMap, MoveSteps(r.tg.moveRange));  // 保険
         }
         break;
     case ApproachType::Dash:
     {
-        bool dh = MoveDash(r.mtC, r.mtR, r.gridMap, r.tg.moveRange);
+        bool dh = MoveDash(r.mtC, r.mtR, r.gridMap, MoveSteps(r.tg.moveRange));
         r.hitTarget = r.hitTarget || dh;
         break;
     }
     case ApproachType::Align:
-        if (!r.hitTarget) AlignToTarget(r.mtC, r.mtR, r.gridMap, r.tg.moveRange);
+        if (!r.hitTarget) AlignToTarget(r.mtC, r.mtR, r.gridMap, MoveSteps(r.tg.moveRange));
         break;
     default: break;
     }

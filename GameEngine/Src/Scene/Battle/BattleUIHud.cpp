@@ -62,6 +62,28 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
     m_spriteRenderer->DrawSprite(TextureManager::Get("ui_cost"), r.orb.x, r.orb.y, r.orb.w, r.orb.h, 0.0f,
         p->GetEnergy() == 0 ? XMFLOAT4(0.45f, 0.45f, 0.5f, 1.0f) : XMFLOAT4(1, 1, 1, 1));
 
+    // 結晶：エナジーのオーブの右上にバッジ（0の時は出さない）。増えたらふくらむ・減ったら縮む・0になったら縮んで消える
+    const int cr = p->Crystals();
+    if (cr != m_crystalShown) { m_crystalUp = cr > m_crystalShown; m_crystalChangeAt = ctx.highlightTimer; m_crystalShown = cr; }
+    const float ck = (std::min)((ctx.highlightTimer - m_crystalChangeAt) * 2.0f / 0.25f, 1.0f);   // 変わってから0.25秒で 0→1（highlightTimer は実時間の半分の速さ）
+    float cScale = 1.0f, cAlpha = 1.0f;
+    if (m_crystalUp)  cScale = 1.0f + 0.35f * sinf(ck * XM_PI);
+    else if (cr > 0)  cScale = 1.0f - 0.15f * sinf(ck * XM_PI);
+    else            { cScale = 1.0f - 0.6f * ck; cAlpha = 1.0f - ck; }
+    // 魔力のコストがあるカードを選んでいる・指している時：払うのに使うので点滅
+    const int ci = ctx.selectedCardIndex >= 0 ? ctx.selectedCardIndex : ctx.hoveredCardIndex;
+    if (cr > 0 && ctx.hand && ci >= 0 && ci < (int)ctx.hand->GetCards().size() && ctx.hand->GetCards()[ci]->GetData()->mana > 0)
+        cAlpha *= 0.6f + 0.4f * (0.5f + 0.5f * sinf(ctx.highlightTimer * 12.0f));
+    const float cSize = 40.0f * cScale, cx = r.orb.x + r.orb.w - 10.0f, cy = r.orb.y + 12.0f;   // バッジの真ん中
+    const bool showCrystal = cr > 0 || (!m_crystalUp && ck < 1.0f);
+    if (showCrystal)
+        m_spriteRenderer->DrawSprite(TextureManager::Get("ui_crystal"), cx - cSize / 2.0f, cy - cSize / 2.0f, cSize, cSize, 0.0f, XMFLOAT4(1, 1, 1, cAlpha));
+    if (cr > 0 && fabsf(ctx.mousePos.x - cx) < 20.0f && fabsf(ctx.mousePos.y - cy) < 20.0f)   // 乗せると、バフと同じ説明の窓
+    {
+        m_hasHoveredBuff = true; m_hoveredBuffType = BuffType::Crystal; m_hoveredBuffValue = cr; m_hoveredBuffNote.clear();
+        m_hoveredBuffX = cx - 20.0f; m_hoveredBuffY = cy - 20.0f;
+    }
+
     HPBarInfo bar;
     bar.currentHP = p->GetHp();
     bar.maxHP = p->GetMaxHp();
@@ -86,6 +108,12 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
     std::swprintf(buf, std::size(buf), L"/%d", p->GetMaxEnergy());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.orb.x + r.orb.w / 2.0f, r.orb.y + r.orb.h * 0.62f, r.orb.w, 20.0f,
         15.0f, Rgba(0.95f, 0.9f, 0.75f), black, 2.0f);
+    if (cr > 0)   // 結晶の数（バッジの真ん中）
+    {
+        std::swprintf(buf, std::size(buf), L"%d", cr);
+        m_textRenderer->DrawOutlinedTextCentered(buf, cx, cy - 20.0f * cScale, 40.0f * cScale, 40.0f * cScale,
+            17.0f * cScale, Rgba(1, 1, 1, cAlpha), black, 3.0f);
+    }
 
     std::swprintf(buf, std::size(buf), L"%d / %d", p->GetHp(), p->GetMaxHp());
     m_textRenderer->DrawOutlinedTextCentered(buf, r.hp.x + r.hp.w / 2.0f, r.hp.y, r.hp.w, r.hp.h,

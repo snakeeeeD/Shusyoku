@@ -199,6 +199,7 @@ public:
     void EnemyPhaseWaitAction(float deltaTime);
     void EnemyPhaseNext(float deltaTime);
     void EnemyPhaseEnd();
+    void TickFrostbite();               // 凍傷：このターン動かなかった敵にダメージ
     void EnemyPhaseChant();                         // EnemyTurn：詠唱が全部発動するのを待つ
     void EnemyPhaseDash();
     Enemy* NextActingEnemy();
@@ -330,6 +331,8 @@ private:
     struct ChainWave { std::vector<std::pair<int, int>> cells; bool full = false; };     // 連鎖起爆の1つの波
     TimedQueue<PlayerHit> m_playerHits;
     TimedQueue<EnemyHit>  m_enemyHits;
+    struct ShockWave { std::vector<std::pair<int, int>> from; std::vector<Enemy*> seen; int damage = 0; };   // 感電の1段（from＝伝える敵のマス、seen＝もう伝わった敵）
+    TimedQueue<ShockWave> m_shockWaves;
     TimedQueue<CoilTrap>  m_coilTraps;
     TimedQueue<int>       m_startPoison;   // レリックの開始時の毒（量）
     TimedQueue<ChainWave> m_chain;
@@ -339,12 +342,17 @@ private:
     struct ChantStep { int id = 0; bool hit = false; };   // hit=false：落ちてくる演出（windup）、true：着弾とダメージ
     std::vector<Chant>    m_chants;        // 置いてある詠唱（盤面で光らせる。発動した物から消す）
     int                   m_nextChantId = 1;
+    int  m_elementsUsed = 0;     // 三つの元素：このターンに使った属性（炎1・氷2・雷4）
+    bool m_trinityDone = false;  // このターンにもう発動したか
     TimedQueue<ChantStep> m_chantFires;
     bool  StartChants(bool tick);                 // 数が0になった詠唱を順番待ちに入れる（入れたら true）
     float StepChantFire(ChantStep& st);
     void  DrawChants();                    // DrawMarks：置いてある詠唱のマスを光らせる
     void  StartCardSequences(const CardExecutor::ExecuteResult& r);   // カードを使った後の順番待ちを始める
     float StepPlayerHit(PlayerHit& h);
+    void  UpdateShock();                  // 感電：ダメージを受けた感電の敵から、伝わり始める
+    float StepShockWave(ShockWave& w);    // 感電の1段：隣のまだの敵へ、半分（最低1）
+    int   ShockNext(int dmg) const;       // 感電で次へ伝わるダメージ（伝導なら半分にしない）
     float StepEnemyHit(EnemyHit& h);
     float StepCoilTrap(CoilTrap& t);
     float StepStartPoison(int& amount);

@@ -9,7 +9,10 @@
 #include "RunSetup.h"
 #include "QuickPlay.h"
 #include "EditorHub.h"
+#include "CardDataBase.h"
 #include "External/imgui/imgui.h"
+#include <set>
+#include <algorithm>
 
 void RunDebug::Draw(const std::function<void(SceneType)>& changeScene)
 {
@@ -61,6 +64,41 @@ void RunDebug::Draw(const std::function<void(SceneType)>& changeScene)
         PlayerDataManager::Save();
         changeScene(SceneType::Field);
     }
+
+    ImGui::Separator();
+    ImGui::Text(u8"軸のデッキで始める（1層・初期デッキ＋その軸の報酬のカード全部）");
+    ImGui::BeginDisabled(QuickPlay::Active());   // クイックプレイ中は、本編を始め直さない
+    {
+        auto startAxis = [&](const std::string& ch, const std::string& tag)
+            {
+                PlayerDataManager::StartNewGame(ch);
+                pd.tutorialField = pd.tutorialBattle = pd.tutorialCamera = true;   // 説明は出さない
+                pd.startBlessing = false;                                           // 旅立ちの4択も出さない（デッキはここで決める）
+                for (auto& id : CardDataBase::RewardPoolFor(ch))
+                {
+                    const auto& tags = CardDataBase::GetAll().at(id).tags;
+                    if (std::find(tags.begin(), tags.end(), tag) != tags.end()) pd.deck.push_back(id);
+                }
+                PlayerDataManager::Save();
+                changeScene(SceneType::Field);
+            };
+        for (const char* ch : { "mage", "knight" })
+        {
+            std::set<std::string> tags;   // そのキャラの報酬のカードにあるタグ（名前順）
+            for (auto& id : CardDataBase::RewardPoolFor(ch))
+                for (auto& t : CardDataBase::GetAll().at(id).tags) tags.insert(t);
+            ImGui::TextDisabled("%s", ch);
+            ImGui::PushID(ch);
+            int n = 0;
+            for (auto& tag : tags)
+            {
+                if (n++ % 5 != 0) ImGui::SameLine();
+                if (ImGui::Button(tag.c_str())) startAxis(ch, tag);
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::EndDisabled();
 
     ImGui::Separator();
     ImGui::Text("Grant Cores / Materials");

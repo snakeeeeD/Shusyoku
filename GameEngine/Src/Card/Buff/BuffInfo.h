@@ -70,6 +70,24 @@ struct BuffInfo
             { L"血の閃き",            L"カードで自傷するたび、カードを{value}枚引く",            {0.9f, 0.45f, 0.55f, 1.0f},  "buff_bloodflash" },    // BloodFlash
             { L"炉心",                L"カードを廃棄するたび、ランダムな敵に{value}ダメージ",       {1.0f, 0.5f, 0.15f, 1.0f},   "buff_burnstrike" },    // BurnStrike
             { L"残り火の盾",          L"カードを廃棄するたび、ブロック+{value}",                    {1.0f, 0.6f, 0.3f, 1.0f},    "buff_burnguard" },     // BurnGuard
+            { L"血の契約",            L"吸収するたび、ブロック+{value}",                            {0.6f, 0.4f, 0.9f, 1.0f},    "buff_burnguard" },     // AbsorbGuard（アイコンは仮）
+            { L"冷気の衣",            L"ターンの始めに、隣の敵全員に{value}ダメージと脱力1ターン",   {0.55f, 0.85f, 1.0f, 1.0f},  "buff_weak" },          // ColdAura（アイコンは仮）
+            { L"凍傷",                L"自分のターンに動かなかったら、ターンの終わりに{value}ダメージ", {0.55f, 0.85f, 1.0f, 1.0f}, "buff_burn" },        // Frostbite（アイコンは仮）
+            { L"感電",                L"ダメージを受けると、隣の敵にも半分（残り{value}ターン）",     {1.0f, 0.9f, 0.35f, 1.0f},   "buff_vulnerable" },  // Shock（アイコンは仮）
+            { L"静電気",              L"魔法を使うたび、ランダムな敵1体に{value}ダメージ",           {1.0f, 0.9f, 0.35f, 1.0f},   "buff_burnstrike" },  // Static（アイコンは仮）
+            { L"天雷",                L"ターンの始めに、盤面のどこか1マス（自分以外）に雷。{value}ダメージ", {1.0f, 0.9f, 0.35f, 1.0f}, "buff_burnstrike" },  // Thunderstorm（アイコンは仮）
+            { L"結晶",                L"魔力の代わりに払える（1つで魔力1。HPには戻らない）",          {0.7f, 0.55f, 1.0f, 1.0f},   "buff_charge" },      // Crystal（アイコンは仮）
+            { L"魔力炉",              L"ターンの始めに、結晶+{value}",                                  {0.7f, 0.55f, 1.0f, 1.0f},   "buff_charge" },      // CrystalForge（アイコンは仮）
+            { L"満ちる魔力",          L"魔力が10以上の間、攻撃のダメージ+{value}",                       {0.45f, 0.7f, 1.0f, 1.0f},   "buff_charge" },      // ManaSurge（アイコンは仮）
+            { L"魔力の泉",            L"ターンの始めに、魔力を{value}HPに戻す",                          {0.45f, 0.85f, 1.0f, 1.0f},  "buff_charge" },      // ManaSpring（アイコンは仮）
+            { L"三つの元素",          L"1ターンに炎・氷・雷のカードを全部使うと、エナジー+{value}",       {1.0f, 0.85f, 0.5f, 1.0f},   "buff_charge" },      // Trinity（アイコンは仮）
+            { L"詠唱の守り",          L"詠唱を置くたび、ブロック{value}",                                {0.6f, 0.8f, 1.0f, 1.0f},    "buff_charge" },      // ChantGuard（アイコンは仮）
+            { L"長い詠唱",            L"詠唱が1ターン遅くなる代わりに、ダメージ2倍",                     {0.8f, 0.6f, 1.0f, 1.0f},    "buff_charge" },      // LongChant（アイコンは仮）
+            { L"結晶の輝き",          L"ターンの終わりに、結晶1つにつきブロック{value}",                 {0.7f, 0.55f, 1.0f, 1.0f},   "buff_charge" },      // CrystalGlow（アイコンは仮）
+            { L"伝導",                L"感電で伝わるダメージが、半分にならない",                         {1.0f, 0.9f, 0.35f, 1.0f},   "buff_charge" },      // Conduction（アイコンは仮）
+            { L"凍結",                L"この敵の番を1回とばす。予告した行動は次のターンに来る（残り{value}ターン）", {0.6f, 0.9f, 1.0f, 1.0f}, "buff_vulnerable" },  // Freeze（アイコンは仮）
+            { L"二重詠唱",            L"このターン、次に置く詠唱を、1ターン後にもう1つ置く",            {0.8f, 0.6f, 1.0f, 1.0f},    "buff_charge" },      // DoubleChant（アイコンは仮）
+            { L"余韻",                L"詠唱で敵を倒すたび、結晶+{value}",                              {0.7f, 0.55f, 1.0f, 1.0f},   "buff_charge" },      // ChantHarvest（アイコンは仮）
         };
         return infos[static_cast<int>(type)];
     }
@@ -104,7 +122,7 @@ struct BuffInfo
     static bool IsDurationBased(BuffType t)
     {
         return t == BuffType::Weak || t == BuffType::Vulnerable
-            || t == BuffType::Frail || t == BuffType::Root;
+            || t == BuffType::Frail || t == BuffType::Root || t == BuffType::Shock || t == BuffType::Freeze;
     }
 
     // アイコンだけで数字を出さないバフ（状態を示すだけのもの）

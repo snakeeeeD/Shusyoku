@@ -56,6 +56,8 @@ namespace RangeShape
         }
         case RangeType::Row:    return dr == 0;   // 中心と同じ行（横列）全体
         case RangeType::Column: return dc == 0;   // 中心と同じ列（縦列）全体
+        case RangeType::Knight: return (dc == 1 && dr == 2) || (dc == 2 && dr == 1);   // 桂馬
+        case RangeType::RowSpan: return dr == 0 && dc >= minRange && dc <= range;   // 中心と同じ行で、左右に range マスまで（炎の壁）
         default: return false;
         }
     }

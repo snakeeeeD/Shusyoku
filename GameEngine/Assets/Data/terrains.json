@@ -97,6 +97,36 @@
       "animSpeed": 0.0
     },
     {
+      "id": "fire_wall",
+      "name": "炎の壁",
+      "texture": "trap_fire_own",
+      "vfx": "floor_fire",
+      "color": [ 0.3, 0.5, 1.0, 0.5 ],
+      "effect": "ApplyDebuff",
+      "value": 2,
+      "buffType": "Burn",
+      "buffDuration": 2,
+      "persistent": true,
+      "duration": 3,
+      "animFrames": 0,
+      "animSpeed": 0.0
+    },
+    {
+      "id": "frost_wall",
+      "name": "氷床",
+      "texture": "trap_ice_own",
+      "vfx": "floor_ice",
+      "color": [ 0.3, 0.6, 1.0, 0.5 ],
+      "effect": "ApplyDebuff",
+      "value": 2,
+      "buffType": "Root",
+      "buffDuration": 2,
+      "persistent": true,
+      "duration": 3,
+      "animFrames": 0,
+      "animSpeed": 0.0
+    },
+    {
       "id": "thorn",
       "name": "棘床",
       "texture": "trap_thorn",

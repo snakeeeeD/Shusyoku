@@ -283,6 +283,9 @@ private:
     BuffType m_hoveredBuffType = BuffType::AttackUp;
     int m_hoveredBuffValue = 0;
     std::wstring m_hoveredBuffNote;   // 期限つきの分の残りターン（説明の下に出す）
+    int   m_crystalShown = 0;          // 前に見せた結晶の数（変わった時にふくらませる）
+    bool  m_crystalUp = true;          // 増えた（true）／減った（false）
+    float m_crystalChangeAt = -100.0f; // 変わった時の highlightTimer
     float m_hoveredBuffX = 0;
     float m_hoveredBuffY = 0;
     bool m_hasHoveredBuff = false;

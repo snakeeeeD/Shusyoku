@@ -72,7 +72,7 @@ void BattleHighlighter::UpdatePlayerHighlight(
     if (!data) return;
 
     // Moveカード: BFS で到達可能マスのみハイライト
-    if (data->type == CardType::Move)
+    if (data->type == CardType::Move && !data->teleport)   // 転移は歩かないので、下の「範囲の形」で光らせる
     {
         int actualRange = player->GetMoveRange(data->range);
         float pulse = sin(timer * 2.0f);
@@ -256,6 +256,7 @@ void BattleHighlighter::UpdatePlayerHighlight(
 
         if (data->type == CardType::Move &&
             (cell.type == CellType::Enemy || cell.type == CellType::Boss)) continue;
+        if (data->teleport && cell.type != CellType::Empty) continue;   // 転移：空いたマスだけ
 
         m_playerHighlightCells.push_back({ col, row });
 

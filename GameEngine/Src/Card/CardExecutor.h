@@ -152,6 +152,8 @@ private:
         void DashToTarget(Enemy* target, int range);
         int  ApplySpecialAttack(Enemy* target);
         void ApplyHitEffects(Enemy* target);
+        void StepAway(Enemy* target, int n);   // 当てた敵から離れる方へ n マス下がる（吸って離れる）
+        void ChainFrom(Enemy* first, int dmg);   // 連鎖雷：当てた敵から、隣の敵へ次々に伝わる
         // 移動（CardExecutorMove.cpp）
         bool Move();
         bool FindMovePath(std::vector<std::pair<int, int>>& path);
@@ -171,6 +173,7 @@ private:
         bool Power();
         void Finish();
         void ApplySelfDamage();
+        void ApplyNearSelfHit();   // 雷神：自分の隣に敵がいれば、自分にも当たる
         void PlayCardVfx();
     };
     static std::vector<Enemy*> GetEnemiesInRange(

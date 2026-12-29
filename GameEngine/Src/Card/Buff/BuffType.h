@@ -75,7 +75,28 @@ enum class BuffType
     BloodFlash,     // 血の閃き：カードで自傷するたび、value枚引く
     BurnStrike,     // 炉心：カードを燃やすたび、ランダムな敵に value ダメージ
     BurnGuard,      // 残り火の盾：カードを燃やすたび、ブロック+value
+    AbsorbGuard,    // 血の契約：吸収するたび、ブロック+value
+    ColdAura,       // 冷気の衣：ターンの始めに、隣の敵全員に value ダメージと脱力1ターン
+    Frostbite,      // 凍傷：自分のターンに動かなかったら、ターンの終わりに value ダメージ（やけど＝動くと痛い、の逆）
+    Shock,          // 感電：ダメージを受けると、隣の敵にも半分（伝わった先からもさらに半分・最低1）
+    Static,         // 静電気：魔法（魔力のコストがあるカード）を使うたび、ランダムな敵1体に value ダメージ
+    Thunderstorm,   // 天雷：ターンの始めに、盤面のどこか1マス（自分のマス以外）に value ダメージ
+    Crystal,        // 結晶：魔力の代わりに払える（1つで魔力1。HPには戻らない）
+    CrystalForge,   // 魔力炉：ターンの始めに結晶+value
+    ManaSurge,      // 満ちる魔力：魔力が10以上の間、攻撃のダメージ+value
+    ManaSpring,     // 魔力の泉：ターンの始めに、魔力を value だけHPに戻す
+    Trinity,        // 三つの元素：1ターンに炎・氷・雷を全部使うと、エナジー+value
+    ChantGuard,     // 詠唱の守り：詠唱を置くたび、ブロック value
+    LongChant,      // 長い詠唱：詠唱が1ターン遅くなる代わりに、ダメージ2倍
+    CrystalGlow,    // 結晶の輝き：ターンの終わりに、結晶1つにつきブロック value
+    Conduction,     // 伝導：感電で伝わるダメージが半分にならない
+    Freeze,         // 凍結：この敵の番を1回とばす（行動の番号は進まない＝予告した行動は次のターンに来る）
+    DoubleChant,    // 二重詠唱：このターン、次に置く詠唱を1ターン後にもう1つ置く
+    ChantHarvest,   // 余韻：詠唱で敵を倒すたび、結晶+value
 };
+
+// バフの一覧・頭の上のアイコンに出さない（別の場所に出す物。結晶はエナジーのオーブの横）
+inline bool HiddenInList(BuffType t) { return t == BuffType::Crystal; }
 
 // デバフか（残りターンの減る時を分ける：デバフ＝持ち主のターンの終わり、バフ＝持ち主のターンの始め）
 inline bool IsDebuff(BuffType t)
@@ -84,7 +105,8 @@ inline bool IsDebuff(BuffType t)
     {
     case BuffType::AttackDown: case BuffType::Weak: case BuffType::DefenseDown: case BuffType::Frail:
     case BuffType::Vulnerable: case BuffType::Root: case BuffType::Slow: case BuffType::Burn:
-    case BuffType::Poison: case BuffType::Mire:
+    case BuffType::Poison: case BuffType::Mire: case BuffType::Frostbite: case BuffType::Shock:
+    case BuffType::Freeze:
         return true;
     default:
         return false;

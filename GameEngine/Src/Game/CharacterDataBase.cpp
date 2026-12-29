@@ -39,8 +39,12 @@ void CharacterDataBase::Load(const std::string& path)
                 d.maxHp = c.value("maxHp", 50);
                 d.deck = c.value("deck", std::vector<std::string>{});
                 d.manaReturnPct = c.value("manaReturnPct", 0);
+                d.sprite = c.value("sprite", std::string("player"));
                 for (auto& t : c.value("sharedTypes", std::vector<std::string>{})) d.sharedTypes.push_back(StringToCardType(t));
                 d.sharedTags = c.value("sharedTags", std::vector<std::string>{});
+                d.excludeTags = c.value("excludeTags", std::vector<std::string>{});
+                d.lifelineTag = c.value("lifelineTag", std::string());
+                d.lifelineChance = c.value("lifelineChance", 0.0f);
                 if (!d.id.empty()) s_chars.push_back(std::move(d));
             }
         }

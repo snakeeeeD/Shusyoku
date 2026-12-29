@@ -25,5 +25,7 @@ enum class RangeType
     Grid,       // 格子状（市松：範囲内の1マスおき）
     Row,        // 横列（同じ行を端から端まで）
     Column,     // 縦列（同じ列を端から端まで）
+    Knight,     // 桂馬（縦2横1・縦1横2の8マス。range・minRange は見ない）
+    RowSpan,    // 中心と同じ行で、左右に range マスまで（炎の壁）
 };
 

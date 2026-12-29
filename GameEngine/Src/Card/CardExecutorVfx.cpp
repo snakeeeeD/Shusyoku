@@ -112,6 +112,12 @@ void CardExecutor::Play::PlayCardVfx()
                 EffectManager::Play("meteor_strike", x, 0.5f, z, 0.0f, delay, vcol);
             }
         }
+        else if (fx == "lightning_all")   // 雷神：範囲の生きている敵全員に落雷（少しずつずらして）
+        {
+            for (auto e : enemies)
+                if (e && e->GetHp() > 0 && InCardRange(data, playerCol, playerRow, e->gridCol, e->gridRow, data.range))
+                    EffectManager::Play("lightning_strike", e->worldX, 0.5f, e->worldZ, 0.0f, wait + Random::Unit() * 0.25f, vcol);
+        }
         else   // 単発（敵寄り＋多段＋位置ランダム）
         {
             float vx = (targetCol - gridMap->GetCols() / 2.0f) * 1.1f;

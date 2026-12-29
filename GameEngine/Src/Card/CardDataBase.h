@@ -30,7 +30,8 @@ public:
     // 土台と素材を直接渡して合成カードを作る（BuildCrafted の計算本体。エディタのプレビューでも使う）
     static CardData BuildCraftedFrom(const std::string& id, const BaseDef& baseDef, const std::vector<const MaterialDef*>& mats);
 
-    static std::vector<std::string> RewardPool();
+    static std::vector<std::string> RewardPool();                              // 今のキャラの報酬に出るカード
+    static std::vector<std::string> RewardPoolFor(const std::string& ch);      // キャラを指定して（デバッグの軸デッキ）
     static bool ForCharacter(const CardData& d, const std::string& ch);   // そのキャラが使えるカードか（chars が空＝剣士だけ）
     static std::string RandomCard();
     static std::string RandomPoolCard(const std::string& exclude, const std::string& type = "");   // ランダムな1枚（type＝種類。空なら問わない）。変容・閃きの刃／術

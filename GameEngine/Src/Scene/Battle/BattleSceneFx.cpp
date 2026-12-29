@@ -59,6 +59,7 @@ static const struct { BuffType type; const char* fx; const char* screen; bool po
     { BuffType::Sanctuary, "buff_defense", "aura_buff_defense" },  { BuffType::GuardianVow, "buff_defense", "aura_buff_defense" },
     { BuffType::Invincible, "buff_defense", "aura_buff_defense" }, { BuffType::HalfCarry, "buff_defense", "aura_buff_defense" },
     { BuffType::StandFirm, "buff_defense", "aura_buff_defense" },  { BuffType::BurnGuard, "buff_defense", "aura_buff_defense" },
+    { BuffType::AbsorbGuard, "buff_defense", "aura_buff_defense" },
     // そのほかの強化（ふち：金）
     { BuffType::RangeUp, "buff_up", "aura_buff_up" },      { BuffType::MoveUp, "buff_up", "aura_buff_up" },
     { BuffType::HitAndRun, "buff_up", "aura_buff_up" },    { BuffType::Reposition, "buff_up", "aura_buff_up" },

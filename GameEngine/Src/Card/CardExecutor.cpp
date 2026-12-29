@@ -167,6 +167,9 @@ void CardExecutor::PlayOnHitVfx(const CardEffectData& e, Enemy* enemy, GridMap* 
     else if (b == "Weak")       fx = "weaken";
     else if (b == "Vulnerable") fx = "expose";
     else if (b == "Root")       fx = "bind";
+    else if (b == "Slow")       fx = "bind";       // 鈍化も拘束と同じ演出
+    else if (b == "Frostbite")  fx = "floor_ice";  // 凍傷
+    else if (b == "Shock")      fx = "shock_hit";  // 感電
     else if (b == "Burn")       fx = "burn";
     else return;   // 対応エフェクトが無い種は出さない
 
@@ -227,6 +230,8 @@ void CardExecutor::ApplyBlastHit(const CardData& d, int dmg, Enemy* enemy, Playe
     CardEffect::ApplyOnHitEffect(d.onHitEffect, enemy->GetBuffManager());
     PlayOnHitVfx(d.onHitEffect, enemy, gridMap);
     ApplyOnHitFaith(d.onHitEffect, enemy, gridMap);   // 命中時の刻む
+    CardEffect::ApplyOnHitEffect(d.onHitEffect2, enemy->GetBuffManager());   // 単体の攻撃と同じく2つ目も（氷の息吹：脱力＋鈍化）
+    PlayOnHitVfx(d.onHitEffect2, enemy, gridMap);
 }
 
 // 敵の棘：殴った時に返ってくる

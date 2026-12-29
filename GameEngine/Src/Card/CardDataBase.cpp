@@ -69,7 +69,13 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
     data.permanent = c.value("permanent", false);
     data.pierce = c.value("pierce", false);
     data.hitAll = c.value("hitAll", false);
-    data.ifTargetBuff = c.value("ifTargetBuff", "");
+    data.ifTargetBuffs.clear();   // 文字1つ（熱を吸う "Burn"）か配列（解凍 ["Slow","Root"]）
+    if (c.contains("ifTargetBuff"))
+    {
+        auto& v = c["ifTargetBuff"];
+        if (v.is_array())       for (auto& s : v) data.ifTargetBuffs.push_back(s.get<std::string>());
+        else if (v.is_string()) data.ifTargetBuffs.push_back(v.get<std::string>());
+    }
     data.ifTargetBonus = c.value("ifTargetBonus", 0);
     data.blast = c.value("blast", 0);
     if (c.contains("blastType")) data.blastType = StringToRangeType(c["blastType"]);
@@ -88,8 +94,23 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
         else if (v.is_string()) data.areaVfx.push_back(v.get<std::string>());
     }
     data.dash = c.value("dash", false);
+    data.stepBack = c.value("stepBack", 0);
     data.drawBeforeDiscard = c.value("drawBeforeDiscard", false);
     data.selfDamage = c.value("selfDamage", 0);
+    data.chain = c.value("chain", 0);
+    data.selfHitNearEnemy = c.value("selfHitNearEnemy", 0);
+    data.ifStill = c.value("ifStill", false);
+    data.perCrystal = c.value("perCrystal", false);
+    data.perTargetBuff = c.value("perTargetBuff", std::string());
+    data.perTargetMul = c.value("perTargetMul", 0);
+    data.ifTargetAll = c.value("ifTargetAll", false);
+    data.manaDamage = c.value("manaDamage", false);
+    data.fireChants = c.value("fireChants", false);
+    data.floorTurns = c.value("floorTurns", 0);
+    data.crystalBonus = c.value("crystalBonus", 0);
+    data.spendCrystals = c.value("spendCrystals", false);
+    data.teleport = c.value("teleport", false);
+    data.blockPerChant = c.value("blockPerChant", 0);
     data.preBlock = c.value("preBlock", 0);
     data.missingHpPct = c.value("missingHpPct", 0);
     data.perExhaust = c.value("perExhaust", 0);
@@ -470,7 +491,11 @@ CardData CardDataBase::BuildCraftedFrom(const std::string& id, const BaseDef& ba
 
 std::vector<std::string> CardDataBase::RewardPool()
 {
-    const std::string& ch = PlayerDataManager::GetData().character;
+    return RewardPoolFor(PlayerDataManager::GetData().character);
+}
+
+std::vector<std::string> CardDataBase::RewardPoolFor(const std::string& ch)
+{
     std::vector<std::string> v;
     for (auto& kv : m_data)
     {
@@ -493,6 +518,8 @@ bool CardDataBase::ForCharacter(const CardData& d, const std::string& ch)
     if (ch == "knight") return true;   // chars が空＝剣士のカード
     // 剣士のカードのうち、そのキャラと共有する種類・タグ（characters.json の sharedTypes / sharedTags）
     const CharacterDef& c = CharacterDataBase::Get(ch);
+    for (auto& t : d.tags)   // 外すタグ（剣士の軸のカードは、移動・捨てるでも出さない）
+        if (std::find(c.excludeTags.begin(), c.excludeTags.end(), t) != c.excludeTags.end()) return false;
     if (std::find(c.sharedTypes.begin(), c.sharedTypes.end(), d.type) != c.sharedTypes.end()) return true;
     for (auto& t : d.tags)
         if (std::find(c.sharedTags.begin(), c.sharedTags.end(), t) != c.sharedTags.end()) return true;
@@ -536,13 +563,14 @@ static int RarityBaseWeight(CardRarity r, bool rareBias)
 std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
     const std::vector<std::string>& deck, bool rareOnly, bool upgradableOnly)
 {
+    const CharacterDef& ch = CharacterDataBase::Get(PlayerDataManager::GetData().character);
     // デッキのタグ枚数を集計
     std::unordered_map<std::string, int> tagCounts;
     for (const auto& id : deck)
     {
         const CardData* c = Get(id);
         if (!c) continue;
-        for (const auto& t : c->tags) tagCounts[t]++;
+        for (const auto& t : c->tags) if (t != ch.lifelineTag) tagCounts[t]++;   // 吸収は軸として数えない
     }
     // 軸のレリック（タグ付き）は、1個でその軸のカード2枚分と数える
     const int RELIC_TAG_CARDS = 2;
@@ -589,6 +617,22 @@ std::vector<std::string> CardDataBase::PickRewardCards(int count, bool rareBias,
         }
         result.push_back(pool[picked].id);
         pool.erase(pool.begin() + picked);
+    }
+
+    // 吸収のカード（どの軸にも要る）：報酬に1枚もなければ、lifelineChance の確率で最後の1枚を入れかえる（レアの重みはそのまま）
+    auto isLife = [&](const std::string& id) { const CardData* c = Get(id); return c && std::find(c->tags.begin(), c->tags.end(), ch.lifelineTag) != c->tags.end(); };
+    if (!ch.lifelineTag.empty() && !rareOnly && result.size() >= 2
+        && std::none_of(result.begin(), result.end(), isLife) && Random::Unit() < ch.lifelineChance)
+    {
+        float total = 0.0f;
+        for (const auto& p : pool) if (isLife(p.id)) total += (float)RarityBaseWeight(Get(p.id)->rarity, rareBias);
+        float roll = Random::Unit() * total;
+        for (const auto& p : pool)
+        {
+            if (!isLife(p.id)) continue;
+            roll -= (float)RarityBaseWeight(Get(p.id)->rarity, rareBias);
+            if (roll <= 0.0f && total > 0.0f) { result.back() = p.id; break; }
+        }
     }
     return result;
 }

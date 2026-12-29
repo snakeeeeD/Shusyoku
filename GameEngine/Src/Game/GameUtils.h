@@ -23,6 +23,8 @@ inline RangeType StringToRangeType(const std::string& str)
     if (str == "Grid")   return RangeType::Grid;
     if (str == "Row")    return RangeType::Row;
     if (str == "Column") return RangeType::Column;
+    if (str == "Knight") return RangeType::Knight;
+    if (str == "RowSpan") return RangeType::RowSpan;
     return RangeType::None;
 }
 
@@ -135,6 +137,24 @@ inline BuffType StringToBuffType(const std::string& str)
     if (str == "BloodFlash")  return BuffType::BloodFlash;
     if (str == "BurnStrike")  return BuffType::BurnStrike;
     if (str == "BurnGuard")   return BuffType::BurnGuard;
+    if (str == "AbsorbGuard") return BuffType::AbsorbGuard;
+    if (str == "ColdAura") return BuffType::ColdAura;
+    if (str == "Frostbite") return BuffType::Frostbite;
+    if (str == "Shock") return BuffType::Shock;
+    if (str == "Static") return BuffType::Static;
+    if (str == "Thunderstorm") return BuffType::Thunderstorm;
+    if (str == "Crystal") return BuffType::Crystal;
+    if (str == "CrystalForge") return BuffType::CrystalForge;
+    if (str == "ManaSurge") return BuffType::ManaSurge;
+    if (str == "ManaSpring") return BuffType::ManaSpring;
+    if (str == "Trinity") return BuffType::Trinity;
+    if (str == "ChantGuard") return BuffType::ChantGuard;
+    if (str == "LongChant") return BuffType::LongChant;
+    if (str == "CrystalGlow") return BuffType::CrystalGlow;
+    if (str == "Conduction") return BuffType::Conduction;
+    if (str == "Freeze") return BuffType::Freeze;
+    if (str == "DoubleChant") return BuffType::DoubleChant;
+    if (str == "ChantHarvest") return BuffType::ChantHarvest;
 
     return BuffType::AttackUp;
 }

@@ -8,6 +8,9 @@
 #include "HitStop.h"
 #include "RelicManager.h"
 #include "Audio.h"
+#include "BuffPopup.h"
+#include "CharacterDataBase.h"
+#include "PlayerDataManager.h"
 #include <algorithm>
 
 // シートは 4列 × (ANIM_FRAMES/4)行。コマの表示時間（各 ANIM_FRAMES コマ）
@@ -128,9 +131,9 @@ Player::SpriteFrame Player::GetSprite(float scale) const
 {
     // 向き → シート名の頭
     const char* dir; bool mirror = false;
-    if (m_faceDx != 0) { dir = "player_side";  mirror = (m_faceDx < 0); }
-    else if (m_faceDz > 0) { dir = "player_front"; }
-    else { dir = "player_back"; }
+    if (m_faceDx != 0) { dir = "_side";  mirror = (m_faceDx < 0); }
+    else if (m_faceDz > 0) { dir = "_front"; }
+    else { dir = "_back"; }
 
     // 再生するアニメと今のコマ
     const AnimDef& ad = ANIMS[(int)m_anim];
@@ -140,7 +143,7 @@ Player::SpriteFrame Player::GetSprite(float scale) const
     float w = width * scale, h = height * scale;
     XMFLOAT4 uv = mirror ? XMFLOAT4(1, 0, -1, 1) : XMFLOAT4(0, 0, 1, 1);
 
-    auto tex = TextureManager::Get(std::string(dir) + ad.suffix);
+    auto tex = SpriteTex(std::string(dir) + ad.suffix);
     if (tex && af >= 0)
     {
         w = width * 1.5f * scale; h = height * 1.5f * scale;                 // 正方形コマ＝立ち絵の1.5倍の範囲
@@ -157,10 +160,17 @@ Player::SpriteFrame Player::GetSprite(float scale) const
     }
     else
     {
-        tex = TextureManager::Get(dir);                  // シートが無ければ立ち絵
-        if (!tex) tex = TextureManager::Get("player");
+        tex = SpriteTex(dir);                            // シートが無ければ立ち絵
+        if (!tex) tex = SpriteTex("");
+        if (!tex) tex = TextureManager::Get("player");   // そのキャラの絵が何も無ければ剣士
     }
     return { tex, x, y, z, w, h, m_BillboardRotation, uv };
+}
+
+// 今のキャラの絵（characters.json の sprite ＋ suffix）。剣士は "player_front_idle"、魔法使いは "player_mage_front_idle" など
+TextureRef Player::SpriteTex(const std::string& suffix)
+{
+    return TextureManager::Get(CharacterDataBase::Get(PlayerDataManager::GetData().character).sprite + suffix);
 }
 
 // カードが実際に使われた時：攻撃は対象の方を向いて振る、スキル／パワーは力を溜める
@@ -240,6 +250,14 @@ void Player::ReduceHp(int n)
 void Player::PayMana(int mana)
 {
     if (mana <= 0 || !CanPayMana(mana)) return;
+    if (int cr = Crystals(); cr > 0)   // 結晶があれば、先に結晶で払う（1つで魔力1。HPには戻らない）
+    {
+        int use = (std::min)(cr, mana);
+        m_buffManager.RemoveBuff(BuffType::Crystal);
+        if (cr - use > 0) m_buffManager.AddBuff({ BuffType::Crystal, cr - use, -1 });
+        mana -= use;
+        if (mana <= 0) return;
+    }
     m_hp -= mana;
     m_manaHp += mana;
     SnapDisplayHp();   // 減るアニメ（オレンジ）を出さずに、すぐ魔力を見せる
@@ -256,6 +274,11 @@ int Player::AbsorbMana(int n)
     EffectManager::Play("heal", worldX, worldY + 0.5f, worldZ, 0.0f, 0.0f, XMFLOAT4(0.45f, 0.85f, 1.0f, 1.0f));   // 回復の十字を水色に（専用の演出は後で）
     FloatingTextManager::Spawn(worldX, worldY + height * 0.5f, worldZ,
         L"+" + std::to_wstring(back), DirectX::XMFLOAT4(0.45f, 0.85f, 1.0f, 1.0f), 40.0f);   // 水色
+    if (int g = m_buffManager.GetBuffValue(BuffType::AbsorbGuard); g > 0)   // 血の契約：吸収するたびブロック
+    {
+        AddBlock(m_buffManager.GetFinalBlock(g));
+        BuffPopupManager::Fired(*this, BuffType::AbsorbGuard);
+    }
     return back;
 }
 

@@ -32,7 +32,8 @@ void BuffManager::AddBuff(const Buff& buff)
         buff.type == BuffType::StandFirm ||   // 不退転は重ねると%が足される
         buff.type == BuffType::BloodThirst ||
         buff.type == BuffType::Berserker ||
-        buff.type == BuffType::BloodFlash)
+        buff.type == BuffType::BloodFlash ||
+        buff.type == BuffType::AbsorbGuard)   // 血の契約は重ねると足される
     {
         // 残りターンが同じものだけまとめる。違えば別に持つ＝それぞれのターンで切れる
         //（永続と期限つきが混ざっても、期限つきの分だけが切れる。毒は値で減るのでいつもまとめる）
@@ -54,7 +55,9 @@ void BuffManager::AddBuff(const Buff& buff)
     if (buff.type == BuffType::Weak ||
         buff.type == BuffType::Vulnerable ||
         buff.type == BuffType::Frail ||
-        buff.type == BuffType::Root)
+        buff.type == BuffType::Root ||
+        buff.type == BuffType::Shock ||
+        buff.type == BuffType::Freeze)
     {
         for (auto& b : m_buffs)
             if (b.type == buff.type) { b.duration += buff.duration; return; }
@@ -138,6 +141,7 @@ std::vector<Buff> BuffManager::GetBuffsSummed() const
     std::vector<Buff> out;
     for (auto& b : m_buffs)
     {
+        if (HiddenInList(b.type)) continue;   // 別の場所に出す物（結晶）
         auto it = std::find_if(out.begin(), out.end(), [&](const Buff& o) { return o.type == b.type; });
         if (it == out.end()) { out.push_back(b); continue; }
         it->value += b.value;

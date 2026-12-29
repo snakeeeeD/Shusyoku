@@ -134,7 +134,7 @@ void BattleScene::OnEnemyTurnStart()
     ApplyTurnEndPowers();
     TurnBanner::Show(TurnBannerType::Enemy);
     for (auto enemy : m_enemies)
-        enemy->ResetBlock();
+        { enemy->ResetBlock(); enemy->ResetTurnSteps(); }
     float burnEnd = DiscardHandAtTurnEnd();
 
     m_enemyPhase = EnemyTurnPhase::WaitStart;
