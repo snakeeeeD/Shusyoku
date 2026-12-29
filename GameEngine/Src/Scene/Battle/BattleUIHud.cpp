@@ -90,6 +90,7 @@ void BattleUI::DrawPlayerHud(const BattleUIContext& ctx)
     bar.displayHP = p->GetDisplayHp();
     bar.block = p->GetBlock();
     bar.manaHP = p->GetManaHp();
+    bar.flowHP = p->GetFlowHp();   // ビッグバン：魔力へ流れている途中
     bar.poisonDmg = p->GetBuffManager().GetTurnEndDamage().total();
     bar.hasBurn = p->GetBuffManager().HasBuff(BuffType::Burn);
     DrawHPBar(r.hp.x, r.hp.y, r.hp.w, r.hp.h, bar, ctx.highlightTimer);

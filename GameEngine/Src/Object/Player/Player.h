@@ -32,6 +32,7 @@ public:
     bool CanPayMana(int mana) const { return mana <= 0 || m_buffManager.HasBuff(BuffType::ManaFree) || m_hp - (mana > Crystals() ? mana - Crystals() : 0) >= 1; }   // 結晶で払えない分を、HPで払った後も赤が1残るか
     void PayMana(int mana);                        // HPを mana 減らして、魔力にする
     int  PayAllHpAsMana();                         // ビッグバン：HPを1まで全部魔力にする（結晶は使わない）。払った量を返す
+    float GetFlowHp() const;                       // ビッグバン：バーの見た目のHP（流れていない時は0）
     int  AbsorbMana(int n);                        // 吸収：魔力を n までHPに戻す。戻した量を返す
     void LoseMana() { m_manaHp = 0; }   // 魔力の暴発：魔力を全部なくす（HPには戻らない）
     void SetManaHp(int v) { m_manaHp = (std::max)(0, (std::min)(v, m_maxHp - m_hp)); }   // デバッグ用
@@ -96,6 +97,7 @@ private:
     int m_maxHp;
     int m_selfLost = 0;   // この戦闘で自傷で失ったHP（Player は戦闘ごとに作り直すので、戦闘ごとに0から）
     int m_energy;
+    float m_flowFrom = 0.0f, m_flowT = 1.0f;   // ビッグバン：HPから魔力へ流す見せ方（流れ始めのHP・進み0→1）
     int m_maxEnergy;
     int m_block;
     int m_feetFaith = 0;

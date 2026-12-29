@@ -77,6 +77,7 @@ Player::Player()
 void Player::Update(float deltaTime)
 {
     // アニメの進行（ループ以外は終わったらアイドルへ戻る）
+    if (m_flowT < 1.0f) m_flowT = (std::min)(1.0f, m_flowT + deltaTime / 0.5f);   // ビッグバン：バーを流す
     m_idleTime += deltaTime;
     const AnimDef& ad = ANIMS[(int)m_anim];
     if (ad.dur)
@@ -268,10 +269,18 @@ int Player::PayAllHpAsMana()
 {
     int n = m_hp - 1;
     if (n <= 0) return 0;
+    m_flowFrom = (float)m_hp; m_flowT = 0.0f;   // バーを 0.5秒かけて流す
     m_hp -= n;
     m_manaHp += n;
     SnapDisplayHp();
     return n;
+}
+
+float Player::GetFlowHp() const
+{
+    if (m_flowT >= 1.0f) return 0.0f;
+    float k = m_flowT * m_flowT * (3.0f - 2.0f * m_flowT);   // ゆっくり始まり、ゆっくり終わる
+    return m_flowFrom + ((float)m_hp - m_flowFrom) * k;
 }
 
 // 吸収：魔力をHPに戻す（戻せるのは魔力の分だけ）。戻った数を水色で出す

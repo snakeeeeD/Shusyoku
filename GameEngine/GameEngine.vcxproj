@@ -232,6 +232,7 @@
     <ClInclude Include="Src\Render\Effect\ScreenBreakFx.h" />
     <ClInclude Include="Src\Render\Effect\AmbienceFx.h" />
     <ClInclude Include="Src\Render\Effect\BattleStartFx.h" />
+    <ClInclude Include="Src\Render\Effect\BackdropDim.h" />
     <ClInclude Include="Src\Render\Effect\CurtainFx.h" />
     <ClInclude Include="Src\Render\Effect\RelicLabelFx.h" />
     <ClInclude Include="Src\Render\Effect\Gain\ForgeFx.h" />

@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "BackdropDim.h"   // 背景だけを暗くする（ビッグバン・月光）
 #include "BattleScene.h"
 #include "PostLook.h"
 #include "Settings.h"
@@ -52,12 +53,17 @@ void BattleScene::Draw()
     UpdateCellHeights();                 // 狙うマスを浮かせる＋その上に立つキャラの高さ（描く前に）
     const BattleTheme th = CurrentTheme();
     EffectManager::SetGlow(look.fxGlow);   // 光る物：エフェクトを何倍の明るさで描くか（HDR の間だけ効く）
-    if (post && look.lights)               // 点光源：エフェクトの一瞬の光を先に、残りの数で光る飾りの光
+    const bool dim = BackdropDim::Amount() > 0.0f;   // ビッグバン・月光：背景だけ暗くする間（点光源を使わない層でも、その間だけ）
+    if (post && (look.lights || dim))      // 点光源：エフェクトの一瞬の光を先に、残りの数で光る飾りの光
     {
         XMFLOAT4 lp[Renderer3D::MAX_LIGHTS], lc[Renderer3D::MAX_LIGHTS];
-        int n = EffectManager::CollectLights(lp, lc, Renderer3D::MAX_LIGHTS);
-        n += m_stage.GlowLights(th, look.glowDeco.c_str(), look.decoLight, lp + n, lc + n, Renderer3D::MAX_LIGHTS - n);
-        m_renderer3D->SetLights(look.ambient, n, lp, lc, look.lightCap);
+        int n = 0;
+        if (look.lights)                   // 点光源を使わない層は、背景の明るさだけ変える（その層の見た目は変えない）
+        {
+            n = EffectManager::CollectLights(lp, lc, Renderer3D::MAX_LIGHTS);
+            n += m_stage.GlowLights(th, look.glowDeco.c_str(), look.decoLight, lp + n, lc + n, Renderer3D::MAX_LIGHTS - n);
+        }
+        m_renderer3D->SetLights(BackdropDim::Apply(look.ambient), n, lp, lc, look.lightCap);
     }
     DrawShadowPass(th);                  // 落ち影：光から見た深さの絵（地面より先に）
     DrawGround(th, look.glowDeco.c_str(), look.decoGlow);   // 地面のタイル・装飾と影

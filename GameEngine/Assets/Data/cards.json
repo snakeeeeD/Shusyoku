@@ -6112,7 +6112,8 @@
         "type": "Damage",
         "value": 0
       },
-      "vfx": "explosion"
+      "vfx": "big_bang",
+      "windup": 0.85
     },
     {
       "id": "ATK_mage_moonlight",
@@ -6152,10 +6153,8 @@
         "value": 2,
         "duration": 2
       },
-      "vfx": [
-        "thunder_flash",
-        "explosion"
-      ]
+      "vfx": "moonlight",
+      "windup": 1.05
     },
     {
       "id": "POW_mage_blaze",

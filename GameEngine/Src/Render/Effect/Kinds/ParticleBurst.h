@@ -28,6 +28,7 @@ struct BurstDef : EffectPartDef
     float flicker = 0.0f;  // 明るさのちらつき（0～1。0＝ちらつかない）
     float emitTime = 0.0f; // 0より大きいと、粒を一度に出さず、この秒数のあいだに少しずつ出す（ブレス・噴射など）
     float coneUp = -1.0f;  // "forward" の上へ持ち上げる角度（度）。マイナス＝cone と同じ（今まで通り）
+    bool inward = false;   // true：外から出して、寿命の終わりに発生点へ集まる（gravity・drag は 0 で使う）
 
     static std::unique_ptr<EffectPartDef> Load(const nlohmann::json& j);   // 種類の表から呼ばれる
     std::unique_ptr<EffectPart> Spawn(const SpawnAt& at) const override;

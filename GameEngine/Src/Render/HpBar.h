@@ -14,6 +14,7 @@ struct HPBarInfo
     bool  poisonBoosted = false;  // ToxicRhythmで毒が多段化しているか
     bool  hasBurn = false;
     int   manaHP = 0;             // 魔力（払ったHP。本体の右に並べる）
+    float flowHP = 0.0f;          // ビッグバン：HPから魔力へ流れている途中の、本体の見た目のHP（0＝流れていない）
 };
 
 // HPバー（自分・敵パネル・足元・イベントの結果で共通）
@@ -38,7 +39,9 @@ public:
         float x, float y, float w, float h, const HPBarInfo& info, float time)
     {
         using namespace DirectX;
-        float hpRatio = (float)info.currentHP / (float)info.maxHP;
+        float bodyHp = (float)info.currentHP, manaShown = (float)info.manaHP;
+        if (info.flowHP > bodyHp) { manaShown -= info.flowHP - bodyHp; bodyHp = info.flowHP; }   // 流れている途中
+        float hpRatio = bodyHp / (float)info.maxHP;
         float displayRatio = info.displayHP / (float)info.maxHP;
         float poisonRatio = (float)info.poisonDmg / (float)info.maxHP;
 
@@ -58,7 +61,7 @@ public:
         if (info.manaHP > 0)
         {
             float bx = x + w * hpRatio;
-            float bw = w * (float)info.manaHP / (float)info.maxHP;
+            float bw = w * manaShown / (float)info.maxHP;
             if (bx + bw > x + w) bw = x + w - bx;
             sr->DrawSprite(white, bx, y, bw, h, 0.0f, XMFLOAT4(0.45f, 0.85f, 1.0f, 1.0f));
         }

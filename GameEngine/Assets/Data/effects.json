@@ -2456,6 +2456,84 @@
           "colorStart": [ 1.0, 1.0, 0.7, 1.0 ], "colorEnd": [ 0.5, 0.8, 1.0, 0.0 ],
           "texture": "particle", "center": true, "flicker": 0.6 }
       ]
+    },
+    {
+      "id": "bigbang_gather",
+      "glow": 1.2,
+      "light": [ 1.0, 0.85, 0.6, 3.0, 2.0, 0.6 ],
+      "bursts": [
+        { "count": 60, "speed": 4.0, "life": 0.5, "scale": 0.12, "gravity": 0.0, "drag": 0.0, "inward": true,
+          "colorStart": [ 1.0, 0.9, 0.7, 1.0 ], "colorEnd": [ 1.0, 1.0, 1.0, 1.0 ], "texture": "fx_softdot", "center": true }
+      ],
+      "parts": [
+        { "type": "flash", "texture": "fx_softdot", "life": 0.75, "sizeStart": 0.4, "sizeEnd": 1.2, "ease": 2.0, "fadeFrom": 0.9,
+          "color": [ 1.0, 0.95, 0.85, 1.0 ], "additive": true }
+      ]
+    },
+    {
+      "id": "bigbang_blast",
+      "glow": 1.5,
+      "shake": 1.0,
+      "se": "explosion.wav",
+      "light": [ 1.0, 0.8, 0.5, 8.0, 8.0, 0.6 ],
+      "parts": [
+        { "type": "screenImage", "texture": "white", "life": 0.25, "fadeOut": 0.25, "color": [ 1.0, 0.98, 0.94, 0.9 ] },
+        { "type": "ring", "texture": "fx_ring", "life": 0.6, "sizeStart": 0.5, "sizeEnd": 14.0, "ease": 3.0,
+          "color": [ 1.0, 0.85, 0.6, 0.95 ], "additive": true },
+        { "type": "wall", "texture": "fx_wall", "life": 0.6, "radiusStart": 0.3, "radiusEnd": 7.0, "height": 0.8, "slant": 0.7,
+          "ease": 3.0, "spin": 0.4, "color": [ 1.0, 0.9, 0.5, 0.8 ], "additive": true }
+      ]
+    },
+    {
+      "id": "bigbang_embers",
+      "glow": 1.0,
+      "bursts": [
+        { "count": 40, "speed": 3.0, "life": 1.2, "scale": 0.05, "gravity": 1.0, "drag": 0.04, "dragY": 0.04,
+          "colorStart": [ 1.0, 0.75, 0.35, 1.0 ], "colorEnd": [ 1.0, 0.35, 0.05, 0.0 ],
+          "texture": "particle", "center": true, "sway": 0.2, "flicker": 0.5 }
+      ]
+    },
+    {
+      "id": "moon_gather",
+      "glow": 1.2,
+      "bursts": [
+        { "count": 12, "speed": 2.0, "life": 0.6, "scale": 0.1, "gravity": 0.0, "drag": 0.0, "inward": true,
+          "colorStart": [ 1.0, 0.45, 0.25, 1.0 ], "colorEnd": [ 1.0, 0.9, 0.85, 1.0 ], "texture": "fx_softdot", "center": true },
+        { "count": 12, "speed": 2.0, "life": 0.6, "scale": 0.1, "gravity": 0.0, "drag": 0.0, "inward": true,
+          "colorStart": [ 0.45, 0.8, 1.0, 1.0 ], "colorEnd": [ 0.85, 0.95, 1.0, 1.0 ], "texture": "fx_softdot", "center": true },
+        { "count": 12, "speed": 2.0, "life": 0.6, "scale": 0.1, "gravity": 0.0, "drag": 0.0, "inward": true,
+          "colorStart": [ 1.0, 0.9, 0.35, 1.0 ], "colorEnd": [ 1.0, 1.0, 0.9, 1.0 ], "texture": "fx_softdot", "center": true }
+      ],
+      "parts": [
+        { "type": "flash", "texture": "fx_softdot", "delay": 0.5, "life": 0.3, "sizeStart": 0.5, "sizeEnd": 0.9, "fadeFrom": 0.3,
+          "color": [ 1.0, 1.0, 0.98, 1.0 ], "additive": true }
+      ]
+    },
+    {
+      "id": "moon_rise",
+      "parts": [
+        { "type": "screenImage", "texture": "fx_moon", "rect": [ 0.42, 0.05, 0.58, 0.335 ], "from": [ 0.0, 0.12 ],
+          "moveTime": 0.6, "ease": 0.5, "life": 1.6, "fadeIn": 0.4, "fadeOut": 0.5, "color": [ 1.0, 1.0, 1.0, 1.0 ], "additive": true }
+      ]
+    },
+    {
+      "id": "moon_pillar",
+      "glow": 1.4,
+      "light": [ 0.7, 0.85, 1.0, 4.0, 2.0, 0.45 ],
+      "parts": [
+        { "type": "flash", "texture": "fx_pillar", "offsetY": 1.6, "life": 0.5, "sizeStart": 0.8, "sizeEnd": 0.8, "aspect": 4.0, "fadeFrom": 0.4,
+          "color": [ 0.8, 0.9, 1.0, 1.0 ], "additive": true },
+        { "type": "ring", "texture": "fx_ring", "life": 0.35, "sizeStart": 0.3, "sizeEnd": 1.4, "ease": 3.0,
+          "color": [ 0.75, 0.88, 1.0, 0.9 ], "additive": true }
+      ],
+      "bursts": [
+        { "count": 6, "speed": 1.5, "life": 0.5, "scale": 0.06, "gravity": 2.0, "drag": 0.04,
+          "colorStart": [ 1.0, 0.45, 0.2, 1.0 ], "colorEnd": [ 1.0, 0.3, 0.1, 0.0 ], "texture": "particle", "center": true },
+        { "count": 6, "speed": 1.5, "life": 0.5, "scale": 0.06, "gravity": 2.0, "drag": 0.04,
+          "colorStart": [ 0.5, 0.85, 1.0, 1.0 ], "colorEnd": [ 0.3, 0.6, 1.0, 0.0 ], "texture": "particle", "center": true },
+        { "count": 6, "speed": 1.5, "life": 0.5, "scale": 0.06, "gravity": 2.0, "drag": 0.04,
+          "colorStart": [ 1.0, 0.95, 0.4, 1.0 ], "colorEnd": [ 1.0, 0.85, 0.2, 0.0 ], "texture": "particle", "center": true }
+      ]
     }
   ],
   "materials": {

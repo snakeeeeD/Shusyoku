@@ -1,4 +1,5 @@
 ﻿#include "CardExecutor.h"
+#include "BackdropDim.h"   // 背景だけを暗くする（ビッグバン・月光）
 #include "Random.h"
 #include "CardEffect.h"
 #include "CardDamage.h"
@@ -111,6 +112,29 @@ void CardExecutor::Play::PlayCardVfx()
                 float delay = Random::Unit() * 0.9f;   // バラけて降る
                 EffectManager::Play("meteor_strike", x, 0.5f, z, 0.0f, delay, vcol);
             }
+        }
+        else if (fx == "big_bang")   // ビッグバン：自分に集まって、はじけて、輪が通った敵から爆発
+        {
+            const float px = player->worldX, pz = player->worldZ;
+            BackdropDim::Start(XMFLOAT3(0.35f, 0.3f, 0.3f), 0.0f, 0.4f, 0.4f, 0.6f);
+            EffectManager::Play("bigbang_gather", px, player->worldY + player->height * 0.6f, pz, 0.0f, 0.0f, vcol);
+            EffectManager::Play("bigbang_blast", px, 0.5f, pz, 0.0f, 0.75f, vcol);
+            EffectManager::Play("bigbang_embers", px, 2.0f, pz, 0.0f, 0.9f, vcol);
+            for (auto e : enemies)
+                if (e && e->GetHp() > 0)
+                {
+                    float dist = sqrtf((e->worldX - px) * (e->worldX - px) + (e->worldZ - pz) * (e->worldZ - pz));
+                    EffectManager::Play("explosion", e->worldX, 0.5f, e->worldZ, 0.0f, 0.8f + dist * 0.02f, vcol);   // 輪が届いた順
+                }
+        }
+        else if (fx == "moonlight")   // 月光：3色が集まって、夜になり、月が上り、全ての敵に同時に光の柱
+        {
+            BackdropDim::Start(XMFLOAT3(0.3f, 0.38f, 0.75f), 0.55f, 0.45f, 0.6f, 0.6f);
+            EffectManager::Play("moon_gather", player->worldX, player->worldY + player->height * 0.6f, player->worldZ, 0.0f, 0.0f, vcol);
+            EffectManager::Play("moon_rise", 0.0f, 0.0f, 0.0f, 0.0f, 0.55f, vcol);   // 画面に貼る絵なので、場所は使わない
+            for (auto e : enemies)
+                if (e && e->GetHp() > 0)
+                    EffectManager::Play("moon_pillar", e->worldX, 0.5f, e->worldZ, 0.0f, 1.0f, vcol);   // 全員に同時
         }
         else if (fx == "lightning_all")   // 雷神：範囲の生きている敵全員に落雷（少しずつずらして）
         {

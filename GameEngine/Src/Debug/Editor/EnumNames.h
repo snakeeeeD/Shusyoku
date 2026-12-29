@@ -225,7 +225,7 @@ namespace EnumNames
     };
 
     // ---- カード：effects.json 以外に CardExecutor が特別扱いする vfx 名 ----
-    inline constexpr const char* CardSpecialVfx[] = { "slash_spin", "slash_fan", "meteor_rain", "lightning_all" };
+    inline constexpr const char* CardSpecialVfx[] = { "slash_spin", "slash_fan", "meteor_rain", "lightning_all", "big_bang", "moonlight" };
 
     // ---- カード：説明文で使える差し込み（CardVisual::GetEffectText と一致させる）----
     inline constexpr const char* CardPlaceholders[] = {

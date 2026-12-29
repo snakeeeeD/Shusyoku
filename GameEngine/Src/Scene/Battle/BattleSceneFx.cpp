@@ -1,4 +1,5 @@
 ﻿#include "CardEffect.h"
+#include "BackdropDim.h"   // 背景だけを暗くする（ビッグバン・月光）
 #include "Random.h"
 #include "BattleScene.h"
 #include "CardTooltip.h"
@@ -228,6 +229,7 @@ void BattleScene::UpdatePresentation(float deltaTime)
     if (UiNotice::ConsumeTriggered())
         m_battleUI->StartOverflowDiscardEffect();
     ScreenShake::Update(deltaTime);
+    BackdropDim::Update(deltaTime);   // ビッグバン・月光：背景を暗くした分を戻していく
     TurnBanner::Update(deltaTime);
     BattleStartFx::Update(deltaTime);
     UpdateTutorial(deltaTime);   // 初戦のチュートリアル（戦闘開始の演出の後に始める）

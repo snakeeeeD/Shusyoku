@@ -856,6 +856,9 @@
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\64-BattleStartFx">
       <UniqueIdentifier>{6a8000e8-fa64-4417-ad30-f30f95e56dfc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\01-描画関連\20-Effect\65-BackdropDim">
+      <UniqueIdentifier>{3f6d2c84-91b7-4e5a-8c2d-65bd0a1e7f39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\01-描画関連\20-Effect\63-AmbienceFx">
       <UniqueIdentifier>{7c3b2a91-4e6d-4f0a-9b1e-63a5f1c2d8e4}</UniqueIdentifier>
     </Filter>
@@ -1415,6 +1418,9 @@
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\BattleStartFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\64-BattleStartFx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Render\Effect\BackdropDim.h">
+      <Filter>ソース ファイル\01-描画関連\20-Effect\65-BackdropDim</Filter>
     </ClInclude>
     <ClInclude Include="Src\Render\Effect\CurtainFx.h">
       <Filter>ソース ファイル\01-描画関連\20-Effect\60-CurtainFx</Filter>

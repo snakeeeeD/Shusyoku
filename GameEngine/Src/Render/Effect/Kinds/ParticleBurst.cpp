@@ -50,6 +50,7 @@ std::unique_ptr<EffectPartDef> BurstDef::Load(const nlohmann::json& b)
     d->flicker = b.value("flicker", d->flicker);
     d->emitTime = b.value("emitTime", d->emitTime);
     d->coneUp = b.value("coneUp", d->coneUp);
+    d->inward = b.value("inward", d->inward);
     return d;
 }
 
@@ -105,6 +106,11 @@ ParticleBurst::ParticleBurst(const BurstDef& def, const SpawnAt& at) : m_def(def
         }
         p.lifeMax = def.life * (0.7f + Random::Unit() * 0.6f);
         p.life = p.lifeMax;
+        if (def.inward)   // 内へ集まる：飛んだ先から出して、逆向きに飛ばす（寿命の終わりに発生点に着く）
+        {
+            p.pos = XMFLOAT3(at.x + p.vel.x * p.lifeMax, at.y + p.vel.y * p.lifeMax, at.z + p.vel.z * p.lifeMax);
+            p.vel = XMFLOAT3(-p.vel.x, -p.vel.y, -p.vel.z);
+        }
         p.seed = Random::Unit();
         p.wait = def.emitTime * Random::Unit();   // 少しずつ出す：粒ごとに出る時刻をずらす
         m_particles.push_back(p);
