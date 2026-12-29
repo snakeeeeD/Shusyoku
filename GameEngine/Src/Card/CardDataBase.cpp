@@ -106,6 +106,14 @@ static void ParseCard(const json& c, CardData& data, CardData& up, bool& hasUp)
     data.ifTargetAll = c.value("ifTargetAll", false);
     data.manaDamage = c.value("manaDamage", false);
     data.fireChants = c.value("fireChants", false);
+    data.chantMul = c.value("chantMul", 0);
+    data.doubleCrystals = c.value("doubleCrystals", false);
+    data.bankEnergy = c.value("bankEnergy", false);
+    data.allHpMul = c.value("allHpMul", 0);
+    data.needAllElements = c.value("needAllElements", false);
+    data.perEnemyBuff = c.value("perEnemyBuff", std::string());
+    data.crystalCost = c.value("crystalCost", 0);
+    data.hastenChants = c.value("hastenChants", false);
     data.floorTurns = c.value("floorTurns", 0);
     data.crystalBonus = c.value("crystalBonus", 0);
     data.spendCrystals = c.value("spendCrystals", false);
@@ -518,6 +526,7 @@ bool CardDataBase::ForCharacter(const CardData& d, const std::string& ch)
     if (ch == "knight") return true;   // chars が空＝剣士のカード
     // 剣士のカードのうち、そのキャラと共有する種類・タグ（characters.json の sharedTypes / sharedTags）
     const CharacterDef& c = CharacterDataBase::Get(ch);
+    if (std::find(c.sharedIds.begin(), c.sharedIds.end(), d.id) != c.sharedIds.end()) return true;   // 1枚ずつ選んだ共有
     for (auto& t : d.tags)   // 外すタグ（剣士の軸のカードは、移動・捨てるでも出さない）
         if (std::find(c.excludeTags.begin(), c.excludeTags.end(), t) != c.excludeTags.end()) return false;
     if (std::find(c.sharedTypes.begin(), c.sharedTypes.end(), d.type) != c.sharedTypes.end()) return true;

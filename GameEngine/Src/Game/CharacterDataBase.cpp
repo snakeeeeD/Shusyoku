@@ -42,6 +42,7 @@ void CharacterDataBase::Load(const std::string& path)
                 d.sprite = c.value("sprite", std::string("player"));
                 for (auto& t : c.value("sharedTypes", std::vector<std::string>{})) d.sharedTypes.push_back(StringToCardType(t));
                 d.sharedTags = c.value("sharedTags", std::vector<std::string>{});
+                d.sharedIds = c.value("sharedIds", std::vector<std::string>{});
                 d.excludeTags = c.value("excludeTags", std::vector<std::string>{});
                 d.lifelineTag = c.value("lifelineTag", std::string());
                 d.lifelineChance = c.value("lifelineChance", 0.0f);

@@ -472,7 +472,9 @@ void BattleScene::EnemyPhaseDash()
 void BattleScene::BurnOnEnemyMove(Enemy* enemy)
 {
     if (!enemy || enemy->GetHp() <= 0) return;
-    int v = enemy->GetBuffManager().GetBuffValue(BuffType::Burn) * (int)enemy->GetMovePath().size();
+    int burn = enemy->GetBuffManager().GetBuffValue(BuffType::Burn);
+    if (burn > 0) burn += m_player->GetBuffManager().GetBuffValue(BuffType::BurnBoost);   // 燃え盛る
+    int v = burn * (int)enemy->GetMovePath().size();
     if (v <= 0) return;
     enemy->TakeDamage(v, DamageFeel::Burn);
     BuffPopupManager::Fired(*enemy, BuffType::Burn);

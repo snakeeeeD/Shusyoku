@@ -155,6 +155,16 @@ inline BuffType StringToBuffType(const std::string& str)
     if (str == "Freeze") return BuffType::Freeze;
     if (str == "DoubleChant") return BuffType::DoubleChant;
     if (str == "ChantHarvest") return BuffType::ChantHarvest;
+    if (str == "Charging") return BuffType::Charging;
+    if (str == "BurnBoost") return BuffType::BurnBoost;
+    if (str == "HeatWave") return BuffType::HeatWave;
+    if (str == "FireSpread") return BuffType::FireSpread;
+    if (str == "AbsorbBoost") return BuffType::AbsorbBoost;
+    if (str == "ShockHunter") return BuffType::ShockHunter;
+    if (str == "ChantDraw") return BuffType::ChantDraw;
+    if (str == "ChillWind") return BuffType::ChillWind;
+    if (str == "CrystalMight") return BuffType::CrystalMight;
+    if (str == "ManaFree") return BuffType::ManaFree;
 
     return BuffType::AttackUp;
 }

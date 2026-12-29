@@ -179,6 +179,13 @@ bool BattleScene::PlayCard(int targetCol, int targetRow, const std::vector<std::
         const int tc = path ? usePath->back().first : targetCol, tr = path ? usePath->back().second : targetRow;
         if (!m_tutorial.AllowsPlay(dataCopy.type, tc, tr)) { TutorialNotice(L"光っているマスで離そう"); return false; }
     }
+    if (dataCopy.needAllElements && m_elementsUsed != 7) { TutorialNotice(L"炎・氷・雷を使ってから"); return false; }   // 月光：そろうまで使わない（選んだまま）
+    if (!dataCopy.perEnemyBuff.empty())   // 「〇〇の敵1体につき」：使う直前に数を掛ける
+    {
+        BuffType pb = StringToBuffType(dataCopy.perEnemyBuff); int n = 0;
+        for (auto e : m_enemies) if (e && e->GetHp() > 0 && e->GetBuffManager().HasBuff(pb)) n++;
+        dataCopy.mainEffect.value *= n;
+    }
     std::string cardId = card->GetId();
     int newPlayerCol = m_playerCol;
     int newPlayerRow = m_playerRow;
@@ -225,6 +232,22 @@ bool BattleScene::PlayCard(int targetCol, int targetRow, const std::vector<std::
     }
     if (execResult.cardUsed && dataCopy.blockPerChant > 0 && !m_chants.empty())   // 詠唱の結界：置いてある詠唱1つにつきブロック
         m_player->AddBlock(m_player->GetBuffManager().GetFinalBlock(dataCopy.blockPerChant * (int)m_chants.size()));
+    if (execResult.cardUsed && dataCopy.bankEnergy)   // 充電中：今のエナジーを全部ためる
+    {
+        int e = m_player->GetEnergy() + dataCopy.mainEffect.value;
+        m_player->SetEnergy(0);
+        m_player->GetBuffManager().AddBuff({ BuffType::Charging, e, -1 });
+        BuffPopupManager::Fired(*m_player, BuffType::Charging);
+    }
+    if (execResult.cardUsed && dataCopy.chantMul > 1)   // 大詠唱：置いてある詠唱のダメージを倍に
+        for (auto& ch : m_chants) ch.damage *= dataCopy.chantMul;
+    if (execResult.cardUsed && dataCopy.doubleCrystals)   // 共鳴：結晶を2倍に
+        if (int n = m_player->Crystals(); n > 0) m_player->GetBuffManager().AddBuff({ BuffType::Crystal, n, -1 });
+    if (execResult.cardUsed && dataCopy.hastenChants && !m_chants.empty())   // 速詠み：1ターン早める
+    {
+        for (auto& ch : m_chants) if (ch.turns > 0) ch.turns--;
+        StartChants(false);
+    }
     if (execResult.cardUsed && dataCopy.fireChants && !m_chants.empty())   // 早口：置いてある詠唱を今すぐ全部
     {
         for (auto& ch : m_chants) ch.turns = 0;

@@ -219,6 +219,7 @@ public:
     void TriggerTrapsUnder(Enemy* e, int col, int row);   // Trap：体の下の罠を全部踏む
     void TriggerTrapsOnPath(Enemy* enemy);             // Trap：通過したマスの罠
     void BurnOnEnemyMove(Enemy* enemy);                // EnemyTurn：やけど＝動いたマスの分のダメージ
+    void SpreadDebuffAround(Enemy* dead, BuffType type, int value, int duration, const char* fx);   // 倒れた敵の周り8マスの敵にデバフ（毒の伝染・燃え移り）
     // ---- 初期化（Init から順に呼ぶ。// の後ろ＝置いてあるファイル） ----
     bool InitRenderers(const Gpu& gpu, int screenWidth, int screenHeight);   // BattleScene
     void InitBoardAndPlayer();          // BattleScene：盤面・プレイヤーの位置とHP・カメラ

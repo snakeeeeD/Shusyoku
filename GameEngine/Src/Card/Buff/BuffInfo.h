@@ -88,6 +88,16 @@ struct BuffInfo
             { L"凍結",                L"この敵の番を1回とばす。予告した行動は次のターンに来る（残り{value}ターン）", {0.6f, 0.9f, 1.0f, 1.0f}, "buff_vulnerable" },  // Freeze（アイコンは仮）
             { L"二重詠唱",            L"このターン、次に置く詠唱を、1ターン後にもう1つ置く",            {0.8f, 0.6f, 1.0f, 1.0f},    "buff_charge" },      // DoubleChant（アイコンは仮）
             { L"余韻",                L"詠唱で敵を倒すたび、結晶+{value}",                              {0.7f, 0.55f, 1.0f, 1.0f},   "buff_charge" },      // ChantHarvest（アイコンは仮）
+            { L"充電中",              L"次のターンの始めに、エナジー+{value}",                           {1.0f, 0.9f, 0.35f, 1.0f},   "buff_charge" },      // Charging（アイコンは仮）
+            { L"燃え盛る",            L"敵のやけどのダメージ+{value}（動いた1マスにつき）",              {1.0f, 0.5f, 0.2f, 1.0f},    "buff_burn" },        // BurnBoost（アイコンは仮）
+            { L"熱波",                L"ターンの始めに、全ての敵にやけど{value}",                        {1.0f, 0.45f, 0.15f, 1.0f},  "buff_burn" },        // HeatWave（アイコンは仮）
+            { L"燃え移り",            L"やけどの敵が倒れると、周りの敵に同じやけどが移る",               {1.0f, 0.4f, 0.1f, 1.0f},    "buff_burn" },        // FireSpread（アイコンは仮）
+            { L"貪欲",                L"吸収の攻撃で戻す量+{value}（敵1体ごと）",                        {0.45f, 0.85f, 1.0f, 1.0f},  "buff_charge" },      // AbsorbBoost（アイコンは仮）
+            { L"雷の化身",            L"感電の敵へのダメージ+{value}",                                  {1.0f, 0.9f, 0.35f, 1.0f},   "buff_charge" },      // ShockHunter（アイコンは仮）
+            { L"詠唱の連鎖",          L"詠唱が発動するたび、{value}枚引く",                              {0.8f, 0.6f, 1.0f, 1.0f},    "buff_charge" },      // ChantDraw（アイコンは仮）
+            { L"凍える風",            L"ターンの始めに、全ての敵に鈍化{value}",                          {0.6f, 0.9f, 1.0f, 1.0f},    "buff_charge" },      // ChillWind（アイコンは仮）
+            { L"結晶の力",            L"攻撃のダメージ+結晶の数×{value}",                               {0.7f, 0.55f, 1.0f, 1.0f},   "buff_charge" },      // CrystalMight（アイコンは仮）
+            { L"魔力の奔流",          L"このターン、魔力を払わずに魔法を使える",                         {0.45f, 0.85f, 1.0f, 1.0f},  "buff_charge" },      // ManaFree（アイコンは仮）
         };
         return infos[static_cast<int>(type)];
     }

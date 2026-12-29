@@ -181,28 +181,18 @@ void BattleScene::ProcessDeadEnemies()
         }
         // 毒の伝染レリック：毒持ちが倒れたら周囲の敵へ同量の毒を分散
         if (RelicManager::HasKind("poisonSpread"))
-        {
-            int pz = enemy->GetBuffManager().GetBuffValue(BuffType::Poison);
-            if (pz > 0)
+            if (int pz = enemy->GetBuffManager().GetBuffValue(BuffType::Poison); pz > 0)
             {
                 RelicManager::NotifyKind("poisonSpread");
-                for (auto other : m_enemies)   // 死んだ敵はerase済み＝生存のみ対象
-                {
-                    if (other->GetHp() <= 0) continue;   // 同時に死んだ敵は除外
-                    int dc = abs(other->gridCol - enemy->gridCol);
-                    int dr = abs(other->gridRow - enemy->gridRow);
-                    if (dc > 1 || dr > 1) continue;      // 周囲8マスのみ
-
-                    Buff pb; pb.type = BuffType::Poison; pb.value = pz; pb.duration = pz;
-                    pb.name = BuffInfo::Get(BuffType::Poison).name; pb.description = L"";
-                    other->GetBuffManager().AddBuff(pb);
-
-                    float wx = (other->gridCol - m_gridMap->GetCols() / 2.0f) * 1.1f;
-                    float wz = (other->gridRow - m_gridMap->GetRows() / 2.0f) * 1.1f;
-                    EffectManager::Play("poison_apply", wx, 0.5f, wz);
-                }
+                SpreadDebuffAround(enemy, BuffType::Poison, pz, pz, "poison_apply");
             }
-        }
+        // 燃え移り：やけどの敵が倒れたら、周りの敵に同じやけど
+        if (m_player->GetBuffManager().HasBuff(BuffType::FireSpread))
+            if (int bz = enemy->GetBuffManager().GetBuffValue(BuffType::Burn); bz > 0)
+            {
+                BuffPopupManager::Fired(*m_player, BuffType::FireSpread);
+                SpreadDebuffAround(enemy, BuffType::Burn, bz, 2, "debuff_area_burn");
+            }
 
         delete enemy;
     }
@@ -291,4 +281,24 @@ void BattleScene::UpdateDyingEnemies(float deltaTime)
         enemy->UpdateDeath(deltaTime);
     }
     ProcessDeadEnemies();
+}
+
+// 倒れた敵の周り8マスの、生きている敵にデバフを付ける（毒の伝染・燃え移り）
+void BattleScene::SpreadDebuffAround(Enemy* dead, BuffType type, int value, int duration, const char* fx)
+{
+    for (auto other : m_enemies)   // 死んだ敵はerase済み＝生存のみ対象
+    {
+        if (other->GetHp() <= 0) continue;   // 同時に死んだ敵は除外
+        int dc = abs(other->gridCol - dead->gridCol);
+        int dr = abs(other->gridRow - dead->gridRow);
+        if (dc > 1 || dr > 1) continue;      // 周囲8マスのみ
+
+        Buff b; b.type = type; b.value = value; b.duration = duration;
+        b.name = BuffInfo::Get(type).name; b.description = L"";
+        other->GetBuffManager().AddBuff(b);
+
+        float wx = (other->gridCol - m_gridMap->GetCols() / 2.0f) * 1.1f;
+        float wz = (other->gridRow - m_gridMap->GetRows() / 2.0f) * 1.1f;
+        EffectManager::Play(fx, wx, 0.5f, wz);
+    }
 }

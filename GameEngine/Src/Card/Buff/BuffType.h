@@ -93,6 +93,16 @@ enum class BuffType
     Freeze,         // 凍結：この敵の番を1回とばす（行動の番号は進まない＝予告した行動は次のターンに来る）
     DoubleChant,    // 二重詠唱：このターン、次に置く詠唱を1ターン後にもう1つ置く
     ChantHarvest,   // 余韻：詠唱で敵を倒すたび、結晶+value
+    Charging,       // 充電中：次のターンの始めに、エナジー+value（受け取ったら消える）
+    BurnBoost,      // 燃え盛る：敵のやけどのダメージ+value（動いた1マスにつき）
+    HeatWave,       // 熱波：ターンの始めに、全ての敵にやけどvalue
+    FireSpread,     // 燃え移り：やけどの敵が倒れると、周りの敵に同じやけど
+    AbsorbBoost,    // 貪欲：吸収の攻撃で戻す量+value（敵1体ごと）
+    ShockHunter,    // 雷の化身：感電の敵へのダメージ+value
+    ChantDraw,      // 詠唱の連鎖：詠唱が発動するたび、value枚引く
+    ChillWind,      // 凍える風：ターンの始めに、全ての敵に鈍化value
+    CrystalMight,   // 結晶の力：攻撃のダメージ+結晶の数×value
+    ManaFree,       // 魔力の奔流：このターン、魔力を払わない
 };
 
 // バフの一覧・頭の上のアイコンに出さない（別の場所に出す物。結晶はエナジーのオーブの横）

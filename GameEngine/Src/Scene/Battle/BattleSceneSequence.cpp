@@ -119,6 +119,12 @@ float BattleScene::StepChantFire(ChantStep& st)
                 BuffPopupManager::Fired(*m_player, BuffType::ChantHarvest);
             }
     }
+    if (int cd = m_player->GetBuffManager().GetBuffValue(BuffType::ChantDraw); cd > 0)   // 詠唱の連鎖：発動するたび引く
+    {
+        CardEffectData e; e.hasEffect = true; e.type = CardEffectType::Draw; e.value = cd;
+        ApplyDiscardEffect(e);
+        BuffPopupManager::Fired(*m_player, BuffType::ChantDraw);
+    }
     return 0.35f;
 }
 

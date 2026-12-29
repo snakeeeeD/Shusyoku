@@ -246,6 +246,10 @@ void BattleUI::DrawHandArea(const BattleUIContext& ctx)
         if (i < 0 || i >= (int)m_cardAnims.size()) return;
         if (m_cardAnims[i].holdTimer > 0.0f) return;   // 山札で待機中
         if (ctx.player->CostOf(*cards[i]->GetData(), cards[i]->CostThisTurn()) > ctx.player->GetEnergy()) return;
+        const CardData* gd = cards[i]->GetData();
+        if (gd->needAllElements && !ctx.elementsReady) return;            // 月光：そろうまで光らない
+        if (gd->allHpMul > 0 && ctx.player->GetHp() <= 1) return;         // ビッグバン：払うHPが無い
+        if (gd->crystalCost > 0 && ctx.player->Crystals() < gd->crystalCost) return;   // 結晶の火花：結晶が足りない
         float gx, gy, gw, gh;
         CardVisual::GetRect(m_cardAnims[i].currentX, m_cardAnims[i].currentY,
             m_cardAnims[i].currentScale, gx, gy, gw, gh);

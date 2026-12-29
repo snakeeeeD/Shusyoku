@@ -250,6 +250,7 @@ void Player::ReduceHp(int n)
 void Player::PayMana(int mana)
 {
     if (mana <= 0 || !CanPayMana(mana)) return;
+    if (m_buffManager.HasBuff(BuffType::ManaFree)) return;   // 魔力の奔流：払わない
     if (int cr = Crystals(); cr > 0)   // 結晶があれば、先に結晶で払う（1つで魔力1。HPには戻らない）
     {
         int use = (std::min)(cr, mana);
@@ -261,6 +262,16 @@ void Player::PayMana(int mana)
     m_hp -= mana;
     m_manaHp += mana;
     SnapDisplayHp();   // 減るアニメ（オレンジ）を出さずに、すぐ魔力を見せる
+}
+
+int Player::PayAllHpAsMana()
+{
+    int n = m_hp - 1;
+    if (n <= 0) return 0;
+    m_hp -= n;
+    m_manaHp += n;
+    SnapDisplayHp();
+    return n;
 }
 
 // 吸収：魔力をHPに戻す（戻せるのは魔力の分だけ）。戻った数を水色で出す

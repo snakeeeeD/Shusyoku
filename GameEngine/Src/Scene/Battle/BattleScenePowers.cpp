@@ -112,6 +112,27 @@ void BattleScene::ApplyTurnStartPowers()
             EffectManager::Play("floor_ice", enemy->worldX, enemy->worldY + 0.4f, enemy->worldZ);
         }
 
+    // ターンの始めに、全ての敵にデバフ（熱波・凍える風）。同じ形のパワーはこの表に1行足す
+    struct TurnStartCurse { BuffType power; BuffType debuff; int duration; const char* fx; };
+    static const TurnStartCurse CURSES[] = {
+        { BuffType::HeatWave,  BuffType::Burn, 2, "debuff_area_burn" },   // 熱波：やけど value
+        { BuffType::ChillWind, BuffType::Slow, 1, "debuff_area_bind" },   // 凍える風：鈍化 value
+    };
+    for (auto& cu : CURSES)
+    {
+        int v = m_player->GetBuffManager().GetBuffValue(cu.power);
+        if (v <= 0) continue;
+        for (auto enemy : m_enemies)
+        {
+            if (!enemy || enemy->GetHp() <= 0) continue;
+            Buff b; b.type = cu.debuff; b.value = v; b.duration = cu.duration;
+            b.name = BuffInfo::Get(cu.debuff).name; b.description = L"";
+            enemy->GetBuffManager().AddBuff(b);
+            EffectManager::Play(cu.fx, enemy->worldX, enemy->worldY + 0.4f, enemy->worldZ);
+        }
+        BuffPopupManager::Fired(*m_player, cu.power);
+    }
+
     // 天雷：ターンの始めに、盤面のどこか1マス（自分のマス以外）に value ダメージ。敵がいなければ外れ
     if (int tr = m_player->GetBuffManager().GetBuffValue(BuffType::Thunderstorm); tr > 0)
     {
@@ -139,6 +160,14 @@ void BattleScene::ApplyTurnStartPowers()
     {
         m_player->AbsorbMana(ms);
         BuffPopupManager::Fired(*m_player, BuffType::ManaSpring);
+    }
+
+    // 充電中：ためたエナジーを受け取る
+    if (int ch = m_player->GetBuffManager().GetBuffValue(BuffType::Charging); ch > 0)
+    {
+        m_player->AddEnergy(ch);
+        m_player->GetBuffManager().RemoveBuff(BuffType::Charging);
+        BuffPopupManager::Fired(*m_player, BuffType::Charging);
     }
     m_elementsUsed = 0; m_trinityDone = false;   // 三つの元素：ターンごとに数え直す
 }

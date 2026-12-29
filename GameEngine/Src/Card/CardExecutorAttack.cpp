@@ -122,6 +122,7 @@ int CardExecutor::Play::AbsorbAmount(Enemy* target) const
     int v = data.mainEffect.value;
     if (data.ifTargetBonus > 0 && CardDamage::TargetMatches(data, target->GetBuffManager()))
         v += data.ifTargetBonus;
+    v += player->GetBuffManager().GetBuffValue(BuffType::AbsorbBoost);   // 貪欲：敵1体ごとに
     return v;
 }
 

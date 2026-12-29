@@ -48,6 +48,8 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
     const bool payMana = player->CanPayMana(data.mana);   // 使う前のHPで決める（コストの2倍と同じ判定）
 
     if (data.unplayable) return p.result;   // 使用不可カードは弾く
+    if (data.allHpMul > 0 && player->GetHp() <= 1) return p.result;   // ビッグバン：払うHPが無ければ使えない
+    if (data.crystalCost > 0 && player->Crystals() < data.crystalCost) return p.result;   // 結晶の火花：結晶が足りなければ使えない
 
     struct SlotGuard {
         Hand& h;
@@ -71,6 +73,13 @@ CardExecutor::ExecuteResult CardExecutor::Execute(
         p.PlayCardVfx();
     }
     if (p.result.cardUsed && payMana) player->PayMana(data.mana);   // 使えた時だけ魔力を払う
+    if (p.result.cardUsed && data.allHpMul > 0) player->PayAllHpAsMana();   // ビッグバン：当てた後に払う（ダメージは払う前のHPで決まる）
+    if (p.result.cardUsed && data.crystalCost > 0)   // 結晶を払う
+    {
+        int left = player->Crystals() - data.crystalCost;
+        player->GetBuffManager().RemoveBuff(BuffType::Crystal);
+        if (left > 0) player->GetBuffManager().AddBuff({ BuffType::Crystal, left, -1 });
+    }
     return p.result;
 }
 

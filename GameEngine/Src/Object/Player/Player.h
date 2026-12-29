@@ -29,8 +29,9 @@ public:
     int GetMoveRange(int baseRange) const;   // バフ＋レリック込みの移動範囲
     int  GetManaHp() const { return m_manaHp; }   // 魔力（払ったHP。HPの右に並ぶ。吸収でHPに戻せる）
     int  Crystals() const { return m_buffManager.GetBuffValue(BuffType::Crystal); }   // 結晶の数
-    bool CanPayMana(int mana) const { return mana <= 0 || m_hp - (mana > Crystals() ? mana - Crystals() : 0) >= 1; }   // 結晶で払えない分を、HPで払った後も赤が1残るか
+    bool CanPayMana(int mana) const { return mana <= 0 || m_buffManager.HasBuff(BuffType::ManaFree) || m_hp - (mana > Crystals() ? mana - Crystals() : 0) >= 1; }   // 結晶で払えない分を、HPで払った後も赤が1残るか
     void PayMana(int mana);                        // HPを mana 減らして、魔力にする
+    int  PayAllHpAsMana();                         // ビッグバン：HPを1まで全部魔力にする（結晶は使わない）。払った量を返す
     int  AbsorbMana(int n);                        // 吸収：魔力を n までHPに戻す。戻した量を返す
     void LoseMana() { m_manaHp = 0; }   // 魔力の暴発：魔力を全部なくす（HPには戻らない）
     void SetManaHp(int v) { m_manaHp = (std::max)(0, (std::min)(v, m_maxHp - m_hp)); }   // デバッグ用

@@ -129,6 +129,14 @@ struct CardData
     bool ifTargetAll = false;   // 水蒸気：ifTargetBuffs を「どれか」でなく「全部」持っている時だけ
     bool manaDamage = false;    // 魔力の暴発：今の魔力がそのまま元のダメージ。使った後、魔力は0（HPに戻らない）
     bool fireChants = false;    // 早口：置いてある詠唱を今すぐ全部発動
+    int chantMul = 0;           // 大詠唱：置いてある詠唱のダメージを、この倍にする
+    bool doubleCrystals = false;// 共鳴：結晶を2倍にする
+    bool bankEnergy = false;    // 充電中：今のエナジーを全部ためて、次のターンの始めに得る（+mainEffect.value）
+    int allHpMul = 0;           // ビッグバン：HPを1まで全部魔力として払い、払った1につきこの数のダメージ
+    bool needAllElements = false; // 月光：このターンに炎・氷・雷を全部使った後だけ使える
+    std::string perEnemyBuff;   // 灰の守り・熱の結晶：このデバフの敵1体につき、mainEffect.value を掛ける（"Burn" など）
+    int crystalCost = 0;        // 結晶の火花：結晶をこの数払って使う（足りなければ使えない）
+    bool hastenChants = false;  // 速詠み：置いてある詠唱を1ターン早める（0になったらすぐ発動）
     int floorTurns = 0;         // 炎の壁：置いた床がこのターン数で消える（0＝消えない）
     int crystalBonus = 0;       // 結晶の槍：結晶1つごとに、ダメージ+この数（結晶は減らない）
     bool spendCrystals = false; // 結晶を砕く：元のダメージが「value×結晶の数」。使った後、結晶は0

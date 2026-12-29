@@ -18,6 +18,7 @@
       "manaReturnPct": 0,
       "sharedTypes": ["Move"],
       "sharedTags": ["Discard"],
+      "sharedIds": ["ATK_piercing_beam", "SKL_search", "SKL_salvage", "SKL_armaments", "SKL_adrenaline", "SKL_acrobat", "SKL_clear_floors_near", "SKL_clear_floors"],
       "excludeTags": ["Strike", "Bulwark", "Knife", "Poison", "Faith", "Trap", "Berserk", "Incinerate"],
       "lifelineTag": "Absorb",
       "lifelineChance": 0.3,

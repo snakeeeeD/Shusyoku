@@ -29,6 +29,7 @@ bool CardExecutor::Play::Skill()
 bool CardExecutor::Play::CanUseSkill() const
 {
     if (data.mainEffect.type == CardEffectType::Absorb && player->GetManaHp() <= 0) return false;   // 反転：魔力が無ければ使えない
+    if (data.bankEnergy && player->GetEnergy() - payCost + data.mainEffect.value <= 0) return false;   // 充電中：ためる物が無ければ使えない
     // 設置カード：エナジー消費前に対象セルを検証
     if (data.mainEffect.type == CardEffectType::PlaceTrap)
     {

@@ -152,6 +152,16 @@ namespace EnumNames
         { BuffType::Freeze, "Freeze" },
         { BuffType::DoubleChant, "DoubleChant" },
         { BuffType::ChantHarvest, "ChantHarvest" },
+        { BuffType::Charging, "Charging" },
+        { BuffType::BurnBoost, "BurnBoost" },
+        { BuffType::HeatWave, "HeatWave" },
+        { BuffType::FireSpread, "FireSpread" },
+        { BuffType::AbsorbBoost, "AbsorbBoost" },
+        { BuffType::ShockHunter, "ShockHunter" },
+        { BuffType::ChantDraw, "ChantDraw" },
+        { BuffType::ChillWind, "ChillWind" },
+        { BuffType::CrystalMight, "CrystalMight" },
+        { BuffType::ManaFree, "ManaFree" },
     };
 
     // ---- カード：効果の種類 ----

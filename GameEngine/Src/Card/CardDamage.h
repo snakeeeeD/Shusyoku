@@ -24,6 +24,7 @@ namespace CardDamage
             v += p.GetBuffManager().GetBuffValue(BuffType::KnifePower) + RelicManager::SumValue("knifeBonus");   // 研ぎ師
         if (p.GetManaHp() >= 10) v += p.GetBuffManager().GetBuffValue(BuffType::ManaSurge);   // 満ちる魔力：魔力10以上
         v += p.Crystals() * d.crystalBonus;   // 結晶の槍
+        v += p.Crystals() * p.GetBuffManager().GetBuffValue(BuffType::CrystalMight);   // 結晶の力
         return v;
     }
 
@@ -31,6 +32,7 @@ namespace CardDamage
     inline int Compute(const CardData& d, const Player& p, int baseValue)
     {
         if (d.manaDamage) baseValue = p.GetManaHp();   // 魔力の暴発：今の魔力が元の値（カードの数字にも出る）
+        if (d.allHpMul > 0) baseValue = (std::max)(0, p.GetHp() - 1) * d.allHpMul;   // ビッグバン：払うHP×数（カードの数字にも出る）
         if (d.spendCrystals) baseValue *= p.Crystals();   // 結晶を砕く：結晶1つにつき value（カードの数字にも出る）
         return p.GetBuffManager().GetFinalAttack(baseValue) + Flat(d, p);
     }
@@ -58,6 +60,8 @@ namespace CardDamage
     // 狙った敵への1発：Compute ＋ 敵の状態での上乗せ。カードの数字の表示は敵が決まらないので Compute のまま
     inline int ForTarget(const CardData& d, const Player& p, int baseValue, const BuffManager& t)
     {
-        return Compute(d, p, baseValue) + TargetBonus(d, t);
+        int v = Compute(d, p, baseValue) + TargetBonus(d, t);
+        if (t.HasBuff(BuffType::Shock)) v += p.GetBuffManager().GetBuffValue(BuffType::ShockHunter);   // 雷の化身
+        return v;
     }
 }
